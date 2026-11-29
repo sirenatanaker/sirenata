@@ -63,10 +63,10 @@
             </div>
         @endif
 
-        {{-- Badge Status Event di Pojok Kanan Atas --}}
+        {{-- Badge Status Event di Pojok Kanan Atas (Selaras Palet Gantt Chart) --}}
         @if ($curPhase)
             @php $isDonePhase = ($curPhase['phase'] ?? '') === 'completed'; @endphp
-            <span class="absolute top-0 right-0 z-10 px-2.5 sm:px-3 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white {{ $curPhase['badge_bg'] ?? 'bg-[#0B5CFF]' }} shadow-xs flex items-center gap-1 rounded-none rounded-bl-md rounded-tr-md">
+            <span class="absolute top-0 right-0 z-10 px-2.5 sm:px-3 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider {{ $curPhase['badge_text'] ?? 'text-white' }} {{ $curPhase['badge_bg'] ?? 'bg-[#0B5CFF]' }} shadow-xs flex items-center gap-1 rounded-none rounded-bl-md rounded-tr-md">
                 <i class="{{ $isDonePhase ? 'fas fa-check-circle' : 'far fa-clock' }} text-[8px] sm:text-[9px]"></i>
                 <span>{{ $curPhase['badge'] ?? 'Pendaftaran Buka' }}</span>
             </span>

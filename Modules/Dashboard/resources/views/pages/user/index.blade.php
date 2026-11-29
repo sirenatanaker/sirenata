@@ -32,61 +32,171 @@
 
     <div class="px-0 py-3 sm:p-5 lg:p-6 max-w-full mx-auto space-y-5 sm:space-y-6">
 
-        <!-- ========================================================= -->
-        <!-- 1. LAYOUT 2 KOLOM SEIMBANG: KIRI (8) & KANAN (4)          -->
-        <!-- ========================================================= -->
         @php
             $ganttYear = $userEventGantt['year'] ?? now()->year;
             $ganttHasEvents = !empty($userEventGantt['events']);
             $ganttTodayLabel = $userEventGantt['today_label'] ?? now()->translatedFormat('d M Y');
         @endphp
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+
+        <!-- ========================================================= -->
+        <!-- 1. LAYOUT 2 KOLOM SEIMBANG: KIRI (8) & KANAN (4)          -->
+        <!-- ========================================================= -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
 
             <!-- ===================================================== -->
-            <!-- KOLOM KIRI (8 COLS): JADWAL PELATIHAN TERSEDIA        -->
+            <!-- KOLOM KIRI (8 COLS): AGENDA ANDA & JADWAL TERSEDIA    -->
             <!-- ===================================================== -->
-            <div class="lg:col-span-8 flex flex-col min-w-0">
+            <div class="lg:col-span-8 flex flex-col gap-5 sm:gap-6 min-w-0">
 
-                <!-- CARD KIRI: Jadwal Pelatihan Tersedia (Gantt Chart) -->
-                <section class="bg-white rounded-md border border-slate-200 shadow-sm overflow-hidden flex flex-col flex-1 min-w-0">
+                <!-- CARD KIRI 1: Agenda Pembelajaran Anda (Kalender Kegiatan Pelatihan Terdaftar) -->
+                @php
+                    $calCourses = $enrolledCalendar['courses'] ?? [];
+                    $hasCalCourses = !empty($calCourses);
+                    $firstCalCourse = $hasCalCourses ? $calCourses[0] : null;
+                @endphp
+                <section class="bg-white rounded-md border border-slate-200 shadow-sm flex flex-col min-w-0">
+                    <header class="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <h2 class="text-base sm:text-lg font-bold text-slate-800">
+                                Agenda Pembelajaran Anda
+                            </h2>
+                            <p class="w-[90%] text-xs sm:text-sm text-slate-500">
+                                Rangkaian jadwal agenda, Live Zoom, dan evaluasi pelatihan aktif Anda
+                            </p>
+                        </div>
+
+                        @if ($hasCalCourses)
+                            <div id="calCourseDropdown" class="relative shrink-0 w-full sm:w-[270px]">
+                                <button type="button" id="calCourseDropdownBtn" aria-haspopup="listbox" aria-expanded="false"
+                                    class="w-full px-3 py-2 rounded-md border border-slate-200 bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#13416B]/20 focus:border-[#13416B] transition-colors flex items-center justify-between gap-2.5 text-left cursor-pointer">
+                                    <span class="min-w-0 flex-1">
+                                        <span id="calFilterEventName" class="block text-[11px] font-semibold text-[#547996] leading-tight truncate">
+                                            {{ $firstCalCourse['batch_name'] ?: 'Pelatihan Terdaftar' }}
+                                        </span>
+                                        <span id="calFilterCourseName" class="block text-xs font-bold text-slate-800 leading-snug truncate mt-0.5">
+                                            {{ $firstCalCourse['course_name'] }}
+                                        </span>
+                                    </span>
+                                    <i id="calFilterChevron" class="fas fa-chevron-down text-[11px] text-slate-400 shrink-0 transition-transform duration-150"></i>
+                                </button>
+
+                                <div id="calCourseDropdownMenu" role="listbox"
+                                    class="hidden absolute right-0 mt-1.5 w-full sm:w-[300px] bg-white rounded-md border border-slate-200 shadow-lg z-40 py-1 max-h-64 overflow-y-auto custom-scrollbar">
+                                    @foreach ($calCourses as $cIdx => $cOpt)
+                                        <button type="button" role="option" data-cal-course-id="{{ $cOpt['id'] }}"
+                                            class="w-full px-3.5 py-2.5 text-left hover:bg-slate-50 transition-colors block cursor-pointer {{ $cIdx === 0 ? 'bg-[#F4F8FE]' : '' }}">
+                                            <span class="block text-[11px] font-semibold text-[#547996] leading-tight truncate">
+                                                {{ $cOpt['batch_name'] ?: 'Pelatihan Terdaftar' }}
+                                            </span>
+                                            <span class="block text-xs font-bold text-slate-800 leading-snug truncate mt-0.5">
+                                                {{ $cOpt['course_name'] }}
+                                            </span>
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+                    </header>
+
+                    @if ($hasCalCourses)
+                        <div class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-start">
+                            {{-- Panel Kiri: Grid Kalender Bulanan --}}
+                            <div class="md:col-span-7 min-w-0">
+                                <div class="flex items-center justify-between gap-2 mb-3.5">
+                                    <h3 id="calMonthTitle" class="text-sm sm:text-base font-extrabold text-slate-800 capitalize"></h3>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" id="calTodayBtn"
+                                            class="px-2.5 py-1 rounded-md text-xs font-semibold text-[#13416B] bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+                                            Hari Ini
+                                        </button>
+                                        <button type="button" id="calPrevBtn" aria-label="Bulan sebelumnya"
+                                            class="w-8 h-8 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer">
+                                            <i class="fas fa-chevron-left text-xs"></i>
+                                        </button>
+                                        <button type="button" id="calNextBtn" aria-label="Bulan berikutnya"
+                                            class="w-8 h-8 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer">
+                                            <i class="fas fa-chevron-right text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {{-- Header Hari (Sen - Min) --}}
+                                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                                    <div class="py-1">Sen</div>
+                                    <div class="py-1">Sel</div>
+                                    <div class="py-1">Rab</div>
+                                    <div class="py-1">Kam</div>
+                                    <div class="py-1">Jum</div>
+                                    <div class="py-1">Sab</div>
+                                    <div class="py-1 text-red-400">Min</div>
+                                </div>
+
+                                {{-- Grid Tanggal --}}
+                                <div id="calDaysGrid" class="grid grid-cols-7 gap-1"></div>
+                            </div>
+
+                            {{-- Panel Kanan: Detail Kegiatan pada Tanggal Terpilih --}}
+                            <div class="md:col-span-5 md:border-l md:border-slate-100 md:pl-5 min-w-0 flex flex-col">
+                                <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-100">
+                                    <div class="min-w-0">
+                                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Detail Kegiatan</p>
+                                        <h4 id="calSelectedDateLabel" class="text-sm font-extrabold text-slate-800 truncate mt-0.5"></h4>
+                                    </div>
+                                    <a id="calCourseDetailLink" href="#"
+                                       class="text-xs font-bold text-[#0B5CFF] hover:underline shrink-0">
+                                        Buka Kelas
+                                    </a>
+                                </div>
+
+                                <div id="calSelectedEventsList" class="space-y-3 max-h-[290px] overflow-y-auto custom-scrollbar pr-1"></div>
+                            </div>
+                        </div>
+                    @else
+                        <div class="py-10 px-4 text-center">
+                            <i class="far fa-calendar-alt text-3xl text-slate-300 mb-3 block"></i>
+                            <p class="text-sm sm:text-base font-semibold text-slate-700">Belum Ada Pelatihan Aktif Terdaftar</p>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-md mx-auto">
+                                Daftar pelatihan yang sedang dibuka agar rangkaian agenda, Live Zoom, dan jadwal evaluasi tampil di kalender ini.
+                            </p>
+                        </div>
+                    @endif
+                </section>
+
+                <!-- CARD KIRI 2: Jadwal Pembelajaran Tersedia (Gantt Chart) -->
+                <section class="bg-white rounded-md border border-slate-200 shadow-sm overflow-hidden flex flex-col min-w-0">
                     <header class="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-col xl:flex-row xl:items-center justify-between gap-4 shrink-0">
                         <div class="min-w-0">
-                            <h2 class="text-base sm:text-lg font-extrabold text-slate-800">
-                                Jadwal Pelatihan Tersedia
+                            <h2 class="text-base sm:text-lg font-bold text-slate-800">
+                                Jadwal Pembelajaran Tersedia
                             </h2>
                             <p class="text-xs sm:text-sm text-slate-500">
-                                Linimasa gelombang pelatihan di katalog untuk rencana belajar Anda berikutnya
+                                Linimasa gelombang pelatihan yang pendaftarannya sedang dibuka di katalog
                             </p>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                            <label for="userGanttStatusFilter" class="sr-only">Filter status pelatihan</label>
-                            <select id="userGanttStatusFilter"
-                                class="text-xs sm:text-sm border-slate-200 rounded-md focus:ring-[#13416B] focus:border-[#13416B] cursor-pointer bg-white">
-                                <option value="all">Semua Status</option>
-                                <option value="open_registration">Periode Pendaftaran</option>
-                                <option value="ongoing">Periode Pelaksanaan</option>
-                                <option value="evaluation">Periode Evaluasi</option>
-                            </select>
-
                             <a href="{{ route('user.catalog.index') }}"
-                               class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold text-white bg-[#13416B] hover:bg-[#0f3354] rounded-md transition-colors shadow-2xs">
+                               class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold text-white bg-[#0B5CFF] hover:bg-[#094EE0] rounded-md transition-colors shadow-2xs">
                                 <span>Jelajahi Katalog</span>
+                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M7 17L17 7" />
+                                    <path d="M8 7H17V16" />
+                                </svg>
                             </a>
                         </div>
                     </header>
 
-                    {{-- Legenda Fase --}}
+                    {{-- Legenda Fase (Tema SIRENATA: Navy -> Biru Medium -> Slate Lembut) --}}
                     <div class="px-4 sm:px-6 py-3 border-b border-slate-100 bg-slate-50/50 shrink-0">
                         <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-slate-600">
                             <span class="inline-flex items-center gap-1.5">
-                                <span class="w-3 h-3 rounded-xs bg-sky-300"></span>Pendaftaran
+                                <span class="w-3 h-3 rounded-xs bg-[#13416B]"></span>Pendaftaran
                             </span>
                             <span class="inline-flex items-center gap-1.5">
-                                <span class="w-3 h-3 rounded-xs bg-[#2B6496]"></span>Pelaksanaan &amp; Live Zoom
+                                <span class="w-3 h-3 rounded-xs bg-[#5B9BD5]"></span>Pelaksanaan
                             </span>
                             <span class="inline-flex items-center gap-1.5">
-                                <span class="w-3 h-3 rounded-xs bg-emerald-500"></span>Evaluasi &amp; Sertifikasi
+                                <span class="w-3 h-3 rounded-xs bg-slate-300"></span>Evaluasi
                             </span>
                             <span class="inline-flex items-center gap-1.5">
                                 <span class="inline-block w-4 border-t-2 border-dashed border-red-500"></span>Hari Ini ({{ $ganttTodayLabel }})
@@ -94,11 +204,11 @@
                         </div>
                     </div>
 
-                    <div class="p-4 sm:p-6 flex flex-col flex-1">
+                    <div class="p-4 sm:p-6 flex flex-col">
                         {{-- Kontainer Gantt Chart --}}
                         <div id="userGanttWrapper"
-                             class="border border-slate-200 rounded-md overflow-hidden bg-white flex-1 flex flex-col {{ $ganttHasEvents ? '' : 'hidden' }}">
-                            <div id="userGanttScrollArea" class="overflow-x-auto overflow-y-auto flex-1 max-h-[460px] custom-scrollbar relative">
+                             class="border border-slate-200 rounded-md overflow-hidden bg-white {{ $ganttHasEvents ? '' : 'hidden' }}">
+                            <div id="userGanttScrollArea" class="overflow-x-auto overflow-y-auto max-h-[480px] sm:max-h-[520px] custom-scrollbar relative">
                                 <div id="userGanttInner" class="min-w-[820px] relative">
                                     <div id="userGanttHeader" class="sticky top-0 z-30 bg-slate-50 border-b border-slate-200"></div>
                                     <div id="userGanttRows" class="divide-y divide-slate-100 relative"></div>
@@ -108,10 +218,10 @@
 
                         {{-- Empty State --}}
                         <div id="userGanttEmptyState"
-                             class="flex-1 flex flex-col items-center justify-center py-10 px-4 text-center {{ $ganttHasEvents ? 'hidden' : '' }}">
+                             class="flex flex-col items-center justify-center py-10 px-4 text-center {{ $ganttHasEvents ? 'hidden' : '' }}">
                             <i class="fas fa-calendar-xmark text-3xl text-slate-300 mb-3 block"></i>
-                            <p class="text-sm sm:text-base font-semibold text-slate-700">Belum Ada Jadwal Pelatihan Tersedia</p>
-                            <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-md mx-auto">Belum ada gelombang pelatihan yang tersedia untuk status tersebut saat ini.</p>
+                            <p class="text-sm sm:text-base font-semibold text-slate-700">Belum Ada Pendaftaran Dibuka</p>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-md mx-auto">Saat ini belum ada gelombang pelatihan baru yang membuka pendaftaran.</p>
                         </div>
                     </div>
                 </section>
@@ -123,115 +233,87 @@
             <!-- ===================================================== -->
             <div class="lg:col-span-4 flex flex-col gap-5 sm:gap-6 min-w-0">
 
-                <!-- CARD KANAN 1: Sesi Terdekat (Single Card, Adaptif Zoom / Pembukaan / Evaluasi) -->
+                <!-- CARD KANAN 1: Sesi Terdekat (Sinkron Otomatis dengan Pelatihan Terpilih di Kalender) -->
                 <section class="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col shrink-0">
-                    <div class="mb-4 pb-3 border-b border-slate-100 flex items-center justify-between gap-2">
-                        <div>
-                            <h2 class="text-base sm:text-lg font-extrabold text-slate-800">Sesi Terdekat</h2>
-                            <p class="text-xs text-slate-500">Jadwal sesi atau tenggat terdekat Anda</p>
-                        </div>
+                    <div class="mb-4 pb-3 border-b border-slate-100">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800">Sesi Terdekat</h2>
+                        <p class="text-xs text-slate-500">Jadwal sesi atau tenggat terdekat Anda</p>
+                    </div>
+
+                    <div id="nsBodyContainer">
                         @if (!empty($nearestSession))
                             @php
                                 $nsKind = $nearestSession['kind'] ?? 'zoom';
-                                $nsPillCls = match (true) {
-                                    !empty($nearestSession['is_today']) => 'bg-red-50 text-red-600 border-red-200/80',
-                                    $nsKind === 'evaluation'            => 'bg-amber-50 text-amber-700 border-amber-200/80',
-                                    $nsKind === 'narasumber'            => 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-                                    $nsKind === 'start'                 => 'bg-sky-50 text-[#2B6496] border-sky-200/80',
-                                    default                             => 'bg-sky-50 text-[#13416B] border-sky-200/80',
-                                };
-                                $nsDotCls = match (true) {
-                                    !empty($nearestSession['is_today']) => 'bg-red-500 animate-pulse',
-                                    $nsKind === 'evaluation'            => 'bg-amber-500',
-                                    $nsKind === 'narasumber'            => 'bg-emerald-600',
-                                    $nsKind === 'start'                 => 'bg-[#2B6496]',
-                                    default                             => 'bg-[#13416B]',
-                                };
+                                $nsCalHeaderBg = 'bg-[#13416B]';
+                                $nsBtnCls = 'bg-[#0B5CFF] hover:bg-[#094EE0] text-white';
                             @endphp
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 border {{ $nsPillCls }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $nsDotCls }}"></span>
-                                {{ $nearestSession['status_label'] }}
-                            </span>
+                            <div class="space-y-4">
+                                <div class="flex items-start gap-3.5">
+                                    {{-- Kotak Tanggal Kalender --}}
+                                    <div class="w-16 shrink-0 rounded-md overflow-hidden border border-slate-200 bg-white shadow-2xs text-center flex flex-col">
+                                        <div class="{{ $nsCalHeaderBg }} text-white text-[10px] font-extrabold uppercase tracking-wider py-1.5">
+                                            {{ $nearestSession['month_short'] ?? strtoupper(now()->locale('id')->translatedFormat('M')) }}
+                                        </div>
+                                        <div class="py-3.5 flex items-center justify-center text-xl font-extrabold text-slate-800 leading-none tabular-nums">
+                                            {{ $nearestSession['day_number'] ?? now()->format('d') }}
+                                        </div>
+                                    </div>
+
+                                    <div class="min-w-0 flex-1">
+                                        @php
+                                            $nsSubtitle = $nearestSession['subtitle'] ?? $nearestSession['course_name'];
+                                        @endphp
+                                        <p class="text-xs font-semibold text-[#547996] truncate" title="{{ $nsSubtitle }}">
+                                            {{ $nsSubtitle }}
+                                        </p>
+                                        <h3 class="text-sm sm:text-base font-bold text-slate-800 leading-snug line-clamp-3 mt-0.5" title="{{ $nearestSession['title'] }}">
+                                            {{ $nearestSession['title'] }}
+                                        </h3>
+                                        <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                                            <span class="inline-flex items-center gap-1">
+                                                <i class="far fa-calendar-alt text-slate-400 text-[11px]"></i>
+                                                {{ $nearestSession['date_label'] }}
+                                            </span>
+                                            @if (!empty($nearestSession['time_label']))
+                                                <span class="inline-flex items-center gap-1 font-semibold text-slate-700">
+                                                    <i class="far fa-clock text-slate-400 text-[11px]"></i>
+                                                    {{ $nearestSession['time_label'] }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+
+                                @php
+                                    $nsBtnIcon = match ($nsKind) {
+                                        'evaluation' => 'fas fa-pen',
+                                        'narasumber' => 'fas fa-comment-dots',
+                                        'start'      => 'far fa-calendar-alt',
+                                        default      => 'fas fa-video',
+                                    };
+                                @endphp
+                                <div class="flex justify-end">
+                                    <a href="{{ $nearestSession['url'] }}"
+                                        class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md font-bold transition-colors shadow-2xs text-xs sm:text-sm {{ $nsBtnCls }}">
+                                        <i class="{{ $nsBtnIcon }} text-xs"></i>
+                                        <span>{{ $nearestSession['action_label'] }}</span>
+                                    </a>
+                                </div>
+                            </div>
+                        @else
+                            <div class="py-6 text-center">
+                                <i class="far fa-calendar-check text-2xl text-slate-300 mb-2 block"></i>
+                                <p class="text-xs sm:text-sm font-semibold text-slate-700">Belum ada sesi terjadwal</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Jadwal sesi atau tenggat pelatihan aktif Anda akan tampil di sini.</p>
+                            </div>
                         @endif
                     </div>
-
-                    @if (!empty($nearestSession))
-                        @php
-                            $nsKind = $nearestSession['kind'] ?? 'zoom';
-                            $nsCalHeaderBg = match (true) {
-                                !empty($nearestSession['is_today']) => 'bg-red-500',
-                                $nsKind === 'evaluation'            => 'bg-amber-500',
-                                $nsKind === 'narasumber'            => 'bg-emerald-600',
-                                $nsKind === 'start'                 => 'bg-[#2B6496]',
-                                default                             => 'bg-[#13416B]',
-                            };
-                            $nsBtnCls = match ($nsKind) {
-                                'evaluation' => 'bg-amber-500 hover:bg-amber-600 text-white',
-                                'narasumber' => 'bg-emerald-600 hover:bg-emerald-700 text-white',
-                                'start'      => 'bg-[#2B6496] hover:bg-[#13416B] text-white',
-                                default      => 'bg-[#13416B] hover:bg-[#0f3354] text-white',
-                            };
-                        @endphp
-                        <div class="space-y-4">
-                            <div class="flex items-start gap-3.5">
-                                {{-- Kotak Tanggal Kalender Adaptif Warna per Jenis Sesi --}}
-                                <div class="w-16 shrink-0 rounded-md overflow-hidden border border-slate-200 bg-white shadow-2xs text-center flex flex-col">
-                                    <div class="{{ $nsCalHeaderBg }} text-white text-[10px] font-extrabold uppercase tracking-wider py-1.5">
-                                        {{ $nearestSession['month_short'] ?? strtoupper(now()->locale('id')->translatedFormat('M')) }}
-                                    </div>
-                                    <div class="py-3.5 flex items-center justify-center text-xl font-extrabold text-slate-800 leading-none tabular-nums">
-                                        {{ $nearestSession['day_number'] ?? now()->format('d') }}
-                                    </div>
-                                </div>
-
-                                <div class="min-w-0 flex-1">
-                                    @php
-                                        $nsSubtitle = $nearestSession['subtitle'] ?? $nearestSession['course_name'];
-                                    @endphp
-                                    <p class="text-xs font-semibold text-[#547996] truncate" title="{{ $nsSubtitle }}">
-                                        {{ $nsSubtitle }}
-                                    </p>
-                                    <h3 class="text-sm sm:text-base font-bold text-slate-800 leading-snug line-clamp-3 mt-0.5" title="{{ $nearestSession['title'] }}">
-                                        {{ $nearestSession['title'] }}
-                                    </h3>
-                                    <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-                                        <span class="inline-flex items-center gap-1">
-                                            <i class="far fa-calendar-alt text-slate-400 text-[11px]"></i>
-                                            {{ $nearestSession['date_label'] }}
-                                        </span>
-                                        @if (!empty($nearestSession['time_label']))
-                                            <span class="inline-flex items-center gap-1 font-semibold text-slate-700">
-                                                <i class="far fa-clock text-slate-400 text-[11px]"></i>
-                                                {{ $nearestSession['time_label'] }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="flex justify-end">
-                                <a href="{{ $nearestSession['url'] }}"
-                                    class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md font-bold transition-colors shadow-2xs text-xs sm:text-sm {{ $nsBtnCls }}">
-                                    @if ($nsKind === 'zoom')
-                                        <i class="fas fa-video text-xs"></i>
-                                    @endif
-                                    <span>{{ $nearestSession['action_label'] }}</span>
-                                </a>
-                            </div>
-                        </div>
-                    @else
-                        <div class="py-6 text-center">
-                            <i class="far fa-calendar-check text-2xl text-slate-300 mb-2 block"></i>
-                            <p class="text-xs sm:text-sm font-semibold text-slate-700">Belum ada sesi terjadwal</p>
-                            <p class="text-xs text-slate-500 mt-0.5">Jadwal sesi atau tenggat pelatihan aktif Anda akan tampil di sini.</p>
-                        </div>
-                    @endif
                 </section>
 
                 <!-- CARD KANAN 2: Terakhir Dilihat (Single Card Tanpa Nested Card & Tanpa Badge Kategori) -->
                 <section class="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col shrink-0">
                     <div class="mb-4 pb-3 border-b border-slate-100">
-                        <h2 class="text-base sm:text-lg font-extrabold text-slate-800">Terakhir Dilihat</h2>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800">Terakhir Dilihat</h2>
                         <p class="text-xs text-slate-500">Koleksi perpustakaan terakhir diakses</p>
                     </div>
 
@@ -442,39 +524,38 @@
                 x-transition:leave="transition ease-in duration-150"
                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                 x-transition:leave-end="opacity-0 scale-95 translate-y-2"
-                class="bg-white rounded-xl shadow-xl max-w-md w-full border border-slate-200 overflow-hidden">
-                <div class="p-5 sm:p-6">
-                    <div class="flex items-start justify-between gap-3 mb-3">
-                        <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-                            <i class="fas fa-id-card text-base"></i>
-                        </div>
-                        <button type="button" @click="open = false"
-                            class="p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
-                            aria-label="Tutup">
-                            <i class="fas fa-times text-sm"></i>
-                        </button>
-                    </div>
+                class="relative bg-white rounded-2xl shadow-2xl max-w-[400px] w-full px-6 pt-8 pb-6 sm:px-7 sm:pt-9 sm:pb-7 text-center">
 
-                    <div class="text-left">
-                        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
-                            Informasi pribadi &amp; instansi belum dilengkapi
-                        </h3>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed">
-                            Anda tetap bisa mengikuti pelatihan sekarang. Data ini wajib dilengkapi di menu <strong class="text-slate-700">Profil</strong> saat hendak mengklaim sertifikat.
-                        </p>
-                    </div>
+                {{-- Tombol Tutup Minimalis --}}
+                <button type="button" @click="open = false"
+                    class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
+                    aria-label="Tutup">
+                    <i class="fas fa-times text-xs"></i>
+                </button>
 
-                    <div class="mt-6 flex items-center justify-end gap-2.5">
-                        <button type="button" @click="open = false"
-                            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
-                            Nanti Saja
-                        </button>
-                        <a href="{{ route('user.profile') }}"
-                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#13416B] hover:bg-[#0f3354] transition-colors shadow-xs">
-                            <span>Lengkapi Profil</span>
-                            <i class="fas fa-arrow-right text-[10px]"></i>
-                        </a>
-                    </div>
+                {{-- Ikon Tema Kuning Lembut --}}
+                <div class="mx-auto w-14 h-14 rounded-full bg-amber-100 ring-8 ring-amber-50 flex items-center justify-center text-amber-600">
+                    <i class="fas fa-id-card text-xl"></i>
+                </div>
+
+                {{-- Judul & Pesan Terpusat --}}
+                <h3 class="mt-6 text-base sm:text-lg font-extrabold text-slate-900 leading-snug tracking-tight">
+                    Informasi pribadi &amp; instansi belum dilengkapi
+                </h3>
+                <p class="mt-2.5 text-xs sm:text-sm text-slate-500 leading-relaxed">
+                    Anda tetap bisa mengikuti pelatihan sekarang. Data ini wajib dilengkapi di menu <strong class="font-semibold text-slate-700">Profil</strong> saat hendak mengklaim sertifikat.
+                </p>
+
+                {{-- Aksi Vertikal: Tombol Utama Kuning Amber + Dismiss Ringan --}}
+                <div class="mt-6 flex flex-col gap-2">
+                    <a href="{{ route('user.profile') }}"
+                        class="w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-white bg-amber-500 hover:bg-amber-600 transition-colors shadow-xs">
+                        Lengkapi Profil
+                    </a>
+                    <button type="button" @click="open = false"
+                        class="w-full py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+                        Nanti Saja
+                    </button>
                 </div>
             </div>
         </div>
@@ -495,15 +576,12 @@
                     const rowsEl = document.getElementById('userGanttRows');
                     const emptyEl = document.getElementById('userGanttEmptyState');
                     const tooltipEl = document.getElementById('userGanttTooltip');
-                    const statusSelect = document.getElementById('userGanttStatusFilter');
 
                     if (!wrapperEl || !headerEl || !rowsEl) return;
 
                     const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
                     const DAY_MS = 86400000;
                     const data = @json($userEventGantt ?? []);
-
-                    let currentStatus = statusSelect ? statusSelect.value : 'all';
 
                     const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({
                         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -622,18 +700,6 @@
 
                     function showTooltip(ev, clientX, clientY) {
                         if (!tooltipEl) return;
-                        const userFooter = ev.is_enrolled
-                            ? `<span>Status Anda: <strong class="text-emerald-300">Terdaftar</strong></span>
-                               <span>Progres: <strong class="text-amber-300">${Number(ev.user_progress || 0)}%</strong></span>`
-                            : `<span>Status Anda: <strong class="text-sky-200">Belum Terdaftar</strong></span>
-                               <span class="text-amber-300 font-semibold">Klik untuk daftar</span>`;
-
-                        const zoomRow = ev.next_zoom_label
-                            ? `<div class="pt-1.5 border-t border-white/15 text-[11px] text-sky-200 flex items-center gap-1.5">
-                                   <i class="fas fa-video text-[10px]"></i>
-                                   <span class="truncate">${escapeHtml(ev.next_zoom_label)}</span>
-                               </div>`
-                            : '';
 
                         tooltipEl.innerHTML = `
                             <div class="border-b border-white/15 pb-2">
@@ -642,21 +708,17 @@
                             </div>
                             <div class="space-y-1 text-[11px]">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="inline-flex items-center gap-1.5 text-blue-100"><span class="w-2 h-2 rounded-xs bg-sky-300"></span>Pendaftaran</span>
+                                    <span class="inline-flex items-center gap-1.5 text-blue-100"><span class="w-2 h-2 rounded-xs bg-[#13416B] ring-1 ring-white/70"></span>Pendaftaran</span>
                                     <span class="font-semibold text-white tabular-nums">${escapeHtml(ev.reg_label)}</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="inline-flex items-center gap-1.5 text-blue-100"><span class="w-2 h-2 rounded-xs bg-white"></span>Pelaksanaan</span>
+                                    <span class="inline-flex items-center gap-1.5 text-blue-100"><span class="w-2 h-2 rounded-xs bg-[#5B9BD5]"></span>Pelaksanaan</span>
                                     <span class="font-semibold text-white tabular-nums">${escapeHtml(ev.exec_label)}</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="inline-flex items-center gap-1.5 text-blue-100"><span class="w-2 h-2 rounded-xs bg-emerald-400"></span>Evaluasi &amp; Sertifikasi</span>
+                                    <span class="inline-flex items-center gap-1.5 text-blue-100"><span class="w-2 h-2 rounded-xs bg-slate-300"></span>Evaluasi</span>
                                     <span class="font-semibold text-white tabular-nums">${escapeHtml(ev.eval_label)}</span>
                                 </div>
-                            </div>
-                            ${zoomRow}
-                            <div class="pt-2 border-t border-white/15 flex items-center justify-between text-[11px] text-blue-100 tabular-nums">
-                                ${userFooter}
                             </div>`;
                         tooltipEl.classList.remove('hidden');
                         positionTooltip(clientX, clientY);
@@ -673,15 +735,15 @@
 
                         if (ev.status_key === 'completed' || isPastExec) {
                             if (progress >= 100) {
-                                return { key: 'completed', label: 'Selesai', cls: 'bg-emerald-500 text-white' };
+                                return { key: 'completed', label: 'Selesai', cls: 'bg-emerald-600 text-white' };
                             }
-                            return { key: 'evaluation', label: 'Periode Evaluasi', cls: 'bg-emerald-500 text-white' };
+                            return { key: 'evaluation', label: 'Evaluasi', cls: 'bg-slate-200 text-slate-700' };
                         }
                         if (ev.status_key === 'ongoing') {
-                            return { key: 'ongoing', label: 'Periode Pelaksanaan', cls: 'bg-[#2B6496] text-white' };
+                            return { key: 'ongoing', label: 'Pelaksanaan', cls: 'bg-[#5B9BD5] text-white' };
                         }
                         if (ev.status_key === 'open_registration') {
-                            return { key: 'open_registration', label: 'Periode Pendaftaran', cls: 'bg-sky-300 text-white' };
+                            return { key: 'open_registration', label: 'Pendaftaran', cls: 'bg-[#0B5CFF] text-white' };
                         }
                         return { key: 'other', label: ev.status_label || 'Mendatang', cls: 'bg-slate-400 text-white' };
                     }
@@ -689,14 +751,9 @@
                     function render() {
                         const todayMs = parseIsoDate(data.today);
                         const allEvents = Array.isArray(data.events) ? data.events : Object.values(data.events || {});
-                        const baseEvents = allEvents.filter((ev) => {
+                        const filtered = allEvents.filter((ev) => {
                             if (ev.user_completed) return false;
-                            return resolveDisplayStatus(ev, todayMs).key !== 'completed';
-                        });
-                        const filtered = baseEvents.filter((ev) => {
-                            const st = resolveDisplayStatus(ev, todayMs);
-                            if (currentStatus !== 'all' && st.key !== currentStatus) return false;
-                            return true;
+                            return resolveDisplayStatus(ev, todayMs).key === 'open_registration';
                         });
 
                         const hasData = filtered.length > 0;
@@ -761,15 +818,15 @@
                             const displayStatus = resolveDisplayStatus(ev, todayMs);
 
                             const regBar = regSeg
-                                ? `<a href="${escapeHtml(ev.url)}" class="absolute top-1/2 -translate-y-1/2 h-7 rounded-md bg-sky-300 hover:bg-sky-400 ring-1 ring-white transition-colors z-10" style="left:${regSeg.left}%;width:${regSeg.width}%"></a>`
+                                ? `<a href="${escapeHtml(ev.url)}" class="absolute top-1/2 -translate-y-1/2 h-7 rounded-md bg-[#13416B] hover:bg-[#0D3050] ring-1 ring-white shadow-2xs transition-colors z-15 flex items-center px-2 overflow-hidden" style="left:${regSeg.left}%;width:${regSeg.width}%">
+                                       <span class="text-xs font-semibold text-white truncate">${regSeg.width >= 10 ? escapeHtml(ev.reg_label) : ''}</span>
+                                   </a>`
                                 : '';
                             const evalBar = evalSeg
-                                ? `<a href="${escapeHtml(ev.url)}" class="absolute top-1/2 -translate-y-1/2 h-7 rounded-md bg-emerald-500 hover:bg-emerald-600 ring-1 ring-white transition-colors z-10" style="left:${evalSeg.left}%;width:${evalSeg.width}%"></a>`
+                                ? `<a href="${escapeHtml(ev.url)}" class="absolute top-1/2 -translate-y-1/2 h-7 rounded-md bg-slate-300 hover:bg-slate-400 ring-1 ring-white transition-colors z-10" style="left:${evalSeg.left}%;width:${evalSeg.width}%"></a>`
                                 : '';
                             const execBar = execSeg
-                                ? `<a href="${escapeHtml(ev.url)}" class="absolute top-1/2 -translate-y-1/2 h-7 rounded-md bg-[#2B6496] hover:bg-[#1B568A] ring-1 ring-white shadow-2xs transition-colors z-15 flex items-center px-2 overflow-hidden" style="left:${execSeg.left}%;width:${execSeg.width}%">
-                                       <span class="text-xs font-semibold text-white truncate">${execSeg.width >= 12 ? escapeHtml(ev.exec_label) : ''}</span>
-                                   </a>`
+                                ? `<a href="${escapeHtml(ev.url)}" class="absolute top-1/2 -translate-y-1/2 h-7 rounded-md bg-[#5B9BD5] hover:bg-[#4689C8] ring-1 ring-white transition-colors z-10" style="left:${execSeg.left}%;width:${execSeg.width}%"></a>`
                                 : '';
 
                             return `
@@ -807,14 +864,334 @@
                         });
                     }
 
-                    if (statusSelect) {
-                        statusSelect.addEventListener('change', (e) => {
-                            currentStatus = e.target.value;
-                            render();
+                    render();
+                })();
+
+                // =========================================================
+                // KALENDER KEGIATAN PELATIHAN TERDAFTAR (INTERAKTIF)
+                // =========================================================
+                const EnrolledCourseCalendar = (() => {
+                    const gridEl = document.getElementById('calDaysGrid');
+                    const monthTitleEl = document.getElementById('calMonthTitle');
+                    const selectedLabelEl = document.getElementById('calSelectedDateLabel');
+                    const eventsListEl = document.getElementById('calSelectedEventsList');
+                    const dropdownWrap = document.getElementById('calCourseDropdown');
+                    const dropdownBtn = document.getElementById('calCourseDropdownBtn');
+                    const dropdownMenu = document.getElementById('calCourseDropdownMenu');
+                    const filterEventNameEl = document.getElementById('calFilterEventName');
+                    const filterCourseNameEl = document.getElementById('calFilterCourseName');
+                    const filterChevronEl = document.getElementById('calFilterChevron');
+                    const detailLinkEl = document.getElementById('calCourseDetailLink');
+                    const prevBtn = document.getElementById('calPrevBtn');
+                    const nextBtn = document.getElementById('calNextBtn');
+                    const todayBtn = document.getElementById('calTodayBtn');
+
+                    if (!gridEl || !monthTitleEl || !eventsListEl) return;
+
+                    const calData = @json($enrolledCalendar ?? ['today' => now()->format('Y-m-d'), 'courses' => []]);
+                    const courses = Array.isArray(calData.courses) ? calData.courses : Object.values(calData.courses || {});
+                    if (courses.length === 0) return;
+
+                    const MONTH_FULL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                    const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                    const DAY_FULL = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+                    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({
+                        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                    }[c]));
+
+                    const pad2 = (n) => String(n).padStart(2, '0');
+                    const toIso = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
+                    const parseIso = (iso) => {
+                        const [y, m, d] = String(iso || calData.today).split('-').map(Number);
+                        return { y, m: (m || 1) - 1, d: d || 1 };
+                    };
+                    const formatFullDate = (iso) => {
+                        const { y, m, d } = parseIso(iso);
+                        const dt = new Date(y, m, d);
+                        return `${DAY_FULL[dt.getDay()]}, ${d} ${MONTH_SHORT[m]} ${y}`;
+                    };
+
+                    const todayIso = calData.today;
+                    let selectedCourse = courses[0];
+                    let selectedDate = selectedCourse.focus_date || todayIso;
+                    const initParts = parseIso(selectedDate);
+                    let viewYear = initParts.y;
+                    let viewMonth = initParts.m;
+
+                    const badgeStyleByType = (type) => {
+                        if (type === 'zoom') return 'text-[#0B5CFF]';
+                        if (type === 'evaluation') return 'text-amber-600';
+                        return 'text-[#13416B]';
+                    };
+
+                    const dotStyleByType = (type) => {
+                        if (type === 'zoom') return 'bg-[#0B5CFF]';
+                        if (type === 'evaluation') return 'bg-amber-500';
+                        return 'bg-[#13416B]';
+                    };
+
+                    function groupItemsByDate(items) {
+                        const map = {};
+                        (items || []).forEach((item) => {
+                            if (!item.date) return;
+                            if (!map[item.date]) map[item.date] = [];
+                            map[item.date].push(item);
+                        });
+                        return map;
+                    }
+
+                    function renderEventsPanel(itemsByDate) {
+                        selectedLabelEl.textContent = formatFullDate(selectedDate);
+                        if (detailLinkEl) {
+                            detailLinkEl.href = selectedCourse.url || '#';
+                        }
+
+                        const dayItems = itemsByDate[selectedDate] || [];
+                        if (dayItems.length > 0) {
+                            eventsListEl.innerHTML = dayItems.map((item) => `
+                                <a href="${escapeHtml(item.url || selectedCourse.url || '#')}"
+                                   class="flex items-stretch gap-3 py-2 border-b border-slate-100 last:border-b-0 group">
+                                    <span class="w-1 rounded-full shrink-0 my-0.5 ${dotStyleByType(item.type)}"></span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="flex items-center justify-between gap-2">
+                                            <span class="text-[11px] font-bold ${badgeStyleByType(item.type)}">
+                                                ${escapeHtml(item.badge)}
+                                            </span>
+                                            ${item.time ? `<span class="text-[11px] font-semibold text-slate-400 tabular-nums shrink-0">${escapeHtml(item.time)}</span>` : ''}
+                                        </span>
+                                        <span class="block text-xs sm:text-[13px] font-bold text-slate-800 group-hover:text-[#0B5CFF] transition-colors leading-snug mt-0.5">
+                                            ${escapeHtml(item.title)}
+                                        </span>
+                                    </span>
+                                </a>
+                            `).join('');
+                            return;
+                        }
+
+                        eventsListEl.innerHTML = `
+                            <div class="py-6 text-center">
+                                <i class="far fa-calendar text-xl text-slate-300 mb-2 block"></i>
+                                <p class="text-xs font-semibold text-slate-600">Tidak ada kegiatan pada tanggal ini</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Pilih tanggal yang memiliki penanda di kalender untuk melihat detail kegiatan.</p>
+                            </div>`;
+                    }
+
+                    function renderCalendar() {
+                        const itemsByDate = groupItemsByDate(selectedCourse.items || []);
+                        monthTitleEl.textContent = `${MONTH_FULL[viewMonth]} ${viewYear}`;
+
+                        const firstDay = new Date(viewYear, viewMonth, 1);
+                        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+                        const startWeekday = (firstDay.getDay() + 6) % 7; // Senin = 0 .. Minggu = 6
+
+                        const cells = [];
+                        for (let i = 0; i < startWeekday; i++) {
+                            cells.push('<div class="h-12 sm:h-14"></div>');
+                        }
+
+                        for (let day = 1; day <= daysInMonth; day++) {
+                            const iso = toIso(viewYear, viewMonth, day);
+                            const dayItems = itemsByDate[iso] || [];
+                            const isToday = iso === todayIso;
+                            const isSelected = iso === selectedDate;
+                            const hasItems = dayItems.length > 0;
+                            const uniqueTypes = [...new Set(dayItems.map((it) => it.type))];
+
+                            const cellBgCls = isSelected
+                                ? 'rounded-lg bg-slate-50'
+                                : 'rounded-lg hover:bg-slate-50';
+
+                            let numCircleCls = 'text-slate-500 font-medium';
+                            if (isSelected) {
+                                numCircleCls = 'bg-[#13416B] text-white font-bold shadow-2xs';
+                            } else if (isToday) {
+                                numCircleCls = 'bg-[#EEF5FF] text-[#0B5CFF] font-extrabold ring-1 ring-[#0B5CFF]/30';
+                            } else if (hasItems) {
+                                numCircleCls = 'text-slate-900 font-bold';
+                            }
+
+                            const markerWidthCls = uniqueTypes.length === 1 ? 'w-3.5' : 'w-2';
+                            const barsHtml = uniqueTypes.length > 0
+                                ? `<span class="flex items-center justify-center gap-0.5 mt-1 h-1.5">
+                                       ${uniqueTypes.slice(0, 3).map((t) => `
+                                           <span class="${markerWidthCls} h-1 rounded-full ${dotStyleByType(t)}"></span>
+                                       `).join('')}
+                                   </span>`
+                                : '<span class="h-1.5 mt-1 block"></span>';
+
+                            cells.push(`
+                                <button type="button" data-cal-date="${iso}"
+                                    class="h-12 sm:h-14 flex flex-col items-center justify-center transition-colors cursor-pointer ${cellBgCls}"
+                                    title="${hasItems ? escapeHtml(dayItems.map((i) => i.title).join(' | ')) : ''}">
+                                    <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-[13px] leading-none tabular-nums transition-colors ${numCircleCls}">${day}</span>
+                                    ${barsHtml}
+                                </button>
+                            `);
+                        }
+
+                        gridEl.innerHTML = cells.join('');
+
+                        gridEl.querySelectorAll('[data-cal-date]').forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                selectedDate = btn.getAttribute('data-cal-date');
+                                renderCalendar();
+                            });
+                        });
+
+                        renderEventsPanel(itemsByDate);
+                    }
+
+                    function setDropdownOpen(isOpen) {
+                        if (!dropdownMenu || !dropdownBtn) return;
+                        dropdownMenu.classList.toggle('hidden', !isOpen);
+                        dropdownBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                        if (filterChevronEl) {
+                            filterChevronEl.classList.toggle('rotate-180', isOpen);
+                        }
+                    }
+
+                    function updateDropdownSelection() {
+                        if (filterEventNameEl) {
+                            filterEventNameEl.textContent = selectedCourse.batch_name || 'Pelatihan Terdaftar';
+                        }
+                        if (filterCourseNameEl) {
+                            filterCourseNameEl.textContent = selectedCourse.course_name || '';
+                        }
+                        if (dropdownMenu) {
+                            dropdownMenu.querySelectorAll('[data-cal-course-id]').forEach((optBtn) => {
+                                const isActive = String(optBtn.getAttribute('data-cal-course-id')) === String(selectedCourse.id);
+                                optBtn.classList.toggle('bg-[#F4F8FE]', isActive);
+                            });
+                        }
+                    }
+
+                    function syncNearestSessionCard(ns) {
+                        const bodyEl = document.getElementById('nsBodyContainer');
+                        if (!bodyEl) return;
+
+                        if (!ns) {
+                            bodyEl.innerHTML = `
+                                <div class="py-6 text-center">
+                                    <i class="far fa-calendar-check text-2xl text-slate-300 mb-2 block"></i>
+                                    <p class="text-xs sm:text-sm font-semibold text-slate-700">Belum ada sesi terjadwal</p>
+                                    <p class="text-xs text-slate-500 mt-0.5">Jadwal sesi atau tenggat pelatihan aktif Anda akan tampil di sini.</p>
+                                </div>`;
+                            return;
+                        }
+
+                        const kind = ns.kind || 'zoom';
+                        const btnIcon = kind === 'evaluation'
+                            ? 'fas fa-pen'
+                            : (kind === 'narasumber'
+                                ? 'fas fa-comment-dots'
+                                : (kind === 'start' ? 'far fa-calendar-alt' : 'fas fa-video'));
+
+                        const subtitle = ns.subtitle || ns.course_name || '';
+                        const timeHtml = ns.time_label
+                            ? `<span class="inline-flex items-center gap-1 font-semibold text-slate-700">
+                                   <i class="far fa-clock text-slate-400 text-[11px]"></i>
+                                   ${escapeHtml(ns.time_label)}
+                               </span>`
+                            : '';
+
+                        bodyEl.innerHTML = `
+                            <div class="space-y-4">
+                                <div class="flex items-start gap-3.5">
+                                    <div class="w-16 shrink-0 rounded-md overflow-hidden border border-slate-200 bg-white shadow-2xs text-center flex flex-col">
+                                        <div class="bg-[#13416B] text-white text-[10px] font-extrabold uppercase tracking-wider py-1.5">
+                                            ${escapeHtml(ns.month_short || '')}
+                                        </div>
+                                        <div class="py-3.5 flex items-center justify-center text-xl font-extrabold text-slate-800 leading-none tabular-nums">
+                                            ${escapeHtml(ns.day_number || '')}
+                                        </div>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-xs font-semibold text-[#547996] truncate" title="${escapeHtml(subtitle)}">
+                                            ${escapeHtml(subtitle)}
+                                        </p>
+                                        <h3 class="text-sm sm:text-base font-bold text-slate-800 leading-snug line-clamp-3 mt-0.5" title="${escapeHtml(ns.title || '')}">
+                                            ${escapeHtml(ns.title || '')}
+                                        </h3>
+                                        <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                                            <span class="inline-flex items-center gap-1">
+                                                <i class="far fa-calendar-alt text-slate-400 text-[11px]"></i>
+                                                ${escapeHtml(ns.date_label || '')}
+                                            </span>
+                                            ${timeHtml}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex justify-end">
+                                    <a href="${escapeHtml(ns.url || '#')}"
+                                        class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md font-bold transition-colors shadow-2xs text-xs sm:text-sm bg-[#0B5CFF] hover:bg-[#094EE0] text-white">
+                                        <i class="${btnIcon} text-xs"></i>
+                                        <span>${escapeHtml(ns.action_label || 'Lihat Detail')}</span>
+                                    </a>
+                                </div>
+                            </div>`;
+                    }
+
+                    if (dropdownBtn && dropdownMenu) {
+                        dropdownBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            setDropdownOpen(dropdownMenu.classList.contains('hidden'));
+                        });
+
+                        dropdownMenu.querySelectorAll('[data-cal-course-id]').forEach((optBtn) => {
+                            optBtn.addEventListener('click', () => {
+                                const found = courses.find((c) => String(c.id) === String(optBtn.getAttribute('data-cal-course-id')));
+                                if (!found) return;
+                                selectedCourse = found;
+                                selectedDate = selectedCourse.focus_date || todayIso;
+                                const p = parseIso(selectedDate);
+                                viewYear = p.y;
+                                viewMonth = p.m;
+                                updateDropdownSelection();
+                                setDropdownOpen(false);
+                                renderCalendar();
+                                syncNearestSessionCard(selectedCourse.nearest_session || null);
+                            });
+                        });
+
+                        document.addEventListener('click', (e) => {
+                            if (dropdownWrap && !dropdownWrap.contains(e.target)) {
+                                setDropdownOpen(false);
+                            }
+                        });
+
+                        document.addEventListener('keydown', (e) => {
+                            if (e.key === 'Escape') setDropdownOpen(false);
                         });
                     }
 
-                    render();
+                    if (prevBtn) {
+                        prevBtn.addEventListener('click', () => {
+                            viewMonth -= 1;
+                            if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+                            renderCalendar();
+                        });
+                    }
+
+                    if (nextBtn) {
+                        nextBtn.addEventListener('click', () => {
+                            viewMonth += 1;
+                            if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+                            renderCalendar();
+                        });
+                    }
+
+                    if (todayBtn) {
+                        todayBtn.addEventListener('click', () => {
+                            selectedDate = todayIso;
+                            const p = parseIso(todayIso);
+                            viewYear = p.y;
+                            viewMonth = p.m;
+                            renderCalendar();
+                        });
+                    }
+
+                    renderCalendar();
                 })();
             });
         </script>

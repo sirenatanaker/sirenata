@@ -55,7 +55,7 @@
             </div>
         @endif
 
-        {{-- Badge Status Event di Pojok Kanan Atas (3 Status Konsisten dengan Tab) --}}
+        {{-- Badge Status Event di Pojok Kanan Atas (Semantik Standar SIRENATA) --}}
         @if ($cardType === 'finished')
             <span class="absolute top-0 right-0 z-10 px-2.5 sm:px-3 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white bg-emerald-600 shadow-xs flex items-center gap-1 rounded-none rounded-bl-md rounded-tr-md">
                 <i class="fas fa-check-circle text-[8px] sm:text-[9px]"></i>
@@ -65,6 +65,11 @@
             <span class="absolute top-0 right-0 z-10 px-2.5 sm:px-3 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white bg-[#0B5CFF] shadow-xs flex items-center gap-1 rounded-none rounded-bl-md rounded-tr-md">
                 <i class="far fa-clock text-[8px] sm:text-[9px]"></i>
                 <span>Menunggu Pelaksanaan</span>
+            </span>
+        @elseif ($cardType === 'evaluation')
+            <span class="absolute top-0 right-0 z-10 px-2.5 sm:px-3 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white bg-amber-500 shadow-xs flex items-center gap-1 rounded-none rounded-bl-md rounded-tr-md">
+                <i class="far fa-clock text-[8px] sm:text-[9px]"></i>
+                <span>Masa Evaluasi</span>
             </span>
         @else
             <span class="absolute top-0 right-0 z-10 px-2.5 sm:px-3 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white bg-amber-500 shadow-xs flex items-center gap-1 rounded-none rounded-bl-md rounded-tr-md">

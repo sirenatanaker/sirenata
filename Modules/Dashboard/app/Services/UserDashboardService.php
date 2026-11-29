@@ -203,7 +203,9 @@ class UserDashboardService
                     ->values();
 
                 // 3. Chart data evaluasi harian & akhir per pelatihan (dukung skor AI/Excel yang sudah dipublikasikan + KKM asli)
-                $myCourses = $user->enrolledCourses()->get();
+                $myCourses = $user->enrolledCourses()
+                    ->with(['sections' => fn ($q) => $q->orderBy('position')])
+                    ->get();
                 $chartDataByCourse = [];
 
                 if ($myCourses->count() > 0) {
@@ -273,17 +275,16 @@ class UserDashboardService
                     }
 
                     $meta = $resolveEventMeta($ev);
+
+                    // Hanya tampilkan gelombang yang sedang membuka pendaftaran
+                    if ($meta['status_key'] !== 'open_registration') {
+                        continue;
+                    }
+
                     $execStart = $ev->start_date;
                     $execEnd   = $ev->end_date ?? $ev->start_date;
                     $evalStart = $ev->assessment_start_at ?? $execEnd;
                     $evalEnd   = $ev->assessment_end_at ?? $execEnd?->copy()->addDays(3);
-
-                    // Hilangkan event yang sudah selesai
-                    $isEventCompleted = ($ev->status === 'completed' || $meta['status_key'] === 'completed')
-                        && (!$evalEnd || $now->gt($evalEnd->copy()->endOfDay()));
-                    if ($isEventCompleted) {
-                        continue;
-                    }
 
                     $regStart  = $ev->registration_start_at ?? $ev->start_date?->copy()->subDays(7);
                     $regEnd    = $ev->registration_end_at ?? $ev->start_date?->copy()->subDay();
@@ -322,7 +323,7 @@ class UserDashboardService
                 $userEventGantt = [
                     'year'         => $currentYear,
                     'today'        => $now->format('Y-m-d'),
-                    'today_label'  => $now->translatedFormat('d M Y'),
+                    'today_label'  => $now->copy()->locale('id')->translatedFormat('d M Y'),
                     'has_enrolled' => !empty($ganttEvents),
                     'events'       => $ganttEvents,
                 ];
@@ -421,7 +422,7 @@ class UserDashboardService
                     })
                     ->first();
 
-                // 4c. Sesi Terdekat (Prioritas utama: Live Zoom harian -> Pembukaan Kelas -> Evaluasi Harian -> Evaluasi Akhir -> Evaluasi Narasumber)
+                // 4c. Data pendukung kehadiran Zoom, Evaluasi Narasumber, dan PostTest untuk Sesi Terdekat & Agenda Pembelajaran Anda
                 $nearestSession = null;
                 $attendedSessionIds = DB::table('bimtek_session_attendances')
                     ->where('user_id', $user->id)
@@ -447,237 +448,445 @@ class UserDashboardService
                         ->keyBy('post_test_id')
                     : collect();
 
-                if (!empty($featuredActiveCourse)) {
-                    $fcEv = !empty($featuredActiveCourse['bimtek_event_id'])
-                        ? $eventsById->get($featuredActiveCourse['bimtek_event_id'])
+                // 4d. Kalender Agenda Pembelajaran Anda + Sesi Terdekat (SATU sumber data agar 100% sinkron)
+                $enrolledCalendarCourses = [];
+                $todayIso = $now->format('Y-m-d');
+
+                foreach ($userEnrollments as $enr) {
+                    $progress = (int) ($enr->progress ?? 0);
+                    $isDone = ($enr->status === 'completed') || $progress >= 100;
+                    if ($isDone) {
+                        continue;
+                    }
+
+                    $course = $enrolledCoursesLookup->get($enr->course_id);
+                    if (!$course) {
+                        continue;
+                    }
+
+                    $ev = $enr->bimtek_event_id ? $eventsById->get($enr->bimtek_event_id) : null;
+                    $meta = $resolveEventMeta($ev);
+                    $execStart = $ev?->start_date;
+                    $execEnd = $ev?->end_date ?? $execStart;
+                    $evalStart = $ev ? ($ev->assessment_start_at ?? $execEnd) : null;
+                    $evalEnd = $ev ? ($ev->assessment_end_at ?? ($execEnd ? $execEnd->copy()->addDays(3) : null)) : null;
+
+                    // Exclude event yang seluruh periodenya sudah selesai
+                    $isEventFullyEnded = ($ev && ($ev->status === 'completed' || $meta['status_key'] === 'completed'))
+                        && (!$evalEnd || $now->gt($evalEnd->copy()->endOfDay()));
+                    if ($isEventFullyEnded) {
+                        continue;
+                    }
+
+                    $batchLabel = $meta['batch_name']
+                        ? preg_replace('/\bbatch\b/i', 'Gelombang', (string) $meta['batch_name'])
                         : null;
-                    $fcUrl = $featuredActiveCourse['url'];
-                    $fcStatusKey = $featuredActiveCourse['status_key'];
-                    $fcCourseId = $featuredActiveCourse['course_id'] ?? null;
-                    $fcSlug = $featuredActiveCourse['slug'] ?? null;
-                    $fcProgress = (int) ($featuredActiveCourse['progress'] ?? 0);
+                    $courseUrl = route('user.course.my-course.detail', $course->slug);
+                    $naraUrl = route('user.course.my-course.evaluasi-narasumber', $course->slug);
 
-                    if ($fcEv) {
-                        $eventDisplayName = $featuredActiveCourse['batch_name']
-                            ?: ($fcEv->name ?: $featuredActiveCourse['course_name']);
-                        $nextZoomSess = null;
-                        if ($fcEv->relationLoaded('sessions') && $fcEv->sessions->isNotEmpty()) {
-                            $nextZoomSess = $fcEv->sessions
-                                ->filter(function ($s) use ($now, $attendedSessionIds) {
-                                    $endRef = $s->end_time ?? $s->start_time;
-                                    return $endRef && $endRef->gte($now) && !$attendedSessionIds->has($s->id);
-                                })
-                                ->sortBy('start_time')
-                                ->first();
-                        }
+                    $calItems = [];
 
-                        // Prioritas 1: Live Zoom Harian
-                        if ($nextZoomSess && $nextZoomSess->start_time) {
-                            $isToday = $nextZoomSess->start_time->isToday();
-                            $sessStartId = $nextZoomSess->start_time->copy()->locale('id');
-                            $zoomDayNumber = (int) ($nextZoomSess->session_number ?? 0);
-                            if ($zoomDayNumber <= 0 && $fcEv->relationLoaded('sessions')) {
-                                $sortedIds = $fcEv->sessions->sortBy('start_time')->pluck('id')->values();
-                                $foundIdx = $sortedIds->search($nextZoomSess->id);
-                                $zoomDayNumber = $foundIdx !== false ? ($foundIdx + 1) : 1;
-                            }
-                            if ($zoomDayNumber <= 0) {
-                                $zoomDayNumber = 1;
-                            }
-                            $nearestSession = [
-                                'kind'         => 'zoom',
-                                'is_today'     => $isToday,
-                                'status_label' => $isToday ? 'Hari Ini' : 'Live Zoom',
-                                'subtitle'     => $eventDisplayName,
-                                'title'        => 'Live Zoom Hari ke-' . $zoomDayNumber . ': ' . $featuredActiveCourse['course_name'],
-                                'course_name'  => $featuredActiveCourse['course_name'],
-                                'batch_name'   => $featuredActiveCourse['batch_name'],
-                                'day_number'   => $sessStartId->format('d'),
-                                'month_short'  => strtoupper($sessStartId->translatedFormat('M')),
-                                'date_label'   => $sessStartId->translatedFormat('l, d M Y'),
-                                'time_label'   => $nextZoomSess->start_time->format('H:i')
-                                    . ($nextZoomSess->end_time ? ' – ' . $nextZoomSess->end_time->format('H:i') : '') . ' WIB',
-                                'action_label' => ($isToday || $fcStatusKey === 'ongoing') ? 'Masuk Sesi' : 'Lihat Detail',
-                                'url'          => $fcUrl,
-                            ];
-                        } elseif ($fcEv->zoom_start_at && $fcEv->zoom_start_at->gte($now)) {
-                            $isToday = $fcEv->zoom_start_at->isToday();
-                            $zoomStartId = $fcEv->zoom_start_at->copy()->locale('id');
-                            $nearestSession = [
-                                'kind'         => 'zoom',
-                                'is_today'     => $isToday,
-                                'status_label' => $isToday ? 'Hari Ini' : 'Live Zoom',
-                                'subtitle'     => $eventDisplayName,
-                                'title'        => 'Live Zoom Hari ke-1: ' . $featuredActiveCourse['course_name'],
-                                'course_name'  => $featuredActiveCourse['course_name'],
-                                'batch_name'   => $featuredActiveCourse['batch_name'],
-                                'day_number'   => $zoomStartId->format('d'),
-                                'month_short'  => strtoupper($zoomStartId->translatedFormat('M')),
-                                'date_label'   => $zoomStartId->translatedFormat('l, d M Y'),
-                                'time_label'   => $fcEv->zoom_start_at->format('H:i') . ' WIB',
-                                'action_label' => ($isToday || $fcStatusKey === 'ongoing') ? 'Masuk Sesi' : 'Lihat Detail',
-                                'url'          => $fcUrl,
-                            ];
-                        } elseif ($fcStatusKey === 'open_registration' && $fcEv->start_date && $fcEv->start_date->copy()->endOfDay()->gte($now)) {
-                            // Prioritas 2: Pembukaan Kelas (menunggu jadwal mulai)
-                            $isToday = $fcEv->start_date->isToday();
-                            $startId = $fcEv->start_date->copy()->locale('id');
-                            $nearestSession = [
-                                'kind'         => 'start',
-                                'is_today'     => $isToday,
-                                'status_label' => $isToday ? 'Dimulai Hari Ini' : 'Pembukaan Kelas',
-                                'subtitle'     => $eventDisplayName,
-                                'title'        => 'Pembukaan Kelas: ' . $featuredActiveCourse['course_name'],
-                                'course_name'  => $featuredActiveCourse['course_name'],
-                                'batch_name'   => $featuredActiveCourse['batch_name'],
-                                'day_number'   => $startId->format('d'),
-                                'month_short'  => strtoupper($startId->translatedFormat('M')),
-                                'date_label'   => $startId->translatedFormat('l, d M Y'),
-                                'time_label'   => null,
-                                'action_label' => 'Lihat Jadwal Kelas',
-                                'url'          => $fcUrl,
-                            ];
-                        }
+                    $cleanAgendaTitle = function (string $raw, int $dayNum): string {
+                        $trimmed = trim($raw);
+                        $cleaned = trim((string) preg_replace('/^(?:Modul|Agenda|Hari)\s*(?:ke[\-\s]*)?\d+\s*[:\-–—]?\s*/i', '', $trimmed));
+                        return $cleaned !== '' ? $cleaned : ($trimmed !== '' ? $trimmed : "Materi Hari ke-{$dayNum}");
+                    };
 
-                        // Prioritas 3 & 4: Evaluasi Harian -> Evaluasi Akhir (jika tidak ada Live Zoom mendatang)
-                        if ($nearestSession === null && $fcStatusKey !== 'open_registration' && $fcCourseId && isset($allPostTests)) {
-                            $fcTests = $allPostTests->where('course_id', $fcCourseId);
-                            $fcSectionTestsOrdered = $fcTests->whereNotNull('course_section_id')->values();
-                            $fcPendingTests = $fcTests->filter(function ($test) use ($submittedPostTestMap) {
-                                $res = $submittedPostTestMap->get($test->id);
-                                if (!$res) {
-                                    return true;
-                                }
-                                if ((int) ($res->pending_count ?? 0) > 0 && is_null($res->best_graded_score)) {
-                                    return false;
-                                }
-                                if (is_null($res->best_graded_score)) {
-                                    return true;
-                                }
-                                return (float) $res->best_graded_score < (float) $test->effectivePassingGrade();
-                            });
+                    // Siapkan lookup sesi Zoom dan Evaluasi Harian per agenda agar selalu berada di tanggal agenda yang sama
+                    $sessionsList = ($ev && $ev->relationLoaded('sessions'))
+                        ? $ev->sessions->sortBy(fn ($s) => [(int) ($s->session_number ?? 999), $s->start_time?->timestamp ?? 0])->values()
+                        : collect();
+                    $sessionsByNumber = $sessionsList->keyBy(fn ($s) => (int) ($s->session_number ?? 0));
+                    $usedSessionIds = [];
 
-                            $nextDailyEval = $fcPendingTests->first(fn ($t) => !empty($t->course_section_id));
-                            $nextFinalEval = $fcPendingTests->first(fn ($t) => empty($t->course_section_id));
-                            $chosenEval = $nextDailyEval ?? $nextFinalEval;
+                    $coursePostTests = isset($allPostTests)
+                        ? $allPostTests->where('course_id', $course->id)
+                        : collect();
+                    $dailyTestsBySectionId = $coursePostTests
+                        ->whereNotNull('course_section_id')
+                        ->keyBy('course_section_id');
 
-                            if ($chosenEval) {
-                                $isDaily = !empty($chosenEval->course_section_id);
-                                if ($isDaily) {
-                                    if (preg_match('/(?:modul|hari|agenda)\s*(?:ke[\-\s]*)?(\d+)/i', (string) $chosenEval->title, $m)) {
-                                        $agendaNum = (int) $m[1];
-                                    } else {
-                                        $pos = $fcSectionTestsOrdered->search(fn ($t) => $t->id === $chosenEval->id);
-                                        $agendaNum = $pos !== false ? ($pos + 1) : 1;
-                                    }
-                                    $evalTitle = 'Evaluasi Agenda ke-' . $agendaNum . ': ' . $featuredActiveCourse['course_name'];
-                                    $evalBadge = 'Evaluasi Harian';
+                    // A. Rangkaian Agenda Pelatihan + Live Zoom + Evaluasi Harian (sinkron 1 tanggal per agenda)
+                    $sections = $course->relationLoaded('sections') ? $course->sections->sortBy('position')->values() : collect();
+                    if ($execStart) {
+                        if ($sections->isNotEmpty()) {
+                            $totalAgendas = $sections->count();
+                            $execSpanDays = ($execEnd && $execEnd->gte($execStart))
+                                ? max(0, (int) $execStart->copy()->startOfDay()->diffInDays($execEnd->copy()->startOfDay()))
+                                : max(0, $totalAgendas - 1);
+
+                            foreach ($sections as $sIdx => $sec) {
+                                $dayNum = $sIdx + 1;
+                                $agendaName = $cleanAgendaTitle((string) ($sec->name ?? ''), $dayNum);
+
+                                // Prioritaskan tanggal sesi Zoom yang berpasangan dengan agenda ini; fallback distribusi merata pada rentang pelaksanaan
+                                $matchedSess = $sessionsByNumber->get($dayNum) ?? $sessionsList->get($sIdx);
+                                if ($matchedSess && $matchedSess->start_time) {
+                                    $agendaDate = $matchedSess->start_time->copy()->startOfDay();
                                 } else {
-                                    $evalTitle = 'Evaluasi Akhir: ' . $featuredActiveCourse['course_name'];
-                                    $evalBadge = 'Evaluasi Akhir';
+                                    $dayOffset = $totalAgendas === 1
+                                        ? 0
+                                        : (int) round(($sIdx / ($totalAgendas - 1)) * $execSpanDays);
+                                    $agendaDate = $execStart->copy()->startOfDay()->addDays($dayOffset);
+                                }
+                                $agendaDateIso = $agendaDate->format('Y-m-d');
+
+                                // 1) Agenda Hari ke-n
+                                $calItems[] = [
+                                    'date'  => $agendaDateIso,
+                                    'type'  => 'agenda',
+                                    'badge' => 'Agenda',
+                                    'title' => "Agenda Hari ke-{$dayNum} : {$agendaName}",
+                                    'time'  => null,
+                                    'url'   => $courseUrl,
+                                ];
+
+                                // 2) Sesi Live Zoom pada tanggal agenda yang sama
+                                if ($matchedSess && $matchedSess->start_time) {
+                                    $usedSessionIds[$matchedSess->id] = true;
+                                    $timeRange = $matchedSess->start_time->format('H:i')
+                                        . ($matchedSess->end_time ? ' – ' . $matchedSess->end_time->format('H:i') : '') . ' WIB';
+                                    $calItems[] = [
+                                        'date'     => $agendaDateIso,
+                                        'type'     => 'zoom',
+                                        'badge'    => 'Live Zoom',
+                                        'title'    => "Sesi Live Zoom: {$agendaName}",
+                                        'time'     => $timeRange,
+                                        'attended' => $attendedSessionIds->has($matchedSess->id),
+                                        'url'      => $courseUrl,
+                                    ];
                                 }
 
-                                $evalDeadline = $fcEv->assessment_end_at ?? $fcEv->end_date;
-                                $evalRef = $evalDeadline ?? $now;
-                                $evalId = $evalRef->copy()->locale('id');
-                                $isToday = $evalDeadline ? $evalDeadline->isToday() : false;
-
-                                $nearestSession = [
-                                    'kind'         => 'evaluation',
-                                    'is_today'     => $isToday,
-                                    'status_label' => $isToday ? 'Batas Hari Ini' : $evalBadge,
-                                    'subtitle'     => $eventDisplayName,
-                                    'title'        => $evalTitle,
-                                    'course_name'  => $featuredActiveCourse['course_name'],
-                                    'batch_name'   => $featuredActiveCourse['batch_name'],
-                                    'day_number'   => $evalId->format('d'),
-                                    'month_short'  => strtoupper($evalId->translatedFormat('M')),
-                                    'date_label'   => $evalDeadline
-                                        ? 'Batas ' . $evalId->translatedFormat('l, d M Y')
-                                        : 'Tersedia untuk dikerjakan',
-                                    'time_label'   => null,
-                                    'action_label' => 'Kerjakan Evaluasi',
-                                    'url'          => $fcUrl,
-                                ];
+                                // 3) Evaluasi Harian untuk agenda ini pada tanggal agenda yang sama
+                                if ($dailyTestsBySectionId->has($sec->id)) {
+                                    $calItems[] = [
+                                        'date'  => $agendaDateIso,
+                                        'type'  => 'evaluation',
+                                        'badge' => 'Evaluasi Harian',
+                                        'title' => "Evaluasi Harian: {$agendaName}",
+                                        'time'  => null,
+                                        'url'   => $courseUrl,
+                                    ];
+                                }
                             }
-                        }
-
-                        // Prioritas 5: Evaluasi Narasumber
-                        if ($nearestSession === null && $fcStatusKey !== 'open_registration' && !$filledInstructorEvalEventIds->has($fcEv->id)) {
-                            $inEvalWindow = ($fcEv->end_date && $now->gte($fcEv->end_date->copy()->startOfDay()))
-                                || ($fcEv->assessment_start_at && $now->gte($fcEv->assessment_start_at))
-                                || $fcStatusKey === 'evaluation'
-                                || $fcProgress >= 75;
-
-                            if ($inEvalWindow) {
-                                $naraDeadline = $fcEv->assessment_end_at ?? $fcEv->end_date;
-                                $naraRef = $naraDeadline ?? $now;
-                                $naraId = $naraRef->copy()->locale('id');
-                                $isToday = $naraDeadline ? $naraDeadline->isToday() : false;
-
-                                $nearestSession = [
-                                    'kind'         => 'narasumber',
-                                    'is_today'     => $isToday,
-                                    'status_label' => $isToday ? 'Batas Hari Ini' : 'Evaluasi Narasumber',
-                                    'subtitle'     => $eventDisplayName,
-                                    'title'        => 'Evaluasi Narasumber: ' . $featuredActiveCourse['course_name'],
-                                    'course_name'  => $featuredActiveCourse['course_name'],
-                                    'batch_name'   => $featuredActiveCourse['batch_name'],
-                                    'day_number'   => $naraId->format('d'),
-                                    'month_short'  => strtoupper($naraId->translatedFormat('M')),
-                                    'date_label'   => $naraDeadline
-                                        ? 'Batas ' . $naraId->translatedFormat('l, d M Y')
-                                        : 'Wajib diisi sebelum sertifikat terbit',
-                                    'time_label'   => null,
-                                    'action_label' => 'Isi Evaluasi',
-                                    'url'          => $fcSlug
-                                        ? route('user.course.my-course.evaluasi-narasumber', $fcSlug)
-                                        : $fcUrl,
-                                ];
-                            }
-                        }
-
-                        // Prioritas 6: Fallback Pembukaan Kelas / Batas Evaluasi Umum
-                        if ($nearestSession === null && $fcEv->start_date && $fcEv->start_date->copy()->endOfDay()->gte($now)) {
-                            $isToday = $fcEv->start_date->isToday();
-                            $startId = $fcEv->start_date->copy()->locale('id');
-                            $nearestSession = [
-                                'kind'         => 'start',
-                                'is_today'     => $isToday,
-                                'status_label' => $isToday ? 'Dimulai Hari Ini' : 'Pembukaan Kelas',
-                                'subtitle'     => $eventDisplayName,
-                                'title'        => 'Pembukaan Kelas: ' . $featuredActiveCourse['course_name'],
-                                'course_name'  => $featuredActiveCourse['course_name'],
-                                'batch_name'   => $featuredActiveCourse['batch_name'],
-                                'day_number'   => $startId->format('d'),
-                                'month_short'  => strtoupper($startId->translatedFormat('M')),
-                                'date_label'   => $startId->translatedFormat('l, d M Y'),
-                                'time_label'   => null,
-                                'action_label' => 'Lihat Jadwal Kelas',
-                                'url'          => $fcUrl,
-                            ];
-                        } elseif ($nearestSession === null && ($fcEv->assessment_end_at ?? $fcEv->end_date) && ($fcEv->assessment_end_at ?? $fcEv->end_date)->copy()->endOfDay()->gte($now)) {
-                            $evalRef = $fcEv->assessment_end_at ?? $fcEv->end_date;
-                            $isToday = $evalRef->isToday();
-                            $evalId = $evalRef->copy()->locale('id');
-                            $nearestSession = [
-                                'kind'         => 'evaluation',
-                                'is_today'     => $isToday,
-                                'status_label' => $isToday ? 'Batas Hari Ini' : 'Batas Evaluasi',
-                                'subtitle'     => $eventDisplayName,
-                                'title'        => 'Evaluasi Pelatihan: ' . $featuredActiveCourse['course_name'],
-                                'course_name'  => $featuredActiveCourse['course_name'],
-                                'batch_name'   => $featuredActiveCourse['batch_name'],
-                                'day_number'   => $evalId->format('d'),
-                                'month_short'  => strtoupper($evalId->translatedFormat('M')),
-                                'date_label'   => 'Batas ' . $evalId->translatedFormat('l, d M Y'),
-                                'time_label'   => null,
-                                'action_label' => 'Kerjakan Evaluasi',
-                                'url'          => $fcUrl,
+                        } else {
+                            $calItems[] = [
+                                'date'  => $execStart->format('Y-m-d'),
+                                'type'  => 'agenda',
+                                'badge' => 'Agenda',
+                                'title' => 'Agenda Hari ke-1 : Pembukaan & Pelaksanaan Pelatihan',
+                                'time'  => null,
+                                'url'   => $courseUrl,
                             ];
                         }
                     }
+
+                    // B. Sesi Live Zoom tambahan (jika ada sesi di luar jumlah section) atau fallback zoom_scheduled_at
+                    if ($sessionsList->isNotEmpty()) {
+                        foreach ($sessionsList as $zIdx => $sess) {
+                            if (isset($usedSessionIds[$sess->id]) || !$sess->start_time) {
+                                continue;
+                            }
+                            $zDayNum = (int) ($sess->session_number ?? ($zIdx + 1));
+                            $rawSessTitle = trim((string) ($sess->title ?? ''));
+                            $cleanSessTitle = trim((string) preg_replace('/^(?:Sesi\s+)?Live\s+Zoom\s*[:\-–—]?\s*/i', '', $rawSessTitle));
+                            $timeRange = $sess->start_time->format('H:i')
+                                . ($sess->end_time ? ' – ' . $sess->end_time->format('H:i') : '') . ' WIB';
+
+                            $calItems[] = [
+                                'date'     => $sess->start_time->format('Y-m-d'),
+                                'type'     => 'zoom',
+                                'badge'    => 'Live Zoom',
+                                'title'    => 'Sesi Live Zoom: ' . ($cleanSessTitle !== '' ? $cleanSessTitle : "Agenda Hari ke-{$zDayNum}"),
+                                'time'     => $timeRange,
+                                'attended' => $attendedSessionIds->has($sess->id),
+                                'url'      => $courseUrl,
+                            ];
+                        }
+                    } elseif ($ev && ($ev->zoom_scheduled_at ?? $ev->zoom_start_at ?? null)) {
+                        $zAt = $ev->zoom_scheduled_at ?? $ev->zoom_start_at;
+                        $calItems[] = [
+                            'date'  => $zAt->format('Y-m-d'),
+                            'type'  => 'zoom',
+                            'badge' => 'Live Zoom',
+                            'title' => 'Sesi Live Zoom: ' . $course->name,
+                            'time'  => $zAt->format('H:i') . ' WIB',
+                            'url'   => $courseUrl,
+                        ];
+                    }
+
+                    // C. Rentang Periode Evaluasi Akhir & Evaluasi Narasumber (multi-hari sesuai assessment_start_at .. assessment_end_at)
+                    $evalRangeData = null;
+                    if ($evalStart || $evalEnd) {
+                        $rangeStart = ($evalStart ?? $evalEnd)->copy()->startOfDay();
+                        $rangeEnd = ($evalEnd ?? $evalStart)->copy()->startOfDay();
+                        if ($rangeEnd->lt($rangeStart)) {
+                            $rangeEnd = $rangeStart->copy();
+                        }
+
+                        $rangeStartId = $rangeStart->copy()->locale('id');
+                        $rangeEndId = $rangeEnd->copy()->locale('id');
+                        if ($rangeStart->isSameDay($rangeEnd)) {
+                            $rangeLabel = $rangeStartId->translatedFormat('d M Y');
+                        } elseif ($rangeStart->month === $rangeEnd->month && $rangeStart->year === $rangeEnd->year) {
+                            $rangeLabel = $rangeStart->format('d') . ' – ' . $rangeEndId->translatedFormat('d M Y');
+                        } else {
+                            $rangeLabel = $rangeStartId->translatedFormat('d M') . ' – ' . $rangeEndId->translatedFormat('d M Y');
+                        }
+
+                        $evalRangeData = [
+                            'start' => $rangeStart->format('Y-m-d'),
+                            'end'   => $rangeEnd->format('Y-m-d'),
+                            'label' => $rangeLabel,
+                        ];
+
+                        // Tandai setiap tanggal dalam rentang periode evaluasi (dipisah: Evaluasi Akhir & Evaluasi Narasumber)
+                        $cursor = $rangeStart->copy();
+                        $guard = 0;
+                        while ($cursor->lte($rangeEnd) && $guard < 31) {
+                            $cursorIso = $cursor->format('Y-m-d');
+                            $calItems[] = [
+                                'date'       => $cursorIso,
+                                'type'       => 'evaluation',
+                                'is_range'   => true,
+                                'badge'      => 'Evaluasi Akhir',
+                                'title'      => 'Evaluasi Akhir: ' . $course->name,
+                                'time'       => $rangeLabel,
+                                'url'        => $courseUrl,
+                            ];
+                            $calItems[] = [
+                                'date'       => $cursorIso,
+                                'type'       => 'evaluation',
+                                'is_range'   => true,
+                                'badge'      => 'Evaluasi Narasumber',
+                                'title'      => 'Evaluasi Narasumber: ' . $course->name,
+                                'time'       => $rangeLabel,
+                                'url'        => $naraUrl,
+                            ];
+                            $cursor->addDay();
+                            $guard++;
+                        }
+                    }
+
+                    // Urutkan kegiatan berdasarkan tanggal lalu urutan alami (agenda -> zoom -> evaluation)
+                    $typeOrder = ['agenda' => 1, 'zoom' => 2, 'evaluation' => 3];
+                    usort($calItems, function ($a, $b) use ($typeOrder) {
+                        if ($a['date'] !== $b['date']) {
+                            return strcmp($a['date'], $b['date']);
+                        }
+                        return ($typeOrder[$a['type']] ?? 9) <=> ($typeOrder[$b['type']] ?? 9);
+                    });
+
+                    // Tentukan tanggal fokus awal (hari ini jika ada kegiatan/periode aktif, atau kegiatan mendatang terdekat, atau tanggal kegiatan terakhir)
+                    $hasTodayItem = collect($calItems)->contains(fn ($ci) => $ci['date'] === $todayIso);
+                    if ($hasTodayItem) {
+                        $focusDate = $todayIso;
+                    } else {
+                        $focusDate = $todayIso;
+                        foreach ($calItems as $ci) {
+                            if ($ci['date'] >= $todayIso) {
+                                $focusDate = $ci['date'];
+                                break;
+                            }
+                        }
+                        if ($focusDate === $todayIso && !empty($calItems)) {
+                            $focusDate = $calItems[count($calItems) - 1]['date'];
+                        }
+                    }
+
+                    // Hitung Sesi Terdekat untuk pelatihan ini langsung dari data kalender & status aktual (100% konsisten dengan kalender)
+                    $courseNearestSession = null;
+                    $eventDisplayName = $batchLabel ?: ($ev?->batch_name ?: $course->name);
+                    $inFinalEvalPeriod = ($evalStart && $now->gte($evalStart->copy()->startOfDay()))
+                        || ($execEnd && $now->gt($execEnd->copy()->endOfDay()));
+
+                    $isTestPending = function ($test) use ($submittedPostTestMap): bool {
+                        $res = $submittedPostTestMap->get($test->id);
+                        if (!$res) {
+                            return true;
+                        }
+                        if ((int) ($res->pending_count ?? 0) > 0 && is_null($res->best_graded_score)) {
+                            return false;
+                        }
+                        if (is_null($res->best_graded_score)) {
+                            return true;
+                        }
+                        return (float) $res->best_graded_score < (float) $test->effectivePassingGrade();
+                    };
+
+                    // Prioritas 1: Sesi Live Zoom terdekat yang belum lewat & belum diabsen
+                    $nextZoomSess = $sessionsList
+                        ->filter(function ($s) use ($now, $attendedSessionIds) {
+                            $endRef = $s->end_time ?? $s->start_time;
+                            return $endRef && $endRef->gte($now) && !$attendedSessionIds->has($s->id);
+                        })
+                        ->sortBy('start_time')
+                        ->first();
+
+                    if ($nextZoomSess && $nextZoomSess->start_time) {
+                        $isToday = $nextZoomSess->start_time->isToday();
+                        $sessStartId = $nextZoomSess->start_time->copy()->locale('id');
+                        $zNum = (int) ($nextZoomSess->session_number ?? 1);
+                        if ($zNum <= 0) {
+                            $zNum = 1;
+                        }
+                        $courseNearestSession = [
+                            'kind'         => 'zoom',
+                            'is_today'     => $isToday,
+                            'status_label' => $isToday ? 'Hari Ini' : 'Live Zoom',
+                            'subtitle'     => $eventDisplayName,
+                            'title'        => 'Sesi Live Zoom: ' . $course->name,
+                            'course_name'  => $course->name,
+                            'batch_name'   => $batchLabel,
+                            'date_iso'     => $nextZoomSess->start_time->format('Y-m-d'),
+                            'day_number'   => $sessStartId->format('d'),
+                            'month_short'  => strtoupper($sessStartId->translatedFormat('M')),
+                            'date_label'   => $sessStartId->translatedFormat('l, d M Y'),
+                            'time_label'   => $nextZoomSess->start_time->format('H:i')
+                                . ($nextZoomSess->end_time ? ' – ' . $nextZoomSess->end_time->format('H:i') : '') . ' WIB',
+                            'action_label' => ($isToday || $meta['status_key'] === 'ongoing') ? 'Masuk Sesi' : 'Lihat Detail',
+                            'url'          => $courseUrl,
+                        ];
+                    }
+
+                    // Prioritas 2: Sesi Evaluasi Harian terdekat (selama masih ada agenda hari ini/mendatang atau belum masuk periode evaluasi akhir)
+                    if ($courseNearestSession === null && $meta['status_key'] !== 'open_registration') {
+                        $dailyCalItems = collect($calItems)
+                            ->filter(fn ($ci) => $ci['type'] === 'evaluation' && empty($ci['is_range']))
+                            ->values();
+
+                        $chosenDailyCal = $dailyCalItems->first(fn ($ci) => $ci['date'] >= $todayIso);
+                        if (!$chosenDailyCal && !$inFinalEvalPeriod) {
+                            $chosenDailyCal = $dailyCalItems->last();
+                        }
+
+                        if ($chosenDailyCal) {
+                            $dRef = Carbon::parse($chosenDailyCal['date'])->locale('id');
+                            $isToday = $dRef->isToday();
+                            $courseNearestSession = [
+                                'kind'         => 'evaluation',
+                                'is_today'     => $isToday,
+                                'status_label' => $isToday ? 'Hari Ini' : 'Evaluasi Harian',
+                                'subtitle'     => $eventDisplayName,
+                                'title'        => 'Evaluasi Harian: ' . $course->name,
+                                'course_name'  => $course->name,
+                                'batch_name'   => $batchLabel,
+                                'date_iso'     => $dRef->format('Y-m-d'),
+                                'day_number'   => $dRef->format('d'),
+                                'month_short'  => strtoupper($dRef->translatedFormat('M')),
+                                'date_label'   => $dRef->translatedFormat('l, d M Y'),
+                                'time_label'   => null,
+                                'action_label' => 'Kerjakan Evaluasi',
+                                'url'          => $courseUrl,
+                            ];
+                        }
+                    }
+
+                    // Prioritas 3: Sesi Evaluasi Akhir (dipisah dari Evaluasi Narasumber)
+                    if ($courseNearestSession === null && $meta['status_key'] !== 'open_registration' && $evalEnd && $evalEnd->copy()->endOfDay()->gte($now)) {
+                        $pendingFinalTest = $coursePostTests
+                            ->whereNull('course_section_id')
+                            ->first($isTestPending);
+
+                        if ($pendingFinalTest) {
+                            $evalEndId = $evalEnd->copy()->locale('id');
+                            $isToday = $evalEnd->isToday();
+                            $courseNearestSession = [
+                                'kind'         => 'evaluation',
+                                'is_today'     => $isToday,
+                                'status_label' => $isToday ? 'Batas Hari Ini' : 'Evaluasi Akhir',
+                                'subtitle'     => $eventDisplayName,
+                                'title'        => 'Evaluasi Akhir: ' . $course->name,
+                                'course_name'  => $course->name,
+                                'batch_name'   => $batchLabel,
+                                'date_iso'     => $evalEnd->format('Y-m-d'),
+                                'day_number'   => $evalEndId->format('d'),
+                                'month_short'  => strtoupper($evalEndId->translatedFormat('M')),
+                                'date_label'   => 'Berakhir s/d ' . $evalEndId->translatedFormat('d M Y'),
+                                'time_label'   => null,
+                                'action_label' => 'Kerjakan Evaluasi',
+                                'url'          => $courseUrl,
+                            ];
+                        }
+                    }
+
+                    // Prioritas 4: Sesi Evaluasi Narasumber (setelah Evaluasi Akhir selesai / tidak pending)
+                    if ($courseNearestSession === null && $meta['status_key'] !== 'open_registration' && $ev && !$filledInstructorEvalEventIds->has($ev->id) && $evalEnd && $evalEnd->copy()->endOfDay()->gte($now)) {
+                        $evalEndId = $evalEnd->copy()->locale('id');
+                        $isToday = $evalEnd->isToday();
+                        $courseNearestSession = [
+                            'kind'         => 'narasumber',
+                            'is_today'     => $isToday,
+                            'status_label' => $isToday ? 'Batas Hari Ini' : 'Evaluasi Narasumber',
+                            'subtitle'     => $eventDisplayName,
+                            'title'        => 'Evaluasi Narasumber: ' . $course->name,
+                            'course_name'  => $course->name,
+                            'batch_name'   => $batchLabel,
+                            'date_iso'     => $evalEnd->format('Y-m-d'),
+                            'day_number'   => $evalEndId->format('d'),
+                            'month_short'  => strtoupper($evalEndId->translatedFormat('M')),
+                            'date_label'   => 'Berakhir s/d ' . $evalEndId->translatedFormat('d M Y'),
+                            'time_label'   => null,
+                            'action_label' => 'Isi Evaluasi',
+                            'url'          => $naraUrl,
+                        ];
+                    }
+
+                    // Fallback: Pembukaan Kelas (jika masih menunggu pelaksanaan & belum ada jadwal Zoom)
+                    if ($courseNearestSession === null && $meta['status_key'] === 'open_registration' && $execStart && $execStart->copy()->endOfDay()->gte($now)) {
+                        $startId = $execStart->copy()->locale('id');
+                        $isToday = $execStart->isToday();
+                        $courseNearestSession = [
+                            'kind'         => 'start',
+                            'is_today'     => $isToday,
+                            'status_label' => $isToday ? 'Dimulai Hari Ini' : 'Pembukaan Kelas',
+                            'subtitle'     => $eventDisplayName,
+                            'title'        => 'Pembukaan Kelas: ' . $course->name,
+                            'course_name'  => $course->name,
+                            'batch_name'   => $batchLabel,
+                            'date_iso'     => $execStart->format('Y-m-d'),
+                            'day_number'   => $startId->format('d'),
+                            'month_short'  => strtoupper($startId->translatedFormat('M')),
+                            'date_label'   => $startId->translatedFormat('l, d M Y'),
+                            'time_label'   => null,
+                            'action_label' => 'Lihat Jadwal Kelas',
+                            'url'          => $courseUrl,
+                        ];
+                    }
+
+                    $enrolledCalendarCourses[] = [
+                        'id'              => (string) $course->id,
+                        'course_name'     => $course->name,
+                        'batch_name'      => $batchLabel,
+                        'label'           => $batchLabel ? "{$course->name} ({$batchLabel})" : $course->name,
+                        'status_key'      => $meta['status_key'],
+                        'status_label'    => $meta['status_label'],
+                        'focus_date'      => $focusDate,
+                        'eval_range'      => $evalRangeData,
+                        'nearest_session' => $courseNearestSession,
+                        'is_featured'     => !empty($featuredActiveCourse) && ((string) ($featuredActiveCourse['course_id'] ?? '') === (string) $course->id),
+                        'url'             => $courseUrl,
+                        'items'           => $calItems,
+                    ];
                 }
+
+                // Pastikan pelatihan utama aktif berada di urutan pertama filter
+                usort($enrolledCalendarCourses, function ($a, $b) {
+                    if ($a['is_featured'] !== $b['is_featured']) {
+                        return $b['is_featured'] <=> $a['is_featured'];
+                    }
+                    return strcmp($a['focus_date'], $b['focus_date']);
+                });
+
+                // Sesi Terdekat selalu diambil dari pelatihan utama di kalender agar 100% sinkron
+                if (!empty($enrolledCalendarCourses) && !empty($enrolledCalendarCourses[0]['nearest_session'])) {
+                    $nearestSession = $enrolledCalendarCourses[0]['nearest_session'];
+                }
+
+                $enrolledCalendarData = [
+                    'today'   => $todayIso,
+                    'courses' => $enrolledCalendarCourses,
+                ];
 
                 // 5. Agenda & Tindak Lanjut (fokus pada 1 pelatihan aktif user agar tidak terpecah antar banyak kursus)
                 $actionItems = [];
@@ -1033,6 +1242,7 @@ class UserDashboardService
                     'recentCourses'     => $recentCourses,
                     'chartDataByCourse' => $chartDataByCourse,
                     'userEventGantt'         => $userEventGantt,
+                    'enrolledCalendar'       => $enrolledCalendarData,
                     'featuredActiveCourse'   => $featuredActiveCourse,
                     'nearestSession'         => $nearestSession,
                     'actionItems'            => $actionItemsCollection,

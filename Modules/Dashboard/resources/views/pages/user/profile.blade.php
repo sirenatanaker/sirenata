@@ -532,7 +532,7 @@
                                 </div>
                                 <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mb-3">
                                     <i class="fas fa-calendar-check mr-1"></i>
-                                    Diterbitkan {{ \Carbon\Carbon::parse($certificate->pivot->certificate_issued_at)->translatedFormat('d M Y') }}
+                                    Diterbitkan {{ \Carbon\Carbon::parse($certificate->pivot->certificate_issued_at)->locale('id')->translatedFormat('d M Y') }}
                                 </p>
                                 <div class="mt-auto flex gap-2">
                                     @if ($certificate->pivot->certificate_file)
