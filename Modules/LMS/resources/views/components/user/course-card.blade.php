@@ -57,23 +57,23 @@
 
         {{-- Badge Status Event di Pojok Kanan Atas (Semantik Standar SIRENATA) --}}
         @if ($cardType === 'finished')
-            <span class="absolute top-0 right-0 z-10 px-2.5 sm:px-3 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white bg-emerald-600 shadow-xs flex items-center gap-1 rounded-none rounded-bl-[10px] rounded-tr-[10px]">
-                <i class="fas fa-check-circle text-[8px] sm:text-[9px]"></i>
+            <span class="absolute top-0 right-0 z-10 px-2 sm:px-3 py-0.5 sm:py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-wider text-white bg-emerald-600 shadow-xs flex items-center gap-0.5 sm:gap-1 rounded-none rounded-bl-[10px] rounded-tr-[10px]">
+                <i class="fas fa-check-circle text-[7px] sm:text-[9px]"></i>
                 <span>Selesai</span>
             </span>
         @elseif ($cardType === 'waiting')
-            <span class="absolute top-0 right-0 z-10 px-2.5 sm:px-3 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white bg-[#0B5CFF] shadow-xs flex items-center gap-1 rounded-none rounded-bl-[10px] rounded-tr-[10px]">
-                <i class="far fa-clock text-[8px] sm:text-[9px]"></i>
+            <span class="absolute top-0 right-0 z-10 px-2 sm:px-3 py-0.5 sm:py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-wider text-white bg-[#0B5CFF] shadow-xs flex items-center gap-0.5 sm:gap-1 rounded-none rounded-bl-[10px] rounded-tr-[10px]">
+                <i class="far fa-clock text-[7px] sm:text-[9px]"></i>
                 <span>Menunggu Pelaksanaan</span>
             </span>
         @elseif ($cardType === 'evaluation')
-            <span class="absolute top-0 right-0 z-10 px-2.5 sm:px-3 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white bg-amber-500 shadow-xs flex items-center gap-1 rounded-none rounded-bl-[10px] rounded-tr-[10px]">
-                <i class="far fa-clock text-[8px] sm:text-[9px]"></i>
+            <span class="absolute top-0 right-0 z-10 px-2 sm:px-3 py-0.5 sm:py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-wider text-white bg-amber-500 shadow-xs flex items-center gap-0.5 sm:gap-1 rounded-none rounded-bl-[10px] rounded-tr-[10px]">
+                <i class="far fa-clock text-[7px] sm:text-[9px]"></i>
                 <span>Masa Evaluasi</span>
             </span>
         @else
-            <span class="absolute top-0 right-0 z-10 px-2.5 sm:px-3 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white bg-amber-500 shadow-xs flex items-center gap-1 rounded-none rounded-bl-[10px] rounded-tr-[10px]">
-                <i class="far fa-clock text-[8px] sm:text-[9px]"></i>
+            <span class="absolute top-0 right-0 z-10 px-2 sm:px-3 py-0.5 sm:py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-wider text-white bg-amber-500 shadow-xs flex items-center gap-0.5 sm:gap-1 rounded-none rounded-bl-[10px] rounded-tr-[10px]">
+                <i class="far fa-clock text-[7px] sm:text-[9px]"></i>
                 <span>Sedang Berlangsung</span>
             </span>
         @endif
@@ -104,7 +104,7 @@
             @elseif ($cardType === 'waiting')
                 <p class="inline-flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300 truncate">
                     <i class="far fa-calendar-alt shrink-0 text-xs lg:text-sm text-slate-400"></i>
-                    <span class="truncate">{{ $startDateLabel ? 'Pelaksanaan mulai ' . $startDateLabel : 'Menunggu jadwal' }}</span>
+                    <span class="truncate">{{ $startDateLabel ? 'Dimulai ' . $startDateLabel : 'Menunggu jadwal' }}</span>
                 </p>
             @elseif ($cardType === 'evaluation')
                 <p class="inline-flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300 truncate max-w-full">
@@ -142,6 +142,7 @@
                 </div>
             @elseif ($cardType === 'evaluation')
                 <div class="w-full inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] font-bold text-center rounded-md transition-colors bg-amber-500 text-white border border-amber-500 shadow-2xs group-hover:bg-amber-600 group-hover:border-amber-600">
+                    <i class="fas fa-play text-[10px] sm:text-xs"></i>
                     <span>Lanjutkan Evaluasi</span>
                 </div>
             @elseif ($pct <= 0)
@@ -151,6 +152,7 @@
                 </div>
             @else
                 <div class="w-full inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] font-bold text-center rounded-md transition-colors bg-amber-500 text-white border border-amber-500 shadow-2xs group-hover:bg-amber-600 group-hover:border-amber-600">
+                    <i class="fas fa-play text-[10px] sm:text-xs"></i>
                     <span>Lanjutkan Belajar</span>
                 </div>
             @endif

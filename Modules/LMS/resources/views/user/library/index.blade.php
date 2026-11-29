@@ -6,7 +6,7 @@
             rel="stylesheet">
     @endpush
 
-    <div class="p-0 sm:p-6 lg:p-8 max-w-full mx-auto bg-slate-50 min-h-screen">
+    <div class="p-0 sm:px-8 sm:py-8 lg:px-14 lg:py-10 xl:px-16 xl:py-12 max-w-full mx-auto bg-slate-50 min-h-screen">
 
         {{-- ========================================== --}}
         {{-- HEADER PERPUSTAKAAN DENGAN ILUSTRASI PAPAN --}}
@@ -36,16 +36,10 @@
 
             <!-- Sisi Kiri: Teks Utama -->
             <div class="relative z-20 w-full sm:w-[55%] lg:w-[60%] order-1 text-left">
-
-                <span
-                    class="inline-flex items-center gap-2 px-2.5 py-0.5 sm:px-3 sm:py-1 bg-white/10 backdrop-blur-md rounded-md text-xs sm:text-base tracking-wider text-white border border-white/10 mb-2 sm:mb-4 shadow-sm"
-                    style="font-family: 'Kalam', cursive;">
-                    Pusat Sumber Belajar
-                </span>
                 <h1 class="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold text-white mb-2 sm:mb-4" style="font-family: 'Oswald', sans-serif;">
                     Koleksi Pustaka & Referensi
                 </h1>
-                <p class="text-xs sm:text-sm md:text-base text-blue-100/90 leading-relaxed max-w-xl lg:max-w-2xl mx-0 font-medium">
+                <p class="text-xs sm:text-sm md:text-base text-blue-100/90 leading-relaxed max-w-xl mx-0 font-medium">
                     Jelajahi berbagai modul pembelajaran, bahan bacaan, dokumen peraturan, hingga video yang dirancang
                     khusus untuk meningkatkan kompetensi Anda.
                 </p>

@@ -66,8 +66,8 @@
         {{-- Badge Status Event di Pojok Kanan Atas (Selaras Palet Gantt Chart) --}}
         @if ($curPhase)
             @php $isDonePhase = ($curPhase['phase'] ?? '') === 'completed'; @endphp
-            <span class="absolute top-0 right-0 z-10 px-2.5 sm:px-3 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider {{ $curPhase['badge_text'] ?? 'text-white' }} {{ $curPhase['badge_bg'] ?? 'bg-[#0B5CFF]' }} shadow-xs flex items-center gap-1 rounded-none rounded-bl-[10px] rounded-tr-[10px]">
-                <i class="{{ $isDonePhase ? 'fas fa-check-circle' : 'far fa-clock' }} text-[8px] sm:text-[9px]"></i>
+            <span class="absolute top-0 right-0 z-10 px-2 sm:px-3 py-0.5 sm:py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-wider {{ $curPhase['badge_text'] ?? 'text-white' }} {{ $curPhase['badge_bg'] ?? 'bg-[#0B5CFF]' }} shadow-xs flex items-center gap-0.5 sm:gap-1 rounded-none rounded-bl-[10px] rounded-tr-[10px]">
+                <i class="{{ $isDonePhase ? 'fas fa-check-circle' : 'far fa-clock' }} text-[7px] sm:text-[9px]"></i>
                 <span>{{ $curPhase['badge'] ?? 'Pendaftaran Buka' }}</span>
             </span>
         @endif
@@ -94,8 +94,8 @@
             </span>
             @if ($isRegistrationOpen)
                 @if ($remainingQuota !== null)
-                    <span class="inline-flex items-center gap-1.5 shrink-0 font-semibold {{ $isQuotaLow ? 'text-amber-600' : 'text-slate-500' }} whitespace-nowrap">
-                        <i class="far fa-user shrink-0 text-xs lg:text-sm {{ $isQuotaLow ? 'text-amber-500' : 'text-slate-400' }}"></i>
+                    <span class="inline-flex items-center gap-1.5 shrink-0 font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                        <i class="far fa-user shrink-0 text-xs lg:text-sm text-slate-400"></i>
                         <span>Sisa {{ $remainingQuota }} kuota</span>
                     </span>
                 @else

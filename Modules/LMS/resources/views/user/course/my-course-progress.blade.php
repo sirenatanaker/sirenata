@@ -5,7 +5,7 @@
         <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
     @endpush
 
-    <div class="p-0 sm:p-6 lg:p-8 bg-slate-50 min-h-screen">
+    <div class="p-0 sm:px-8 sm:py-8 lg:px-14 lg:py-10 xl:px-16 xl:py-12 bg-slate-50 min-h-screen">
         <x-lms::user.course-banner illustration="images/modul_ilustrasi.webp" />
 
         <div>

@@ -7,7 +7,7 @@
         <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
     @endpush
 
-    <div class="p-0 sm:p-6 lg:p-8 bg-slate-50 min-h-screen">
+    <div class="p-0 sm:px-8 sm:py-8 lg:px-14 lg:py-10 xl:px-16 xl:py-12 bg-slate-50 min-h-screen">
         
         {{-- ========================================== --}}
         {{-- HEADER KATALOG DENGAN ILUSTRASI GRUP       --}}
@@ -26,18 +26,12 @@
 
             <!-- Sisi Kiri: Teks Utama -->
             <div class="relative z-20 w-full sm:w-[60%] lg:w-[60%] text-left">
-                
-                {{-- BADGE: MENGGUNAKAN FONT KALAM --}}
-                <span class="inline-flex items-center gap-2 px-2.5 py-0.5 sm:px-3 sm:py-1 bg-white/10 backdrop-blur-md rounded-md text-xs sm:text-base tracking-wider text-white border border-white/10 mb-2 sm:mb-4 shadow-sm" style="font-family: 'Kalam', cursive;">
-                     Eksplorasi Kompetensi
-                </span>
-                
                 {{-- JUDUL: MENGGUNAKAN FONT OSWALD --}}
                 <h1 class="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold text-white mb-2 sm:mb-4" style="font-family: 'Oswald', sans-serif;">
                     Katalog Pembelajaran
                 </h1>
                 
-                <p class="text-xs sm:text-sm md:text-base text-blue-100/90 leading-relaxed max-w-xl lg:max-w-2xl font-medium">
+                <p class="text-xs sm:text-sm md:text-base text-blue-100/90 leading-relaxed max-w-xl font-medium">
                     Temukan dan pelajari berbagai kursus pengembangan kompetensi yang dirancang khusus untuk meningkatkan keterampilan dan profesionalitas Anda.
                 </p>
 

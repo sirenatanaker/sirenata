@@ -15,16 +15,12 @@
 
     <!-- Sisi Kiri: Teks Utama -->
     <div class="relative z-20 w-full sm:w-[60%] lg:w-[60%] text-left">
-        <span class="inline-flex items-center gap-2 px-2.5 py-0.5 sm:px-3 sm:py-1 bg-white/10 backdrop-blur-md rounded-md text-xs sm:text-base tracking-wider text-white border border-white/10 mb-2 sm:mb-4 shadow-sm" style="font-family: 'Kalam', cursive;">
-            Ruang Belajar Saya
-        </span>
-
         <h1 class="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold text-white mb-2 sm:mb-4" style="font-family: 'Oswald', sans-serif;">
-            Kursus Saya
+            Kursus Terdaftar
         </h1>
 
-        <p class="text-xs sm:text-sm md:text-base text-blue-100/90 leading-relaxed max-w-xl lg:max-w-2xl font-medium">
-            Pantau progres pelatihan yang sedang Anda ikuti, selesaikan materi serta evaluasi tepat waktu, dan unduh e-Sertifikat setelah dinyatakan lulus.
+        <p class="text-xs sm:text-sm md:text-base text-blue-100/90 leading-relaxed max-w-xl font-medium">
+            Pantau progres pembelajaran yang sedang Anda ikuti, selesaikan materi serta evaluasi tepat waktu, dan unduh sertifikat setelah dinyatakan lulus.
         </p>
     </div>
 
