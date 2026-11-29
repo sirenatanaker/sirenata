@@ -34,7 +34,8 @@
 
         @php
             $ganttYear = $userEventGantt['year'] ?? now()->year;
-            $ganttHasEvents = !empty($userEventGantt['events']);
+            $ganttEvents = $userEventGantt['events'] ?? [];
+            $ganttHasEvents = !empty($ganttEvents);
             $ganttTodayLabel = $userEventGantt['today_label'] ?? now()->translatedFormat('d M Y');
             $calCourses = $enrolledCalendar['courses'] ?? [];
             $hasCalCourses = !empty($calCourses);
@@ -53,12 +54,12 @@
 
                 <!-- SECTION KIRI 1: Agenda Pembelajaran Anda (Kalender Kegiatan Pelatihan Terdaftar) -->
                 <section class="flex flex-col min-w-0">
-                    <header class="relative z-20 mb-5 flex items-center sm:items-end justify-between gap-3 md:grid md:grid-cols-12 md:items-end md:gap-7 shrink-0">
+                    <header class="relative z-20 mb-6 flex items-center sm:items-end justify-between gap-3 md:grid md:grid-cols-12 md:items-end md:gap-7 shrink-0">
                         <div class="min-w-0 flex-1 md:col-span-7">
                             <h2 class="text-[15px] sm:text-lg font-bold text-slate-800 leading-snug">
                                 Agenda Pembelajaran Anda
                             </h2>
-                            <p class="mt-0.5 sm:mt-1 text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">
+                            <p class="text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">
                                 Rangkaian jadwal agenda, Live Zoom, dan evaluasi pelatihan aktif Anda
                             </p>
                         </div>
@@ -170,12 +171,12 @@
 
                 <!-- SECTION KIRI 2: Jadwal Pembelajaran Tersedia (Gantt Chart) -->
                 <section class="flex flex-col min-w-0">
-                    <header class="mb-5 flex items-center sm:items-end justify-between gap-3 shrink-0">
+                    <header class="mb-8 flex items-center sm:items-end justify-between gap-3 shrink-0">
                         <div class="min-w-0 flex-1">
                             <h2 class="text-[15px] sm:text-lg font-bold text-slate-800 leading-snug">
                                 Jadwal Pembelajaran Tersedia
                             </h2>
-                            <p class="mt-0.5 sm:mt-1 text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">
+                            <p class="text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">
                                 Linimasa gelombang pelatihan yang pendaftarannya sedang dibuka di katalog
                             </p>
                         </div>
@@ -194,30 +195,36 @@
                     </header>
 
                     <div class="bg-white rounded-md border border-slate-200 shadow-sm overflow-hidden flex flex-col min-w-0">
-                        {{-- Legenda Fase (Tema SIRENATA: Navy -> Biru Medium -> Slate Lembut) --}}
-                        <div class="px-5 sm:px-6 py-3.5 border-b border-slate-200 bg-white shrink-0">
-                            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-slate-600">
+                        {{-- Legenda Fase Modern (Single Card, Tanpa Nested Box) --}}
+                        <div class="px-4 sm:px-6 py-3.5 border-b border-slate-100 bg-white flex flex-wrap items-center justify-between gap-3 shrink-0">
+                            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600 font-medium">
                                 <span class="inline-flex items-center gap-1.5">
-                                    <span class="w-3 h-3 rounded-xs bg-[#13416B]"></span>Pendaftaran
+                                    <span class="w-2.5 h-2.5 rounded-full bg-[#13416B]"></span>Pendaftaran
                                 </span>
                                 <span class="inline-flex items-center gap-1.5">
-                                    <span class="w-3 h-3 rounded-xs bg-[#5B9BD5]"></span>Pelaksanaan
+                                    <span class="w-2.5 h-2.5 rounded-full bg-[#5B9BD5]"></span>Pelaksanaan
                                 </span>
                                 <span class="inline-flex items-center gap-1.5">
-                                    <span class="w-3 h-3 rounded-xs bg-slate-300"></span>Evaluasi
+                                    <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>Evaluasi
                                 </span>
                                 <span class="inline-flex items-center gap-1.5">
-                                    <span class="inline-block w-4 border-t-2 border-dashed border-red-500"></span>Hari Ini ({{ $ganttTodayLabel }})
+                                    <span class="inline-block w-4 border-t-2 border-dashed border-rose-500"></span>Hari Ini ({{ $ganttTodayLabel }})
                                 </span>
                             </div>
+
+                            @if ($ganttHasEvents)
+                                <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold tabular-nums">
+                                    {{ count($ganttEvents) }} Gelombang Dibuka
+                                </span>
+                            @endif
                         </div>
 
-                        {{-- Kontainer Gantt Chart (Single Card, Tanpa Nested Box) --}}
+                        {{-- Kontainer Gantt Chart Modern (Single Card, Sticky Kolom Kiri) --}}
                         <div id="userGanttWrapper"
                              class="bg-white {{ $ganttHasEvents ? '' : 'hidden' }}">
                             <div id="userGanttScrollArea" class="overflow-x-auto overflow-y-auto max-h-[480px] sm:max-h-[520px] custom-scrollbar relative">
-                                <div id="userGanttInner" class="min-w-[820px] relative">
-                                    <div id="userGanttHeader" class="sticky top-0 z-30 bg-slate-50 border-b border-slate-200"></div>
+                                <div id="userGanttInner" class="min-w-[800px] relative">
+                                    <div id="userGanttHeader" class="sticky top-0 z-30 bg-slate-50/95 backdrop-blur-xs border-b border-slate-200/90"></div>
                                     <div id="userGanttRows" class="divide-y divide-slate-100 relative"></div>
                                 </div>
                             </div>
@@ -244,7 +251,7 @@
                 <section class="flex flex-col shrink-0 min-w-0">
                     <header class="mb-5">
                         <h2 class="text-[15px] sm:text-lg font-bold text-slate-800 leading-snug">Sesi Terdekat</h2>
-                        <p class="mt-0.5 sm:mt-1 text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">Jadwal sesi atau tenggat terdekat Anda</p>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">Jadwal sesi atau tenggat terdekat Anda</p>
                     </header>
 
                     <div class="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200">
@@ -274,7 +281,7 @@
                                             <p class="text-xs font-semibold text-[#547996] truncate" title="{{ $nsSubtitle }}">
                                                 {{ $nsSubtitle }}
                                             </p>
-                                            <h3 class="text-sm sm:text-base font-bold text-slate-800 leading-snug line-clamp-2 mt-0.5" title="{{ $nearestSession['title'] }}">
+                                            <h3 class="text-sm font-bold text-slate-800 leading-snug line-clamp-2 mt-0.5" title="{{ $nearestSession['title'] }}">
                                                 {{ $nearestSession['title'] }}
                                             </h3>
                                             <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
@@ -323,7 +330,7 @@
                 <section class="flex flex-col shrink-0 min-w-0">
                     <header class="mb-5">
                         <h2 class="text-[15px] sm:text-lg font-bold text-slate-800 leading-snug">Terakhir Dilihat</h2>
-                        <p class="mt-0.5 sm:mt-1 text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">Koleksi perpustakaan terakhir diakses</p>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">Koleksi perpustakaan terakhir diakses</p>
                     </header>
 
                     <div class="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200">
@@ -345,7 +352,7 @@
 
                                 <div class="flex-1 min-w-0 flex flex-col justify-between">
                                     <div>
-                                        <h3 class="text-sm sm:text-base font-bold text-slate-800 leading-snug line-clamp-2 group-hover:text-[#13416B] transition-colors">
+                                        <h3 class="text-sm font-bold text-slate-800 leading-snug line-clamp-2 group-hover:text-[#13416B] transition-colors">
                                             {{ $lastLibrary->title }}
                                         </h3>
                                         <p class="line-clamp-2 text-xs text-slate-500 leading-relaxed mt-1">
@@ -375,9 +382,9 @@
             </div>
         </div>
 
-        {{-- Floating Tooltip Gantt Chart --}}
+        {{-- Floating Tooltip Gantt Chart Modern --}}
         <div id="userGanttTooltip"
-             class="fixed z-[100] hidden pointer-events-none w-72 bg-[#13416B] text-white rounded-md shadow-xl border border-white/15 p-3.5 text-xs space-y-2">
+             class="fixed z-[100] hidden pointer-events-none w-[290px] bg-[#0F2544]/95 backdrop-blur-md text-white rounded-lg shadow-2xl border border-white/10 p-4 text-xs space-y-2.5">
         </div>
 
     </div>
@@ -709,27 +716,50 @@
                         tooltipEl.style.top = `${Math.max(8, y)}px`;
                     }
 
-                    function showTooltip(ev, clientX, clientY) {
+                    function calcDaysLeft(ev, todayMs) {
+                        const regEndMs = parseIsoDate(ev.reg_end);
+                        if (todayMs === null || regEndMs === null) return null;
+                        return Math.round((regEndMs - todayMs) / DAY_MS);
+                    }
+
+                    function getUrgencyBadge(ev, todayMs) {
+                        const daysLeft = calcDaysLeft(ev, todayMs);
+                        if (daysLeft === null || daysLeft < 0) return null;
+                        if (daysLeft === 0) return { label: 'Tutup Hari Ini', cls: 'bg-amber-50 text-amber-700 border-amber-200' };
+                        if (daysLeft <= 3) return { label: `Sisa ${daysLeft} hari`, cls: 'bg-amber-50 text-amber-700 border-amber-200' };
+                        return { label: `Sisa ${daysLeft} hari`, cls: 'bg-[#EEF5FF] text-[#0B5CFF] border-[#D5E6FF]' };
+                    }
+
+                    function showTooltip(ev, clientX, clientY, todayMs) {
                         if (!tooltipEl) return;
 
+                        const daysLeft = calcDaysLeft(ev, todayMs);
+                        const footerText = daysLeft === 0
+                            ? 'Pendaftaran tutup hari ini'
+                            : (daysLeft !== null && daysLeft > 0 ? `Pendaftaran tutup ${daysLeft} hari lagi` : 'Klik untuk lihat di Katalog');
+
                         tooltipEl.innerHTML = `
-                            <div class="border-b border-white/15 pb-2">
-                                <p class="font-bold text-white leading-snug">${escapeHtml(ev.batch_name)}</p>
-                                <p class="text-[11px] text-blue-200 mt-0.5">${escapeHtml(ev.course_name)}</p>
+                            <div class="border-b border-white/10 pb-2.5">
+                                <p class="text-[11px] font-semibold text-sky-300 leading-tight">${escapeHtml(ev.batch_name)}</p>
+                                <p class="font-bold text-white leading-snug mt-0.5 text-[13px]">${escapeHtml(ev.course_name)}</p>
                             </div>
-                            <div class="space-y-1 text-[11px]">
+                            <div class="space-y-1.5 text-[11px]">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="inline-flex items-center gap-1.5 text-blue-100"><span class="w-2 h-2 rounded-xs bg-[#13416B] ring-1 ring-white/70"></span>Pendaftaran</span>
+                                    <span class="inline-flex items-center gap-1.5 text-slate-300"><span class="w-2 h-2 rounded-full bg-[#13416B] ring-1 ring-white/80"></span>Pendaftaran</span>
                                     <span class="font-semibold text-white tabular-nums">${escapeHtml(ev.reg_label)}</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="inline-flex items-center gap-1.5 text-blue-100"><span class="w-2 h-2 rounded-xs bg-[#5B9BD5]"></span>Pelaksanaan</span>
+                                    <span class="inline-flex items-center gap-1.5 text-slate-300"><span class="w-2 h-2 rounded-full bg-[#5B9BD5]"></span>Pelaksanaan</span>
                                     <span class="font-semibold text-white tabular-nums">${escapeHtml(ev.exec_label)}</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="inline-flex items-center gap-1.5 text-blue-100"><span class="w-2 h-2 rounded-xs bg-slate-300"></span>Evaluasi</span>
+                                    <span class="inline-flex items-center gap-1.5 text-slate-300"><span class="w-2 h-2 rounded-full bg-slate-300"></span>Evaluasi</span>
                                     <span class="font-semibold text-white tabular-nums">${escapeHtml(ev.eval_label)}</span>
                                 </div>
+                            </div>
+                            <div class="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] text-sky-200/90 font-medium">
+                                <span>${escapeHtml(footerText)}</span>
+                                <span>Klik &rarr;</span>
                             </div>`;
                         tooltipEl.classList.remove('hidden');
                         positionTooltip(clientX, clientY);
@@ -780,34 +810,41 @@
                         const todayInRange = todayMs !== null && todayMs >= minMs && todayMs <= maxMs;
                         const todayPct = todayInRange ? ((todayMs - minMs) / spanMs) * 100 : null;
 
-                        const monthBandsHtml = months.map((m) => `
-                            <div class="absolute top-0 bottom-0 flex items-center px-2 border-r border-slate-200/80 text-xs font-bold uppercase tracking-wider text-[#13416B] truncate"
+                        const monthBandsHtml = months.map((m, mIdx) => `
+                            <div class="absolute top-0 bottom-0 flex items-center px-3 border-r border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-[#13416B] truncate ${mIdx % 2 === 1 ? 'bg-slate-100/50' : ''}"
                                  style="left:${m.leftPct}%;width:${m.widthPct}%">
                                 ${escapeHtml(m.label)}
                             </div>`).join('');
 
+                        const monthBgHtml = months.map((m, mIdx) => (
+                            mIdx % 2 === 1
+                                ? `<div class="absolute top-0 bottom-0 bg-slate-50/55 pointer-events-none" style="left:${m.leftPct}%;width:${m.widthPct}%"></div>`
+                                : ''
+                        )).join('');
+
                         const tickLabelsHtml = ticks.map((t) => {
                             const pct = ((t.ms - minMs) / spanMs) * 100;
                             return `
-                                <span class="absolute top-1 text-xs font-medium text-slate-600 -translate-x-1/2 whitespace-nowrap"
+                                <span class="absolute top-1.5 text-[11px] font-medium text-slate-400 -translate-x-1/2 whitespace-nowrap tabular-nums"
                                       style="left:${pct}%">
                                     ${escapeHtml(t.label)}
                                 </span>`;
                         }).join('');
 
                         const todayHeadBadge = todayInRange
-                            ? `<div class="absolute top-0 bottom-0 border-l-2 border-dashed border-red-500 z-20 pointer-events-none" style="left:${todayPct}%">
-                                   <span class="absolute -top-0.5 left-1 px-1.5 py-0.5 rounded bg-red-500 text-white text-[11px] font-bold whitespace-nowrap shadow-2xs">Hari Ini</span>
+                            ? `<div class="absolute top-0 bottom-0 border-l-2 border-dashed border-rose-500/80 z-20 pointer-events-none" style="left:${todayPct}%">
+                                   <span class="absolute top-1 left-1.5 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold whitespace-nowrap shadow-xs">Hari Ini</span>
+                                   <span class="absolute -bottom-1 -left-[5px] w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
                                </div>`
                             : '';
 
                         headerEl.innerHTML = `
-                            <div class="grid grid-cols-[260px_1fr] lg:grid-cols-[330px_1fr]">
-                                <div class="px-4 py-3 border-r border-slate-200 flex items-center bg-slate-50">
-                                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700">Gelombang Pelatihan</span>
+                            <div class="grid grid-cols-[220px_1fr] sm:grid-cols-[260px_1fr] lg:grid-cols-[290px_1fr]">
+                                <div class="sticky left-0 z-30 px-4 sm:px-5 py-3 border-r border-slate-200/80 flex items-center bg-slate-50/95 backdrop-blur-xs shadow-[4px_0_12px_-6px_rgba(15,23,42,0.08)]">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Gelombang Pelatihan</span>
                                 </div>
-                                <div class="relative bg-slate-50">
-                                    <div class="relative h-8 border-b border-slate-200/80 overflow-hidden">${monthBandsHtml}</div>
+                                <div class="relative bg-slate-50/95">
+                                    <div class="relative h-8 border-b border-slate-200/70 overflow-hidden">${monthBandsHtml}</div>
                                     <div class="relative h-7 overflow-hidden">${tickLabelsHtml}</div>
                                     ${todayHeadBadge}
                                 </div>
@@ -815,53 +852,53 @@
 
                         const gridLinesHtml = ticks.map((t) => {
                             const pct = ((t.ms - minMs) / spanMs) * 100;
-                            return `<div class="absolute top-0 bottom-0 border-l border-slate-100 pointer-events-none" style="left:${pct}%"></div>`;
+                            return `<div class="absolute top-0 bottom-0 border-l border-slate-100/90 pointer-events-none" style="left:${pct}%"></div>`;
                         }).join('');
 
                         const todayLineHtml = todayInRange
-                            ? `<div class="absolute top-0 bottom-0 border-l-2 border-dashed border-red-500/80 z-20 pointer-events-none" style="left:${todayPct}%"></div>`
+                            ? `<div class="absolute top-0 bottom-0 border-l-2 border-dashed border-rose-500/70 z-20 pointer-events-none" style="left:${todayPct}%"></div>`
                             : '';
 
                         rowsEl.innerHTML = filtered.map((ev, idx) => {
                             const regSeg = calcSegment(ev.reg_start, ev.reg_end, minMs, spanMs);
                             const execSeg = calcSegment(ev.exec_start, ev.exec_end, minMs, spanMs);
                             const evalSeg = calcSegment(ev.eval_start, ev.eval_end, minMs, spanMs);
-                            const displayStatus = resolveDisplayStatus(ev, todayMs);
+                            const urgency = getUrgencyBadge(ev, todayMs);
 
                             const regBar = regSeg
-                                ? `<a href="${escapeHtml(ev.url)}" class="absolute top-1/2 -translate-y-1/2 h-7 rounded-md bg-[#13416B] hover:bg-[#0D3050] ring-1 ring-white shadow-2xs transition-colors z-15 flex items-center px-2 overflow-hidden" style="left:${regSeg.left}%;width:${regSeg.width}%">
-                                       <span class="text-xs font-semibold text-white truncate">${regSeg.width >= 10 ? escapeHtml(ev.reg_label) : ''}</span>
+                                ? `<a href="${escapeHtml(ev.url)}" class="absolute top-1/2 -translate-y-1/2 h-7 rounded-full bg-gradient-to-r from-[#13416B] to-[#1D5386] hover:brightness-110 ring-2 ring-white shadow-xs transition-all z-15 flex items-center px-3 overflow-hidden" style="left:${regSeg.left}%;width:${regSeg.width}%">
+                                       <span class="text-[11px] font-semibold text-white truncate tabular-nums">${regSeg.width >= 11 ? escapeHtml(ev.reg_label) : ''}</span>
                                    </a>`
                                 : '';
                             const evalBar = evalSeg
-                                ? `<a href="${escapeHtml(ev.url)}" class="absolute top-1/2 -translate-y-1/2 h-7 rounded-md bg-slate-300 hover:bg-slate-400 ring-1 ring-white transition-colors z-10" style="left:${evalSeg.left}%;width:${evalSeg.width}%"></a>`
+                                ? `<a href="${escapeHtml(ev.url)}" class="absolute top-1/2 -translate-y-1/2 h-7 rounded-full bg-slate-200 hover:bg-slate-300/90 ring-2 ring-white transition-all z-10" style="left:${evalSeg.left}%;width:${evalSeg.width}%"></a>`
                                 : '';
                             const execBar = execSeg
-                                ? `<a href="${escapeHtml(ev.url)}" class="absolute top-1/2 -translate-y-1/2 h-7 rounded-md bg-[#5B9BD5] hover:bg-[#4689C8] ring-1 ring-white transition-colors z-10" style="left:${execSeg.left}%;width:${execSeg.width}%"></a>`
+                                ? `<a href="${escapeHtml(ev.url)}" class="absolute top-1/2 -translate-y-1/2 h-7 rounded-full bg-gradient-to-r from-[#5B9BD5] to-[#6DA9DE] hover:brightness-105 ring-2 ring-white shadow-2xs transition-all z-10" style="left:${execSeg.left}%;width:${execSeg.width}%"></a>`
                                 : '';
 
                             return `
-                                <div class="user-gantt-row grid grid-cols-[260px_1fr] lg:grid-cols-[330px_1fr] hover:bg-blue-50/35 transition-colors" data-idx="${idx}">
-                                    <div class="px-4 py-3 border-r border-slate-200 min-w-0 flex flex-col justify-center gap-1">
-                                        <p class="text-xs font-semibold text-[#547996] truncate" title="${escapeHtml(ev.batch_name)}">
-                                            ${escapeHtml(ev.batch_name)}
-                                        </p>
+                                <div class="user-gantt-row group grid grid-cols-[220px_1fr] sm:grid-cols-[260px_1fr] lg:grid-cols-[290px_1fr] hover:bg-[#F7FAFF] transition-colors" data-idx="${idx}">
+                                    <div class="sticky left-0 z-20 bg-white group-hover:bg-[#F7FAFF] transition-colors px-4 sm:px-5 py-3.5 border-r border-slate-200/80 shadow-[4px_0_12px_-6px_rgba(15,23,42,0.08)] min-w-0 flex flex-col justify-center gap-1">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <p class="text-[11px] font-semibold text-[#547996] truncate" title="${escapeHtml(ev.batch_name)}">
+                                                ${escapeHtml(ev.batch_name)}
+                                            </p>
+                                            ${urgency ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${urgency.cls}">${escapeHtml(urgency.label)}</span>` : ''}
+                                        </div>
                                         <a href="${escapeHtml(ev.url)}"
-                                           class="text-sm sm:text-[15px] font-bold text-slate-900 hover:text-[#13416B] line-clamp-2 leading-snug"
+                                           class="text-[13px] sm:text-sm font-bold text-slate-800 group-hover:text-[#13416B] line-clamp-2 leading-snug transition-colors"
                                            title="${escapeHtml(ev.course_name)}">
                                             ${escapeHtml(ev.course_name)}
                                         </a>
-                                        <div class="flex flex-wrap items-center gap-1.5 text-xs pt-0.5">
-                                            <span class="inline-flex px-2 py-0.5 rounded font-bold ${displayStatus.cls}">${escapeHtml(displayStatus.label)}</span>
-                                            ${ev.is_enrolled ? '<span class="inline-flex px-2 py-0.5 rounded font-bold bg-[#13416B]/10 text-[#13416B]">Terdaftar</span>' : ''}
-                                        </div>
                                     </div>
-                                    <div class="relative min-h-[84px] overflow-hidden">
+                                    <div class="relative min-h-[76px] overflow-hidden">
+                                        ${monthBgHtml}
                                         ${gridLinesHtml}
                                         ${todayLineHtml}
-                                        ${regBar}
                                         ${evalBar}
                                         ${execBar}
+                                        ${regBar}
                                     </div>
                                 </div>`;
                         }).join('');
@@ -869,10 +906,17 @@
                         rowsEl.querySelectorAll('.user-gantt-row').forEach((rowEl) => {
                             const ev = filtered[Number(rowEl.dataset.idx)];
                             if (!ev) return;
-                            rowEl.addEventListener('mouseenter', (e) => showTooltip(ev, e.clientX, e.clientY));
+                            rowEl.addEventListener('mouseenter', (e) => showTooltip(ev, e.clientX, e.clientY, todayMs));
                             rowEl.addEventListener('mousemove', (e) => positionTooltip(e.clientX, e.clientY));
                             rowEl.addEventListener('mouseleave', hideTooltip);
                         });
+
+                        const scrollArea = document.getElementById('userGanttScrollArea');
+                        if (scrollArea && todayInRange && scrollArea.scrollWidth > scrollArea.clientWidth) {
+                            const timelineWidth = scrollArea.scrollWidth - 260;
+                            const targetX = Math.max(0, (todayPct / 100) * timelineWidth - 80);
+                            scrollArea.scrollLeft = targetX;
+                        }
                     }
 
                     render();
@@ -1121,7 +1165,7 @@
                                         <p class="text-xs font-semibold text-[#547996] truncate" title="${escapeHtml(subtitle)}">
                                             ${escapeHtml(subtitle)}
                                         </p>
-                                        <h3 class="text-sm sm:text-base font-bold text-slate-800 leading-snug line-clamp-2 mt-0.5" title="${escapeHtml(ns.title || '')}">
+                                        <h3 class="text-sm font-bold text-slate-800 leading-snug line-clamp-2 mt-0.5" title="${escapeHtml(ns.title || '')}">
                                             ${escapeHtml(ns.title || '')}
                                         </h3>
                                         <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
