@@ -1,8 +1,8 @@
 <x-layouts.app title="Home Page">
     <h1 class="text-red-500">Hello World</h1>
-<div class="relative overflow-x-auto bg-neutral-primary-soft shadow-xs rounded-base border border-default">
-    <table class="w-full text-sm text-left rtl:text-right text-body">
-        <thead class="text-sm text-body bg-neutral-secondary-soft border-b rounded-base border-default">
+<div class="relative overflow-x-auto bg-white shadow-xs rounded-lg border border-slate-200">
+    <table class="w-full text-sm text-left rtl:text-right text-slate-600">
+        <thead class="text-sm text-slate-600 bg-slate-50 border-b border-slate-200">
             <tr>
                 <th scope="col" class="px-6 py-3 font-medium">
                     Product name
@@ -22,8 +22,8 @@
             </tr>
         </thead>
         <tbody>
-            <tr class="bg-neutral-primary border-b border-default">
-                <th scope="row" class="px-6 py-4 font-medium text-heading whitespace-nowrap">
+            <tr class="bg-white border-b border-slate-200">
+                <th scope="row" class="px-6 py-4 font-medium text-slate-900 whitespace-nowrap">
                     Apple MacBook Pro 17"
                 </th>
                 <td class="px-6 py-4">
@@ -39,8 +39,8 @@
                     231
                 </td>
             </tr>
-            <tr class="bg-neutral-primary border-b border-default">
-                <th scope="row" class="px-6 py-4 font-medium text-heading whitespace-nowrap">
+            <tr class="bg-white border-b border-slate-200">
+                <th scope="row" class="px-6 py-4 font-medium text-slate-900 whitespace-nowrap">
                     Microsoft Surface Pro
                 </th>
                 <td class="px-6 py-4">
@@ -56,8 +56,8 @@
                     423
                 </td>
             </tr>
-            <tr class="bg-neutral-primary">
-                <th scope="row" class="px-6 py-4 font-medium text-heading whitespace-nowrap">
+            <tr class="bg-white">
+                <th scope="row" class="px-6 py-4 font-medium text-slate-900 whitespace-nowrap">
                     Magic Mouse 2
                 </th>
                 <td class="px-6 py-4">

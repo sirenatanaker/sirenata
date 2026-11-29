@@ -1,5 +1,5 @@
 @if ($errors->any())
-    <div class="flex p-4 mb-4 text-sm text-red-700 rounded-base bg-red-50 border border-danger-subtle" role="alert">
+    <div class="flex p-4 mb-4 text-sm text-red-700 rounded-lg bg-red-50 border border-red-200" role="alert">
         <svg class="w-4 h-4 me-2 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24"
             height="24" fill="none" viewBox="0 0 24 24">
             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

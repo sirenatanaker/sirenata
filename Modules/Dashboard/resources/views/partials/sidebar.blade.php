@@ -14,37 +14,37 @@
         class="fixed z-50 bg-white/95 dark:bg-[#131A26]/95 backdrop-blur-md transition-all duration-300
                /* MOBILE (Menjadi Bottom Navigation Bersih & Modern) */
                bottom-0 left-0 w-full h-[62px] sm:h-[66px] border-t border-slate-200/90 dark:border-[#263346] shadow-[0_-4px_20px_rgba(0,0,0,0.05)] translate-y-0
-               /* TABLET & DESKTOP (Menjadi Left Sidebar YouTube Style) */
-               md:top-0 md:bottom-auto md:h-full md:border-e md:border-t-0 md:shadow-none md:bg-white md:dark:bg-transparent"
-        :class="sidebarOpen ? 'md:w-64' : 'md:w-20'"
+               /* TABLET & DESKTOP (Left Sidebar Ringkas & Profesional) */
+               md:top-0 md:bottom-auto md:h-full md:border-e md:border-slate-200/90 md:border-t-0 md:shadow-none md:bg-white md:dark:bg-transparent"
+        :class="sidebarOpen ? 'md:w-[228px]' : 'md:w-[68px]'"
         @keydown.escape.window="sidebarOpen = false" x-cloak>
         
         <div class="h-full w-full flex flex-row md:flex-col overflow-hidden">
 
             <!-- Header Sidebar (HANYA MUNCUL DI TABLET & DESKTOP) -->
             <div class="hidden md:flex items-center h-[72px] sm:h-[80px] border-b border-slate-100 shrink-0 transition-all duration-300"
-                 :class="sidebarOpen ? 'justify-start px-6' : 'justify-center px-4'">
+                 :class="sidebarOpen ? 'justify-start px-5' : 'justify-center px-3'">
                 
                 <!-- Hamburger Button (Hanya muncul saat sidebar tertutup di tablet & desktop) -->
                 <button x-show="!sidebarOpen"
                     @click="typeof toggleSidebar === 'function' ? toggleSidebar() : (sidebarOpen = !sidebarOpen)"
                     type="button"
-                    class="w-10 h-10 flex items-center justify-center rounded-xl text-slate-600 hover:text-[#13416B] hover:bg-slate-100 transition-colors cursor-pointer shrink-0 focus:outline-none"
+                    class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 hover:text-[#13416B] hover:bg-slate-100 transition-colors cursor-pointer shrink-0 focus:outline-none"
                     title="Buka menu">
-                    <i class="fa-solid fa-bars-staggered text-lg" aria-hidden="true"></i>
+                    <i class="fa-solid fa-bars-staggered text-[15px]" aria-hidden="true"></i>
                 </button>
 
                 <!-- Logo & Brand Name (Hanya muncul saat sidebar terbuka di desktop/tablet) -->
                 <div x-show="sidebarOpen" x-transition.opacity.duration.200ms class="flex items-center overflow-hidden whitespace-nowrap">
                     <a href="{{ route('landingpage.index') }}" class="flex items-center gap-2.5 group">
-                        <img src="{{ asset('images/logo.png') }}" class="h-8 w-auto shrink-0 group-hover:scale-105 transition-transform dark:brightness-0 dark:invert" alt="logo">
-                        <span class="text-lg sm:text-xl font-extrabold tracking-tight text-[#13416B] dark:text-white">SIRENATA</span>
+                        <img src="{{ asset('images/logo.png') }}" class="h-7 w-auto shrink-0 group-hover:scale-105 transition-transform dark:brightness-0 dark:invert" alt="logo">
+                        <span class="text-base sm:text-lg font-extrabold tracking-tight text-[#13416B] dark:text-white">SIRENATA</span>
                     </a>
                 </div>
             </div>
 
             <!-- Menu Wrapper -->
-            <div class="flex-1 w-full h-full md:h-auto md:overflow-y-auto overflow-hidden flex items-center justify-around md:justify-start md:block pb-safe md:py-3">
+            <div class="flex-1 w-full h-full md:h-auto md:overflow-y-auto overflow-hidden flex items-center justify-around md:justify-start md:block pb-safe md:py-4">
                 @include('dashboard::partials.user.sidebar-item')
             </div>
         </div>
@@ -84,8 +84,8 @@
                 <!-- Logo & Brand Name (Hanya muncul saat sidebar terbuka di desktop/tablet) -->
                 <div x-show="sidebarOpen" x-transition.opacity.duration.200ms class="flex items-center overflow-hidden whitespace-nowrap">
                     <a href="{{ route('landingpage.index') }}" class="flex items-center gap-2.5 group">
-                        <img src="{{ asset('images/logo.png') }}" class="h-8 w-auto shrink-0 group-hover:scale-105 transition-transform dark:brightness-0 dark:invert" alt="logo">
-                        <span class="text-lg sm:text-xl font-extrabold tracking-tight text-[#13416B] dark:text-white">SIRENATA</span>
+                        <img src="{{ asset('images/logo.png') }}" class="h-7 w-auto shrink-0 group-hover:scale-105 transition-transform dark:brightness-0 dark:invert" alt="logo">
+                        <span class="text-base sm:text-lg font-extrabold tracking-tight text-[#13416B] dark:text-white">SIRENATA</span>
                     </a>
                 </div>
             </div>

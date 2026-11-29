@@ -8,7 +8,7 @@
     'buttonIcon' => null,
     'iconOnly' => false,
     'buttonClass' =>
-        'text-white bg-danger box-border border border-transparent hover:bg-danger-strong focus:ring-4 focus:ring-danger-medium shadow-xs font-medium leading-5 rounded-base text-sm px-4 py-2.5 focus:outline-none cursor-pointer',
+        'text-white bg-red-600 box-border border border-transparent hover:bg-red-700 focus:ring-4 focus:ring-red-200 shadow-xs font-medium leading-5 rounded-lg text-sm px-4 py-2.5 focus:outline-none cursor-pointer',
 ])
 
 <div x-data="{ open: false }" class="inline-flex">
@@ -55,13 +55,13 @@
                     x-transition:leave="transition ease-in duration-300"
                     x-transition:leave-start="opacity-100 scale-100"
                     x-transition:leave-end="opacity-0 scale-90"
-                    class="relative w-full max-w-md p-4 md:p-6 bg-neutral-primary-soft border border-default rounded-base shadow-sm"
+                    class="relative w-full max-w-md p-4 md:p-6 bg-white border border-slate-200 rounded-xl shadow-lg"
                 >
                     <!-- Close Button -->
                     <button
                         type="button"
                         @click="open = false"
-                        class="absolute top-3 cursor-pointer end-2.5 text-body hover:bg-neutral-tertiary rounded-base w-9 h-9 inline-flex items-center justify-center"
+                        class="absolute top-3 cursor-pointer end-2.5 text-slate-500 hover:bg-slate-100 rounded-lg w-9 h-9 inline-flex items-center justify-center"
                     >
                         <svg
                             class="w-5 h-5"

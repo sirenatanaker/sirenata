@@ -5,9 +5,9 @@
 
         <x-flash-message class="my-3" />
 
-        <div class="relative overflow-x-auto bg-neutral-primary-soft shadow-xs rounded-base border border-default">
-            <table class="w-full text-sm text-left text-body">
-                <thead class="bg-neutral-secondary-soft border-b border-default">
+        <div class="relative overflow-x-auto bg-white shadow-xs rounded-lg border border-slate-200">
+            <table class="w-full text-sm text-left text-slate-600">
+                <thead class="bg-slate-50 border-b border-slate-200">
                     <tr>
                         <th class="px-6 py-3">No</th>
                         <th class="px-6 py-3">Waktu</th>
@@ -25,7 +25,7 @@
                         $new = $activity->properties['attributes'] ?? [];
                     @endphp
 
-                    <tr class="border-b border-default">
+                    <tr class="border-b border-slate-200">
                         {{-- NO --}}
                         <td class="px-6 py-4 font-medium">
                             {{ $key + $activities->firstItem() }}
@@ -52,7 +52,7 @@
                         <td class="px-6 py-4">
                             @if ($activity->subject)
                                 <div class="space-y-0.5">
-                                    <span class="font-medium text-heading">
+                                    <span class="font-medium text-slate-900">
                                         {{ $activity->subject->name ?? '—' }}
                                     </span> 
                                     <div>

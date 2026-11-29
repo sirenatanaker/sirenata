@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "flowbite/src/themes/default";
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -9,9 +8,6 @@
 @source '../**/*.js';
 
 @custom-variant dark (&:where(.dark, .dark *));
-
-@plugin "flowbite/plugin";
-@source "../../node_modules/flowbite";
 
 @theme {
     /* Mengubah font utama menjadi Plus Jakarta Sans */

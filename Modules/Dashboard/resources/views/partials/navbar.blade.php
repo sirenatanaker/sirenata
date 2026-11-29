@@ -1,6 +1,7 @@
 <!-- Navbar berada di lapisan bawah Sidebar (z-40). -->
+@php $isUserNav = auth()->check() && auth()->user()->hasRole('user'); @endphp
 <nav class="fixed top-0 z-40 w-full bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 transition-all duration-300"
-    :class="sidebarOpen ? 'md:pl-64 pl-0' : 'md:pl-20 pl-0'">
+    :class="sidebarOpen ? '{{ $isUserNav ? 'md:pl-[228px]' : 'md:pl-64' }} pl-0' : '{{ $isUserNav ? 'md:pl-[68px]' : 'md:pl-20' }} pl-0'">
 
     <div
         class="px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between w-full gap-3 sm:gap-6 min-h-[72px] sm:min-h-[80px]">
@@ -32,8 +33,8 @@
             <!-- Logo di Navbar: Hanya muncul di desktop/tablet ketika sidebar tertutup (mini), tidak muncul di mobile -->
             <div class="hidden items-center gap-2.5 shrink-0" :class="sidebarOpen ? 'md:hidden' : 'md:flex'">
                 <a href="{{ route('landingpage.index') }}" class="flex items-center gap-2.5 group">
-                    <img src="{{ asset('images/logo.png') }}" class="h-8 w-auto shrink-0 group-hover:scale-105 transition-transform dark:brightness-0 dark:invert" alt="logo">
-                    <span class="text-lg sm:text-xl font-extrabold tracking-tight text-[#13416B] dark:text-white">SIRENATA</span>
+                    <img src="{{ asset('images/logo.png') }}" class="h-7 w-auto shrink-0 group-hover:scale-105 transition-transform dark:brightness-0 dark:invert" alt="logo">
+                    <span class="text-base sm:text-lg font-extrabold tracking-tight text-[#13416B] dark:text-white">SIRENATA</span>
                 </a>
             </div>
 

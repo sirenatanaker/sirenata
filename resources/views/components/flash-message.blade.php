@@ -2,7 +2,7 @@
 
 @if (session('success'))
     <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 60000)" x-show="show" x-transition id="alert-3"
-        class="flex sm:items-center p-4 mb-4 text-sm text-fg-success-strong rounded-base bg-success-soft" role="alert">
+        class="flex sm:items-center p-4 mb-4 text-sm text-emerald-800 rounded-lg bg-emerald-50 border border-emerald-200" role="alert">
         <svg class="w-4 h-4 shrink-0 mt-0.5 md:mt-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24"
             height="24" fill="none" viewBox="0 0 24 24">
             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -16,7 +16,7 @@
         </div>
 
         <button type="button" @click="show = false"
-            class="ms-auto -mx-1.5 -my-1.5 rounded focus:ring-2 focus:ring-success-medium p-1.5 hover:bg-success-medium inline-flex items-center justify-center h-8 w-8"
+            class="ms-auto -mx-1.5 -my-1.5 rounded focus:ring-2 focus:ring-emerald-300 p-1.5 hover:bg-emerald-100 inline-flex items-center justify-center h-8 w-8"
             aria-label="Close">
             <span class="sr-only">Close</span>
             <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
@@ -30,7 +30,7 @@
 
 @if (session('warning'))
     <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 60000)" x-show="show" x-transition id="alert-warning"
-        class="flex sm:items-center p-4 mb-4 text-sm text-amber-800 rounded-base bg-amber-50 border border-amber-200" role="alert">
+        class="flex sm:items-center p-4 mb-4 text-sm text-amber-800 rounded-lg bg-amber-50 border border-amber-200" role="alert">
         <svg class="w-4 h-4 shrink-0 mt-0.5 md:mt-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24"
             height="24" fill="none" viewBox="0 0 24 24">
             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -58,7 +58,7 @@
 
 @if (session('error'))
     <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 60000)" x-show="show" x-transition id="alert-error"
-        class="flex sm:items-center p-4 mb-4 text-sm text-red-800 rounded-base bg-red-50 border border-red-200" role="alert">
+        class="flex sm:items-center p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 border border-red-200" role="alert">
         <svg class="w-4 h-4 shrink-0 mt-0.5 md:mt-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24"
             height="24" fill="none" viewBox="0 0 24 24">
             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

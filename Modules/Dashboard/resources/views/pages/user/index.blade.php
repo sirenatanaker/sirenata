@@ -103,7 +103,7 @@
                         @endif
                     </header>
 
-                    <div class="bg-white rounded-md border border-slate-200 shadow-sm min-w-0">
+                    <div class="bg-white rounded-lg border border-slate-200 shadow-sm min-w-0">
                         @if ($hasCalCourses)
                             <div class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-7 items-start">
                                 {{-- Panel Kiri: Grid Kalender Bulanan --}}
@@ -194,7 +194,7 @@
                         </div>
                     </header>
 
-                    <div class="bg-white rounded-md border border-slate-200 shadow-sm overflow-hidden flex flex-col min-w-0">
+                    <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden flex flex-col min-w-0">
                         {{-- Legenda Fase Modern (Single Card, Tanpa Nested Box) --}}
                         <div class="px-4 sm:px-6 py-3.5 border-b border-slate-100 bg-white flex flex-wrap items-center justify-between gap-3 shrink-0">
                             <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600 font-medium">
@@ -254,7 +254,7 @@
                         <p class="text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">Jadwal sesi atau tenggat terdekat Anda</p>
                     </header>
 
-                    <div class="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200">
+                    <div class="bg-white rounded-lg p-4 sm:p-5 shadow-sm border border-slate-200">
                         <div id="nsBodyContainer">
                             @if (!empty($nearestSession))
                                 @php
@@ -333,7 +333,7 @@
                         <p class="text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">Koleksi perpustakaan terakhir diakses</p>
                     </header>
 
-                    <div class="bg-white rounded-md p-4 sm:p-5 shadow-sm border border-slate-200">
+                    <div class="bg-white rounded-lg p-4 sm:p-5 shadow-sm border border-slate-200">
                         @if (isset($lastLibrary) && $lastLibrary)
                             <a href="{{ route('user.library.index') }}?open={{ $lastLibrary->id }}"
                                 class="flex items-stretch gap-4 group">

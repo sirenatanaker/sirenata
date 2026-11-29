@@ -47,12 +47,13 @@
     @include('dashboard::partials.sidebar')
 
     <!-- Main Content -->
-    <main class="p-2 sm:p-0 mt-20 md:mt-18 transition-all duration-300" :class="sidebarOpen ? 'md:ml-64 ml-0' : 'md:ml-20 ml-0'">
+    @php $isUserLayout = auth()->check() && auth()->user()->hasRole('user'); @endphp
+    <main class="p-2 sm:p-0 mt-20 md:mt-18 transition-all duration-300"
+          :class="sidebarOpen ? '{{ $isUserLayout ? 'md:ml-[228px]' : 'md:ml-64' }} ml-0' : '{{ $isUserLayout ? 'md:ml-[68px]' : 'md:ml-20' }} ml-0'">
         {{ $slot }}
     </main>
 
     @livewireScripts
-    <script src="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.js"></script>
 
     {!! ToastMagic::scripts() !!}
     <x-dashboard::help-modal />

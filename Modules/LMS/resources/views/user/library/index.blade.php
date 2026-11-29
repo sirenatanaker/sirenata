@@ -42,7 +42,7 @@
                     style="font-family: 'Kalam', cursive;">
                     Pusat Sumber Belajar
                 </span>
-                <h1 class="text-xl sm:text-3xl md:text-4xl lg:text-5xl text-white mb-2 sm:mb-4" style="font-family: 'Oswald', sans-serif;">
+                <h1 class="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold text-white mb-2 sm:mb-4" style="font-family: 'Oswald', sans-serif;">
                     Koleksi Pustaka & Referensi
                 </h1>
                 <p class="text-xs sm:text-sm md:text-base text-blue-100/90 leading-relaxed max-w-xl lg:max-w-2xl mx-0 font-medium">
