@@ -746,7 +746,7 @@
                                                 Metode Penilaian
                                             </span>
                                             <span class="font-bold text-slate-800 text-right">
-                                                {{ ($postTestBab && $postTestBab->has_auto_grading) ? 'Koreksi Otomatis Sistem' : 'Penilaian Instruktur' }}
+                                                Penilaian Panitia
                                             </span>
                                         </div>
                                     @elseif (data_get($postTestBab, 'passing_score', 0) > 0)

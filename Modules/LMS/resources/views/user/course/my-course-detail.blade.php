@@ -487,7 +487,7 @@
                                                 @if ($isCbtPostTest)
                                                     Ujian evaluasi komprehensif seluruh materi sebagai syarat kelulusan dan penerbitan sertifikat.
                                                 @else
-                                                    Pengumpulan berkas tugas akhir atau portofolio pelatihan ke Google Drive panitia sebagai syarat kelulusan dan penerbitan sertifikat.
+                                                    Pengumpulan berkas tugas akhir sebagai syarat kelulusan dan penerbitan sertifikat.
                                                 @endif
                                             </p>
 

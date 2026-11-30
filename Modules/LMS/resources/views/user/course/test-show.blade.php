@@ -1,85 +1,76 @@
 <x-dashboard::layouts.dashboard title="Evaluasi : {{ data_get($course, 'course_name') ?? data_get($course, 'name') }} | SIRENATA">
     {{-- PERBAIKAN RESPONSIVE: Hilangkan padding luar di HP (p-0) agar mepet --}}
-    <div class="p-0 sm:p-6 lg:p-8 max-w-full mx-auto font-sans min-h-screen bg-slate-50 sm:bg-transparent">
+    <div class="p-0 sm:px-8 sm:py-7 lg:px-12 lg:py-9 xl:px-14 xl:py-10 max-w-full mx-auto font-sans min-h-screen bg-slate-50 sm:bg-transparent">
 
-        {{-- Main Container --}}
-        <div class="bg-transparent sm:bg-white sm:rounded-md shadow-none sm:shadow-sm sm:border border-slate-200 overflow-hidden min-h-screen sm:min-h-0 flex flex-col gap-4 sm:gap-0 pb-0 sm:pb-0">
-            
-            <!-- HEADER EVALUASI -->
-            <div class="bg-white p-5 sm:p-8 lg:p-10 border-b border-slate-200 sm:border-slate-100 shadow-sm sm:shadow-none">
-                
-                {{-- Breadcrumb: Tombol Kembali --}}
-                <div class="mb-6 sm:mb-8">
-                    <a href="{{ $backToUrl }}"
-                        class="group inline-flex items-center gap-3 text-sm font-medium text-slate-500 hover:text-[#13416B] transition-colors">
-                        
-                        <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center shrink-0 group-hover:bg-[#13416B]/10 transition-colors border border-slate-200">
-                            <i class="fas fa-arrow-left text-xs text-slate-600 group-hover:text-[#13416B]"></i>
-                        </div>
-                        
-                        <div class="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center sm:gap-1.5 leading-tight">
-                            <span class="text-[11px] sm:text-sm text-slate-400 mb-0.5 sm:mb-0">Kembali ke</span>
-                            <span class="font-bold text-slate-700 truncate group-hover:text-[#13416B] transition-colors max-w-[200px] sm:max-w-md">
-                                {{ data_get($course, 'course_name') ?? data_get($course, 'name') }}
-                            </span>
-                        </div>
-                    </a>
-                </div>
+        <!-- HEADER EVALUASI (DI LUAR CARD SOAL) -->
+        <header class="px-4 pt-4 pb-5 sm:px-0 sm:pt-0 sm:pb-6">
+            {{-- Breadcrumb: Tombol Kembali --}}
+            <div class="mb-4 sm:mb-5">
+                <a href="{{ $backToUrl }}"
+                    class="group inline-flex items-center gap-3 text-sm font-medium text-slate-500 hover:text-[#13416B] transition-colors">
 
-                {{-- Header Title --}}
-                @php
-                    $rawTestTitle = trim((string) ($postTest->title ?? ''));
-                    $fallbackCourseTitle = data_get($course, 'course_name') ?? data_get($course, 'name');
-                    if ($evalType === 'uraian') {
-                        $displayTestTitle = $rawTestTitle !== ''
-                            ? (preg_match('/^evaluasi/i', $rawTestTitle) ? $rawTestTitle : 'Evaluasi Uraian : ' . $rawTestTitle)
-                            : 'Evaluasi Uraian : ' . $fallbackCourseTitle;
-                    } elseif ($evalType === 'upload') {
-                        $displayTestTitle = $rawTestTitle !== ''
-                            ? (preg_match('/^(penugasan|evaluasi)/i', $rawTestTitle) ? $rawTestTitle : 'Penugasan Berkas : ' . $rawTestTitle)
-                            : 'Penugasan Berkas : ' . $fallbackCourseTitle;
-                    } else {
-                        $displayTestTitle = $rawTestTitle !== '' ? $rawTestTitle : 'Evaluasi : ' . $fallbackCourseTitle;
-                    }
-                @endphp
-                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    <div>
-                        <h1 class="text-md sm:text-2xl font-extrabold text-slate-900 leading-tight mb-2">
-                            {{ $displayTestTitle }}
-                        </h1>
-                        <p class="text-xs md:text-sm text-slate-500 leading-relaxed max-w-3xl">
-                            @if ($evalType === 'uraian')
-                                Bacalah setiap pertanyaan studi kasus dengan cermat. Uraikan analisis jawaban Anda secara terstruktur dan komprehensif pada kolom yang disediakan.
-                            @elseif ($evalType === 'upload')
-                                Unduh berkas soal, kerjakan sesuai petunjuk, lalu unggah berkas jawaban Anda.
-                            @else
-                                Pilihlah salah satu jawaban yang paling tepat pada setiap soal. Selesaikan seluruh pertanyaan sebelum batas waktu berakhir dan capai nilai ambang batas (KKM: {{ $postTest->passing_score }}) untuk dinyatakan lulus evaluasi.
-                            @endif
-                        </p>
+                    <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center shrink-0 group-hover:bg-[#13416B]/10 transition-colors border border-slate-200 shadow-2xs">
+                        <i class="fas fa-arrow-left text-xs text-slate-600 group-hover:text-[#13416B]"></i>
                     </div>
-                    
-                    {{-- Badge Spesifikasi --}}
-                    <div class="hidden sm:flex flex-col items-end shrink-0">
-                        @if ($evalType === 'uraian')
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Metode Koreksi</div>
-                            <div class="text-base font-black text-[#13416B]">
-                                {{ $postTest->has_auto_grading ? 'Koreksi Otomatis Sistem' : 'Penilaian Instruktur' }}
-                            </div>
-                        @elseif ($evalType === 'upload')
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                                {{ $postTest->has_auto_grading ? 'Metode Koreksi' : 'Maks. Ukuran File' }}
-                            </div>
-                            <div class="text-base font-black text-[#13416B]">
-                                {{ $postTest->has_auto_grading ? 'Koreksi Otomatis Sistem' : '10 MB (XLSX/PDF/DOCX)' }}
-                            </div>
-                        @else
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Ambang Batas</div>
-                            <div class="text-2xl font-black text-[#13416B]">{{ $postTest->passing_score }}</div>
-                        @endif
+
+                    <div class="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center sm:gap-1.5 leading-tight">
+                        <span class="text-[11px] sm:text-sm text-slate-400 mb-0.5 sm:mb-0">Kembali ke</span>
+                        <span class="font-bold text-slate-700 truncate group-hover:text-[#13416B] transition-colors max-w-[200px] sm:max-w-md">
+                            {{ data_get($course, 'course_name') ?? data_get($course, 'name') }}
+                        </span>
                     </div>
-                </div>
+                </a>
             </div>
 
+            {{-- Header Title --}}
+            @php
+                $rawTestTitle = trim((string) ($postTest->title ?? ''));
+                $fallbackCourseTitle = data_get($course, 'course_name') ?? data_get($course, 'name');
+                if ($evalType === 'uraian') {
+                    $displayTestTitle = $rawTestTitle !== ''
+                        ? (preg_match('/^evaluasi/i', $rawTestTitle) ? $rawTestTitle : 'Evaluasi Uraian : ' . $rawTestTitle)
+                        : 'Evaluasi Uraian : ' . $fallbackCourseTitle;
+                } elseif ($evalType === 'upload') {
+                    $displayTestTitle = $rawTestTitle !== ''
+                        ? (preg_match('/^(penugasan|evaluasi)/i', $rawTestTitle) ? $rawTestTitle : 'Penugasan Berkas : ' . $rawTestTitle)
+                        : 'Penugasan Berkas : ' . $fallbackCourseTitle;
+                } else {
+                    $displayTestTitle = $rawTestTitle !== '' ? $rawTestTitle : 'Evaluasi : ' . $fallbackCourseTitle;
+                }
+            @endphp
+            <div class="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
+                <div class="min-w-0 flex-1">
+                    <h1 class="text-lg sm:text-2xl font-bold text-slate-900 leading-tight mb-1.5">
+                        {{ $displayTestTitle }}
+                    </h1>
+                    <p class="text-xs md:text-sm text-slate-500 leading-relaxed max-w-3xl">
+                        @if ($evalType === 'uraian')
+                            Bacalah setiap pertanyaan studi kasus dengan cermat. Uraikan analisis jawaban Anda secara terstruktur dan komprehensif pada kolom yang disediakan.
+                        @elseif ($evalType === 'upload')
+                            Unduh berkas soal, kerjakan sesuai petunjuk, lalu unggah berkas jawaban Anda.
+                        @else
+                            Pilihlah salah satu jawaban yang paling tepat pada setiap soal. Selesaikan seluruh pertanyaan sebelum batas waktu berakhir dan capai nilai ambang batas (KKM: {{ $postTest->passing_score }}) untuk dinyatakan lulus evaluasi.
+                        @endif
+                    </p>
+                </div>
+
+                {{-- Badge Spesifikasi --}}
+                <div class="hidden sm:flex flex-col items-end shrink-0">
+                    @if (in_array($evalType, ['uraian', 'upload'], true))
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Metode Penilaian</div>
+                        <div class="text-base font-extrabold text-[#13416B]">
+                            Penilaian Panitia
+                        </div>
+                    @else
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Ambang Batas</div>
+                        <div class="text-2xl font-extrabold text-[#13416B]">{{ $postTest->passing_score }}</div>
+                    @endif
+                </div>
+            </div>
+        </header>
+
+        {{-- Main Container Card Soal / Lembar Pengumpulan --}}
+        <div class="bg-transparent sm:bg-white sm:rounded-lg shadow-none sm:shadow-sm sm:border border-slate-200 overflow-hidden flex flex-col gap-4 sm:gap-0 pb-0 sm:pb-0">
             <div class="bg-transparent sm:bg-slate-50/50">
                 @if ($evalType === 'uraian')
                     {{-- ======================================================= --}}
@@ -504,7 +495,7 @@
                     {{-- ======================================================= --}}
                     {{-- MODE 2: TAMPILAN PENGERJAAN TES / UJIAN BERJALAN --}}
                     {{-- ======================================================= --}}
-                    <div class="flex flex-col lg:flex-row gap-4 sm:gap-4 lg:gap-6 items-start" x-data="{
+                    <div class="p-0 sm:p-6 lg:p-8 flex flex-col lg:flex-row gap-4 sm:gap-5 lg:gap-6 items-start" x-data="{
                         idx: 0,
                         total: {{ count($postTest->questions) }},
                         timeLeft: {{ $postTest->duration * 60 }},
