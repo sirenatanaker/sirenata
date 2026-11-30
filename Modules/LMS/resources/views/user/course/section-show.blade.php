@@ -190,12 +190,12 @@
                             class="flex-1 min-w-0 scroll-mt-6 rounded-md border border-slate-200 bg-slate-50/40 p-4 sm:p-5 lg:p-6 shadow-2xs transition-all space-y-4">
                             <div>
                                 <h2 class="text-base sm:text-lg lg:text-xl font-medium text-slate-700 tracking-wide leading-tight" style="font-family: 'Oswald', sans-serif;">
-                                    Sesi Tatap Muka Online {{ $activeSessionTitle ? '— ' . $activeSessionTitle : '' }}
+                                    Sesi Tatap Muka Online
                                 </h2>
 
                                 <p class="text-sm sm:text-[15px] text-slate-600 mt-1 leading-relaxed">
                                     @if ($isZoomAttended)
-                                        Terima kasih, Anda telah mengisi presensi kehadiran sesi {{ $activeSessionTitle ?: 'tatap muka online' }}.
+                                        Terima kasih, Anda telah mengisi presensi kehadiran sesi tatap muka online.
                                     @elseif ($isPresensiOpen)
                                         Silakan masuk ke ruang tatap muka, lalu klik tombol Konfirmasi Kehadiran setelah Anda bergabung.
                                     @elseif ($isZoomEnded)
@@ -205,57 +205,6 @@
                                     @endif
                                 </p>
                             </div>
-
-                            {{-- Agenda Multi-Sesi Harian jika terdapat lebih dari 1 sesi --}}
-                            @if (isset($bimtekSessions) && $bimtekSessions->count() > 1)
-                                <div class="p-3 sm:p-3.5 rounded-md bg-white border border-slate-200 shadow-2xs space-y-2">
-                                    <div class="flex items-center justify-between text-xs">
-                                        <span class="font-bold text-slate-700 flex items-center gap-1.5">
-                                            <i class="fas fa-calendar-check text-[#13416B]"></i>
-                                            Agenda Multi-Sesi Harian ({{ $bimtekSessions->count() }} Hari)
-                                        </span>
-                                        <span class="text-[11px] font-semibold text-slate-500">
-                                            {{ $attendedSessionIds->count() }} / {{ $bimtekSessions->count() }} Sesi Terkonfirmasi
-                                        </span>
-                                    </div>
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                                        @foreach ($bimtekSessions as $sIdx => $sessionItem)
-                                            @php
-                                                $isItemAttended = $attendedSessionIds->contains($sessionItem->id);
-                                                $isCurrent = !empty($activeSessionId) && $activeSessionId === $sessionItem->id;
-                                            @endphp
-                                            <div class="flex items-center justify-between p-2 rounded-md border text-xs {{ $isCurrent ? 'border-blue-400 bg-blue-50/60 ring-1 ring-blue-300' : 'border-slate-200 bg-slate-50/50' }}">
-                                                <div class="min-w-0 pr-1">
-                                                    <p class="font-bold text-slate-800 truncate text-[11px]">
-                                                        {{ $sessionItem->title }}
-                                                        @if ($isCurrent)
-                                                            <span class="ml-1 text-[9px] font-bold text-blue-700 uppercase">(Hari Ini)</span>
-                                                        @endif
-                                                    </p>
-                                                    <p class="text-2xs text-slate-500 truncate">{{ $sessionItem->schedule_formatted }}</p>
-                                                </div>
-                                                @if ($isItemAttended)
-                                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs font-bold bg-emerald-100 text-emerald-700 shrink-0">
-                                                        <i class="fas fa-check"></i> Hadir
-                                                    </span>
-                                                @elseif ($sessionItem->is_presensi_open)
-                                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs font-bold bg-amber-100 text-amber-800 shrink-0 animate-pulse">
-                                                        <i class="fas fa-clock"></i> Buka
-                                                    </span>
-                                                @elseif ($sessionItem->is_zoom_ended)
-                                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs font-semibold bg-slate-200 text-slate-600 shrink-0">
-                                                        Lewat
-                                                    </span>
-                                                @else
-                                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs font-semibold bg-slate-100 text-slate-400 shrink-0">
-                                                        Nanti
-                                                    </span>
-                                                @endif
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                </div>
-                            @endif
 
                             {{-- Info Sesi (Jadwal, Meeting ID, Passcode) - 2 Kolom Soft Solid Setema --}}
                             @if ($sessionSchedule || $sessionMeetingId || $sessionPasscode || $sessionAttendanceSchedule)
@@ -325,7 +274,7 @@
                                         target="_blank" rel="noopener noreferrer"
                                         class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm bg-[#13416B] hover:bg-[#0f3354] text-white shadow-sm transition-all text-center">
                                         <i class="fas fa-video text-xs"></i>
-                                        <span>Masuk Tatap Muka {{ $activeSessionNumber ? 'Hari ' . $activeSessionNumber : '' }}</span>
+                                        <span>Masuk Tatap Muka</span>
                                         <i class="fas fa-external-link-alt text-2xs opacity-75"></i>
                                     </a>
                                 @endif
@@ -335,7 +284,7 @@
                                     <button type="button" disabled
                                         class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm bg-emerald-600 text-white shadow-sm select-none cursor-default text-center">
                                         <i class="fas fa-check-circle text-xs"></i>
-                                        <span>Sudah Presensi {{ $activeSessionNumber ? 'Hari ' . $activeSessionNumber : '' }}</span>
+                                        <span>Sudah Presensi</span>
                                     </button>
                                 @elseif ($isPresensiOpen)
                                     <form action="{{ route('user.course.my-course.attend-zoom', $courseSlug) }}" method="POST" class="w-full sm:w-auto inline-flex">
@@ -346,7 +295,7 @@
                                         <button type="submit"
                                             class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all cursor-pointer animate-pulse text-center">
                                             <i class="fas fa-clipboard-check text-xs"></i>
-                                            <span>Konfirmasi Kehadiran {{ $activeSessionNumber ? 'Hari ' . $activeSessionNumber : '' }}</span>
+                                            <span>Konfirmasi Kehadiran</span>
                                         </button>
                                     </form>
                                 @else

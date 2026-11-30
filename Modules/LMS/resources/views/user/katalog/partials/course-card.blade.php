@@ -87,25 +87,25 @@
         </h3>
 
         {{-- Info Jadwal Inti + Kuota / Jumlah Peserta di Bawahnya --}}
-        <div class="mt-3.5 sm:mt-4 flex flex-col gap-2 sm:gap-2.5 text-xs sm:text-sm lg:text-[15px] text-slate-500 dark:text-slate-400">
+        <div class="mt-3.5 sm:mt-4 flex flex-col gap-2 sm:gap-2.5 text-xs sm:text-sm lg:text-[15px] font-normal text-slate-500 dark:text-slate-400">
             <span class="inline-flex items-center gap-1.5 min-w-0 truncate">
                 <i class="far fa-calendar-alt shrink-0 text-slate-400 text-xs lg:text-sm"></i>
-                <span class="truncate font-medium text-slate-600 dark:text-slate-300">{{ $timelineLine }}</span>
+                <span class="truncate text-slate-600 dark:text-slate-300">{{ $timelineLine }}</span>
             </span>
             @if ($isRegistrationOpen)
                 @if ($remainingQuota !== null)
-                    <span class="inline-flex items-center gap-1.5 shrink-0 font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                         <i class="far fa-user shrink-0 text-xs lg:text-sm text-slate-400"></i>
                         <span>Sisa {{ $remainingQuota }} kuota</span>
                     </span>
                 @else
-                    <span class="inline-flex items-center gap-1.5 shrink-0 font-medium text-slate-500 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                         <i class="far fa-user shrink-0 text-xs lg:text-sm text-slate-400"></i>
                         <span>{{ $participantsCount }} peserta terdaftar</span>
                     </span>
                 @endif
             @else
-                <span class="inline-flex items-center gap-1.5 shrink-0 font-medium text-slate-500 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                     <i class="far fa-user shrink-0 text-xs lg:text-sm text-slate-400"></i>
                     @if ($quotaTotal > 0)
                         <span>{{ $participantsCount }} dari {{ $quotaTotal }} peserta</span>

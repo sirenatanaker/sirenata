@@ -95,31 +95,31 @@
         </h3>
 
         {{-- Info Ringkas Kontekstual (Timeline + Jumlah Peserta) --}}
-        <div class="mt-3.5 sm:mt-4 flex flex-col gap-2 sm:gap-2.5 text-xs sm:text-sm lg:text-[15px] text-slate-500 dark:text-slate-400">
+        <div class="mt-3.5 sm:mt-4 flex flex-col gap-2 sm:gap-2.5 text-xs sm:text-sm lg:text-[15px] font-normal text-slate-500 dark:text-slate-400">
             @if ($cardType === 'finished')
-                <p class="inline-flex items-center gap-1.5 font-medium text-slate-500 truncate">
+                <p class="inline-flex items-center gap-1.5 text-slate-500 truncate">
                     <i class="far fa-calendar-alt shrink-0 text-xs lg:text-sm text-slate-400"></i>
                     <span class="truncate">{{ $execEndLabel ? 'Berakhir ' . $execEndLabel : 'Periode telah berakhir' }}</span>
                 </p>
             @elseif ($cardType === 'waiting')
-                <p class="inline-flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300 truncate">
+                <p class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 truncate">
                     <i class="far fa-calendar-alt shrink-0 text-xs lg:text-sm text-slate-400"></i>
                     <span class="truncate">{{ $startDateLabel ? 'Dimulai ' . $startDateLabel : 'Menunggu jadwal' }}</span>
                 </p>
             @elseif ($cardType === 'evaluation')
-                <p class="inline-flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300 truncate max-w-full">
+                <p class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 truncate max-w-full">
                     <i class="far fa-calendar-alt shrink-0 text-xs lg:text-sm text-slate-400"></i>
                     <span class="truncate">{{ $evalEndLabel ? 'Evaluasi s/d ' . $evalEndLabel : 'Masa evaluasi' }}</span>
                 </p>
             @else
-                <p class="inline-flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300 truncate max-w-full">
+                <p class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 truncate max-w-full">
                     <i class="far fa-calendar-alt shrink-0 text-xs lg:text-sm text-slate-400"></i>
                     <span class="truncate">{{ $execEndLabel ? 'Pelaksanaan s/d ' . $execEndLabel : 'Sedang berlangsung' }}</span>
                 </p>
             @endif
 
             {{-- Jumlah Peserta Bergabung --}}
-            <span class="inline-flex items-center gap-1.5 font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap truncate">
+            <span class="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400 whitespace-nowrap truncate">
                 <i class="far fa-user shrink-0 text-xs lg:text-sm text-slate-400"></i>
                 @if ($quotaTotal > 0)
                     <span>{{ $participantsCount }} dari {{ $quotaTotal }} peserta</span>

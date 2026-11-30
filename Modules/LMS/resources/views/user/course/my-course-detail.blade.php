@@ -2,7 +2,7 @@
     title="Kursus Saya | {{ data_get($course, 'course_name') ?? data_get($course, 'name') }} | SIRENATA">
 
     <!-- PERBAIKAN: Menghapus padding horizontal di mobile (px-0) -->
-    <div class="px-0 py-2 sm:p-6 max-w-full mx-auto">
+    <div class="px-0 py-2 sm:px-8 sm:py-6 lg:px-10 xl:px-12 max-w-full mx-auto">
 
         {{-- Breadcrumb Custom (Responsif & Tanpa Icon Home) --}}
         <nav class="flex mb-4 sm:mb-6 mt-0 sm:mt-4 " aria-label="Breadcrumb">
@@ -293,9 +293,9 @@
                             @php
                                 $sectionId = data_get($section, 'id') ?? data_get($section, 'section_id');
                                 $rawSectionName = data_get($section, 'name', '');
-                                // Hapus prefix seperti "Modul 1:", "Modul 1 -", "Hari 1:", dll agar langsung ke judul materi
-                                $cleanSectionName = preg_replace('/^(modul|hari)\s*\d+\s*[:\-–]\s*/i', '', $rawSectionName);
-                                $displayTitle = !empty(trim($cleanSectionName)) ? trim($cleanSectionName) : ($rawSectionName ?: ($isBimtekEvent ? 'Hari ' : 'Modul ') . ($index + 1));
+                                // Hapus prefix seperti "Modul 1:", "Modul 1 -", "Hari 1:", "Agenda 1:", dll agar langsung ke judul materi
+                                $cleanSectionName = preg_replace('/^(modul|hari|agenda)\s*\d+\s*[:\-–]\s*/i', '', $rawSectionName);
+                                $displayTitle = !empty(trim($cleanSectionName)) ? trim($cleanSectionName) : ($rawSectionName ?: ($isBimtekEvent ? 'Agenda ' : 'Modul ') . ($index + 1));
 
                                 $dayDate = null;
                                 try {
@@ -331,10 +331,10 @@
                                 @endif
 
                                 <div class="relative flex items-start gap-3 sm:gap-4 group">
-                                    {{-- Node Timeline: Badge Hari / Modul seperti Kalender --}}
+                                    {{-- Node Timeline: Badge Agenda / Modul seperti Kalender --}}
                                     <div class="flex flex-col items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-md {{ $isLocked ? 'bg-slate-100 text-slate-400 border border-slate-200' : 'bg-[#13416B] text-white border border-[#13416B] shadow-2xs' }} shrink-0 z-[1] relative transition-transform group-hover:scale-105">
-                                        <span class="text-[9px] font-bold uppercase tracking-wider {{ $isLocked ? 'text-slate-400' : 'text-slate-200' }} leading-none">
-                                            {{ $isBimtekEvent ? 'HARI' : 'MODUL' }}
+                                        <span class="text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wide sm:tracking-wider {{ $isLocked ? 'text-slate-400' : 'text-slate-200' }} leading-none">
+                                            {{ $isBimtekEvent ? 'AGENDA' : 'MODUL' }}
                                         </span>
                                         <span class="text-base sm:text-lg font-black leading-tight mt-0.5">{{ $index + 1 }}</span>
                                         @if ($isSectionCompleted)
