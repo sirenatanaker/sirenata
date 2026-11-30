@@ -15,7 +15,7 @@
 
     <!-- Sisi Kiri: Teks Utama -->
     <div class="relative z-20 w-full sm:w-[60%] lg:w-[60%] text-left">
-        <h1 class="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-2 sm:mb-4" style="font-family: 'Oswald', sans-serif;">
+        <h1 class="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold text-white mb-2 sm:mb-4" style="font-family: 'Oswald', sans-serif;">
             Kursus Terdaftar
         </h1>
 

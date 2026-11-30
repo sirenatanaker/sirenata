@@ -1,13 +1,13 @@
 <x-dashboard::layouts.dashboard title="Katalog Kursus | SIRENATA">
     
-    {{-- Impor Font Kalam dan Oswald dari Google Fonts --}}
+    {{-- Impor Font Oswald dari Google Fonts --}}
     @push('styles')
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=swap" rel="stylesheet">
     @endpush
 
-    <div class="p-0 sm:px-8 sm:py-8 lg:px-12 lg:py-8 xl:px-14 xl:py-10 bg-slate-50 min-h-screen">
+    <div class="p-0 sm:px-8 sm:py-8 lg:px-14 lg:py-10 xl:px-16 xl:py-12 bg-slate-50 min-h-screen">
         
         {{-- ========================================== --}}
         {{-- HEADER KATALOG DENGAN ILUSTRASI GRUP       --}}
@@ -27,7 +27,7 @@
             <!-- Sisi Kiri: Teks Utama -->
             <div class="relative z-20 w-full sm:w-[60%] lg:w-[60%] text-left">
                 {{-- JUDUL: MENGGUNAKAN FONT OSWALD --}}
-                <h1 class="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-2 sm:mb-4" style="font-family: 'Oswald', sans-serif;">
+                <h1 class="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold text-white mb-2 sm:mb-4" style="font-family: 'Oswald', sans-serif;">
                     Katalog Pembelajaran
                 </h1>
                 
@@ -306,17 +306,33 @@
                         @endforeach
                     </div>
 
-                    {{-- Sentinel & Indikator Infinite Scroll --}}
-                    <div x-ref="scrollSentinel" class="mt-8 flex flex-col items-center justify-center min-h-[2.5rem]">
-                        <div x-show="loadingMore" x-cloak class="inline-flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-500">
-                            <svg class="animate-spin w-4 h-4 text-[#13416B]" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-                            </svg>
-                            <span>Memuat pelatihan lainnya...</span>
+                    {{-- Sentinel & Skeleton Infinite Scroll --}}
+                    <div x-ref="scrollSentinel" class="mt-6 sm:mt-8 min-h-[2.5rem]">
+                        <div x-show="loadingMore" x-cloak
+                             class="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-y-8 gap-x-3 sm:gap-6 items-stretch"
+                             aria-label="Memuat pelatihan lainnya">
+                            @for ($sk = 0; $sk < 4; $sk++)
+                                <div class="flex flex-col h-full bg-transparent sm:bg-white rounded-none sm:rounded-[10px] border-0 sm:border border-slate-200 shadow-none sm:shadow-sm overflow-hidden animate-pulse {{ $sk === 3 ? 'hidden 2xl:flex' : ($sk === 2 ? 'hidden lg:flex' : '') }}">
+                                    <div class="w-full aspect-[4/3] sm:aspect-video bg-slate-200 rounded-[10px] sm:rounded-b-none sm:rounded-t-[10px]"></div>
+                                    <div class="px-0 pt-4 pb-0 sm:p-5 flex flex-col flex-1">
+                                        <div class="h-3.5 sm:h-4 w-2/3 bg-slate-200 rounded mb-2.5"></div>
+                                        <div class="space-y-2 min-h-[2.5rem] sm:min-h-[2.75rem] lg:min-h-[3.25rem]">
+                                            <div class="h-4 sm:h-5 w-full bg-slate-200 rounded"></div>
+                                            <div class="h-4 sm:h-5 w-4/5 bg-slate-200 rounded"></div>
+                                        </div>
+                                        <div class="mt-3.5 sm:mt-4 space-y-2.5">
+                                            <div class="h-3.5 w-3/4 bg-slate-200 rounded"></div>
+                                            <div class="h-3.5 w-1/2 bg-slate-200 rounded"></div>
+                                        </div>
+                                        <div class="mt-auto pt-4 sm:pt-5">
+                                            <div class="h-8 sm:h-9 w-28 sm:w-32 bg-slate-200 rounded-md"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endfor
                         </div>
 
-                        <div x-show="loadError && hasMore && !loadingMore" x-cloak class="text-center">
+                        <div x-show="loadError && hasMore && !loadingMore" x-cloak class="flex justify-center pt-2">
                             <button type="button" @click="loadMore()"
                                 class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-[#13416B] bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition-colors cursor-pointer">
                                 <i class="fas fa-rotate-right text-xs"></i>

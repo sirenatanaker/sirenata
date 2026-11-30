@@ -48,6 +48,8 @@
         @if (!empty($course->thumbnail_url))
             <img src="{{ $course->thumbnail_url }}"
                 alt="{{ $course->course_name ?? $course->name }}"
+                loading="lazy"
+                decoding="async"
                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
         @else
             <div class="w-full h-full flex items-center justify-center">
