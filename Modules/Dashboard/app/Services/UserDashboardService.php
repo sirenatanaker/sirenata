@@ -732,6 +732,8 @@ class UserDashboardService
                         }
                         $courseNearestSession = [
                             'kind'         => 'zoom',
+                            'priority'     => 1,
+                            'sort_ts'      => $nextZoomSess->start_time->timestamp,
                             'is_today'     => $isToday,
                             'status_label' => $isToday ? 'Hari Ini' : 'Live Zoom',
                             'subtitle'     => $eventDisplayName,
@@ -765,6 +767,8 @@ class UserDashboardService
                             $isToday = $dRef->isToday();
                             $courseNearestSession = [
                                 'kind'         => 'evaluation',
+                                'priority'     => 2,
+                                'sort_ts'      => $dRef->copy()->setTime(23, 59)->timestamp,
                                 'is_today'     => $isToday,
                                 'status_label' => $isToday ? 'Hari Ini' : 'Evaluasi Harian',
                                 'subtitle'     => $eventDisplayName,
@@ -793,6 +797,8 @@ class UserDashboardService
                             $isToday = $evalEnd->isToday();
                             $courseNearestSession = [
                                 'kind'         => 'evaluation',
+                                'priority'     => 3,
+                                'sort_ts'      => $evalEnd->copy()->endOfDay()->timestamp,
                                 'is_today'     => $isToday,
                                 'status_label' => $isToday ? 'Batas Hari Ini' : 'Evaluasi Akhir',
                                 'subtitle'     => $eventDisplayName,
@@ -816,6 +822,8 @@ class UserDashboardService
                         $isToday = $evalEnd->isToday();
                         $courseNearestSession = [
                             'kind'         => 'narasumber',
+                            'priority'     => 4,
+                            'sort_ts'      => $evalEnd->copy()->endOfDay()->timestamp,
                             'is_today'     => $isToday,
                             'status_label' => $isToday ? 'Batas Hari Ini' : 'Evaluasi Narasumber',
                             'subtitle'     => $eventDisplayName,
@@ -838,6 +846,8 @@ class UserDashboardService
                         $isToday = $execStart->isToday();
                         $courseNearestSession = [
                             'kind'         => 'start',
+                            'priority'     => 5,
+                            'sort_ts'      => $execStart->timestamp,
                             'is_today'     => $isToday,
                             'status_label' => $isToday ? 'Dimulai Hari Ini' : 'Pembukaan Kelas',
                             'subtitle'     => $eventDisplayName,
@@ -878,9 +888,45 @@ class UserDashboardService
                     return strcmp($a['focus_date'], $b['focus_date']);
                 });
 
-                // Sesi Terdekat selalu diambil dari pelatihan utama di kalender agar 100% sinkron
-                if (!empty($enrolledCalendarCourses) && !empty($enrolledCalendarCourses[0]['nearest_session'])) {
-                    $nearestSession = $enrolledCalendarCourses[0]['nearest_session'];
+                // Sesi Terdekat: pilih SATU sesi paling dekat dari waktu sekarang di antara seluruh kursus terdaftar aktif (tidak berubah saat filter kalender diganti)
+                $globalNearestCandidates = collect($enrolledCalendarCourses)
+                    ->pluck('nearest_session')
+                    ->filter()
+                    ->values()
+                    ->all();
+
+                if (!empty($globalNearestCandidates)) {
+                    $startOfTodayTs = $now->copy()->startOfDay()->timestamp;
+                    $nowTs = $now->timestamp;
+
+                    usort($globalNearestCandidates, function ($a, $b) use ($startOfTodayTs, $nowTs) {
+                        $aTs = (int) ($a['sort_ts'] ?? PHP_INT_MAX);
+                        $bTs = (int) ($b['sort_ts'] ?? PHP_INT_MAX);
+
+                        $aUpcoming = $aTs >= $startOfTodayTs;
+                        $bUpcoming = $bTs >= $startOfTodayTs;
+                        if ($aUpcoming !== $bUpcoming) {
+                            return $aUpcoming ? -1 : 1;
+                        }
+
+                        // Sama-sama mendatang/hari ini: pilih yang paling dekat dengan waktu sekarang
+                        if ($aUpcoming) {
+                            $aDiff = abs($aTs - $nowTs);
+                            $bDiff = abs($bTs - $nowTs);
+                            if ($aDiff !== $bDiff) {
+                                return $aDiff <=> $bDiff;
+                            }
+                        } else {
+                            // Jika keduanya sudah lewat (fallback), pilih yang paling baru
+                            if ($aTs !== $bTs) {
+                                return $bTs <=> $aTs;
+                            }
+                        }
+
+                        return ((int) ($a['priority'] ?? 99)) <=> ((int) ($b['priority'] ?? 99));
+                    });
+
+                    $nearestSession = $globalNearestCandidates[0];
                 }
 
                 $enrolledCalendarData = [

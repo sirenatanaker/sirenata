@@ -247,7 +247,7 @@
             <!-- ===================================================== -->
             <div class="lg:col-span-4 lg:sticky lg:top-24 flex flex-col gap-8 sm:gap-9 min-w-0">
 
-                <!-- SECTION KANAN 1: Sesi Terdekat (Sinkron Otomatis dengan Pelatihan Terpilih di Kalender) -->
+                <!-- SECTION KANAN 1: Sesi Terdekat (Satu Sesi Paling Dekat dari Seluruh Pelatihan Aktif Terdaftar) -->
                 <section class="flex flex-col shrink-0 min-w-0">
                     <header class="mb-5">
                         <h2 class="text-[15px] sm:text-lg font-bold text-slate-800 leading-snug">Sesi Terdekat</h2>
@@ -1121,72 +1121,6 @@
                         }
                     }
 
-                    function syncNearestSessionCard(ns) {
-                        const bodyEl = document.getElementById('nsBodyContainer');
-                        if (!bodyEl) return;
-
-                        if (!ns) {
-                            bodyEl.innerHTML = `
-                                <div class="py-6 text-center">
-                                    <i class="far fa-calendar-check text-2xl text-slate-300 mb-2 block"></i>
-                                    <p class="text-xs sm:text-sm font-semibold text-slate-700">Belum ada sesi terjadwal</p>
-                                    <p class="text-xs text-slate-500 mt-0.5">Jadwal sesi atau tenggat pelatihan aktif Anda akan tampil di sini.</p>
-                                </div>`;
-                            return;
-                        }
-
-                        const kind = ns.kind || 'zoom';
-                        const btnIcon = kind === 'evaluation'
-                            ? 'fas fa-pen'
-                            : (kind === 'narasumber'
-                                ? 'fas fa-comment-dots'
-                                : (kind === 'start' ? 'far fa-calendar-alt' : 'fas fa-video'));
-
-                        const subtitle = ns.subtitle || ns.course_name || '';
-                        const timeHtml = ns.time_label
-                            ? `<span class="inline-flex items-center gap-1 font-semibold text-slate-700">
-                                   <i class="far fa-clock text-slate-400 text-[11px]"></i>
-                                   ${escapeHtml(ns.time_label)}
-                               </span>`
-                            : '';
-
-                        bodyEl.innerHTML = `
-                            <div class="space-y-4">
-                                <div class="flex items-start gap-3.5">
-                                    <div class="w-16 shrink-0 rounded-md overflow-hidden border border-slate-200 bg-white shadow-2xs text-center flex flex-col">
-                                        <div class="bg-[#13416B] text-white text-[10px] font-extrabold uppercase tracking-wider py-1.5">
-                                            ${escapeHtml(ns.month_short || '')}
-                                        </div>
-                                        <div class="py-3.5 flex items-center justify-center text-xl font-extrabold text-slate-800 leading-none tabular-nums">
-                                            ${escapeHtml(ns.day_number || '')}
-                                        </div>
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        <p class="text-xs font-semibold text-[#547996] truncate" title="${escapeHtml(subtitle)}">
-                                            ${escapeHtml(subtitle)}
-                                        </p>
-                                        <h3 class="text-sm font-bold text-slate-800 leading-snug line-clamp-2 mt-0.5" title="${escapeHtml(ns.title || '')}">
-                                            ${escapeHtml(ns.title || '')}
-                                        </h3>
-                                        <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-                                            <span class="inline-flex items-center gap-1">
-                                                <i class="far fa-calendar-alt text-slate-400 text-[11px]"></i>
-                                                ${escapeHtml(ns.date_label || '')}
-                                            </span>
-                                            ${timeHtml}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="flex justify-end">
-                                    <a href="${escapeHtml(ns.url || '#')}"
-                                        class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md font-bold transition-colors shadow-2xs text-xs sm:text-sm bg-[#0B5CFF] hover:bg-[#094EE0] text-white">
-                                        <i class="${btnIcon} text-xs"></i>
-                                        <span>${escapeHtml(ns.action_label || 'Lihat Detail')}</span>
-                                    </a>
-                                </div>
-                            </div>`;
-                    }
-
                     if (dropdownBtn && dropdownMenu) {
                         dropdownBtn.addEventListener('click', (e) => {
                             e.stopPropagation();
@@ -1205,7 +1139,6 @@
                                 updateDropdownSelection();
                                 setDropdownOpen(false);
                                 renderCalendar();
-                                syncNearestSessionCard(selectedCourse.nearest_session || null);
                             });
                         });
 

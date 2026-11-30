@@ -56,7 +56,7 @@ class CourseSeeder extends Seeder
                 'target_pct'       => 80, // Sedang memasuki Masa Evaluasi (semua agenda harian tuntas, Evaluasi Akhir & Narasumber belum dikerjakan)
                 'evaluation_ready' => true,
                 'bimtek'           => [
-                    'batch_name'            => 'Gelombang 2 Sumatera 2026',
+                    'batch_name'            => 'Gelombang 2 Nasional 2026',
                     'batch_code'            => 'IPK-DAERAH-2026-II',
                     'execution_type'        => 'online',
                     'status'                => 'ongoing',
@@ -108,7 +108,7 @@ class CourseSeeder extends Seeder
                 'is_enrolled' => true,
                 'target_pct'  => 100, // Selesai / Lulus
                 'bimtek'      => [
-                    'batch_name'            => 'Gelombang 1 Jawa 2026',
+                    'batch_name'            => 'Gelombang 1 Nasional 2026',
                     'batch_code'            => 'AUDIT-K3-2026-I',
                     'execution_type'        => 'online',
                     'status'                => 'completed',
