@@ -41,11 +41,48 @@
         $timelineLine = $execEnd ? 'Pelaksanaan s/d ' . $execEnd->translatedFormat('d M Y') : 'Sedang berlangsung';
     }
 
-    // Sisa kuota (untuk pendaftaran buka)
+    // Sisa kuota, persentase keterisian & urgensi batas waktu pendaftaran
     $quotaTotal = (int) ($activeBimtek->quota ?? 0);
     $participantsCount = (int) ($activeBimtek->participants_count ?? 0);
     $remainingQuota = $quotaTotal > 0 ? max(0, $quotaTotal - $participantsCount) : null;
-    $isQuotaLow = $remainingQuota !== null && ($remainingQuota <= 10 || ($quotaTotal > 0 && ($participantsCount / $quotaTotal) >= 0.8));
+    $quotaFilledPct = $quotaTotal > 0 ? min(100, max(0, (int) round(($participantsCount / $quotaTotal) * 100))) : null;
+    $isQuotaFull = $remainingQuota !== null && $remainingQuota === 0;
+    $isQuotaLow = $remainingQuota !== null && !$isQuotaFull && ($remainingQuota <= 10 || ($quotaFilledPct !== null && $quotaFilledPct >= 80));
+
+    $regDaysLeft = ($isRegistrationOpen && $regEnd)
+        ? (int) now()->startOfDay()->diffInDays($regEnd->copy()->startOfDay(), false)
+        : null;
+    $isRegClosingSoon = $regDaysLeft !== null && $regDaysLeft >= 0 && $regDaysLeft <= 3;
+    $regUrgencyText = $isRegClosingSoon
+        ? ($regDaysLeft === 0 ? 'Hari terakhir' : ($regDaysLeft === 1 ? 'Besok ditutup' : $regDaysLeft . ' hari lagi'))
+        : null;
+
+    // Styling bar keterisian kuota (isi bar = peserta / kuota)
+    if (!$isRegistrationOpen) {
+        $quotaLabelText = 'Peserta terdaftar';
+        $quotaLabelCls  = 'font-medium text-slate-500 dark:text-slate-400';
+        $quotaRatioCls  = 'font-bold text-slate-600 dark:text-slate-300';
+        $quotaTrackCls  = 'bg-slate-100 dark:bg-slate-700';
+        $quotaFillCls   = 'bg-slate-400';
+    } elseif ($isQuotaFull) {
+        $quotaLabelText = 'Kuota penuh';
+        $quotaLabelCls  = 'font-semibold text-rose-600 dark:text-rose-400';
+        $quotaRatioCls  = 'font-bold text-rose-600 dark:text-rose-400';
+        $quotaTrackCls  = 'bg-rose-100/80 dark:bg-rose-950/40';
+        $quotaFillCls   = 'bg-rose-500';
+    } elseif ($isQuotaLow) {
+        $quotaLabelText = 'Sisa ' . $remainingQuota . ' kuota';
+        $quotaLabelCls  = 'font-semibold text-amber-700 dark:text-amber-300';
+        $quotaRatioCls  = 'font-bold text-amber-600 dark:text-amber-400';
+        $quotaTrackCls  = 'bg-amber-100/80 dark:bg-amber-950/40';
+        $quotaFillCls   = 'bg-amber-500';
+    } else {
+        $quotaLabelText = 'Sisa ' . $remainingQuota . ' kuota';
+        $quotaLabelCls  = 'font-medium text-slate-500 dark:text-slate-400';
+        $quotaRatioCls  = 'font-bold text-slate-700 dark:text-slate-200';
+        $quotaTrackCls  = 'bg-slate-100 dark:bg-slate-700';
+        $quotaFillCls   = 'bg-[#0B5CFF]';
+    }
 @endphp
 
 <div @click="show('{{ $course->id }}')"
@@ -88,58 +125,53 @@
             {{ $course->name }}
         </h3>
 
-        {{-- Info Jadwal Inti + Kuota / Jumlah Peserta di Bawahnya --}}
-        <div class="mt-3.5 sm:mt-4 flex flex-col gap-2 sm:gap-2.5 text-xs sm:text-sm lg:text-[15px] font-normal text-slate-500 dark:text-slate-400">
-            <span class="inline-flex items-center gap-1.5 min-w-0 truncate">
-                <i class="far fa-calendar-alt shrink-0 text-slate-400 text-xs lg:text-sm"></i>
-                <span class="truncate text-slate-600 dark:text-slate-300">{{ $timelineLine }}</span>
-            </span>
-            @if ($isRegistrationOpen)
-                @if ($remainingQuota !== null)
-                    <span class="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
-                        <i class="far fa-user shrink-0 text-xs lg:text-sm text-slate-400"></i>
-                        <span>Sisa {{ $remainingQuota }} kuota</span>
-                    </span>
-                @else
-                    <span class="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
-                        <i class="far fa-user shrink-0 text-xs lg:text-sm text-slate-400"></i>
-                        <span>{{ $participantsCount }} peserta terdaftar</span>
-                    </span>
-                @endif
-            @else
-                <span class="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
-                    <i class="far fa-user shrink-0 text-xs lg:text-sm text-slate-400"></i>
-                    @if ($quotaTotal > 0)
-                        <span>{{ $participantsCount }} dari {{ $quotaTotal }} peserta</span>
-                    @else
-                        <span>{{ $participantsCount }} peserta terdaftar</span>
-                    @endif
-                </span>
-            @endif
-        </div>
+        {{-- Info Jadwal Inti (Tanpa Ikon agar Tepi Kiri Lurus dengan Judul & Bar) --}}
+        <p class="mt-3.5 sm:mt-4 text-xs sm:text-sm lg:text-[15px] font-normal truncate {{ $isRegClosingSoon ? ($regDaysLeft <= 1 ? 'text-rose-600 font-medium' : 'text-amber-700 font-medium') : 'text-slate-600 dark:text-slate-300' }}">
+            {{ $timelineLine }}@if ($regUrgencyText) · {{ $regUrgencyText }}@endif
+        </p>
+
+        {{-- Mini Progress Bar Keterisian Kuota / Info Tanpa Batas Kuota --}}
+        @if ($quotaTotal > 0)
+            <div class="mt-3.5 sm:mt-4">
+                <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs mb-1.5">
+                    <span class="{{ $quotaLabelCls }} truncate">{{ $quotaLabelText }}</span>
+                    <span class="{{ $quotaRatioCls }} tabular-nums shrink-0">{{ $participantsCount }}/{{ $quotaTotal }}</span>
+                </div>
+                <div class="w-full h-1.5 {{ $quotaTrackCls }} rounded-full overflow-hidden">
+                    <div class="h-full {{ $quotaFillCls }} rounded-full transition-all duration-500"
+                         style="width: {{ $quotaFilledPct }}%"></div>
+                </div>
+            </div>
+        @else
+            <div class="mt-3.5 sm:mt-4 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+                <span class="font-medium text-slate-500 dark:text-slate-400 truncate">Tanpa batas kuota</span>
+                <span class="font-bold text-slate-700 dark:text-slate-200 tabular-nums shrink-0">{{ $participantsCount }} peserta</span>
+            </div>
+        @endif
 
         {{-- Footer Aksi --}}
-        <div class="mt-auto pt-4 sm:pt-5 flex flex-wrap items-center justify-start gap-1.5 sm:gap-2">
+        <div class="mt-auto pt-4 sm:pt-5 w-full">
             @if ($isEnrolledInThisBimtek)
-                <button type="button" @click.stop="show('{{ $course->id }}')"
-                    class="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm lg:text-[15px] font-bold text-center rounded-md transition-colors bg-white text-[#13416B] border border-[#13416B]/30 hover:bg-[#13416B]/5 cursor-pointer">
-                    Lihat detail
-                </button>
                 <a href="{{ route('user.course.my-course.detail', $course->slug) }}" @click.stop
-                   class="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center gap-1.5 font-bold text-center rounded-md transition-colors bg-emerald-600 text-white hover:bg-emerald-700 shadow-2xs">
+                   class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center gap-1.5 font-bold text-center rounded-md transition-colors bg-emerald-600 text-white border border-emerald-600 hover:bg-emerald-700 shadow-2xs">
                     <span>Sudah Terdaftar</span>
-                    <i class="fas fa-arrow-up-right-from-square text-[10px] sm:text-xs"></i>
+                    <i class="fas fa-arrow-up-right-from-square text-[10px] sm:text-xs shrink-0"></i>
                 </a>
             @elseif (!$isRegistrationOpen)
                 <button type="button" @click.stop="show('{{ $course->id }}')"
-                    class="px-3.5 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm lg:text-[15px] font-bold text-center rounded-md transition-colors bg-white text-[#13416B] border border-[#13416B]/30 hover:bg-[#13416B]/5 cursor-pointer">
-                    Lihat detail
+                    class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] font-bold text-center rounded-md transition-colors bg-white text-[#13416B] border border-[#13416B]/30 hover:bg-[#13416B]/5 cursor-pointer">
+                    Lihat Detail
+                </button>
+            @elseif ($isQuotaFull)
+                <button type="button" disabled @click.stop
+                    class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] font-bold text-center rounded-md bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed">
+                    Kuota Penuh
                 </button>
             @else
                 <button type="button" @click.stop="askEnroll('{{ $course->id }}')"
-                    class="px-4 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center gap-1.5 font-bold text-center rounded-md transition-colors bg-amber-500 text-white border border-amber-500 hover:bg-amber-600 shadow-2xs cursor-pointer">
+                    class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center gap-1.5 font-bold text-center rounded-md transition-colors bg-amber-500 text-white border border-amber-500 hover:bg-amber-600 shadow-2xs cursor-pointer">
                     <span>Daftar</span>
-                    <i class="fas fa-arrow-up-right-from-square text-[10px] sm:text-xs"></i>
+                    <i class="fas fa-arrow-up-right-from-square text-[10px] sm:text-xs shrink-0"></i>
                 </button>
             @endif
         </div>

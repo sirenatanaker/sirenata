@@ -131,6 +131,37 @@
             </span>
         </div>
 
+        {{-- Mini Progress Bar (untuk Sedang Berlangsung, Masa Evaluasi, dan Selesai) --}}
+        @if ($cardType === 'ongoing' || $cardType === 'evaluation' || $cardType === 'finished')
+            @php
+                $displayPct = $cardType === 'finished' ? 100 : $pct;
+                $barTrackCls = $cardType === 'finished'
+                    ? 'bg-emerald-100/70 dark:bg-emerald-950/40'
+                    : ($cardType === 'evaluation' ? 'bg-amber-100/80 dark:bg-amber-950/40' : 'bg-slate-100 dark:bg-slate-700');
+                $barFillCls = $cardType === 'finished' ? 'bg-emerald-500' : 'bg-amber-500';
+                $progressLabel = $cardType === 'finished'
+                    ? 'Pembelajaran tuntas'
+                    : ($cardType === 'evaluation' ? 'Tahap evaluasi akhir' : 'Progres belajar');
+                $progressValCls = $cardType === 'finished'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : ($cardType === 'evaluation' ? 'text-amber-600 dark:text-amber-400' : 'text-slate-700 dark:text-slate-200');
+            @endphp
+            <div class="mt-3.5 sm:mt-4">
+                <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs mb-1.5">
+                    <span class="font-medium {{ $cardType === 'evaluation' ? 'text-amber-700 dark:text-amber-300' : 'text-slate-500 dark:text-slate-400' }} truncate">
+                        {{ $progressLabel }}
+                    </span>
+                    <span class="font-bold tabular-nums shrink-0 {{ $progressValCls }}">
+                        {{ $displayPct }}%
+                    </span>
+                </div>
+                <div class="w-full h-1.5 {{ $barTrackCls }} rounded-full overflow-hidden">
+                    <div class="h-full {{ $barFillCls }} rounded-full transition-all duration-500"
+                         style="width: {{ $displayPct }}%"></div>
+                </div>
+            </div>
+        @endif
+
         {{-- Footer Tombol Aksi --}}
         <div class="mt-auto pt-4 sm:pt-5">
             @if ($cardType === 'finished')

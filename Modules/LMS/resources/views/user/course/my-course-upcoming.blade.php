@@ -2,7 +2,7 @@
     @push('styles')
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
     @endpush
 
     <div class="p-0 sm:px-8 sm:py-8 lg:px-14 lg:py-10 xl:px-16 xl:py-12 bg-slate-50 min-h-screen">
@@ -24,6 +24,11 @@
                         </div>
                         <h3 class="text-base font-bold text-slate-800 dark:text-white mb-1">Tidak Ada Pelatihan Menunggu Pelaksanaan</h3>
                         <p class="text-sm text-slate-500 dark:text-slate-300 max-w-sm">Belum ada pelatihan terdaftar yang sedang menunggu jadwal pelaksanaan dimulai.</p>
+                        <a href="{{ route('user.catalog.index') }}"
+                           class="mt-5 inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#13416B] hover:bg-[#0e3254] rounded-md shadow-xs transition-colors">
+                            <i class="fas fa-compass text-xs"></i>
+                            <span>Jelajahi Katalog Pelatihan</span>
+                        </a>
                     </div>
                 </x-slot>
             </x-lms::user.infinite-course-grid>
