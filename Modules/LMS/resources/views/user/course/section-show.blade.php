@@ -1,5 +1,5 @@
 <x-dashboard::layouts.dashboard
-    title="{{ ($activeBimtek && ($activeBimtek->batch_name || $activeBimtek->start_date)) ? 'Hari ' : 'Modul ' }}{{ $sectionIndex + 1 }}: {{ data_get($section, 'name') }} | {{ data_get($course, 'course_name') ?? data_get($course, 'name') }} | SIRENATA">
+    title="{{ ($activeBimtek && ($activeBimtek->batch_name || $activeBimtek->start_date)) ? 'Agenda ' : 'Modul ' }}{{ $sectionIndex + 1 }}: {{ data_get($section, 'name') }} | {{ data_get($course, 'course_name') ?? data_get($course, 'name') }} | SIRENATA">
 
     @php
         $courseName = $courseName ?? data_get($course, 'course_name') ?? data_get($course, 'name', 'Course');
@@ -17,7 +17,7 @@
         $sessionAttendanceSchedule = data_get($activeSession, 'attendance_schedule_formatted') ?? ($attendanceScheduleFormatted ?? null);
     @endphp
 
-    <div class="px-0 py-2 sm:p-6 max-w-full mx-auto scroll-smooth">
+    <div class="px-0 py-2 sm:px-8 sm:py-7 lg:px-10 lg:py-9 xl:px-12 xl:py-10 max-w-full mx-auto scroll-smooth">
 
         {{-- Breadcrumb Navigation (Adaptif: Bimtek vs Modul Mandiri) --}}
         <nav class="flex mb-4 sm:mb-6" aria-label="Breadcrumb">
@@ -30,7 +30,7 @@
                 </li>
                 <li>
                     <div class="flex items-center gap-1.5 sm:gap-2">
-                        <i class="fas fa-chevron-right text-slate-400 text-[9px] sm:text-2xs"></i>
+                        <i class="fas fa-chevron-right text-slate-400 text-[9px] sm:text-[10px]"></i>
                         <a href="{{ route('user.course.my-course.detail', $courseSlug) }}"
                             class="text-xs sm:text-sm font-medium text-slate-500 hover:text-[#13416B] transition-colors truncate max-w-40 sm:max-w-xs"
                             title="{{ $courseName }}">
@@ -40,9 +40,9 @@
                 </li>
                 <li>
                     <div class="flex items-center gap-1.5 sm:gap-2">
-                        <i class="fas fa-chevron-right text-slate-400 text-[9px] sm:text-2xs"></i>
+                        <i class="fas fa-chevron-right text-slate-400 text-[9px] sm:text-[10px]"></i>
                         <span class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug truncate max-w-50 sm:max-w-none">
-                            {{ $isBimtekEvent ? 'Hari ke-' . ($sectionIndex + 1) : 'Modul ' . ($sectionIndex + 1) }}
+                            {{ $isBimtekEvent ? 'Agenda ke-' . ($sectionIndex + 1) : 'Modul ' . ($sectionIndex + 1) }}
                         </span>
                     </div>
                 </li>
@@ -55,10 +55,10 @@
             {{-- Header Agenda Modul / Hari --}}
             <div class="flex items-center justify-between gap-3.5 sm:gap-4 pb-5 sm:pb-6 border-b border-slate-100">
                 <div class="flex items-start gap-3.5 sm:gap-4 min-w-0 flex-1">
-                    {{-- Badge Hari / Modul seperti Kalender --}}
+                    {{-- Badge Agenda / Modul seperti Kalender --}}
                     <div class="flex flex-col items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-md bg-[#13416B] text-white border border-[#13416B] border-r-2 border-b-2 border-r-[#092035] border-b-[#092035] shadow-2xs shrink-0">
-                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-300 leading-none">
-                            {{ $isBimtekEvent ? 'HARI' : 'MODUL' }}
+                        <span class="text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wide sm:tracking-wider text-slate-300 leading-none">
+                            {{ $isBimtekEvent ? 'AGENDA' : 'MODUL' }}
                         </span>
                         <span class="text-base sm:text-lg font-black leading-tight mt-0.5">{{ $sectionIndex + 1 }}</span>
                     </div>
@@ -66,10 +66,10 @@
                     <div class="space-y-1 min-w-0 flex-1">
                         <div>
                             <span class="text-xs font-bold text-[#13416B]">
-                                {{ $isBimtekEvent ? 'Agenda Hari ke-' . ($sectionIndex + 1) : 'Modul Pembelajaran ' . ($sectionIndex + 1) }}
+                                {{ $isBimtekEvent ? 'Agenda ke-' . ($sectionIndex + 1) : 'Modul Pembelajaran ' . ($sectionIndex + 1) }}
                             </span>
                         </div>
-                        <h1 class="text-lg sm:text-xl lg:text-2xl font-medium text-slate-700 tracking-wide leading-tight wrap-break-word" style="font-family: 'Oswald', sans-serif;">
+                        <h1 class="text-base sm:text-lg lg:text-xl font-medium text-slate-700 tracking-wide leading-tight wrap-break-word" style="font-family: 'Oswald', sans-serif;">
                             {{ $sectionName }}
                         </h1>
                     </div>
@@ -95,7 +95,9 @@
                                     1
                                 </div>
                             @endif
-                            <div class="absolute top-4 sm:top-5 -bottom-8 sm:-bottom-10 left-1/2 -translate-x-1/2 w-0.5 {{ $isMateriDone ? 'bg-emerald-500' : 'bg-slate-200' }} z-0"></div>
+                            <div data-scroll-timeline-track class="absolute top-4 sm:top-5 -bottom-8 sm:-bottom-10 left-1/2 -translate-x-1/2 w-0.5 {{ $isMateriDone ? 'bg-emerald-200' : 'bg-slate-200' }} z-0 overflow-hidden rounded-full pointer-events-none">
+                                <div data-scroll-timeline-fill class="w-full {{ $isMateriDone ? 'bg-gradient-to-b from-emerald-600 via-emerald-500 to-teal-400' : 'bg-gradient-to-b from-[#13416B] via-[#0B5CFF] to-[#5B9BD5]' }} rounded-full transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
+                            </div>
                         </div>
 
                         {{-- Card Konten Tahap 1 --}}
@@ -128,7 +130,7 @@
                                                     {{ $contentName }}
                                                 </p>
                                                 @if ($isContentItemCompleted)
-                                                    <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xs font-bold shrink-0" title="Selesai">
+                                                    <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-[10px] font-bold shrink-0" title="Selesai">
                                                         <i class="fas fa-check"></i>
                                                     </div>
                                                 @endif
@@ -182,7 +184,9 @@
                                     2
                                 </div>
                             @endif
-                            <div class="absolute top-4 sm:top-5 -bottom-8 sm:-bottom-10 left-1/2 -translate-x-1/2 w-0.5 {{ $isZoomDone ? 'bg-emerald-500' : 'bg-slate-200' }} z-0"></div>
+                            <div data-scroll-timeline-track class="absolute top-4 sm:top-5 -bottom-8 sm:-bottom-10 left-1/2 -translate-x-1/2 w-0.5 {{ $isZoomDone ? 'bg-emerald-200' : 'bg-slate-200' }} z-0 overflow-hidden rounded-full pointer-events-none">
+                                <div data-scroll-timeline-fill class="w-full {{ $isZoomDone ? 'bg-gradient-to-b from-emerald-600 via-emerald-500 to-teal-400' : 'bg-gradient-to-b from-[#13416B] via-[#0B5CFF] to-[#5B9BD5]' }} rounded-full transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
+                            </div>
                         </div>
 
                         {{-- Card Konten Tahap 2 --}}
@@ -206,55 +210,69 @@
                                 </p>
                             </div>
 
-                            {{-- Info Sesi (Jadwal, Meeting ID, Passcode) - 2 Kolom Soft Solid Setema --}}
+                            {{-- Info Sesi (Jadwal, Waktu Presensi, Meeting ID, Passcode) - 2 Kolom Soft Solid Setema --}}
                             @if ($sessionSchedule || $sessionMeetingId || $sessionPasscode || $sessionAttendanceSchedule)
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     @if ($sessionSchedule)
-                                        <div class="flex items-start sm:items-center gap-2.5 sm:gap-3 p-3 rounded-md bg-[#EBF3FA] border border-[#C5DBEE] shadow-2xs">
-                                            <div class="w-8 h-8 rounded-md bg-[#13416B] text-white flex items-center justify-center shrink-0 text-xs sm:text-sm mt-0.5 sm:mt-0 shadow-2xs">
-                                                <i class="fas fa-calendar-alt"></i>
+                                        <div class="flex items-center gap-3 p-3.5 sm:p-4 rounded-lg bg-[#EBF3FA] border border-[#C5DBEE] shadow-2xs">
+                                            <div class="w-9 h-9 rounded-lg bg-[#13416B] text-white flex items-center justify-center shrink-0 text-sm shadow-2xs">
+                                                <i class="far fa-calendar-alt"></i>
                                             </div>
                                             <div class="min-w-0 flex-1">
-                                                <p class="text-2xs font-bold uppercase tracking-wider text-[#13416B]/75">Jadwal Zoom</p>
-                                                <p class="text-xs font-bold text-slate-800 leading-snug wrap-break-word mt-0.5" title="{{ $sessionSchedule }}">
+                                                <p class="text-[11px] font-bold uppercase tracking-wider text-[#13416B]/75">Jadwal Zoom</p>
+                                                <p class="text-xs sm:text-[13.5px] font-semibold text-slate-800 leading-snug wrap-break-word mt-0.5" title="{{ $sessionSchedule }}">
                                                     {{ $sessionSchedule }}
                                                 </p>
                                             </div>
                                         </div>
                                     @endif
                                     @if ($sessionAttendanceSchedule)
-                                        <div class="flex items-start sm:items-center gap-2.5 sm:gap-3 p-3 rounded-md bg-[#EBF3FA] border border-[#C5DBEE] shadow-2xs">
-                                            <div class="w-8 h-8 rounded-md bg-[#13416B] text-white flex items-center justify-center shrink-0 text-xs sm:text-sm mt-0.5 sm:mt-0 shadow-2xs">
-                                                <i class="fas fa-clock"></i>
+                                        <div class="flex items-center gap-3 p-3.5 sm:p-4 rounded-lg bg-[#EBF3FA] border border-[#C5DBEE] shadow-2xs">
+                                            <div class="w-9 h-9 rounded-lg bg-[#13416B] text-white flex items-center justify-center shrink-0 text-sm shadow-2xs">
+                                                <i class="far fa-clock"></i>
                                             </div>
                                             <div class="min-w-0 flex-1">
-                                                <p class="text-2xs font-bold uppercase tracking-wider text-[#13416B]/75">Waktu Presensi</p>
-                                                <p class="text-xs font-bold text-slate-800 leading-snug wrap-break-word mt-0.5" title="{{ $sessionAttendanceSchedule }}">
+                                                <p class="text-[11px] font-bold uppercase tracking-wider text-[#13416B]/75">Waktu Presensi</p>
+                                                <p class="text-xs sm:text-[13.5px] font-semibold text-slate-800 leading-snug wrap-break-word mt-0.5" title="{{ $sessionAttendanceSchedule }}">
                                                     {{ $sessionAttendanceSchedule }}
                                                 </p>
                                             </div>
                                         </div>
                                     @endif
                                     @if ($sessionMeetingId)
-                                        <div class="flex items-center gap-2.5 sm:gap-3 p-3 rounded-md bg-[#EBF3FA] border border-[#C5DBEE] shadow-2xs">
-                                            <div class="w-8 h-8 rounded-md bg-[#13416B] text-white flex items-center justify-center shrink-0 text-xs sm:text-sm shadow-2xs">
+                                        <div x-data="{ copied: false }" class="flex items-center gap-3 p-3.5 sm:p-4 rounded-lg bg-[#EBF3FA] border border-[#C5DBEE] shadow-2xs">
+                                            <div class="w-9 h-9 rounded-lg bg-[#13416B] text-white flex items-center justify-center shrink-0 text-sm shadow-2xs">
                                                 <i class="fas fa-hashtag"></i>
                                             </div>
                                             <div class="min-w-0 flex-1">
-                                                <p class="text-2xs font-bold uppercase tracking-wider text-[#13416B]/75">Meeting ID</p>
-                                                <p class="text-xs font-mono font-bold text-slate-800 tracking-wide select-all break-all mt-0.5" title="{{ $sessionMeetingId }}">{{ $sessionMeetingId }}</p>
+                                                <p class="text-[11px] font-bold uppercase tracking-wider text-[#13416B]/75">Meeting ID</p>
+                                                <p class="text-[13px] sm:text-sm font-mono font-bold text-slate-800 tracking-wider select-all break-all mt-0.5" title="{{ $sessionMeetingId }}">{{ $sessionMeetingId }}</p>
                                             </div>
+                                            <button type="button"
+                                                @click="navigator.clipboard?.writeText('{{ addslashes($sessionMeetingId) }}'); copied = true; setTimeout(() => copied = false, 1500)"
+                                                class="w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 shadow-2xs transition-all cursor-pointer"
+                                                :class="copied ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-white/85 hover:bg-white border-[#C5DBEE] text-[#13416B]'"
+                                                title="Salin Meeting ID" aria-label="Salin Meeting ID">
+                                                <i class="text-sm" :class="copied ? 'fas fa-check' : 'far fa-copy'"></i>
+                                            </button>
                                         </div>
                                     @endif
                                     @if ($sessionPasscode)
-                                        <div class="flex items-center gap-2.5 sm:gap-3 p-3 rounded-md bg-[#EBF3FA] border border-[#C5DBEE] shadow-2xs">
-                                            <div class="w-8 h-8 rounded-md bg-[#13416B] text-white flex items-center justify-center shrink-0 text-xs sm:text-sm shadow-2xs">
+                                        <div x-data="{ copied: false }" class="flex items-center gap-3 p-3.5 sm:p-4 rounded-lg bg-[#EBF3FA] border border-[#C5DBEE] shadow-2xs">
+                                            <div class="w-9 h-9 rounded-lg bg-[#13416B] text-white flex items-center justify-center shrink-0 text-sm shadow-2xs">
                                                 <i class="fas fa-key"></i>
                                             </div>
                                             <div class="min-w-0 flex-1">
-                                                <p class="text-2xs font-bold uppercase tracking-wider text-[#13416B]/75">Passcode</p>
-                                                <p class="text-xs font-mono font-bold text-slate-800 tracking-wide select-all break-all mt-0.5" title="{{ $sessionPasscode }}">{{ $sessionPasscode }}</p>
+                                                <p class="text-[11px] font-bold uppercase tracking-wider text-[#13416B]/75">Passcode</p>
+                                                <p class="text-[13px] sm:text-sm font-mono font-bold text-slate-800 tracking-wider select-all break-all mt-0.5" title="{{ $sessionPasscode }}">{{ $sessionPasscode }}</p>
                                             </div>
+                                            <button type="button"
+                                                @click="navigator.clipboard?.writeText('{{ addslashes($sessionPasscode) }}'); copied = true; setTimeout(() => copied = false, 1500)"
+                                                class="w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 shadow-2xs transition-all cursor-pointer"
+                                                :class="copied ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-white/85 hover:bg-white border-[#C5DBEE] text-[#13416B]'"
+                                                title="Salin Passcode" aria-label="Salin Passcode">
+                                                <i class="text-sm" :class="copied ? 'fas fa-check' : 'far fa-copy'"></i>
+                                            </button>
                                         </div>
                                     @endif
                                 </div>
@@ -275,7 +293,7 @@
                                         class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm bg-[#13416B] hover:bg-[#0f3354] text-white shadow-sm transition-all text-center">
                                         <i class="fas fa-video text-xs"></i>
                                         <span>Masuk Tatap Muka</span>
-                                        <i class="fas fa-external-link-alt text-2xs opacity-75"></i>
+                                        <i class="fas fa-external-link-alt text-[10px] opacity-75"></i>
                                     </a>
                                 @endif
 
@@ -326,7 +344,9 @@
                                     3
                                 </div>
                             @endif
-                            <div class="absolute top-4 sm:top-5 -bottom-8 sm:-bottom-10 left-1/2 -translate-x-1/2 w-0.5 {{ ($isZoomDone && $isMateriDone) ? 'bg-emerald-500' : 'bg-slate-200' }} z-0"></div>
+                            <div data-scroll-timeline-track class="absolute top-4 sm:top-5 -bottom-8 sm:-bottom-10 left-1/2 -translate-x-1/2 w-0.5 {{ ($isZoomDone && $isMateriDone) ? 'bg-emerald-200' : 'bg-slate-200' }} z-0 overflow-hidden rounded-full pointer-events-none">
+                                <div data-scroll-timeline-fill class="w-full {{ ($isZoomDone && $isMateriDone) ? 'bg-gradient-to-b from-emerald-600 via-emerald-500 to-teal-400' : 'bg-gradient-to-b from-[#13416B] via-[#0B5CFF] to-[#5B9BD5]' }} rounded-full transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
+                            </div>
                         </div>
 
                         {{-- Card Konten Tahap 3: Upload Screenshot Bukti Zoom + Auto-Kompresi di Browser --}}
@@ -414,17 +434,17 @@
                                 }
                             }"
                             class="flex-1 min-w-0 scroll-mt-6 rounded-md border border-slate-200 bg-slate-50/40 p-4 sm:p-5 lg:p-6 shadow-2xs transition-all space-y-4">
-                            <div>
+                            <div class="pb-3.5 border-b border-slate-200/80">
                                 <h2 class="text-base sm:text-lg lg:text-xl font-medium text-slate-700 tracking-wide leading-tight" style="font-family: 'Oswald', sans-serif;">
                                     Bukti Pendukung Presensi
                                 </h2>
 
                                 <p class="text-sm sm:text-[15px] text-slate-600 mt-1 leading-relaxed">
-                                    Unggah tangkapan layar (screenshot) saat mengikuti sesi tatap muka Zoom. Gambar akan dikompres otomatis di perangkat Anda sebelum dikirim agar unggahan lebih cepat.
+                                    Unggah tangkapan layar (screenshot) saat mengikuti sesi tatap muka Zoom.
                                 </p>
                             </div>
 
-                            <div class="p-4 sm:p-5 rounded-md bg-white border border-slate-200 space-y-4 shadow-2xs">
+                            <div class="space-y-4">
                                 @if ($hasProof)
                                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                         <div class="flex items-start gap-3.5 min-w-0">
@@ -470,7 +490,7 @@
 
                                         @if ($zoomProof->file_url)
                                             <button type="button" @click="showUploadForm = !showUploadForm"
-                                                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold text-[#13416B] bg-slate-100 hover:bg-slate-200 transition-colors shrink-0 cursor-pointer">
+                                                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold text-[#13416B] bg-white border border-slate-200 hover:bg-slate-100 transition-colors shrink-0 cursor-pointer">
                                                 <span x-text="showUploadForm ? 'Batal' : 'Ganti Screenshot'"></span>
                                             </button>
                                         @endif
@@ -481,7 +501,7 @@
                                       action="{{ route('user.course.section.upload-zoom-proof', ['slug' => $courseSlug, 'sectionId' => $sectionId]) }}"
                                       method="POST"
                                       enctype="multipart/form-data"
-                                      class="space-y-3.5 {{ $hasProof ? 'pt-4 border-t border-slate-100' : '' }}">
+                                      class="space-y-3.5 {{ $hasProof ? 'pt-4 border-t border-slate-200/80' : '' }}">
                                     @csrf
 
                                     <div class="space-y-2">
@@ -493,9 +513,9 @@
                                                accept="image/jpeg,image/png,image/webp"
                                                required
                                                @change="handleFileChange($event)"
-                                               class="block w-full text-xs sm:text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs sm:file:text-sm file:font-bold file:bg-[#13416B] file:text-white hover:file:bg-[#0f3354] border border-slate-300 rounded-md p-1.5 bg-slate-50 cursor-pointer">
+                                               class="block w-full text-xs sm:text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs sm:file:text-sm file:font-bold file:bg-[#13416B] file:text-white hover:file:bg-[#0f3354] border border-slate-300 rounded-md p-1.5 bg-white cursor-pointer">
                                         <p class="text-[11px] sm:text-xs text-slate-500">
-                                            Format JPG, PNG, atau WEBP. Otomatis dikompres menjadi ringan (~100 KB) di browser sebelum dikirim.
+                                            Format JPG, PNG, atau WEBP.
                                         </p>
                                         <template x-if="errorMsg">
                                             <p class="text-xs font-semibold text-rose-600" x-text="errorMsg"></p>
@@ -520,7 +540,7 @@
                                         </label>
                                         <input type="text" name="notes" value="{{ old('notes') }}"
                                                placeholder="Contoh: Hadir sesi Zoom pagi hingga selesai"
-                                               class="w-full px-3 py-2 text-xs sm:text-sm rounded-md border border-slate-300 focus:border-[#13416B] focus:ring-1 focus:ring-[#13416B] outline-none">
+                                               class="w-full px-3 py-2 text-xs sm:text-sm rounded-md border border-slate-300 bg-white focus:border-[#13416B] focus:ring-1 focus:ring-[#13416B] outline-none">
                                     </div>
 
                                     <div class="flex justify-end">
@@ -572,7 +592,7 @@
                             <div class="flex-1 min-w-0 sm:py-1 space-y-4">
                                 <div>
                                     <h2 class="text-base sm:text-lg lg:text-xl font-medium text-white tracking-wide leading-tight max-w-full lg:max-w-[85%]" style="font-family: 'Oswald', sans-serif;">
-                                        {{ $isBimtekEvent ? 'Evaluasi Hari ke-' . ($sectionIndex + 1) : 'Evaluasi Modul ' . ($sectionIndex + 1) }}
+                                        {{ $isBimtekEvent ? 'Evaluasi Agenda ke-' . ($sectionIndex + 1) : 'Evaluasi Modul ' . ($sectionIndex + 1) }}
                                     </h2>
 
                                     <p class="text-sm sm:text-[15px] text-white/85 mt-1.5 leading-relaxed max-w-full lg:max-w-[90%]">
@@ -597,7 +617,7 @@
                                         class="inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs font-bold text-white bg-[#13416B] hover:bg-[#0f3354] transition-all shadow-xs shrink-0 whitespace-nowrap cursor-pointer">
                                         <i class="fab fa-google-drive"></i>
                                         <span>Buka Folder Drive</span>
-                                        <i class="fas fa-external-link-alt text-2xs ml-0.5"></i>
+                                        <i class="fas fa-external-link-alt text-[10px] ml-0.5"></i>
                                     </a>
                                 </div>
                             @endif
@@ -804,11 +824,11 @@
                             class="group flex items-start gap-2.5 p-2 rounded-md hover:bg-white hover:shadow-2xs transition-all border border-transparent hover:border-slate-200">
                             <div class="mt-0.5 shrink-0">
                                 @if ($isMateriDone)
-                                    <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xs font-bold">
+                                    <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-[10px] font-bold">
                                         <i class="fas fa-check"></i>
                                     </div>
                                 @else
-                                    <div class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-2xs font-bold">
+                                    <div class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px] font-bold">
                                         1
                                     </div>
                                 @endif
@@ -829,11 +849,11 @@
                                 class="group flex items-start gap-2.5 p-2 rounded-md hover:bg-white hover:shadow-2xs transition-all border border-transparent hover:border-slate-200">
                                 <div class="mt-0.5 shrink-0">
                                     @if ($isZoomDone)
-                                        <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xs font-bold">
+                                        <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-[10px] font-bold">
                                             <i class="fas fa-check"></i>
                                         </div>
                                     @else
-                                        <div class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-2xs font-bold">
+                                        <div class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px] font-bold">
                                             2
                                         </div>
                                     @endif
@@ -852,16 +872,22 @@
                             <a href="#bukti-presensi"
                                 class="group flex items-start gap-2.5 p-2 rounded-md hover:bg-white hover:shadow-2xs transition-all border border-transparent hover:border-slate-200">
                                 <div class="mt-0.5 shrink-0">
-                                    <div class="w-5 h-5 rounded-full bg-blue-100 text-[#0B5CFF] flex items-center justify-center text-2xs">
-                                        <i class="fab fa-google-drive"></i>
-                                    </div>
+                                    @if ($hasProof)
+                                        <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-[10px] font-bold">
+                                            <i class="fas fa-check"></i>
+                                        </div>
+                                    @else
+                                        <div class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px] font-bold">
+                                            3
+                                        </div>
+                                    @endif
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <p class="font-bold text-xs text-slate-800 group-hover:text-[#13416B] transition-colors leading-snug">
                                         Bukti Pendukung Presensi
                                     </p>
-                                    <p class="text-[11px] text-[#0B5CFF] font-medium mt-0.5">
-                                        Google Drive Panitia
+                                    <p class="text-[11px] {{ $hasProof ? 'text-emerald-600 font-semibold' : 'text-slate-500' }} mt-0.5">
+                                        {{ $hasProof ? 'Screenshot sudah diunggah' : 'Belum diunggah' }}
                                     </p>
                                 </div>
                             </a>
@@ -872,18 +898,18 @@
                             class="group flex items-start gap-2.5 p-2 rounded-md hover:bg-white hover:shadow-2xs transition-all border border-transparent hover:border-slate-200">
                             <div class="mt-0.5 shrink-0">
                                 @if ($isEvaluasiDone)
-                                    <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xs font-bold">
+                                    <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-[10px] font-bold">
                                         <i class="fas fa-check"></i>
                                     </div>
                                 @else
-                                    <div class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-2xs font-bold">
+                                    <div class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px] font-bold">
                                         {{ $hasZoom ? 4 : 2 }}
                                     </div>
                                 @endif
                             </div>
                             <div class="min-w-0 flex-1">
                                 <p class="font-bold text-xs text-slate-800 group-hover:text-[#13416B] transition-colors leading-snug">
-                                    {{ $isBimtekEvent ? 'Evaluasi Hari ke-' . ($sectionIndex + 1) : 'Evaluasi Modul ' . ($sectionIndex + 1) }} ({{ $currentEvalType === 'uraian' ? 'Uraian' : ($currentEvalType === 'upload' ? 'Penugasan Berkas' : 'Pilihan Ganda') }})
+                                    {{ $isBimtekEvent ? 'Evaluasi Agenda ke-' . ($sectionIndex + 1) : 'Evaluasi Modul ' . ($sectionIndex + 1) }} ({{ $currentEvalType === 'uraian' ? 'Uraian' : ($currentEvalType === 'upload' ? 'Penugasan Berkas' : 'Pilihan Ganda') }})
                                 </p>
                                 <p class="text-[11px] {{ $isEvaluasiDone ? 'text-emerald-600 font-semibold' : 'text-slate-500' }} mt-0.5">
                                     {{ $isEvaluasiDone ? 'Selesai dikerjakan' : 'Belum selesai' }}
@@ -928,7 +954,7 @@
                         element: '[data-tour="bukti-presensi"]',
                         popover: {
                             title: 'Tahap 3: Bukti Pendukung Presensi',
-                            description: 'Ambil <strong>screenshot sesi Zoom</strong> dan tekan <strong>Buka Google Drive</strong> untuk mengunggah <strong>bukti kehadiran</strong> ke folder Google Drive panitia.',
+                            description: 'Unggah <strong>screenshot bukti kehadiran Zoom</strong> (JPG, PNG, atau WEBP) langsung melalui formulir unggah di halaman ini.',
                             side: 'bottom',
                             align: 'start',
                         },
@@ -937,7 +963,7 @@
                     {
                         element: '[data-tour="evaluasi"]',
                         popover: {
-                            title: '{{ $hasZoom ? "Tahap 4: " : "Tahap 2: " }}{{ $isBimtekEvent ? "Evaluasi Hari ke-" . ($sectionIndex + 1) : "Evaluasi Modul " . ($sectionIndex + 1) }}',
+                            title: '{{ $hasZoom ? "Tahap 4: " : "Tahap 2: " }}{{ $isBimtekEvent ? "Evaluasi Agenda ke-" . ($sectionIndex + 1) : "Evaluasi Modul " . ($sectionIndex + 1) }}',
                             description: '{!! addslashes($currentEvalType === "uraian"
                                 ? "Jawab <strong>pertanyaan studi kasus</strong> pada formulir jawaban. Evaluasi terbuka otomatis setelah seluruh <strong>materi mandiri tuntas</strong>."
                                 : ($currentEvalType === "upload"

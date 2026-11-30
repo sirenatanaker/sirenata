@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\LMS\Models\BimtekEvent;
+use Modules\LMS\Models\BimtekInstructorEvaluation;
 use Modules\LMS\Models\Course;
 use Modules\LMS\Models\PostTest;
 use Modules\LMS\Models\StudentContentProgress;
@@ -48,26 +49,29 @@ class CourseSeeder extends Seeder
                 ],
             ],
             [
-                'name'        => 'Indeks Pembangunan Ketenagakerjaan (IPK)',
-                'category'    => 'Perkiraan',
-                'description' => 'Kajian mendalam mengenai pengukuran performa indikator pembangunan ketenagakerjaan secara komprehensif antarprovinsi dan kabupaten/kota.',
-                'is_enrolled' => true,
-                'target_pct'  => 20,
-                'bimtek'      => [
+                'name'             => 'Indeks Pembangunan Ketenagakerjaan (IPK)',
+                'category'         => 'Perkiraan',
+                'description'      => 'Kajian mendalam mengenai pengukuran performa indikator pembangunan ketenagakerjaan secara komprehensif antarprovinsi dan kabupaten/kota.',
+                'is_enrolled'      => true,
+                'target_pct'       => 80, // Sedang memasuki Masa Evaluasi (semua agenda harian tuntas, Evaluasi Akhir & Narasumber belum dikerjakan)
+                'evaluation_ready' => true,
+                'bimtek'           => [
                     'batch_name'            => 'Gelombang 2 Sumatera 2026',
                     'batch_code'            => 'IPK-DAERAH-2026-II',
                     'execution_type'        => 'online',
                     'status'                => 'ongoing',
-                    'start_date'            => now()->subDays(2)->setTime(8, 30),
-                    'end_date'              => now()->addDays(10)->setTime(16, 0),
-                    'registration_start_at' => now()->subDays(12)->setTime(8, 0),
-                    'registration_end_at'   => now()->subDays(3)->setTime(23, 59),
+                    'start_date'            => now()->subDays(12)->setTime(8, 30),
+                    'end_date'              => now()->subDays(1)->setTime(16, 0),
+                    'registration_start_at' => now()->subDays(22)->setTime(8, 0),
+                    'registration_end_at'   => now()->subDays(13)->setTime(23, 59),
+                    'assessment_start_at'   => now()->subDays(1)->setTime(16, 1),
+                    'assessment_end_at'     => now()->addDays(4)->setTime(23, 59),
                     'zoom_url'              => 'https://zoom.us/j/9876543210',
                     'zoom_meeting_id'       => '987 6543 2100',
                     'zoom_passcode'         => 'IPK2026',
                     'zoom_attendance_code'  => 'IPK88',
-                    'zoom_scheduled_at'     => now()->addDays(2)->setTime(9, 0),
-                    'zoom_end_at'           => now()->addDays(2)->setTime(11, 30),
+                    'zoom_scheduled_at'     => now()->subDays(3)->setTime(9, 0),
+                    'zoom_end_at'           => now()->subDays(3)->setTime(11, 30),
                     'quota'                 => 100,
                     'description'           => 'Panduan pengukuran 9 indikator utama penyusun Indeks Pembangunan Ketenagakerjaan.',
                 ],
@@ -349,25 +353,22 @@ class CourseSeeder extends Seeder
                 'name'        => 'Metodologi Analisis Pasar Kerja & Proyeksi Pengangguran',
                 'category'    => 'Perkiraan',
                 'description' => 'Teknik pemodelan ekonometrika proyeksi penyerapan tenaga kerja sektoral, rasio elastisitas kesempatan kerja, dan estimasi angka TPT.',
-                'is_enrolled' => true,
-                'target_pct'  => 75,
+                'is_enrolled' => false,
                 'bimtek'      => [
                     'batch_name'            => 'Gelombang 1 Sulawesi 2026',
                     'batch_code'            => 'PASAR-KERJA-2026-I',
                     'execution_type'        => 'online',
-                    'status'                => 'ongoing',
-                    'start_date'            => now()->subDays(12)->setTime(8, 30),
-                    'end_date'              => now()->subDays(1)->setTime(16, 0),
-                    'registration_start_at' => now()->subDays(22)->setTime(8, 0),
-                    'registration_end_at'   => now()->subDays(13)->setTime(23, 59),
-                    'assessment_start_at'   => now()->subDays(1)->setTime(16, 1),
-                    'assessment_end_at'     => now()->addDays(4)->setTime(23, 59),
+                    'status'                => 'open_registration',
+                    'start_date'            => now()->addDays(22)->setTime(8, 30),
+                    'end_date'              => now()->addDays(36)->setTime(16, 0),
+                    'registration_start_at' => now()->subDays(3)->setTime(8, 0),
+                    'registration_end_at'   => now()->addDays(21)->setTime(23, 59),
                     'zoom_url'              => 'https://zoom.us/j/4447778881',
                     'zoom_meeting_id'       => '444 7778 8810',
                     'zoom_passcode'         => 'PASAR2026',
                     'zoom_attendance_code'  => 'PK2026',
-                    'zoom_scheduled_at'     => now()->subDays(5)->setTime(9, 0),
-                    'zoom_end_at'           => now()->subDays(5)->setTime(12, 0),
+                    'zoom_scheduled_at'     => now()->addDays(24)->setTime(9, 0),
+                    'zoom_end_at'           => now()->addDays(24)->setTime(12, 0),
                     'quota'                 => 80,
                     'description'           => 'Pelatihan pemodelan proyeksi pasar kerja dan evaluasi akhir penyusunan dokumen analisis ketenagakerjaan.',
                 ],
@@ -487,35 +488,17 @@ class CourseSeeder extends Seeder
             );
         }
 
-        // Akun demo utama yang harus tetap belum terdaftar pada kursus katalog
-        $primaryDemoEmails = [
-            'pusat@gmail.com',
-            'pusat2@gmail.com',
-            'pusat3@gmail.com',
-            'user.pusat@gmail.com',
-            'user.jabar@gmail.com',
-            'user.sumut@gmail.com',
-            'user.kotabandung@gmail.com',
-            'user.kabbandung@gmail.com',
-            'user.kotamedan@gmail.com',
-            'user.dki-jakarta@gmail.com',
-            'user.jawa-barat@gmail.com',
-            'user.sumatera-utara@gmail.com',
-        ];
-        $peerUsers = $users->reject(fn($u) => in_array($u->email, $primaryDemoEmails, true))->values();
+        // Targetkan seluruh akun seeder role 'user' (agar akun manual uji coba tidak ikut ter-overwrite)
+        $seededUsers = $users->filter(function ($u) {
+            $email = strtolower((string) $u->email);
+            return in_array($email, ['pusat@gmail.com', 'pusat2@gmail.com', 'pusat3@gmail.com'], true)
+                || str_starts_with($email, 'user.');
+        })->values();
 
-        // Simulasi jumlah peserta realistis untuk gelombang Bimtek di katalog
-        $catalogPeerTargets = [
-            'AKPK-B1-2026'    => 36, // kuota 50
-            'RTKD-2026-I'     => 35, // kuota 40 (>= 85%)
-            'SMK3-A3-2026'    => 42, // kuota 60
-            'SIPKERJA-2026'   => 18, // kuota 45
-            'HKM-HI-B2'       => 27, // kuota null (tanpa batas kuota)
-            'PPMI-LTSA-2026'  => 31, // kuota 35 (>= 85%)
-            'PROD-NAS-2026-I' => 38, // ongoing
-            'BIGDATA-2026-I'  => 44, // ongoing
-            'IKK-ERGO-2026-I' => 29, // ongoing
-        ];
+        if ($seededUsers->isEmpty()) {
+            $seededUsers = $users;
+        }
+        $seededUserIds = $seededUsers->pluck('id')->all();
 
         foreach ($courseData as $item) {
             $course = Course::where('slug', Str::slug($item['name']))->with(['sections.contents'])->first();
@@ -528,16 +511,28 @@ class CourseSeeder extends Seeder
             $allPostTests = PostTest::with('questions')->where('course_id', $course->id)->get();
             $allPostTestIds = $allPostTests->pluck('id')->toArray();
 
-            $activeBimtek = BimtekEvent::where('course_id', $course->id)->latest()->first();
+            $activeBimtek = !empty($item['bimtek']['batch_code'])
+                ? BimtekEvent::where('batch_code', $item['bimtek']['batch_code'])->first()
+                : null;
+            if (!$activeBimtek && !empty($item['bimtek'])) {
+                $activeBimtek = BimtekEvent::where('course_id', $course->id)->latest()->first();
+            }
             $bimtekEventId = $activeBimtek?->id;
 
             if ($item['is_enrolled']) {
                 // =============================================================
-                // ENROLL KE KURSUS SAYA
+                // ENROLL KE KURSUS SAYA (1 Berlangsung: RTK Makro Nasional, 1 Masa Evaluasi: IPK, 1 Menunggu, 1 Selesai)
                 // =============================================================
                 $targetPct = $item['target_pct'] ?? 0;
+                $isEvaluationReady = !empty($item['evaluation_ready']);
 
-                foreach ($users as $studentIdx => $student) {
+                if ($isEvaluationReady && $bimtekEventId) {
+                    BimtekInstructorEvaluation::where('bimtek_event_id', $bimtekEventId)
+                        ->whereIn('user_id', $seededUserIds)
+                        ->delete();
+                }
+
+                foreach ($seededUsers as $studentIdx => $student) {
                     // Reset status lama di pivot & progress konten untuk kursus ini
                     if (!empty($allContentIds)) {
                         StudentContentProgress::where('user_id', $student->id)
@@ -554,7 +549,67 @@ class CourseSeeder extends Seeder
                     $zoomAttended = 0;
                     $completedAt = null;
 
-                    if ($targetPct >= 100) {
+                    if ($isEvaluationReady) {
+                        // Sedang Memasuki Masa Evaluasi: seluruh materi & evaluasi harian tuntas + Zoom hadir,
+                        // namun Evaluasi Akhir & Evaluasi Narasumber sengaja belum dikerjakan
+                        $status = 'in_progress';
+                        $zoomAttended = 1;
+
+                        foreach ($allContents as $content) {
+                            StudentContentProgress::create([
+                                'user_id'            => $student->id,
+                                'section_content_id' => $content->id,
+                                'completed_at'       => now()->subDays(2),
+                            ]);
+                        }
+
+                        $sectionPostTests = $allPostTests->whereNotNull('course_section_id');
+                        $postTestService = app(PostTestService::class);
+                        foreach ($sectionPostTests as $pt) {
+                            $row = [
+                                'id'             => (string) Str::uuid(),
+                                'user_id'        => $student->id,
+                                'post_test_id'   => $pt->id,
+                                'score'          => 88,
+                                'ai_score'       => 88,
+                                'final_score'    => 88,
+                                'is_passed'      => 1,
+                                'status'         => 'graded',
+                                'grading_status' => 'PUBLISHED',
+                                'graded_at'      => now()->subDays(2),
+                                'completed_at'   => now()->subDays(2),
+                                'created_at'     => now()->subDays(2),
+                                'updated_at'     => now()->subDays(2),
+                            ];
+
+                            if ($pt->is_essay) {
+                                $essayResponses = $pt->questions->values()->map(function ($q, $qIdx) use ($course) {
+                                    return $qIdx === 0
+                                        ? "Pada implementasi {$course->name}, instansi kami melakukan pemetaan regulasi, pengumpulan data primer lintas unit, analisis kebutuhan kompetensi, serta validasi indikator lapangan secara berkala."
+                                        : "Mitigasi risiko ketidaksesuaian diterapkan melalui sinkronisasi data, koordinasi lintas unit, standardisasi SOP pelaporan, serta audit kepatuhan berkala.";
+                                })->all();
+                                $autoEval = $postTestService->autoGradeEssay($pt, $essayResponses);
+                                $row['answers'] = json_encode($essayResponses);
+                                $row['score'] = $autoEval['score'];
+                                $row['ai_score'] = $autoEval['score'];
+                                $row['final_score'] = $autoEval['score'];
+                                $row['is_passed'] = $autoEval['is_passed'] ? 1 : 0;
+                                $row['notes'] = $autoEval['notes'];
+                            } elseif ($pt->is_file_upload) {
+                                $samplePath = 'assignments/demo/Jawaban_Peserta_Sempurna_100.xlsx';
+                                $autoEval = $postTestService->autoGradeFileUpload($pt, $samplePath);
+                                $row['file_path'] = $samplePath;
+                                $row['file_name'] = 'Kertas_Kerja_' . Str::slug(Str::limit($course->name, 20, ''), '_') . '.xlsx';
+                                $row['score'] = $autoEval['score'];
+                                $row['ai_score'] = $autoEval['score'];
+                                $row['final_score'] = $autoEval['score'];
+                                $row['is_passed'] = $autoEval['is_passed'] ? 1 : 0;
+                                $row['notes'] = $autoEval['notes'];
+                            }
+
+                            DB::table('post_test_results')->insert($row);
+                        }
+                    } elseif ($targetPct >= 100) {
                         // Selesai / Lulus 100%
                         $status = 'completed';
                         $completedAt = now()->subDay();
@@ -832,48 +887,28 @@ class CourseSeeder extends Seeder
                 }
             } else {
                 // =============================================================
-                // KATALOG (PASTIKAN AKUN DEMO BELUM TERDAFTAR, ISI SIMULASI PESERTA LAIN)
+                // KATALOG (PASTIKAN SELURUH AKUN SEEDER BELUM TERDAFTAR — HANYA DI KATALOG)
                 // =============================================================
                 DB::table('course_student')
                     ->where('course_id', $course->id)
+                    ->whereIn('user_id', $seededUserIds)
                     ->delete();
 
                 if (!empty($allContentIds)) {
-                    StudentContentProgress::whereIn('section_content_id', $allContentIds)->delete();
+                    StudentContentProgress::whereIn('section_content_id', $allContentIds)
+                        ->whereIn('user_id', $seededUserIds)
+                        ->delete();
                 }
 
                 if (!empty($allPostTestIds)) {
-                    DB::table('post_test_results')->whereIn('post_test_id', $allPostTestIds)->delete();
-                }
-
-                if ($bimtekEventId && $peerUsers->isNotEmpty()) {
-                    $batchCode = $item['bimtek']['batch_code'] ?? '';
-                    $targetPeers = $catalogPeerTargets[$batchCode] ?? 0;
-                    $isOngoingEvent = ($item['bimtek']['status'] ?? '') === 'ongoing';
-
-                    if ($targetPeers > 0) {
-                        $selectedPeers = $peerUsers->shuffle()->take(min($targetPeers, $peerUsers->count()));
-                        $nowTs = now();
-                        $pivotRows = $selectedPeers->map(fn($peer) => [
-                            'course_id'              => $course->id,
-                            'user_id'                => $peer->id,
-                            'bimtek_event_id'        => $bimtekEventId,
-                            'status'                 => $isOngoingEvent ? 'in_progress' : 'enrolled',
-                            'progress'               => $isOngoingEvent ? 15 : 0,
-                            'zoom_attended'          => 0,
-                            'cert_submission_status' => 'belum_diajukan',
-                            'created_at'             => $nowTs->copy()->subDays(rand(1, 3)),
-                            'updated_at'             => $nowTs,
-                        ])->all();
-
-                        if (!empty($pivotRows)) {
-                            DB::table('course_student')->insert($pivotRows);
-                        }
-                    }
+                    DB::table('post_test_results')
+                        ->whereIn('post_test_id', $allPostTestIds)
+                        ->whereIn('user_id', $seededUserIds)
+                        ->delete();
                 }
             }
         }
 
-        $this->command->info("CourseSeeder berhasil mengonfigurasi 4 Kursus Saya dan 12 Kursus Katalog! 🚀");
+        $this->command->info("CourseSeeder berhasil mengonfigurasi 4 Kursus Saya (1 Berlangsung RTK Makro Nasional, 1 Masa Evaluasi IPK, 1 Menunggu, 1 Selesai) dan 12 Kursus Katalog untuk seluruh akun seeder!");
     }
 }

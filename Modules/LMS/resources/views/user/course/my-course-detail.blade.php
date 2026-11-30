@@ -205,7 +205,7 @@
                         @endif
 
                         {{-- Judul Kursus --}}
-                        <h1 class="text-lg sm:text-xl lg:text-2xl font-medium text-slate-700 tracking-wide leading-snug" style="font-family: 'Oswald', sans-serif;">
+                        <h1 class="text-lg sm:text-xl lg:text-2xl font-bold text-slate-800 tracking-tight leading-snug">
                             {{ $courseName }}
                         </h1>
 
@@ -286,7 +286,9 @@
 
                         {{-- Garis vertikal timeline yang menyambung secara kontinu dari badge/divider pertama hingga terakhir --}}
                         @if ($totalSections > 1)
-                            <div class="absolute left-6 sm:left-7 top-4 sm:top-5 bottom-6 sm:bottom-7 w-0.5 bg-slate-200 -translate-x-1/2 pointer-events-none z-0"></div>
+                            <div data-scroll-timeline-track class="absolute left-6 sm:left-7 top-4 sm:top-5 bottom-6 sm:bottom-7 w-0.5 bg-slate-200 -translate-x-1/2 pointer-events-none z-0 overflow-hidden rounded-full">
+                                <div data-scroll-timeline-fill class="w-full bg-gradient-to-b from-[#13416B] via-[#0B5CFF] to-[#5B9BD5] rounded-full transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
+                            </div>
                         @endif
 
                         @forelse ($sectionsList as $index => $section)
@@ -337,11 +339,6 @@
                                             {{ $isBimtekEvent ? 'AGENDA' : 'MODUL' }}
                                         </span>
                                         <span class="text-base sm:text-lg font-black leading-tight mt-0.5">{{ $index + 1 }}</span>
-                                        @if ($isSectionCompleted)
-                                            <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[8px] ring-2 ring-white shadow-2xs" title="Selesai">
-                                                <i class="fas fa-check"></i>
-                                            </span>
-                                        @endif
                                     </div>
 
                                     {{-- Card Modul Harian (Rapi & Profesional tanpa icon bullet) --}}
@@ -481,7 +478,7 @@
                                     <div class="flex flex-row items-end justify-between gap-6 lg:gap-8">
                                         {{-- Kolom Kiri: Informasi Evaluasi & Tombol Aksi --}}
                                         <div class="flex-1 min-w-0 sm:py-1">
-                                            <h3 class="text-base sm:text-lg lg:text-xl font-medium text-white leading-snug tracking-wide max-w-full lg:max-w-[85%] line-clamp-2" style="font-family: 'Oswald', sans-serif;" title="{{ $evaluasiAkhirTitle }}">
+                                            <h3 class="text-base sm:text-lg lg:text-xl font-bold text-white leading-snug tracking-tight max-w-full lg:max-w-[85%] line-clamp-2" title="{{ $evaluasiAkhirTitle }}">
                                                 {{ $evaluasiAkhirTitle }}
                                             </h3>
 
@@ -662,7 +659,7 @@
                                         {{-- Kolom Kiri: Informasi Evaluasi Narasumber & Tombol Aksi Pindah Halaman --}}
                                         <div class="flex-1 min-w-0 sm:py-1">
                                             <div class="flex items-center gap-2 flex-wrap">
-                                                <h3 class="text-base sm:text-lg lg:text-xl font-medium text-white leading-snug tracking-wide" style="font-family: 'Oswald', sans-serif;">
+                                                <h3 class="text-base sm:text-lg lg:text-xl font-bold text-white leading-snug tracking-tight">
                                                     Evaluasi Narasumber & Penyelenggaraan
                                                 </h3>
                                             </div>

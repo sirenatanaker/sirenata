@@ -69,7 +69,7 @@
         @elseif ($cardType === 'evaluation')
             <span class="absolute top-0 right-0 z-10 px-2 sm:px-3 py-0.5 sm:py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-wider text-white bg-amber-500 shadow-xs flex items-center gap-0.5 sm:gap-1 rounded-none rounded-bl-[10px] rounded-tr-[10px]">
                 <i class="far fa-clock text-[7px] sm:text-[9px]"></i>
-                <span>Masa Evaluasi</span>
+                <span>Sedang Berlangsung</span>
             </span>
         @else
             <span class="absolute top-0 right-0 z-10 px-2 sm:px-3 py-0.5 sm:py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-wider text-white bg-amber-500 shadow-xs flex items-center gap-0.5 sm:gap-1 rounded-none rounded-bl-[10px] rounded-tr-[10px]">

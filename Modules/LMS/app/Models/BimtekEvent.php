@@ -287,7 +287,7 @@ class BimtekEvent extends Model
                 'phase'      => 'assessment',
                 'step'       => 3,
                 'label'      => 'Evaluasi & Sertifikasi',
-                'badge'      => 'Masa Evaluasi',
+                'badge'      => 'Sedang Berlangsung',
                 'badge_bg'   => 'bg-amber-500',
                 'badge_text' => 'text-white',
                 'icon'       => 'fa-clock',
