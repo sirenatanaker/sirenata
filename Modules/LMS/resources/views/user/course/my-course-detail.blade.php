@@ -1,6 +1,12 @@
 <x-dashboard::layouts.dashboard
     title="Kursus Saya | {{ data_get($course, 'course_name') ?? data_get($course, 'name') }} | SIRENATA">
 
+    @push('styles')
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+    @endpush
+
     <!-- PERBAIKAN: Menghapus padding horizontal di mobile (px-0) -->
     <div class="px-0 py-2 sm:px-8 sm:py-6 lg:px-10 xl:px-12 max-w-full mx-auto">
 
@@ -206,7 +212,7 @@
                         @endif
 
                         {{-- Judul Kursus --}}
-                        <h1 class="text-lg sm:text-xl lg:text-2xl font-bold text-slate-800 tracking-tight leading-snug">
+                        <h1 class="text-lg sm:text-xl lg:text-2xl font-medium text-slate-800 tracking-wide leading-snug" style="font-family: 'Oswald', sans-serif;">
                             {{ $courseName }}
                         </h1>
 
@@ -352,9 +358,21 @@
                                                 {{ $displayTitle }}
                                             </h3>
 
-                                            {{-- Baris Aktivitas: Checklist Bulat Bersih & Rapi --}}
+                                            {{-- Baris Aktivitas: Checklist Bulat Bersih & Urut Sesuai Tahapan (Materi -> Tatap Muka -> Bukti Hadir -> Evaluasi Harian) --}}
                                             <div class="grid grid-cols-2 gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2.5 mt-3">
-                                                {{-- 1. Sesi Tatap Muka Online (Khusus Bimtek dengan Zoom) --}}
+                                                {{-- 1. Topik Materi Mandiri --}}
+                                                <div class="inline-flex items-center gap-2 text-[13px] sm:text-sm lg:text-[15px] {{ $isLocked ? 'text-slate-400' : ($isContentCompleted ? 'text-slate-800 font-medium' : 'text-slate-500') }}" title="Materi Pembelajaran">
+                                                    @if ($isContentCompleted)
+                                                        <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-[8px] sm:text-[9px] shadow-2xs">
+                                                            <i class="fas fa-check"></i>
+                                                        </span>
+                                                    @else
+                                                        <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border border-slate-300 bg-white shrink-0"></span>
+                                                    @endif
+                                                    <span>{{ $isBimtekEvent ? 'Materi' : 'Materi (' . $totalCount . ' Topik)' }}</span>
+                                                </div>
+
+                                                {{-- 2. Sesi Tatap Muka Online (Khusus Bimtek dengan Zoom) --}}
                                                 @php
                                                     $secZoomAttended = (bool) data_get($section, 'is_zoom_attended', $isZoomAttended);
                                                 @endphp
@@ -370,18 +388,6 @@
                                                         <span>Tatap Muka</span>
                                                     </div>
                                                 @endif
-
-                                                {{-- 2. Topik Materi Mandiri --}}
-                                                <div class="inline-flex items-center gap-2 text-[13px] sm:text-sm lg:text-[15px] {{ $isLocked ? 'text-slate-400' : ($isContentCompleted ? 'text-slate-800 font-medium' : 'text-slate-500') }}" title="Materi Pembelajaran">
-                                                    @if ($isContentCompleted)
-                                                        <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-[8px] sm:text-[9px] shadow-2xs">
-                                                            <i class="fas fa-check"></i>
-                                                        </span>
-                                                    @else
-                                                        <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border border-slate-300 bg-white shrink-0"></span>
-                                                    @endif
-                                                    <span>{{ $isBimtekEvent ? 'Materi' : 'Materi (' . $totalCount . ' Topik)' }}</span>
-                                                </div>
 
                                                 {{-- 3. Upload Bukti Pelengkap / Tugas Drive (Khusus Bimtek dengan Zoom) --}}
                                                 @if ($isBimtekEvent && $hasZoom)
@@ -476,7 +482,7 @@
                                     <div class="flex flex-row items-end justify-between gap-6 lg:gap-8">
                                         {{-- Kolom Kiri: Informasi Evaluasi & Tombol Aksi --}}
                                         <div class="flex-1 min-w-0 sm:py-1">
-                                            <h3 class="text-base sm:text-lg lg:text-xl font-bold text-white leading-snug tracking-tight max-w-full lg:max-w-[85%] line-clamp-2" title="{{ $evaluasiAkhirTitle }}">
+                                            <h3 class="text-base sm:text-lg lg:text-xl font-medium text-white leading-snug tracking-wide max-w-full lg:max-w-[85%] line-clamp-2" style="font-family: 'Oswald', sans-serif;" title="{{ $evaluasiAkhirTitle }}">
                                                 {{ $evaluasiAkhirTitle }}
                                             </h3>
 
@@ -657,7 +663,7 @@
                                         {{-- Kolom Kiri: Informasi Evaluasi Narasumber & Tombol Aksi Pindah Halaman --}}
                                         <div class="flex-1 min-w-0 sm:py-1">
                                             <div class="flex items-center gap-2 flex-wrap">
-                                                <h3 class="text-base sm:text-lg lg:text-xl font-bold text-white leading-snug tracking-tight">
+                                                <h3 class="text-base sm:text-lg lg:text-xl font-medium text-white leading-snug tracking-wide" style="font-family: 'Oswald', sans-serif;">
                                                     Evaluasi Narasumber
                                                 </h3>
                                             </div>

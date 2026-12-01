@@ -1,5 +1,5 @@
 <x-dashboard::layouts.dashboard
-    title="{{ ($activeBimtek && ($activeBimtek->batch_name || $activeBimtek->start_date)) ? 'Agenda ' : 'Modul ' }}{{ $sectionIndex + 1 }}: {{ data_get($section, 'name') }} | {{ data_get($course, 'course_name') ?? data_get($course, 'name') }} | SIRENATA">
+    title="{{ ($isBimtekEvent ?? ($activeBimtek && ($activeBimtek->batch_name || $activeBimtek->start_date))) ? 'Agenda ke-' : 'Modul ' }}{{ $sectionIndex + 1 }}: {{ $sectionName }} | {{ data_get($course, 'course_name') ?? data_get($course, 'name') }} | SIRENATA">
 
     @php
         $courseName = $courseName ?? data_get($course, 'course_name') ?? data_get($course, 'name', 'Course');
@@ -117,22 +117,22 @@
                                         $isContentLocked = $canReviewAll ? false : ($isWaitingForStart || (!$isPreviousContentDone && !$isContentItemCompleted));
                                     @endphp
 
-                                    {{-- Card Konten Materi --}}
-                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 sm:p-4 rounded-md border border-slate-200 bg-white hover:border-slate-300 hover:shadow-xs transition-all gap-3 sm:gap-4">
+                                    {{-- Card Konten Materi (Selaras Warna, Badge, & Tipografi 4 Card Zoom) --}}
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 sm:p-4 rounded-lg border shadow-2xs transition-all gap-3 sm:gap-4 {{ $isContentLocked ? 'bg-[#EBF3FA]/55 border-[#C5DBEE]/75' : 'bg-[#EBF3FA] border-[#C5DBEE] hover:border-[#9EC2E4]' }}">
                                         <div class="flex items-center gap-3 flex-1 min-w-0">
                                             {{-- Badge Bulatan Nomor --}}
-                                            <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 select-none {{ $isContentItemCompleted ? 'bg-emerald-600 text-white' : ($isContentLocked ? 'bg-slate-100 text-slate-400 border border-slate-200' : 'bg-[#13416B] text-white shadow-2xs') }}">
+                                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-sm font-bold shrink-0 select-none shadow-2xs {{ $isContentLocked ? 'bg-slate-200/80 text-slate-400 border border-slate-300/70' : 'bg-[#13416B] text-white' }}">
                                                 {{ $loop->iteration }}
                                             </div>
 
-                                            <div class="flex items-center gap-2 flex-1 min-w-0">
-                                                <p class="font-bold text-slate-800 text-sm sm:text-[15px] leading-snug wrap-break-word line-clamp-2" title="{{ $contentName }}">
+                                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                                <p class="text-xs sm:text-[13.5px] font-semibold {{ $isContentLocked ? 'text-slate-500' : 'text-slate-800' }} leading-snug wrap-break-word line-clamp-2" title="{{ $contentName }}">
                                                     {{ $contentName }}
                                                 </p>
                                                 @if ($isContentItemCompleted)
-                                                    <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-[10px] font-bold shrink-0" title="Selesai">
+                                                    <span class="w-4 h-4 rounded-full bg-emerald-600 text-white inline-flex items-center justify-center text-[8px] font-bold shrink-0 shadow-2xs" title="Selesai">
                                                         <i class="fas fa-check"></i>
-                                                    </div>
+                                                    </span>
                                                 @endif
                                             </div>
                                         </div>
@@ -141,12 +141,12 @@
                                             @if ($isContentLocked)
                                                 <button type="button" disabled
                                                     title="Pelajari materi sebelumnya terlebih dahulu"
-                                                    class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 bg-slate-100 text-slate-400 border border-slate-200 rounded-md text-xs font-semibold cursor-not-allowed select-none">
+                                                    class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 bg-white/70 text-slate-400 border border-[#C5DBEE]/80 rounded-md text-xs font-semibold cursor-not-allowed select-none">
                                                     <span>Terkunci</span>
                                                 </button>
                                             @else
                                                 <a href="{{ route('user.course.content.show', ['slug' => $courseSlug, 'content' => $contentId]) }}"
-                                                    class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 {{ $isContentItemCompleted ? 'bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200' : 'bg-[#13416B] text-white hover:bg-[#0f3354] shadow-2xs' }} rounded-md text-xs font-bold transition-all text-center">
+                                                    class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 {{ $isContentItemCompleted ? 'bg-white/95 hover:bg-white border border-[#C5DBEE] hover:border-[#8BB1CC] text-[#13416B] shadow-2xs' : 'bg-[#13416B] text-white hover:bg-[#0f3354] shadow-2xs' }} rounded-md text-xs font-bold transition-all text-center">
                                                     <span>{{ $isContentItemCompleted ? 'Pelajari Lagi' : 'Mulai Belajar' }}</span>
                                                 </a>
                                             @endif
@@ -240,7 +240,25 @@
                                         </div>
                                     @endif
                                     @if ($sessionMeetingId)
-                                        <div x-data="{ copied: false }" class="flex items-center gap-3 p-3.5 sm:p-4 rounded-lg bg-[#EBF3FA] border border-[#C5DBEE] shadow-2xs">
+                                        <div x-data="{
+                                                copied: false,
+                                                copyText(val) {
+                                                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                                                        navigator.clipboard.writeText(val);
+                                                    } else {
+                                                        const ta = document.createElement('textarea');
+                                                        ta.value = val;
+                                                        ta.style.position = 'fixed';
+                                                        ta.style.opacity = '0';
+                                                        document.body.appendChild(ta);
+                                                        ta.select();
+                                                        document.execCommand('copy');
+                                                        document.body.removeChild(ta);
+                                                    }
+                                                    this.copied = true;
+                                                    setTimeout(() => this.copied = false, 2000);
+                                                }
+                                            }" class="flex items-center gap-3 p-3.5 sm:p-4 rounded-lg bg-[#EBF3FA] border border-[#C5DBEE] shadow-2xs">
                                             <div class="w-9 h-9 rounded-lg bg-[#13416B] text-white flex items-center justify-center shrink-0 text-sm shadow-2xs">
                                                 <i class="fas fa-hashtag"></i>
                                             </div>
@@ -249,16 +267,41 @@
                                                 <p class="text-[13px] sm:text-sm font-mono font-bold text-slate-800 tracking-wider select-all break-all mt-0.5" title="{{ $sessionMeetingId }}">{{ $sessionMeetingId }}</p>
                                             </div>
                                             <button type="button"
-                                                @click="navigator.clipboard?.writeText('{{ addslashes($sessionMeetingId) }}'); copied = true; setTimeout(() => copied = false, 1500)"
-                                                class="w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 shadow-2xs transition-all cursor-pointer"
-                                                :class="copied ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-white/85 hover:bg-white border-[#C5DBEE] text-[#13416B]'"
+                                                @click="copyText('{{ addslashes($sessionMeetingId) }}')"
+                                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-[11px] font-semibold transition-all duration-150 shrink-0 shadow-2xs cursor-pointer select-none"
+                                                :class="copied ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white/95 hover:bg-white border-[#C5DBEE] hover:border-[#8BB1CC] text-[#13416B]'"
                                                 title="Salin Meeting ID" aria-label="Salin Meeting ID">
-                                                <i class="text-sm" :class="copied ? 'fas fa-check' : 'far fa-copy'"></i>
+                                                <svg x-show="!copied" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                                </svg>
+                                                <svg x-show="copied" x-cloak class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                                                </svg>
+                                                <span x-text="copied ? 'Disalin' : 'Salin'"></span>
                                             </button>
                                         </div>
                                     @endif
                                     @if ($sessionPasscode)
-                                        <div x-data="{ copied: false }" class="flex items-center gap-3 p-3.5 sm:p-4 rounded-lg bg-[#EBF3FA] border border-[#C5DBEE] shadow-2xs">
+                                        <div x-data="{
+                                                copied: false,
+                                                copyText(val) {
+                                                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                                                        navigator.clipboard.writeText(val);
+                                                    } else {
+                                                        const ta = document.createElement('textarea');
+                                                        ta.value = val;
+                                                        ta.style.position = 'fixed';
+                                                        ta.style.opacity = '0';
+                                                        document.body.appendChild(ta);
+                                                        ta.select();
+                                                        document.execCommand('copy');
+                                                        document.body.removeChild(ta);
+                                                    }
+                                                    this.copied = true;
+                                                    setTimeout(() => this.copied = false, 2000);
+                                                }
+                                            }" class="flex items-center gap-3 p-3.5 sm:p-4 rounded-lg bg-[#EBF3FA] border border-[#C5DBEE] shadow-2xs">
                                             <div class="w-9 h-9 rounded-lg bg-[#13416B] text-white flex items-center justify-center shrink-0 text-sm shadow-2xs">
                                                 <i class="fas fa-key"></i>
                                             </div>
@@ -267,11 +310,18 @@
                                                 <p class="text-[13px] sm:text-sm font-mono font-bold text-slate-800 tracking-wider select-all break-all mt-0.5" title="{{ $sessionPasscode }}">{{ $sessionPasscode }}</p>
                                             </div>
                                             <button type="button"
-                                                @click="navigator.clipboard?.writeText('{{ addslashes($sessionPasscode) }}'); copied = true; setTimeout(() => copied = false, 1500)"
-                                                class="w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 shadow-2xs transition-all cursor-pointer"
-                                                :class="copied ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-white/85 hover:bg-white border-[#C5DBEE] text-[#13416B]'"
+                                                @click="copyText('{{ addslashes($sessionPasscode) }}')"
+                                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-[11px] font-semibold transition-all duration-150 shrink-0 shadow-2xs cursor-pointer select-none"
+                                                :class="copied ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white/95 hover:bg-white border-[#C5DBEE] hover:border-[#8BB1CC] text-[#13416B]'"
                                                 title="Salin Passcode" aria-label="Salin Passcode">
-                                                <i class="text-sm" :class="copied ? 'fas fa-check' : 'far fa-copy'"></i>
+                                                <svg x-show="!copied" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                                </svg>
+                                                <svg x-show="copied" x-cloak class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                                                </svg>
+                                                <span x-text="copied ? 'Disalin' : 'Salin'"></span>
                                             </button>
                                         </div>
                                     @endif
@@ -497,13 +547,17 @@
                                                         <i class="fas fa-external-link-alt text-[10px]"></i>
                                                         <span>Lihat Screenshot Penuh</span>
                                                     </a>
+                                                    @if ($zoomProof->notes)
+                                                        <p class="text-xs text-slate-600">{{ $zoomProof->notes }}</p>
+                                                    @endif
                                                 @else
-                                                    <p class="text-xs text-slate-500">
-                                                        Riwayat pengumpulan bukti sudah tercatat (berkas gambar telah diarsipkan otomatis).
+                                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                                        @if ($zoomProof->notes)
+                                                            Riwayat pengumpulan bukti sudah tercatat {{ lcfirst(trim($zoomProof->notes)) }}
+                                                        @else
+                                                            Riwayat pengumpulan bukti sudah tercatat.
+                                                        @endif
                                                     </p>
-                                                @endif
-                                                @if ($zoomProof->notes)
-                                                    <p class="text-xs text-slate-600">{{ $zoomProof->notes }}</p>
                                                 @endif
                                             </div>
                                         </div>
@@ -607,7 +661,7 @@
                     {{-- Card Konten Tahap 4 --}}
                     <div id="evaluasi-modul" data-tour="evaluasi"
                         x-data="{ showStartEvalModal: false }"
-                        class="flex-1 min-w-0 scroll-mt-6 rounded-md border border-[#446680] bg-[#547996] text-white p-4 sm:px-6 sm:py-5 lg:px-7 lg:py-6 shadow-sm hover:shadow-md transition-all relative overflow-hidden">
+                        class="flex-1 min-w-0 scroll-mt-6 rounded-md border border-[#0f3354] bg-[#13416B] text-white p-4 sm:px-6 sm:py-5 lg:px-7 lg:py-6 shadow-sm hover:shadow-md transition-all relative overflow-hidden">
                         <div class="flex flex-row items-end justify-between gap-6 lg:gap-8">
                             {{-- Kolom Kiri: Informasi Evaluasi & Aksi --}}
                             <div class="flex-1 min-w-0 sm:py-1 space-y-4">
@@ -844,15 +898,9 @@
                         <a href="#pembelajaran-mandiri"
                             class="group flex items-start gap-2.5 p-2 rounded-md hover:bg-white hover:shadow-2xs transition-all border border-transparent hover:border-slate-200">
                             <div class="mt-0.5 shrink-0">
-                                @if ($isMateriDone)
-                                    <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-[10px] font-bold">
-                                        <i class="fas fa-check"></i>
-                                    </div>
-                                @else
-                                    <div class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px] font-bold">
-                                        1
-                                    </div>
-                                @endif
+                                <div class="w-5 h-5 rounded-full {{ $isMateriDone ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600' }} flex items-center justify-center text-[10px] font-bold">
+                                    1
+                                </div>
                             </div>
                             <div class="min-w-0 flex-1">
                                 <p class="font-bold text-xs text-slate-800 group-hover:text-[#13416B] transition-colors leading-snug">
@@ -869,15 +917,9 @@
                             <a href="#sesi-zoom"
                                 class="group flex items-start gap-2.5 p-2 rounded-md hover:bg-white hover:shadow-2xs transition-all border border-transparent hover:border-slate-200">
                                 <div class="mt-0.5 shrink-0">
-                                    @if ($isZoomDone)
-                                        <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-[10px] font-bold">
-                                            <i class="fas fa-check"></i>
-                                        </div>
-                                    @else
-                                        <div class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px] font-bold">
-                                            2
-                                        </div>
-                                    @endif
+                                    <div class="w-5 h-5 rounded-full {{ $isZoomDone ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600' }} flex items-center justify-center text-[10px] font-bold">
+                                        2
+                                    </div>
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <p class="font-bold text-xs text-slate-800 group-hover:text-[#13416B] transition-colors leading-snug">
@@ -893,15 +935,9 @@
                             <a href="#bukti-presensi"
                                 class="group flex items-start gap-2.5 p-2 rounded-md hover:bg-white hover:shadow-2xs transition-all border border-transparent hover:border-slate-200">
                                 <div class="mt-0.5 shrink-0">
-                                    @if ($hasProof)
-                                        <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-[10px] font-bold">
-                                            <i class="fas fa-check"></i>
-                                        </div>
-                                    @else
-                                        <div class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px] font-bold">
-                                            3
-                                        </div>
-                                    @endif
+                                    <div class="w-5 h-5 rounded-full {{ $hasProof ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600' }} flex items-center justify-center text-[10px] font-bold">
+                                        3
+                                    </div>
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <p class="font-bold text-xs text-slate-800 group-hover:text-[#13416B] transition-colors leading-snug">
@@ -918,15 +954,9 @@
                         <a href="#evaluasi-modul"
                             class="group flex items-start gap-2.5 p-2 rounded-md hover:bg-white hover:shadow-2xs transition-all border border-transparent hover:border-slate-200">
                             <div class="mt-0.5 shrink-0">
-                                @if ($isEvaluasiDone)
-                                    <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-[10px] font-bold">
-                                        <i class="fas fa-check"></i>
-                                    </div>
-                                @else
-                                    <div class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px] font-bold">
-                                        {{ $hasZoom ? 4 : 2 }}
-                                    </div>
-                                @endif
+                                <div class="w-5 h-5 rounded-full {{ $isEvaluasiDone ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600' }} flex items-center justify-center text-[10px] font-bold">
+                                    {{ $hasZoom ? 4 : 2 }}
+                                </div>
                             </div>
                             <div class="min-w-0 flex-1">
                                 <p class="font-bold text-xs text-slate-800 group-hover:text-[#13416B] transition-colors leading-snug">

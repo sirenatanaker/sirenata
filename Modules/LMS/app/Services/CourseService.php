@@ -932,7 +932,7 @@ class CourseService
     {
         $sectionId = data_get($section, 'id') ?? data_get($section, 'section_id');
         $rawSectionName = data_get($section, 'name', '');
-        $cleanSectionName = preg_replace('/^(modul|hari)\s*\d+\s*[:\-–]\s*/i', '', $rawSectionName);
+        $cleanSectionName = preg_replace('/^(modul|hari|agenda)\s*(ke[\-\s]*)?\d+\s*[:\-–]\s*/i', '', $rawSectionName);
         $isBimtekEvent = (bool) ($activeBimtek && ($activeBimtek->batch_name || $activeBimtek->start_date));
         $hasZoom = (bool) ($activeBimtek && $activeBimtek->zoom_url);
         $adminDriveLink = $activeBimtek?->submission_drive_link ?? null;
