@@ -95,8 +95,8 @@
                                     1
                                 </div>
                             @endif
-                            <div data-scroll-timeline-track class="absolute top-4 sm:top-5 -bottom-8 sm:-bottom-10 left-1/2 -translate-x-1/2 w-0.5 {{ $isMateriDone ? 'bg-emerald-200' : 'bg-slate-200' }} z-0 overflow-hidden rounded-full pointer-events-none">
-                                <div data-scroll-timeline-fill class="w-full {{ $isMateriDone ? 'bg-gradient-to-b from-emerald-600 via-emerald-500 to-teal-400' : 'bg-gradient-to-b from-[#13416B] via-[#0B5CFF] to-[#5B9BD5]' }} rounded-full transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
+                            <div data-scroll-timeline-track class="absolute top-4 sm:top-5 -bottom-8 sm:-bottom-10 left-1/2 -translate-x-1/2 w-0.5 bg-slate-200 z-0 overflow-hidden rounded-full pointer-events-none">
+                                <div data-scroll-timeline-fill class="w-full bg-[#547996] rounded-full transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
                             </div>
                         </div>
 
@@ -184,8 +184,8 @@
                                     2
                                 </div>
                             @endif
-                            <div data-scroll-timeline-track class="absolute top-4 sm:top-5 -bottom-8 sm:-bottom-10 left-1/2 -translate-x-1/2 w-0.5 {{ $isZoomDone ? 'bg-emerald-200' : 'bg-slate-200' }} z-0 overflow-hidden rounded-full pointer-events-none">
-                                <div data-scroll-timeline-fill class="w-full {{ $isZoomDone ? 'bg-gradient-to-b from-emerald-600 via-emerald-500 to-teal-400' : 'bg-gradient-to-b from-[#13416B] via-[#0B5CFF] to-[#5B9BD5]' }} rounded-full transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
+                            <div data-scroll-timeline-track class="absolute top-4 sm:top-5 -bottom-8 sm:-bottom-10 left-1/2 -translate-x-1/2 w-0.5 bg-slate-200 z-0 overflow-hidden rounded-full pointer-events-none">
+                                <div data-scroll-timeline-fill class="w-full bg-[#547996] rounded-full transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
                             </div>
                         </div>
 
@@ -278,50 +278,58 @@
                                 </div>
                             @endif
 
-                            {{-- Tombol Aksi: Masuk Tatap Muka & Presensi Berdampingan --}}
+                            {{-- Tombol Aksi: Masuk Tatap Muka & Presensi Berdampingan (Terkunci jika Materi belum tuntas) --}}
                             <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
-                                {{-- 1. Tombol Masuk Tatap Muka --}}
-                                @if ($isZoomEnded)
-                                    <button type="button" disabled title="Jadwal sesi tatap muka telah berakhir"
-                                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm border border-slate-300 bg-slate-100 text-slate-400 cursor-not-allowed select-none text-center">
-                                        <i class="fas fa-video-slash text-xs"></i>
-                                        <span>Sesi Tatap Muka Berakhir</span>
-                                    </button>
-                                @else
-                                    <a href="{{ route('user.course.my-course.join-zoom', array_filter(['slug' => $courseSlug, 'session_id' => $activeSessionId])) }}"
-                                        target="_blank" rel="noopener noreferrer"
-                                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm bg-[#13416B] hover:bg-[#0f3354] text-white shadow-sm transition-all text-center">
-                                        <i class="fas fa-video text-xs"></i>
-                                        <span>Masuk Tatap Muka</span>
-                                        <i class="fas fa-external-link-alt text-[10px] opacity-75"></i>
-                                    </a>
-                                @endif
-
-                                {{-- 2. Tombol Presensi Kehadiran --}}
-                                @if ($isZoomAttended)
-                                    <button type="button" disabled
-                                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm bg-emerald-600 text-white shadow-sm select-none cursor-default text-center">
-                                        <i class="fas fa-check-circle text-xs"></i>
-                                        <span>Sudah Presensi</span>
-                                    </button>
-                                @elseif ($isPresensiOpen)
-                                    <form action="{{ route('user.course.my-course.attend-zoom', $courseSlug) }}" method="POST" class="w-full sm:w-auto inline-flex">
-                                        @csrf
-                                        @if ($activeSessionId)
-                                            <input type="hidden" name="session_id" value="{{ $activeSessionId }}">
-                                        @endif
-                                        <button type="submit"
-                                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all cursor-pointer animate-pulse text-center">
-                                            <i class="fas fa-clipboard-check text-xs"></i>
-                                            <span>Konfirmasi Kehadiran</span>
-                                        </button>
-                                    </form>
-                                @else
-                                    <button type="button" disabled title="{{ $presensiLockReason }}"
+                                @if (!empty($isZoomStageLocked))
+                                    <button type="button" disabled title="Tuntaskan seluruh materi pada tahap 1 terlebih dahulu"
                                         class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm border border-slate-300 bg-slate-100 text-slate-400 cursor-not-allowed select-none text-center">
                                         <i class="fas fa-lock text-xs"></i>
-                                        <span>{{ ($isPresensiEnded ?? $isZoomEnded) ? 'Presensi Berakhir' : 'Presensi Belum Dibuka' }}</span>
+                                        <span>Selesaikan Materi Terlebih Dahulu</span>
                                     </button>
+                                @else
+                                    {{-- 1. Tombol Masuk Tatap Muka --}}
+                                    @if ($isZoomEnded)
+                                        <button type="button" disabled title="Jadwal sesi tatap muka telah berakhir"
+                                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm border border-slate-300 bg-slate-100 text-slate-400 cursor-not-allowed select-none text-center">
+                                            <i class="fas fa-video-slash text-xs"></i>
+                                            <span>Sesi Tatap Muka Berakhir</span>
+                                        </button>
+                                    @else
+                                        <a href="{{ route('user.course.my-course.join-zoom', array_filter(['slug' => $courseSlug, 'session_id' => $activeSessionId])) }}"
+                                            target="_blank" rel="noopener noreferrer"
+                                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm bg-[#13416B] hover:bg-[#0f3354] text-white shadow-sm transition-all text-center">
+                                            <i class="fas fa-video text-xs"></i>
+                                            <span>Masuk Tatap Muka</span>
+                                            <i class="fas fa-external-link-alt text-[10px] opacity-75"></i>
+                                        </a>
+                                    @endif
+
+                                    {{-- 2. Tombol Presensi Kehadiran --}}
+                                    @if ($isZoomAttended)
+                                        <button type="button" disabled
+                                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm bg-emerald-600 text-white shadow-sm select-none cursor-default text-center">
+                                            <i class="fas fa-check-circle text-xs"></i>
+                                            <span>Sudah Presensi</span>
+                                        </button>
+                                    @elseif ($isPresensiOpen)
+                                        <form action="{{ route('user.course.my-course.attend-zoom', $courseSlug) }}" method="POST" class="w-full sm:w-auto inline-flex">
+                                            @csrf
+                                            @if ($activeSessionId)
+                                                <input type="hidden" name="session_id" value="{{ $activeSessionId }}">
+                                            @endif
+                                            <button type="submit"
+                                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all cursor-pointer animate-pulse text-center">
+                                                <i class="fas fa-clipboard-check text-xs"></i>
+                                                <span>Konfirmasi Kehadiran</span>
+                                            </button>
+                                        </form>
+                                    @else
+                                        <button type="button" disabled title="{{ $presensiLockReason }}"
+                                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm border border-slate-300 bg-slate-100 text-slate-400 cursor-not-allowed select-none text-center">
+                                            <i class="fas fa-lock text-xs"></i>
+                                            <span>{{ ($isPresensiEnded ?? $isZoomEnded) ? 'Presensi Berakhir' : 'Presensi Belum Dibuka' }}</span>
+                                        </button>
+                                    @endif
                                 @endif
                             </div>
                         </div>
@@ -331,21 +339,21 @@
                     <div class="relative flex items-stretch gap-3.5 sm:gap-5 pb-6 sm:pb-8">
                         {{-- Node Timeline Tahap 3 & Garis Penghubung --}}
                         <div class="relative w-8 sm:w-10 shrink-0 flex flex-col items-center select-none">
-                            @if ($hasProof || $isEvaluasiDone)
+                            @if ($hasProof)
                                 <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-xs ring-4 ring-white shrink-0" title="Tahap 3 Selesai">
                                     <i class="fas fa-check"></i>
                                 </div>
-                            @elseif ($isZoomDone)
+                            @elseif ($isMateriDone && $isZoomDone)
                                 <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#13416B] text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-md ring-4 ring-blue-100 ring-offset-2 ring-offset-white shrink-0" title="Tahap 3">
                                     3
                                 </div>
                             @else
-                                <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white text-slate-400 border-2 border-slate-300 flex items-center justify-center font-bold text-xs sm:text-sm shadow-2xs ring-4 ring-white shrink-0" title="Tahap 3">
+                                <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white text-slate-400 border-2 border-slate-300 flex items-center justify-center font-bold text-xs sm:text-sm shadow-2xs ring-4 ring-white shrink-0" title="Tahap 3 Terkunci">
                                     3
                                 </div>
                             @endif
-                            <div data-scroll-timeline-track class="absolute top-4 sm:top-5 -bottom-8 sm:-bottom-10 left-1/2 -translate-x-1/2 w-0.5 {{ ($isZoomDone && $isMateriDone) ? 'bg-emerald-200' : 'bg-slate-200' }} z-0 overflow-hidden rounded-full pointer-events-none">
-                                <div data-scroll-timeline-fill class="w-full {{ ($isZoomDone && $isMateriDone) ? 'bg-gradient-to-b from-emerald-600 via-emerald-500 to-teal-400' : 'bg-gradient-to-b from-[#13416B] via-[#0B5CFF] to-[#5B9BD5]' }} rounded-full transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
+                            <div data-scroll-timeline-track class="absolute top-4 sm:top-5 -bottom-8 sm:-bottom-10 left-1/2 -translate-x-1/2 w-0.5 bg-slate-200 z-0 overflow-hidden rounded-full pointer-events-none">
+                                <div data-scroll-timeline-fill class="w-full bg-[#547996] rounded-full transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
                             </div>
                         </div>
 
@@ -445,6 +453,18 @@
                             </div>
 
                             <div class="space-y-4">
+                                @if (!empty($isProofStageLocked))
+                                    <div class="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-500">
+                                        <i class="fas fa-lock text-slate-400 shrink-0"></i>
+                                        <span>
+                                            @if (!$isMateriDone)
+                                                Selesaikan materi dan konfirmasi presensi sesi tatap muka Zoom terlebih dahulu untuk mengunggah bukti kehadiran.
+                                            @else
+                                                Selesaikan konfirmasi presensi sesi tatap muka Zoom terlebih dahulu untuk mengunggah bukti kehadiran.
+                                            @endif
+                                        </span>
+                                    </div>
+                                @else
                                 @if ($hasProof)
                                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                         <div class="flex items-start gap-3.5 min-w-0">
@@ -552,6 +572,7 @@
                                         </button>
                                     </div>
                                 </form>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -561,7 +582,7 @@
                 @php
                     $postTestQuestionsCount = $postTestBab ? data_get($postTestBab, 'questions', collect())->count() : 0;
                     $hasPostTestQuestions = $postTestQuestionsCount > 0;
-                    $isPostTestBabLocked = $canReviewAll ? false : ($isWaitingForStart || (!$isContentCompleted && !$isPostTestBabCompleted));
+                    $isPostTestBabLocked = !empty($isEvaluasiLocked);
                     $postTestTitle = data_get($postTestBab, 'title', ($isBimtekEvent ? 'Evaluasi Hari ke-' : 'Evaluasi Modul ') . ($sectionIndex + 1) . ': ' . $sectionName);
                 @endphp
 
@@ -572,12 +593,12 @@
                             <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-xs ring-4 ring-white shrink-0" title="Evaluasi Selesai">
                                 <i class="fas fa-check"></i>
                             </div>
-                        @elseif ($isMateriDone && (!$hasZoom || $isZoomDone))
+                        @elseif (!$isPostTestBabLocked)
                             <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#13416B] text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-md ring-4 ring-blue-100 ring-offset-2 ring-offset-white shrink-0" title="Tahap Evaluasi (Saat Ini)">
                                 {{ $hasZoom ? 4 : 2 }}
                             </div>
                         @else
-                            <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white text-slate-400 border-2 border-slate-300 flex items-center justify-center font-bold text-xs sm:text-sm shadow-2xs ring-4 ring-white shrink-0" title="Tahap Terkunci">
+                            <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white text-slate-400 border-2 border-slate-300 flex items-center justify-center font-bold text-xs sm:text-sm shadow-2xs ring-4 ring-white shrink-0" title="{{ $evaluasiLockReason ?? 'Tahap Terkunci' }}">
                                 {{ $hasZoom ? 4 : 2 }}
                             </div>
                         @endif
@@ -645,7 +666,7 @@
                                         </a>
                                     @elseif ($isPostTestBabLocked)
                                         <button type="button" disabled
-                                            title="Tuntaskan semua materi pada modul ini terlebih dahulu"
+                                            title="{{ $evaluasiLockReason ?? 'Tuntaskan tahapan sebelumnya terlebih dahulu' }}"
                                             class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-md text-xs sm:text-sm font-bold bg-white/15 text-white/75 border border-white/25 cursor-not-allowed select-none">
                                             <i class="fas fa-lock text-xs"></i>
                                             <span>Evaluasi Terkunci</span>

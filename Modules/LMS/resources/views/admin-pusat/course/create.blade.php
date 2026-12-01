@@ -139,10 +139,11 @@
                         </div>
                     </div>
 
-                    <!-- Deskripsi -->
+                    <!-- Deskripsi Kursus -->
                     <div class="col-span-1 md:col-span-2">
-                        <x-form.textarea name="description" label="Deskripsi Course" rows="5"
-                            placeholder="Tuliskan deskripsi lengkap mengenai course ini..." />
+                        <x-form.textarea name="description" label="Deskripsi Kursus" rows="5"
+                            helper="Deskripsi ini akan ditampilkan pada halaman katalog dan header detail kursus peserta."
+                            placeholder="Tuliskan deskripsi lengkap mengenai kursus ini..." />
                     </div>
                 </div>
 

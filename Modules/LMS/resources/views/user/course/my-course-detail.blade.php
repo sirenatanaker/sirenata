@@ -111,9 +111,10 @@
                 $secPostTestDone = data_get($sec, 'is_post_test_bab_completed', true);
 
                 // 1. Tatap Muka per hari
+                $secZoomDone = (bool) data_get($sec, 'is_zoom_attended', $isZoomAttended);
                 if ($isBimtekEvent && $hasZoom) {
                     $microTotal++;
-                    if ($isZoomAttended) {
+                    if ($secZoomDone) {
                         $microCompleted++;
                     }
                 }
@@ -162,7 +163,7 @@
                 $currentProgress = 100;
                 $microCompleted = $microTotal;
             }
-            $progressBarClass = $currentProgress >= 100 ? 'bg-emerald-500' : 'bg-[#13416B]';
+            $progressBarClass = $currentProgress >= 100 ? 'bg-emerald-500' : 'bg-[#547996]';
         @endphp
 
         {{-- Header Card (Gaya YouTube Playlist) --}}
@@ -209,20 +210,14 @@
                             {{ $courseName }}
                         </h1>
 
-                        {{-- Info Periode Pelaksanaan & Periode Evaluasi --}}
-                        @if ($formattedPeriod || $formattedEvaluationPeriod)
-                            <ul class="pt-1.5 space-y-1.5 list-disc pl-4 text-xs sm:text-[13px] text-slate-600 leading-relaxed marker:text-slate-400">
-                                @if ($formattedPeriod)
-                                    <li>
-                                        Periode pelaksanaan berlangsung pada <span class="font-bold text-slate-800">{{ $formattedPeriod }} </span>@if ($isExecPeriodActive)&nbsp;<span class="font-semibold text-emerald-600">(sedang berlangsung)</span>@elseif ($execEndObj && $now->greaterThan($execEndObj))&nbsp;<span class="text-slate-400">(telah selesai)</span>@elseif ($execStartObj && $now->lessThan($execStartObj))&nbsp;<span class="text-slate-400">(menunggu jadwal)</span>@endif.
-                                    </li>
-                                @endif
-                                @if ($formattedEvaluationPeriod)
-                                    <li>
-                                        Periode evaluasi berlangsung pada <span class="font-bold text-slate-800">{{ $formattedEvaluationPeriod }} </span>@if ($isEvalPeriodActive)&nbsp;<span class="font-semibold text-emerald-600">(sedang berlangsung)</span>@elseif ($evalEndObj && $now->greaterThan($evalEndObj))&nbsp;<span class="text-slate-400">(telah selesai)</span>@elseif ($evalStartObj && $now->lessThan($evalStartObj))&nbsp;<span class="text-slate-400">(menunggu jadwal)</span>@endif.
-                                    </li>
-                                @endif
-                            </ul>
+                        {{-- Deskripsi dari Master Kursus --}}
+                        @php
+                            $courseDescription = trim((string) data_get($course, 'description', ''));
+                        @endphp
+                        @if ($courseDescription !== '')
+                            <p class="pt-0.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+                                {{ $courseDescription }}
+                            </p>
                         @endif
                     </div>
 
@@ -232,7 +227,7 @@
                             <span class="font-semibold text-slate-600">
                                 {{ $isWaitingForStart ? 'Status Pelatihan' : 'Progres Pembelajaran' }}
                             </span>
-                            <span class="font-bold text-xs sm:text-sm {{ $currentProgress >= 100 ? 'text-emerald-600' : 'text-[#13416B]' }}">
+                            <span class="font-bold text-xs sm:text-sm {{ $currentProgress >= 100 ? 'text-emerald-600' : 'text-[#547996]' }}">
                                 {{ $isWaitingForStart ? 'Menunggu Pelaksanaan' : $currentProgress . '%' }}
                             </span>
                         </div>
@@ -260,19 +255,19 @@
                         <div class="flex items-start gap-3 sm:gap-3.5">
                             
                             <div>
-                                <h2 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">
+                                <h2 class="text-lg sm:text-xl font-bold text-slate-800 leading-tight">
                                     {{ $isBimtekEvent ? 'Linimasa Kegiatan' : 'Daftar Modul Pembelajaran' }}
                                 </h2>
-                                <p class="text-[11px] sm:text-xs text-slate-500 mt-1">
-                                    {{ $isBimtekEvent 
-                                        ? 'Alur tahapan harian: sesi tatap muka (Zoom), pembelajaran materi, dan evaluasi harian' 
-                                        : 'Pelajari seluruh materi modul secara mandiri dan bertahap sesuai kecepatan belajar Anda' }}
-                                </p>
+                                @if (!$isBimtekEvent)
+                                    <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                                        Pelajari seluruh materi modul secara mandiri dan bertahap sesuai kecepatan belajar Anda
+                                    </p>
+                                @endif
                             </div>
                         </div>
                         {{-- Tombol Panduan Tour --}}
                         <button type="button" onclick="window.startCoursePlayerTour && window.startCoursePlayerTour()"
-                            class="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 hover:text-[#13416B] border border-slate-200 rounded-md transition-all shadow-2xs cursor-pointer shrink-0">
+                            class="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-4 sm:py-2 text-xs sm:text-[15px] font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 hover:text-[#13416B] border border-slate-200 rounded-md transition-all shadow-2xs cursor-pointer shrink-0">
                             <i class="fas fa-route text-xs sm:text-sm text-[#13416B]"></i>
                             <span>Panduan</span>
                         </button>
@@ -287,7 +282,7 @@
                         {{-- Garis vertikal timeline yang menyambung secara kontinu dari badge/divider pertama hingga terakhir --}}
                         @if ($totalSections > 1)
                             <div data-scroll-timeline-track class="absolute left-6 sm:left-7 top-4 sm:top-5 bottom-6 sm:bottom-7 w-0.5 bg-slate-200 -translate-x-1/2 pointer-events-none z-0 overflow-hidden rounded-full">
-                                <div data-scroll-timeline-fill class="w-full bg-gradient-to-b from-[#13416B] via-[#0B5CFF] to-[#5B9BD5] rounded-full transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
+                                <div data-scroll-timeline-fill class="w-full bg-[#547996] rounded-full transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
                             </div>
                         @endif
 
@@ -300,8 +295,11 @@
                                 $displayTitle = !empty(trim($cleanSectionName)) ? trim($cleanSectionName) : ($rawSectionName ?: ($isBimtekEvent ? 'Agenda ' : 'Modul ') . ($index + 1));
 
                                 $dayDate = null;
+                                $scheduledDateRaw = data_get($section, 'scheduled_date');
                                 try {
-                                    if ($activeBimtek && $activeBimtek->start_date) {
+                                    if ($scheduledDateRaw) {
+                                        $dayDate = \Carbon\Carbon::parse($scheduledDateRaw);
+                                    } elseif ($activeBimtek && $activeBimtek->start_date) {
                                         $dayDate = \Carbon\Carbon::parse($activeBimtek->start_date)->addDays($index);
                                     }
                                 } catch (\Exception $e) {}
@@ -314,7 +312,10 @@
                                 $isPostTestBabCompleted = data_get($section, 'is_post_test_bab_completed', true);
                                 $hasZoomProof = !empty($sectionProofs[$sectionId]);
                                 $isSectionCompleted = data_get($section, 'is_section_completed', $isContentCompleted && $isPostTestBabCompleted);
-                                $isLocked = $canReviewAll ? false : data_get($section, 'is_locked', !$isPreviousSectionDone);
+                                $isLocked = $canReviewAll ? false : (bool) data_get($section, 'is_locked', !$isPreviousSectionDone);
+                                $isDateLocked = (bool) data_get($section, 'is_date_locked', false);
+                                $scheduledDateShort = data_get($section, 'scheduled_date_short') ?: ($dayDate ? $dayDate->copy()->locale('id')->isoFormat('D MMM') : null);
+                                $sectionLockReason = data_get($section, 'lock_reason') ?: ($isWaitingForStart ? 'Agenda dibuka saat periode pelaksanaan pelatihan resmi dimulai.' : 'Agenda ini belum dibuka.');
                                 $hasZoom = (bool) ($activeBimtek && $activeBimtek->zoom_url);
                             @endphp
 
@@ -322,11 +323,11 @@
                                 {{-- Date Divider di Luar Card Timeline (Tanpa Icon Bullet) --}}
                                 @if ($isBimtekEvent && $dayDate)
                                     <div class="flex items-center gap-3 pl-[60px] sm:pl-[72px] {{ $index > 0 ? 'pt-4 sm:pt-5' : 'pt-0.5' }}">
-                                        <span class="text-xs sm:text-[13px] font-bold {{ $isLocked ? 'text-slate-400' : ($dayDate->isToday() ? 'text-[#13416B]' : 'text-slate-700') }} tracking-wide">
+                                        <span class="text-sm sm:text-[15px] font-bold {{ $isLocked ? 'text-slate-400' : ($dayDate->isToday() ? 'text-[#13416B]' : 'text-slate-700') }} tracking-wide">
                                             {{ $dayDate->locale('id')->isoFormat('dddd, D MMMM Y') }}
                                         </span>
                                         @if ($dayDate->isToday())
-                                            <span class="text-[10px] sm:text-[11px] font-bold text-white bg-[#13416B] px-2.5 py-0.5 rounded-md shadow-2xs shrink-0">Hari Ini</span>
+                                            <span class="text-[11px] sm:text-xs font-bold text-white bg-[#13416B] px-2.5 py-0.5 rounded-md shadow-2xs shrink-0">Hari Ini</span>
                                         @endif
                                         <div class="h-px bg-slate-200 flex-1"></div>
                                     </div>
@@ -347,47 +348,50 @@
                                         
                                         {{-- Kolom Kiri: Judul Langsung & Ringkasan Agenda Terpadu --}}
                                         <div class="flex-1 min-w-0">
-                                            <h3 class="font-semibold {{ $isLocked ? 'text-slate-500' : 'text-slate-800' }} text-sm sm:text-base leading-snug break-words mb-1">
+                                            <h3 class="font-semibold {{ $isLocked ? 'text-slate-500' : 'text-slate-800' }} text-base sm:text-lg leading-snug break-words line-clamp-2 mb-1" title="{{ $displayTitle }}">
                                                 {{ $displayTitle }}
                                             </h3>
 
                                             {{-- Baris Aktivitas: Checklist Bulat Bersih & Rapi --}}
                                             <div class="grid grid-cols-2 gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2.5 mt-3">
                                                 {{-- 1. Sesi Tatap Muka Online (Khusus Bimtek dengan Zoom) --}}
+                                                @php
+                                                    $secZoomAttended = (bool) data_get($section, 'is_zoom_attended', $isZoomAttended);
+                                                @endphp
                                                 @if ($isBimtekEvent && $hasZoom)
-                                                    <div class="inline-flex items-center gap-2 text-xs sm:text-[13px] {{ $isLocked ? 'text-slate-400' : ($isZoomAttended ? 'text-slate-800 font-medium' : 'text-slate-500') }}" title="{{ $isZoomAttended ? 'Tatap Muka: Hadir' : 'Tatap Muka: Belum Hadir' }}">
-                                                        @if ($isZoomAttended)
-                                                            <span class="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-[8px] shadow-2xs">
+                                                    <div class="inline-flex items-center gap-2 text-[13px] sm:text-sm lg:text-[15px] {{ $isLocked ? 'text-slate-400' : ($secZoomAttended ? 'text-slate-800 font-medium' : 'text-slate-500') }}" title="{{ $secZoomAttended ? 'Tatap Muka: Hadir' : 'Tatap Muka: Belum Hadir' }}">
+                                                        @if ($secZoomAttended)
+                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-[8px] sm:text-[9px] shadow-2xs">
                                                                 <i class="fas fa-check"></i>
                                                             </span>
                                                         @else
-                                                            <span class="w-4 h-4 rounded-full border border-slate-300 bg-white shrink-0"></span>
+                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border border-slate-300 bg-white shrink-0"></span>
                                                         @endif
                                                         <span>Tatap Muka</span>
                                                     </div>
                                                 @endif
 
                                                 {{-- 2. Topik Materi Mandiri --}}
-                                                <div class="inline-flex items-center gap-2 text-xs sm:text-[13px] {{ $isLocked ? 'text-slate-400' : ($isContentCompleted ? 'text-slate-800 font-medium' : 'text-slate-500') }}" title="Materi Pembelajaran">
+                                                <div class="inline-flex items-center gap-2 text-[13px] sm:text-sm lg:text-[15px] {{ $isLocked ? 'text-slate-400' : ($isContentCompleted ? 'text-slate-800 font-medium' : 'text-slate-500') }}" title="Materi Pembelajaran">
                                                     @if ($isContentCompleted)
-                                                        <span class="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-[8px] shadow-2xs">
+                                                        <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-[8px] sm:text-[9px] shadow-2xs">
                                                             <i class="fas fa-check"></i>
                                                         </span>
                                                     @else
-                                                        <span class="w-4 h-4 rounded-full border border-slate-300 bg-white shrink-0"></span>
+                                                        <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border border-slate-300 bg-white shrink-0"></span>
                                                     @endif
                                                     <span>{{ $isBimtekEvent ? 'Materi' : 'Materi (' . $totalCount . ' Topik)' }}</span>
                                                 </div>
 
                                                 {{-- 3. Upload Bukti Pelengkap / Tugas Drive (Khusus Bimtek dengan Zoom) --}}
                                                 @if ($isBimtekEvent && $hasZoom)
-                                                    <div class="inline-flex items-center gap-2 text-xs sm:text-[13px] {{ $isLocked ? 'text-slate-400' : ($hasZoomProof ? 'text-slate-800 font-medium' : 'text-slate-500') }}" title="{{ $hasZoomProof ? 'Bukti pelengkap sudah diunggah' : 'Belum upload bukti pelengkap' }}">
+                                                    <div class="inline-flex items-center gap-2 text-[13px] sm:text-sm lg:text-[15px] {{ $isLocked ? 'text-slate-400' : ($hasZoomProof ? 'text-slate-800 font-medium' : 'text-slate-500') }}" title="{{ $hasZoomProof ? 'Bukti pelengkap sudah diunggah' : 'Belum upload bukti pelengkap' }}">
                                                         @if ($hasZoomProof)
-                                                            <span class="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-[8px] shadow-2xs">
+                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-[8px] sm:text-[9px] shadow-2xs">
                                                                 <i class="fas fa-check"></i>
                                                             </span>
                                                         @else
-                                                            <span class="w-4 h-4 rounded-full border border-slate-300 bg-white shrink-0"></span>
+                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border border-slate-300 bg-white shrink-0"></span>
                                                         @endif
                                                         <span>Bukti Hadir</span>
                                                     </div>
@@ -395,13 +399,13 @@
 
                                                 {{-- 4. Evaluasi Harian / Modul (Post-Test Bab) --}}
                                                 @if ($postTestBab)
-                                                    <div class="inline-flex items-center gap-2 text-xs sm:text-[13px] {{ $isLocked ? 'text-slate-400' : ($isPostTestBabCompleted ? 'text-slate-800 font-medium' : 'text-slate-500') }}" title="{{ $isPostTestBabCompleted ? 'Evaluasi tuntas' : 'Evaluasi belum dikerjakan' }}">
+                                                    <div class="inline-flex items-center gap-2 text-[13px] sm:text-sm lg:text-[15px] {{ $isLocked ? 'text-slate-400' : ($isPostTestBabCompleted ? 'text-slate-800 font-medium' : 'text-slate-500') }}" title="{{ $isPostTestBabCompleted ? 'Evaluasi tuntas' : 'Evaluasi belum dikerjakan' }}">
                                                         @if ($isPostTestBabCompleted)
-                                                            <span class="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-[8px] shadow-2xs">
+                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-[8px] sm:text-[9px] shadow-2xs">
                                                                 <i class="fas fa-check"></i>
                                                             </span>
                                                         @else
-                                                            <span class="w-4 h-4 rounded-full border border-slate-300 bg-white shrink-0"></span>
+                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border border-slate-300 bg-white shrink-0"></span>
                                                         @endif
                                                         <span>{{ $isBimtekEvent ? 'Evaluasi Harian' : 'Evaluasi Modul' }}</span>
                                                     </div>
@@ -411,21 +415,15 @@
 
                                         {{-- Kolom Kanan: Tombol Masuk ke Isi Modul (Brand Primary Navy #13416B) --}}
                                         <div class="shrink-0 self-end md:self-center w-full md:w-auto">
-                                            @if ($isWaitingForStart)
+                                            @if ($isWaitingForStart || $isLocked)
                                                 <button type="button" disabled
-                                                    title="Modul dibuka saat periode pelaksanaan pelatihan resmi dimulai"
-                                                    class="w-full md:w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-md text-xs sm:text-sm font-semibold bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed select-none whitespace-nowrap">
-                                                    <span>Terkunci</span>
-                                                </button>
-                                            @elseif ($isLocked)
-                                                <button type="button" disabled
-                                                    title="Selesaikan modul sebelumnya terlebih dahulu"
-                                                    class="w-full md:w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-md text-xs sm:text-sm font-semibold bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed select-none whitespace-nowrap">
+                                                    title="{{ $sectionLockReason }}"
+                                                    class="w-full md:w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-md text-sm sm:text-[15px] font-semibold bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed select-none whitespace-nowrap">
                                                     <span>Terkunci</span>
                                                 </button>
                                             @else
                                                 <a href="{{ route('user.course.section.show', ['slug' => $courseSlug, 'sectionId' => $sectionId]) }}"
-                                                    class="w-full md:w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-md text-xs sm:text-sm font-bold bg-[#1E568A] hover:bg-[#13416B] text-white shadow-xs transition-all whitespace-nowrap">
+                                                    class="w-full md:w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-md text-sm sm:text-[15px] font-bold bg-[#1E568A] hover:bg-[#13416B] text-white shadow-xs transition-all whitespace-nowrap">
                                                     <span>Masuk</span>
                                                 </a>
                                             @endif
@@ -460,11 +458,11 @@
                             {{-- Garis Tanggal Periode Evaluasi (Tanpa Timeline Badge) --}}
                             @if ($isBimtekEvent && $evalDividerDate)
                                 <div class="flex items-center gap-3 pt-1">
-                                    <span class="text-xs sm:text-[13px] font-bold {{ ($isEvaluasiAkhirLocked && $isEvaluasiNarasumberLocked) ? 'text-slate-400' : ($isEvalPeriodActive ? 'text-[#13416B]' : 'text-slate-700') }} tracking-wide">
+                                    <span class="text-sm sm:text-[15px] font-bold {{ ($isEvaluasiAkhirLocked && $isEvaluasiNarasumberLocked) ? 'text-slate-400' : ($isEvalPeriodActive ? 'text-[#13416B]' : 'text-slate-700') }} tracking-wide">
                                         {{ $evalDividerDate }}
                                     </span>
                                     @if ($isEvalPeriodActive)
-                                        <span class="text-[10px] sm:text-[11px] font-bold text-white bg-emerald-600 px-2.5 py-0.5 rounded-md shadow-2xs shrink-0">Periode Evaluasi</span>
+                                        <span class="text-[11px] sm:text-xs font-bold text-white bg-emerald-600 px-2.5 py-0.5 rounded-md shadow-2xs shrink-0">Periode Evaluasi</span>
                                     @endif
                                     <div class="h-px bg-slate-200 flex-1"></div>
                                 </div>
@@ -660,7 +658,7 @@
                                         <div class="flex-1 min-w-0 sm:py-1">
                                             <div class="flex items-center gap-2 flex-wrap">
                                                 <h3 class="text-base sm:text-lg lg:text-xl font-bold text-white leading-snug tracking-tight">
-                                                    Evaluasi Narasumber & Penyelenggaraan
+                                                    Evaluasi Narasumber
                                                 </h3>
                                             </div>
 
@@ -730,7 +728,7 @@
                                                         </div>
                                                         <div class="min-w-0">
                                                             <h4 class="text-base font-bold text-slate-800 leading-tight">Konfirmasi Kuesioner Evaluasi</h4>
-                                                            <p class="text-[11px] text-slate-500 mt-0.5 truncate">Evaluasi Narasumber &amp; Penyelenggaraan</p>
+                                                            <p class="text-[11px] text-slate-500 mt-0.5 truncate">Evaluasi Narasumber</p>
                                                         </div>
                                                     </div>
                                                     <button type="button" @click="showStartNarasumberModal = false"
@@ -810,7 +808,6 @@
                     {{-- Header Widget (dengan pemisah halus dari Linimasa di mobile) --}}
                     <div class="pt-6 border-t border-t-slate-200/80 lg:pt-0 lg:border-t-0 mb-5 pb-4 border-b border-b-slate-100">
                         <h3 class="text-base md:text-lg font-bold text-slate-800">Sertifikat Kelulusan</h3>
-                        <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Dokumen resmi bukti penyelesaian kursus</p>
                     </div>
 
                     @if ($isFullyCompleted)
@@ -993,14 +990,82 @@
                     {{-- MODAL / BOTTOM SHEET TAHAPAN SYARAT SERTIFIKAT --}}
                     @php
                         $hasZoom = (bool) ($activeBimtek && $activeBimtek->zoom_url);
-                        $hasProofUploaded = !empty($sectionProofs);
-                        $reqTotal = 1
-                            + ($hasZoom ? 2 : 0)
+                        $reqAgendas = [];
+                        $reqPrevDone = true;
+
+                        foreach ($sectionsList as $reqIdx => $reqSec) {
+                            $reqSecId = data_get($reqSec, 'id') ?? data_get($reqSec, 'section_id');
+                            $reqRawName = data_get($reqSec, 'name', '');
+                            $reqCleanName = trim((string) preg_replace('/^(modul|hari|agenda)\s*\d+\s*[:\-–]\s*/i', '', $reqRawName));
+                            $reqSecTitle = $reqCleanName !== '' ? $reqCleanName : ($reqRawName ?: (($isBimtekEvent ? 'Agenda ke-' : 'Modul ke-') . ($reqIdx + 1)));
+
+                            $reqContents = data_get($reqSec, 'section_contents', []) ?: data_get($reqSec, 'contents', []);
+                            $reqContentTotal = count($reqContents);
+                            $reqContentDoneCount = data_get($reqSec, 'completed_count', 0);
+                            $reqContentDone = (bool) data_get($reqSec, 'is_content_completed', $reqContentTotal === 0 || $reqContentDoneCount === $reqContentTotal);
+
+                            $reqPostTest = data_get($reqSec, 'post_test_bab');
+                            $reqPostTestDone = (bool) data_get($reqSec, 'is_post_test_bab_completed', true);
+                            $reqHasProof = !empty($sectionProofs[$reqSecId]);
+
+                            $stagesTotal = 0;
+                            $stagesDone = 0;
+
+                            $reqZoomDone = (bool) data_get($reqSec, 'is_zoom_attended', $isZoomAttended);
+                            if ($isBimtekEvent && $hasZoom) {
+                                $stagesTotal++;
+                                if ($reqZoomDone) {
+                                    $stagesDone++;
+                                }
+                            }
+                            $stagesTotal++;
+                            if ($reqContentDone) {
+                                $stagesDone++;
+                            }
+                            if ($isBimtekEvent && $hasZoom) {
+                                $stagesTotal++;
+                                if ($reqHasProof) {
+                                    $stagesDone++;
+                                }
+                            }
+                            if ($reqPostTest) {
+                                $stagesTotal++;
+                                if ($reqPostTestDone) {
+                                    $stagesDone++;
+                                }
+                            }
+
+                            $reqSecCompleted = $isCourseAlreadyFinished || ($stagesTotal > 0 && $stagesDone >= $stagesTotal);
+                            if ($isCourseAlreadyFinished) {
+                                $stagesDone = $stagesTotal;
+                            }
+                            $reqSecUnlockedCheck = (bool) data_get($reqSec, 'is_section_completed', $reqContentDone && $reqPostTestDone);
+                            $reqSecLocked = $isWaitingForStart || ($canReviewAll ? false : (bool) data_get($reqSec, 'is_locked', !$reqPrevDone));
+                            $reqSecDateLocked = (bool) data_get($reqSec, 'is_date_locked', false);
+                            $reqSecDateShort = data_get($reqSec, 'scheduled_date_short');
+                            $reqSecLockReason = data_get($reqSec, 'lock_reason') ?: 'Agenda ini belum dibuka.';
+
+                            $reqAgendas[] = [
+                                'id'           => $reqSecId,
+                                'number'       => $reqIdx + 1,
+                                'label'        => ($isBimtekEvent ? 'Agenda ke-' : 'Modul ke-') . ($reqIdx + 1),
+                                'title'        => $reqSecTitle,
+                                'stages_done'  => $stagesDone,
+                                'stages_total' => $stagesTotal,
+                                'is_completed' => $reqSecCompleted,
+                                'is_locked'    => $reqSecLocked,
+                                'is_date_locked' => $reqSecDateLocked,
+                                'date_short'   => $reqSecDateShort,
+                                'lock_reason'  => $reqSecLockReason,
+                            ];
+
+                            $reqPrevDone = $reqSecUnlockedCheck;
+                        }
+
+                        $reqTotal = count($reqAgendas)
                             + ($evaluasiAkhir ? 1 : 0)
                             + ($isBimtekEvent ? 1 : 0);
-                        $reqDone = ($areAllTopicsCompleted ? 1 : 0)
-                            + ($hasZoom && $isZoomAttended ? 1 : 0)
-                            + ($hasZoom && $hasProofUploaded ? 1 : 0)
+                        $reqDone = collect($reqAgendas)->where('is_completed', true)->count()
                             + ($evaluasiAkhir && $isEvaluasiAkhirCompleted ? 1 : 0)
                             + ($isBimtekEvent && $isEvaluasiNarasumberCompleted ? 1 : 0);
                     @endphp
@@ -1021,16 +1086,16 @@
                                 x-transition:leave="transition ease-in duration-200"
                                 x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
                                 x-transition:leave-end="opacity-0 translate-y-full sm:translate-y-3 sm:scale-95"
-                                class="relative bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-lg shadow-2xl border-t sm:border border-slate-200/90 p-5 sm:p-6 space-y-5 text-left max-h-[88vh] sm:max-h-[85vh] overflow-y-auto z-10">
+                                class="relative bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-xl shadow-2xl border-t sm:border border-slate-200/90 p-5 sm:p-6 space-y-5 text-left max-h-[88vh] sm:max-h-[85vh] overflow-y-auto z-10">
                                 
                                 {{-- Drag Indicator Bar khusus Mobile --}}
                                 <div class="sm:hidden w-12 h-1.5 bg-slate-300 rounded-full mx-auto -mt-2 mb-1"></div>
 
                                 {{-- Header Modal --}}
-                                <div class="flex items-start justify-between gap-3">
-                                    <div>
+                                <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+                                    <div class="min-w-0">
                                         <h4 class="text-base sm:text-lg font-bold text-slate-800 leading-snug">Syarat Penerbitan Sertifikat</h4>
-                                        <p class="text-xs text-slate-500 mt-0.5">Selesaikan seluruh tahapan berikut untuk membuka akses e-Sertifikat</p>
+                                        <p class="text-xs sm:text-[13px] text-slate-500 mt-0.5 leading-relaxed">Tuntaskan seluruh tahapan berikut untuk membuka akses e-Sertifikat</p>
                                     </div>
                                     <button type="button" @click="showRequirementsModal = false"
                                         class="w-8 h-8 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer shrink-0">
@@ -1038,110 +1103,56 @@
                                     </button>
                                 </div>
 
-                                {{-- Progress Bar Langsung (Tanpa Card) --}}
-                                <div class="space-y-2 pb-4 border-b border-slate-100">
-                                    <div class="flex items-baseline justify-between gap-2">
-                                        <span class="text-xs sm:text-sm font-medium text-slate-600">
-                                            {{ $reqDone }} dari {{ $reqTotal }} syarat terpenuhi
-                                        </span>
-                                        <span class="text-sm sm:text-base font-extrabold text-[#13416B] tabular-nums">
-                                            {{ $currentProgress }}%
-                                        </span>
-                                    </div>
-                                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                                        <div class="{{ $currentProgress >= 100 ? 'bg-emerald-500' : 'bg-sky-500' }} h-full rounded-full transition-all duration-500"
-                                            style="width: {{ $currentProgress }}%"></div>
-                                    </div>
-                                </div>
-
-                                {{-- Daftar Tahapan Persyaratan (Berurutan & Bersih Tanpa Badge Ikon) --}}
+                                {{-- Daftar Tahapan Persyaratan --}}
                                 @php $reqStepNo = 0; @endphp
-                                <div class="divide-y divide-slate-100 -my-1">
-                                    {{-- 1. Materi Pembelajaran Mandiri --}}
-                                    @php $reqStepNo++; @endphp
-                                    <div class="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
-                                        <div class="min-w-0">
-                                            <p class="text-sm font-semibold {{ $isWaitingForStart && !$areAllTopicsCompleted ? 'text-slate-400' : 'text-slate-800' }} leading-snug">
-                                                {{ $reqStepNo }}. Materi Pembelajaran Mandiri
-                                            </p>
-                                            <p class="text-xs text-slate-500 leading-relaxed mt-0.5">Tuntaskan seluruh topik ({{ $completedContents }}/{{ $totalContents }} selesai)</p>
-                                        </div>
-                                        <div class="shrink-0">
-                                            @if ($areAllTopicsCompleted)
-                                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
-                                                    <i class="fas fa-check-circle text-xs"></i> Selesai
-                                                </span>
-                                            @elseif ($isWaitingForStart)
-                                                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
-                                                    <i class="fas fa-lock text-[11px]"></i> Terkunci
-                                                </span>
-                                            @else
-                                                <a href="{{ route('user.course.section.show', ['slug' => $courseSlug, 'sectionId' => $firstIncompleteSectionId]) }}"
-                                                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold text-white bg-[#13416B] hover:bg-[#0f3354] transition-colors whitespace-nowrap">
-                                                    <span>Pelajari</span>
-                                                    <i class="fas fa-chevron-right text-[9px]"></i>
-                                                </a>
-                                            @endif
-                                        </div>
-                                    </div>
-
-                                    {{-- 2. Sesi Tatap Muka Online (Zoom) --}}
-                                    @if ($hasZoom)
+                                <div class="divide-y divide-slate-100">
+                                    {{-- Agenda ke-1, Agenda ke-2, dst. --}}
+                                    @foreach ($reqAgendas as $reqAg)
                                         @php $reqStepNo++; @endphp
-                                        <div class="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
-                                            <div class="min-w-0">
-                                                <p class="text-sm font-semibold {{ $isWaitingForStart && !$isZoomAttended ? 'text-slate-400' : 'text-slate-800' }} leading-snug">
-                                                    {{ $reqStepNo }}. Sesi Tatap Muka (Zoom)
-                                                </p>
-                                                <p class="text-xs text-slate-500 leading-relaxed mt-0.5">Hadir &amp; konfirmasi presensi tatap muka daring</p>
-                                            </div>
-                                            <div class="shrink-0">
-                                                @if ($isZoomAttended)
-                                                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
-                                                        <i class="fas fa-check-circle text-xs"></i> Selesai
+                                        <div class="py-3.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3.5">
+                                            <div class="flex items-start gap-3 min-w-0">
+                                                @if ($reqAg['is_completed'])
+                                                    <span class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                                                        <i class="fas fa-check text-[11px]"></i>
                                                     </span>
-                                                @elseif ($isWaitingForStart)
-                                                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
-                                                        <i class="fas fa-lock text-[11px]"></i> Terkunci
+                                                @elseif ($reqAg['is_locked'])
+                                                    <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 tabular-nums">
+                                                        {{ $reqStepNo }}
                                                     </span>
                                                 @else
-                                                    <a href="{{ route('user.course.section.show', ['slug' => $courseSlug, 'sectionId' => $firstIncompleteSectionId]) }}#sesi-zoom"
-                                                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold text-white bg-[#13416B] hover:bg-[#0f3354] transition-colors whitespace-nowrap">
+                                                    <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 tabular-nums">
+                                                        {{ $reqStepNo }}
+                                                    </span>
+                                                @endif
+                                                <div class="min-w-0">
+                                                    <p class="text-sm font-semibold {{ $reqAg['is_locked'] && !$reqAg['is_completed'] ? 'text-slate-400' : 'text-slate-800' }} leading-snug">
+                                                        {{ $reqAg['label'] }}
+                                                    </p>
+                                                    <p class="text-xs text-slate-500 leading-relaxed mt-0.5">
+                                                        {{ $reqAg['stages_done'] }}/{{ $reqAg['stages_total'] }} tahapan selesai
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div class="shrink-0">
+                                                @if ($reqAg['is_completed'])
+                                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-semibold">
+                                                        <i class="fas fa-check-circle text-[11px]"></i> Selesai
+                                                    </span>
+                                                @elseif ($reqAg['is_locked'])
+                                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-400 text-[11px] font-medium whitespace-nowrap"
+                                                        title="{{ $reqAg['lock_reason'] }}">
+                                                        <i class="fas fa-lock text-[10px]"></i> Terkunci
+                                                    </span>
+                                                @else
+                                                    <a href="{{ route('user.course.section.show', ['slug' => $courseSlug, 'sectionId' => $reqAg['id']]) }}"
+                                                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold text-white bg-blue-500 hover:bg-blue-600 shadow-2xs transition-colors whitespace-nowrap">
                                                         <span>Masuk</span>
                                                         <i class="fas fa-chevron-right text-[9px]"></i>
                                                     </a>
                                                 @endif
                                             </div>
                                         </div>
-
-                                        {{-- 3. Bukti Kehadiran Zoom --}}
-                                        @php $reqStepNo++; @endphp
-                                        <div class="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
-                                            <div class="min-w-0">
-                                                <p class="text-sm font-semibold {{ $isWaitingForStart && !$hasProofUploaded ? 'text-slate-400' : 'text-slate-800' }} leading-snug">
-                                                    {{ $reqStepNo }}. Bukti Kehadiran Zoom
-                                                </p>
-                                                <p class="text-xs text-slate-500 leading-relaxed mt-0.5">Unggah screenshot keikutsertaan sesi tatap muka</p>
-                                            </div>
-                                            <div class="shrink-0">
-                                                @if ($hasProofUploaded)
-                                                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
-                                                        <i class="fas fa-check-circle text-xs"></i> Selesai
-                                                    </span>
-                                                @elseif ($isWaitingForStart)
-                                                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
-                                                        <i class="fas fa-lock text-[11px]"></i> Terkunci
-                                                    </span>
-                                                @else
-                                                    <a href="{{ route('user.course.section.show', ['slug' => $courseSlug, 'sectionId' => $firstIncompleteSectionId]) }}#bukti-presensi"
-                                                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold text-white bg-[#13416B] hover:bg-[#0f3354] transition-colors whitespace-nowrap">
-                                                        <span>Unggah</span>
-                                                        <i class="fas fa-chevron-right text-[9px]"></i>
-                                                    </a>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    @endif
+                                    @endforeach
 
                                     {{-- 4. Evaluasi Akhir Materi (Post-Test) --}}
                                     @if ($evaluasiAkhir)
@@ -1149,25 +1160,40 @@
                                             $reqStepNo++;
                                             $evalLockedState = $isEvaluasiAkhirLocked || $isWaitingForStart || $isEventEnded;
                                         @endphp
-                                        <div class="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
-                                            <div class="min-w-0">
-                                                <p class="text-sm font-semibold {{ $evalLockedState && !$isEvaluasiAkhirCompleted ? 'text-slate-400' : 'text-slate-800' }} leading-snug">
-                                                    {{ $reqStepNo }}. {{ $isCbtPostTest ? 'Evaluasi Akhir Komprehensif' : 'Evaluasi / Tugas Akhir' }}
-                                                </p>
-                                                <p class="text-xs text-slate-500 leading-relaxed mt-0.5">{{ $isCbtPostTest ? 'Lulus nilai minimal KKM: ' . data_get($evaluasiAkhir, 'passing_score', 0) : 'Selesaikan penugasan akhir pelatihan' }}</p>
+                                        <div class="py-3.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3.5">
+                                            <div class="flex items-start gap-3 min-w-0">
+                                                @if ($isEvaluasiAkhirCompleted)
+                                                    <span class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                                                        <i class="fas fa-check text-[11px]"></i>
+                                                    </span>
+                                                @elseif ($evalLockedState)
+                                                    <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 tabular-nums">
+                                                        {{ $reqStepNo }}
+                                                    </span>
+                                                @else
+                                                    <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 tabular-nums">
+                                                        {{ $reqStepNo }}
+                                                    </span>
+                                                @endif
+                                                <div class="min-w-0">
+                                                    <p class="text-sm font-semibold {{ $evalLockedState && !$isEvaluasiAkhirCompleted ? 'text-slate-400' : 'text-slate-800' }} leading-snug">
+                                                        {{ $isCbtPostTest ? 'Evaluasi Akhir' : 'Evaluasi / Tugas Akhir' }}
+                                                    </p>
+                                                    <p class="text-xs text-slate-500 leading-relaxed mt-0.5">{{ $isCbtPostTest ? 'Lulus nilai minimal KKM ' . data_get($evaluasiAkhir, 'passing_score', 0) : 'Selesaikan penugasan akhir pelatihan' }}</p>
+                                                </div>
                                             </div>
                                             <div class="shrink-0">
                                                 @if ($isEvaluasiAkhirCompleted)
-                                                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
-                                                        <i class="fas fa-check-circle text-xs"></i> Selesai
+                                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-semibold">
+                                                        <i class="fas fa-check-circle text-[11px]"></i> Selesai
                                                     </span>
                                                 @elseif ($evalLockedState)
-                                                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400" title="Selesaikan materi terlebih dahulu">
-                                                        <i class="fas fa-lock text-[11px]"></i> Terkunci
+                                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-400 text-[11px] font-medium" title="Selesaikan materi terlebih dahulu">
+                                                        <i class="fas fa-lock text-[10px]"></i> Terkunci
                                                     </span>
                                                 @else
                                                     <a href="{{ route('user.course.test.show', ['slug' => $courseSlug, 'postTestId' => $evaluasiAkhir->id]) }}"
-                                                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold text-white bg-[#13416B] hover:bg-[#0f3354] transition-colors whitespace-nowrap">
+                                                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold text-white bg-blue-500 hover:bg-blue-600 shadow-2xs transition-colors whitespace-nowrap">
                                                         <span>{{ $isCbtPostTest ? 'Kerjakan' : 'Kumpulkan' }}</span>
                                                         <i class="fas fa-chevron-right text-[9px]"></i>
                                                     </a>
@@ -1179,29 +1205,46 @@
                                     {{-- 5. Evaluasi Narasumber & Penyelenggara (Khusus Bimtek) --}}
                                     @if ($isBimtekEvent)
                                         @php $reqStepNo++; @endphp
-                                        <div class="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
-                                            <div class="min-w-0">
-                                                <p class="text-sm font-semibold leading-snug"
-                                                   :class="(!evalNarasumberDone && {{ $isEvaluasiNarasumberLocked ? 'true' : 'false' }}) ? 'text-slate-400' : 'text-slate-800'">
-                                                    {{ $reqStepNo }}. Evaluasi Narasumber &amp; Penyelenggaraan
-                                                </p>
-                                                <p class="text-xs text-slate-500 leading-relaxed mt-0.5">Kuesioner penilaian pengajar &amp; fasilitas bimtek</p>
-                                            </div>
-                                            <div class="shrink-0">
+                                        <div class="py-3.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3.5">
+                                            <div class="flex items-start gap-3 min-w-0">
                                                 <template x-if="evalNarasumberDone">
-                                                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
-                                                        <i class="fas fa-check-circle text-xs"></i> Selesai
+                                                    <span class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                                                        <i class="fas fa-check text-[11px]"></i>
                                                     </span>
                                                 </template>
                                                 <template x-if="!evalNarasumberDone && {{ $isEvaluasiNarasumberLocked ? 'true' : 'false' }}">
-                                                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400"
+                                                    <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 tabular-nums">
+                                                        {{ $reqStepNo }}
+                                                    </span>
+                                                </template>
+                                                <template x-if="!evalNarasumberDone && !{{ $isEvaluasiNarasumberLocked ? 'true' : 'false' }}">
+                                                    <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 tabular-nums">
+                                                        {{ $reqStepNo }}
+                                                    </span>
+                                                </template>
+                                                <div class="min-w-0">
+                                                    <p class="text-sm font-semibold leading-snug"
+                                                       :class="(!evalNarasumberDone && {{ $isEvaluasiNarasumberLocked ? 'true' : 'false' }}) ? 'text-slate-400' : 'text-slate-800'">
+                                                        Evaluasi Narasumber
+                                                    </p>
+                                                    <p class="text-xs text-slate-500 leading-relaxed mt-0.5">Kuesioner penilaian pengajar &amp; fasilitas bimtek</p>
+                                                </div>
+                                            </div>
+                                            <div class="shrink-0">
+                                                <template x-if="evalNarasumberDone">
+                                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-semibold">
+                                                        <i class="fas fa-check-circle text-[11px]"></i> Selesai
+                                                    </span>
+                                                </template>
+                                                <template x-if="!evalNarasumberDone && {{ $isEvaluasiNarasumberLocked ? 'true' : 'false' }}">
+                                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-400 text-[11px] font-medium"
                                                         title="{{ $evaluasiNarasumberLockReason }}">
-                                                        <i class="fas fa-lock text-[11px]"></i> Terkunci
+                                                        <i class="fas fa-lock text-[10px]"></i> Terkunci
                                                     </span>
                                                 </template>
                                                 <template x-if="!evalNarasumberDone && !{{ $isEvaluasiNarasumberLocked ? 'true' : 'false' }}">
                                                     <a href="{{ route('user.course.my-course.evaluasi-narasumber', ['slug' => $courseSlug]) }}"
-                                                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold text-white bg-[#13416B] hover:bg-[#0f3354] transition-colors whitespace-nowrap">
+                                                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold text-white bg-blue-500 hover:bg-blue-600 shadow-2xs transition-colors whitespace-nowrap">
                                                         <span>Isi</span>
                                                         <i class="fas fa-chevron-right text-[9px]"></i>
                                                     </a>
@@ -1209,6 +1252,22 @@
                                             </div>
                                         </div>
                                     @endif
+                                </div>
+
+                                {{-- Footer Modal --}}
+                                @php $reqRemaining = max(0, $reqTotal - $reqDone); @endphp
+                                <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-3">
+                                    <p class="text-xs text-slate-500">
+                                        @if ($reqRemaining > 0)
+                                            Sisa <span class="font-semibold text-slate-700">{{ $reqRemaining }} tahap lagi</span> untuk membuka sertifikat.
+                                        @else
+                                            Seluruh syarat sertifikat telah terpenuhi.
+                                        @endif
+                                    </p>
+                                    <button type="button" @click="showRequirementsModal = false"
+                                        class="px-4 py-2 rounded-md text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors cursor-pointer shrink-0">
+                                        Tutup
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -1246,7 +1305,7 @@
                     {
                         element: '[data-tour="evaluasi-narasumber"]',
                         popover: {
-                            title: 'Tahap 3: Evaluasi Narasumber & Penyelenggaraan',
+                            title: 'Tahap 3: Evaluasi Narasumber',
                             description: 'Berikan penilaian dan umpan balik untuk <strong>narasumber pelatihan</strong>. Terbuka pada <strong>hari terakhir</strong> setelah sesi tatap muka (<strong>Zoom</strong>) dihadiri.',
                             side: 'top',
                             align: 'start',

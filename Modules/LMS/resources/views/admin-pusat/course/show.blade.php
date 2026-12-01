@@ -561,6 +561,7 @@
                 <div>
                     <x-form.textarea name="description" label="Deskripsi Kursus" rows="4"
                         :value="old('description', $course->description)"
+                        helper="Deskripsi ini akan ditampilkan pada halaman katalog dan header detail kursus peserta."
                         placeholder="Tuliskan deskripsi lengkap mengenai kursus ini..." />
                 </div>
 

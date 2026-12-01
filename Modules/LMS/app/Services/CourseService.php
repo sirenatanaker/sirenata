@@ -615,13 +615,60 @@ class CourseService
             $totalTests = 0;
             $passedTests = 0;
             $isPreviousSectionDone = true;
+            $allSectionsCompleted = true;
             $mappedSections = [];
 
-            foreach ($course->sections as $section) {
+            $isBimtekEvent = (bool) ($activeBimtek && ($activeBimtek->batch_name || $activeBimtek->start_date));
+            $bimtekSessionsForDates = $activeBimtek
+                ? $activeBimtek->sessions()->orderBy('session_number')->orderBy('session_date')->orderBy('start_time')->get()
+                : collect();
+            $attendedSessionIdsForCourse = ($activeBimtek && $user)
+                ? \Modules\LMS\Models\BimtekSessionAttendance::where('bimtek_event_id', $activeBimtek->id)
+                    ->where('user_id', $user->id)
+                    ->pluck('bimtek_event_session_id')
+                : collect();
+
+            foreach ($course->sections as $sectionIdx => $section) {
                 $sectionArray = $section->toArray();
                 $sectionContents = [];
                 $sectionCompletedCount = 0;
                 $isPreviousContentDone = true;
+
+                // Tentukan tanggal jadwal agenda dari sesi bimtek (prioritas) atau fallback start_date + index hari
+                $matchedSession = $bimtekSessionsForDates->firstWhere('session_number', $sectionIdx + 1)
+                    ?: $bimtekSessionsForDates->get($sectionIdx);
+                $scheduledDate = null;
+                try {
+                    if ($matchedSession && ($matchedSession->session_date || $matchedSession->start_time)) {
+                        $scheduledDate = \Carbon\Carbon::parse($matchedSession->session_date ?? $matchedSession->start_time);
+                    } elseif ($activeBimtek && $activeBimtek->start_date) {
+                        $scheduledDate = \Carbon\Carbon::parse($activeBimtek->start_date)->addDays($sectionIdx);
+                    }
+                } catch (\Exception $e) {}
+
+                // Kuncian antar agenda: untuk Bimtek Event berbasis tanggal jadwal (date-gated), untuk non-event tetap berurutan
+                $isDateLocked = false;
+                $lockReason = null;
+                if ($canReviewAll) {
+                    $isLocked = false;
+                } elseif ($isWaitingForStart) {
+                    $isLocked = true;
+                    $isDateLocked = $scheduledDate !== null;
+                    $lockReason = $scheduledDate
+                        ? 'Agenda ini dibuka pada ' . $scheduledDate->copy()->locale('id')->isoFormat('dddd, D MMMM Y') . '.'
+                        : 'Kelas pelatihan belum dimulai. Agenda akan terbuka sesuai jadwal pelaksanaan.';
+                } elseif ($isBimtekEvent && $scheduledDate !== null) {
+                    $isDateLocked = now()->startOfDay()->lt($scheduledDate->copy()->startOfDay());
+                    $isLocked = $isDateLocked;
+                    if ($isLocked) {
+                        $lockReason = 'Agenda ini dibuka pada ' . $scheduledDate->copy()->locale('id')->isoFormat('dddd, D MMMM Y') . '.';
+                    }
+                } else {
+                    $isLocked = !$isPreviousSectionDone;
+                    if ($isLocked) {
+                        $lockReason = 'Selesaikan modul sebelumnya terlebih dahulu.';
+                    }
+                }
 
                 if ($section->contents) {
                     foreach ($section->contents as $content) {
@@ -630,7 +677,7 @@ class CourseService
                         if ($isCompleted) {
                             $sectionCompletedCount++;
                         }
-                        $isContentLocked = $canReviewAll ? false : ($isWaitingForStart || (!$isPreviousContentDone && !$isCompleted));
+                        $isContentLocked = $canReviewAll ? false : ($isWaitingForStart || $isLocked || (!$isPreviousContentDone && !$isCompleted));
 
                         $sectionContents[] = [
                             'id'           => $content->id,
@@ -659,7 +706,9 @@ class CourseService
                 }
 
                 $isSectionCompleted = $isContentCompleted && $isPostTestBabCompleted;
-                $isLocked = $canReviewAll ? false : (!$isWaitingForStart && !$isPreviousSectionDone);
+                if (!$isSectionCompleted) {
+                    $allSectionsCompleted = false;
+                }
 
                 $sectionArray['section_contents'] = $sectionContents;
                 $sectionArray['contents'] = $sectionContents;
@@ -668,8 +717,16 @@ class CourseService
                 $sectionArray['is_post_test_bab_completed'] = $isPostTestBabCompleted;
                 $sectionArray['is_content_completed'] = $isContentCompleted;
                 $sectionArray['is_section_completed'] = $isSectionCompleted;
+                $sectionArray['is_zoom_attended'] = $matchedSession
+                    ? $attendedSessionIdsForCourse->contains($matchedSession->id)
+                    : (bool) (!empty($course->zoom_attended));
                 $sectionArray['is_locked'] = $isLocked;
-                $sectionArray['is_post_test_bab_locked'] = $canReviewAll ? false : ($isWaitingForStart || (!$isContentCompleted && !$isPostTestBabCompleted));
+                $sectionArray['is_date_locked'] = $isDateLocked;
+                $sectionArray['lock_reason'] = $lockReason;
+                $sectionArray['scheduled_date'] = $scheduledDate?->format('Y-m-d');
+                $sectionArray['scheduled_date_short'] = $scheduledDate?->copy()->locale('id')->isoFormat('D MMM');
+                $sectionArray['scheduled_date_full'] = $scheduledDate?->copy()->locale('id')->isoFormat('dddd, D MMMM Y');
+                $sectionArray['is_post_test_bab_locked'] = $canReviewAll ? false : ($isWaitingForStart || $isLocked || (!$isContentCompleted && !$isPostTestBabCompleted));
 
                 $mappedSections[] = (object) $sectionArray;
                 $isPreviousSectionDone = $isSectionCompleted;
@@ -695,7 +752,6 @@ class CourseService
             $currentProgress = $totalItems > 0 ? (int) round(($completedItems / $totalItems) * 100) : 0;
 
             // Evaluasi narasumber & fasilitas bimtek
-            $isBimtekEvent = (bool) ($activeBimtek && ($activeBimtek->batch_name || $activeBimtek->start_date));
             $isEvaluasiNarasumberCompleted = false;
             $existingEvaluasiNarasumber = null;
             if ($isBimtekEvent && $activeBimtek && $user) {
@@ -750,7 +806,7 @@ class CourseService
 
             $isEvaluasiAkhirLocked = $canReviewAll 
                 ? false 
-                : ($isWaitingForStart || !$isPreviousSectionDone || ($hasZoom && !$isZoomAttended));
+                : ($isWaitingForStart || !$allSectionsCompleted || ($hasZoom && !$isZoomAttended));
 
             // Format tanggal periode bimtek
             $formattedPeriod = null;
@@ -984,7 +1040,23 @@ class CourseService
         $isAssignmentDone = (bool) ($evalResult && ($evalResult->file_path || $evalResult->status === 'submitted' || $evalResult->completed_at));
         $isEssayDone = (bool) ($evalResult && ($evalResult->answers || $evalResult->status === 'submitted' || $evalResult->completed_at));
         $isEvaluasiDone = (bool) ($isPostTestBabCompleted || ($evalResult && $evalResult->completed_at));
-        $isEvaluasiLocked = !$isMateriDone || ($hasZoom && !$isZoomDone);
+
+        // Kuncian berurutan di dalam 1 agenda: Materi -> Zoom -> Bukti Hadir -> Evaluasi Harian
+        $canReviewAllSection = (bool) data_get($course, 'can_review_all', false);
+        $isWaitingForStartSection = (bool) data_get($course, 'is_waiting_for_start', false);
+        $isZoomStageLocked = !$canReviewAllSection && !$isZoomDone && ($isWaitingForStartSection || !$isMateriDone);
+        $isProofStageLocked = !$canReviewAllSection && !$hasProof && ($isWaitingForStartSection || !$isMateriDone || !$isZoomDone);
+        $isEvaluasiLocked = !$canReviewAllSection && !$isEvaluasiDone && ($isWaitingForStartSection || !$isMateriDone || ($hasZoom && (!$isZoomDone || !$hasProof)));
+
+        $evaluasiLockReason = 'Tuntaskan tahapan sebelumnya pada agenda ini terlebih dahulu.';
+        if (!$isMateriDone) {
+            $evaluasiLockReason = 'Tuntaskan seluruh materi pada agenda ini terlebih dahulu.';
+        } elseif ($hasZoom && !$isZoomDone) {
+            $evaluasiLockReason = 'Ikuti sesi tatap muka dan konfirmasi kehadiran Zoom terlebih dahulu.';
+        } elseif ($hasZoom && !$hasProof) {
+            $evaluasiLockReason = 'Unggah bukti kehadiran (screenshot Zoom) terlebih dahulu.';
+        }
+
         $isSectionDone = $isMateriDone && (!$hasZoom || ($isZoomDone && $hasProof)) && (!$postTestBab || $isEvaluasiDone);
 
         $totalActivities = 2 + ($hasZoom ? 1 : 0);
@@ -995,7 +1067,9 @@ class CourseService
 
         $dayDate = null;
         try {
-            if ($activeBimtek && $activeBimtek->start_date) {
+            if ($currentSession && ($currentSession->session_date || $currentSession->start_time)) {
+                $dayDate = \Carbon\Carbon::parse($currentSession->session_date ?? $currentSession->start_time);
+            } elseif ($activeBimtek && $activeBimtek->start_date) {
                 $dayDate = \Carbon\Carbon::parse($activeBimtek->start_date)->addDays($sectionIndex);
             }
         } catch (\Exception $e) {}
@@ -1047,6 +1121,9 @@ class CourseService
             'isEssayDone',
             'isEvaluasiDone',
             'isEvaluasiLocked',
+            'isZoomStageLocked',
+            'isProofStageLocked',
+            'evaluasiLockReason',
             'isSectionDone',
             'isPresensiOpen',
             'isPresensiEnded',

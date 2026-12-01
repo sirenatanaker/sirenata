@@ -233,7 +233,10 @@ class CourseController extends Controller
                 }
 
                 if ($isLocked) {
-                    return ['status' => 'locked'];
+                    return [
+                        'status'      => 'locked',
+                        'lock_reason' => data_get($section, 'lock_reason') ?: 'Agenda ini belum dibuka.',
+                    ];
                 }
 
                 $sectionDetail = $this->courseService->getSectionDetailForUser(
@@ -261,8 +264,8 @@ class CourseController extends Controller
                 ToastMagic::error('Kelas pelatihan belum dimulai. Modul akan terbuka sesuai jadwal pelaksanaan.');
                 return redirect()->route('user.course.my-course.detail', $slug);
             })(),
-            'locked' => (function () use ($slug) {
-                ToastMagic::error('Modul ini masih terkunci. Selesaikan modul sebelumnya terlebih dahulu.');
+            'locked' => (function () use ($slug, $cached) {
+                ToastMagic::error($cached['lock_reason'] ?? 'Agenda ini masih terkunci sesuai jadwal pelaksanaan.');
                 return redirect()->route('user.course.my-course.detail', $slug);
             })(),
             default => view('lms::user.course.section-show', array_merge([

@@ -9,8 +9,10 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\LMS\Models\BimtekEvent;
 use Modules\LMS\Models\BimtekInstructorEvaluation;
+use Modules\LMS\Models\BimtekSessionAttendance;
 use Modules\LMS\Models\Course;
 use Modules\LMS\Models\PostTest;
+use Modules\LMS\Models\SectionZoomProof;
 use Modules\LMS\Models\StudentContentProgress;
 use Modules\LMS\Services\PostTestService;
 
@@ -34,16 +36,18 @@ class CourseSeeder extends Seeder
                     'batch_code'            => 'PTK-MAKRO-2026-I',
                     'execution_type'        => 'online',
                     'status'                => 'ongoing',
-                    'start_date'            => now()->subDays(3)->setTime(8, 30),
-                    'end_date'              => now()->addDays(12)->setTime(16, 0),
+                    'start_date'            => now()->subDays(4)->setTime(8, 30),
+                    'end_date'              => now()->addDays(4)->setTime(16, 0),
                     'registration_start_at' => now()->subDays(14)->setTime(8, 0),
-                    'registration_end_at'   => now()->subDays(4)->setTime(23, 59),
+                    'registration_end_at'   => now()->subDays(5)->setTime(23, 59),
+                    'assessment_start_at'   => now()->addDays(5)->setTime(8, 0),
+                    'assessment_end_at'     => now()->addDays(8)->setTime(23, 59),
                     'zoom_url'              => 'https://zoom.us/j/1234567890',
                     'zoom_meeting_id'       => '891 2345 6789',
                     'zoom_passcode'         => 'MAKRO2026',
                     'zoom_attendance_code'  => 'MAKRO99',
-                    'zoom_scheduled_at'     => now()->subDays(1)->setTime(9, 0),
-                    'zoom_end_at'           => now()->subDays(1)->setTime(12, 0),
+                    'zoom_scheduled_at'     => now()->setTime(9, 0),
+                    'zoom_end_at'           => now()->setTime(11, 0),
                     'quota'                 => 100,
                     'description'           => 'Pelatihan intensif penyusunan dokumen perencanaan tenaga kerja makro lima tahunan.',
                 ],
@@ -506,7 +510,9 @@ class CourseSeeder extends Seeder
                 continue;
             }
 
-            $allContents = $course->sections->flatMap->contents;
+            $orderedSections = $course->sections->sortBy('position')->values();
+            $allSectionIds = $orderedSections->pluck('id')->toArray();
+            $allContents = $orderedSections->flatMap->contents;
             $allContentIds = $allContents->pluck('id')->toArray();
             $allPostTests = PostTest::with('questions')->where('course_id', $course->id)->get();
             $allPostTestIds = $allPostTests->pluck('id')->toArray();
@@ -525,6 +531,12 @@ class CourseSeeder extends Seeder
                 // =============================================================
                 $targetPct = $item['target_pct'] ?? 0;
                 $isEvaluationReady = !empty($item['evaluation_ready']);
+
+                if (!empty($allSectionIds)) {
+                    SectionZoomProof::whereIn('course_section_id', $allSectionIds)
+                        ->whereIn('user_id', $seededUserIds)
+                        ->delete();
+                }
 
                 if ($isEvaluationReady && $bimtekEventId) {
                     BimtekInstructorEvaluation::where('bimtek_event_id', $bimtekEventId)
@@ -560,6 +572,17 @@ class CourseSeeder extends Seeder
                                 'user_id'            => $student->id,
                                 'section_content_id' => $content->id,
                                 'completed_at'       => now()->subDays(2),
+                            ]);
+                        }
+
+                        // Bukti Hadir Zoom terunggah di seluruh agenda
+                        foreach ($orderedSections as $sec) {
+                            SectionZoomProof::create([
+                                'course_section_id' => $sec->id,
+                                'user_id'           => $student->id,
+                                'notes'             => 'Hadir mengikuti sesi tatap muka Zoom hingga selesai.',
+                                'status'            => 'verified',
+                                'submitted_at'      => now()->subDays(2),
                             ]);
                         }
 
@@ -623,6 +646,17 @@ class CourseSeeder extends Seeder
                             ]);
                         }
 
+                        // Bukti Hadir Zoom terunggah di seluruh agenda
+                        foreach ($orderedSections as $sec) {
+                            SectionZoomProof::create([
+                                'course_section_id' => $sec->id,
+                                'user_id'           => $student->id,
+                                'notes'             => 'Hadir mengikuti sesi tatap muka Zoom hingga selesai.',
+                                'status'            => 'verified',
+                                'submitted_at'      => now()->subDays(2),
+                            ]);
+                        }
+
                         // Luluskan semua post test modul & evaluasi akhir menggunakan mesin koreksi otomatis
                         $postTestService = app(PostTestService::class);
                         foreach ($allPostTests as $pt) {
@@ -676,29 +710,38 @@ class CourseSeeder extends Seeder
 
                         $zoomAttended = $activeBimtek ? 1 : 0;
                     } elseif ($targetPct > 0) {
-                        // Sedang Berjalan (In Progress)
+                        // Sedang Berjalan (In Progress): Agenda 1 (4 hari lalu) materi + bukti hadir selesai, Agenda 2 (Hari Ini) terbuka segar (0/4)
                         $status = 'in_progress';
-                        // Selesaikan sebagian materi (misal 2 materi)
-                        $countToComplete = max(1, (int) round(($targetPct / 100) * $allContents->count()));
-                        foreach ($allContents->take($countToComplete) as $content) {
+                        $firstSection = $orderedSections->first();
+                        $firstSectionContents = $firstSection ? $firstSection->contents : $allContents->take(max(1, (int) round(($targetPct / 100) * $allContents->count())));
+
+                        foreach ($firstSectionContents as $content) {
                             StudentContentProgress::create([
                                 'user_id'            => $student->id,
                                 'section_content_id' => $content->id,
-                                'completed_at'       => now()->subHours(5),
+                                'completed_at'       => now()->subDays(3),
                             ]);
                         }
 
-                        // Jika bimtek online makro, sesi zoom kemarin sudah dihadiri & sebagian peserta sudah submit uraian/upload Excel (6 belum dinilai + 2 sudah dinilai sebagai pembanding)
+                        if ($firstSection) {
+                            SectionZoomProof::create([
+                                'course_section_id' => $firstSection->id,
+                                'user_id'           => $student->id,
+                                'notes'             => 'Hadir mengikuti sesi tatap muka Zoom Agenda 1.',
+                                'status'            => 'verified',
+                                'submitted_at'      => now()->subDays(3),
+                            ]);
+                        }
+
+                        // Jika bimtek online makro, sesi zoom Agenda 1 sudah dihadiri & sebagian peserta sudah submit evaluasi Agenda 1 (6 belum dinilai + 2 sudah dinilai sebagai pembanding)
                         if ($item['bimtek'] && $item['bimtek']['batch_code'] === 'PTK-MAKRO-2026-I') {
                             $zoomAttended = 1;
                             $postTestService = app(PostTestService::class);
 
-                            if ($studentIdx < 8) {
+                            if ($studentIdx < 8 && $firstSection) {
                                 $isUngradedDummy = $studentIdx < 6;
                                 $sampleEvaluationTests = $allPostTests
-                                    ->whereNotNull('course_section_id')
-                                    ->take(2)
-                                    ->concat($allPostTests->whereNull('course_section_id')->take(1));
+                                    ->where('course_section_id', $firstSection->id);
 
                                 foreach ($sampleEvaluationTests as $pt) {
                                     if ($pt->is_essay) {
@@ -905,6 +948,56 @@ class CourseSeeder extends Seeder
                         ->whereIn('post_test_id', $allPostTestIds)
                         ->whereIn('user_id', $seededUserIds)
                         ->delete();
+                }
+                if (!empty($allSectionIds)) {
+                    SectionZoomProof::whereIn('course_section_id', $allSectionIds)
+                        ->whereIn('user_id', $seededUserIds)
+                        ->delete();
+                }
+            }
+        }
+
+        // Sinkronkan jadwal sesi Live Zoom agar sesuai tanggal tiap agenda (date-gated)
+        $this->call(NearestSessionDemoSeeder::class);
+
+        // Sinkronkan presensi per-sesi Zoom (BimtekSessionAttendance) agar konsisten dengan progres tiap agenda
+        $syncAttendanceEvents = BimtekEvent::with(['sessions' => fn ($q) => $q->orderBy('session_number')])
+            ->whereIn('batch_code', ['PTK-MAKRO-2026-I', 'IPK-DAERAH-2026-II', 'MERIT-ASN-2026'])
+            ->get()
+            ->keyBy('batch_code');
+
+        foreach ($syncAttendanceEvents as $batchCode => $ev) {
+            BimtekSessionAttendance::where('bimtek_event_id', $ev->id)
+                ->whereIn('user_id', $seededUserIds)
+                ->delete();
+
+            if ($batchCode === 'MERIT-ASN-2026') {
+                continue;
+            }
+
+            $sessionsToAttend = $batchCode === 'PTK-MAKRO-2026-I'
+                ? $ev->sessions->where('session_number', 1)
+                : $ev->sessions;
+
+            $rows = [];
+            foreach ($sessionsToAttend as $sess) {
+                $attendedTime = $sess->start_time ? $sess->start_time->copy()->addMinutes(20) : now()->subDays(2);
+                foreach ($seededUserIds as $uid) {
+                    $rows[] = [
+                        'id'                      => (string) Str::uuid(),
+                        'bimtek_event_session_id' => $sess->id,
+                        'bimtek_event_id'         => $ev->id,
+                        'user_id'                 => $uid,
+                        'course_id'               => $ev->course_id,
+                        'attended_at'             => $attendedTime,
+                        'created_at'              => now(),
+                        'updated_at'              => now(),
+                    ];
+                }
+            }
+            if (!empty($rows)) {
+                foreach (array_chunk($rows, 200) as $chunk) {
+                    DB::table('bimtek_session_attendances')->insert($chunk);
                 }
             }
         }
