@@ -50,7 +50,7 @@
         </nav>
 
         {{-- Card Agenda Utama (Membungkus Header dan Seluruh Bagian Agenda) --}}
-        <div class="bg-white rounded-none sm:rounded-md shadow-sm border-y border-x-0 sm:border border-slate-200 p-4 sm:p-6 lg:p-7 transition-all">
+        <div class="bg-white rounded-none sm:rounded-lg shadow-sm border-y border-x-0 sm:border border-slate-200 p-4 sm:p-6 lg:p-7 transition-all">
             
             {{-- Header Agenda Modul / Hari --}}
             <div class="flex items-center justify-between gap-3.5 sm:gap-4 pb-5 sm:pb-6 border-b border-slate-100">

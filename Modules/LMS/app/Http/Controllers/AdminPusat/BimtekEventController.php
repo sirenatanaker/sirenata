@@ -445,6 +445,15 @@ class BimtekEventController extends Controller
             }
         }
 
+        // Kirim notifikasi gelombang katalog baru ke peserta yang memenuhi peruntukan (LMS by Event)
+        if (in_array($event->status, ['open_registration', 'ongoing'], true)) {
+            try {
+                app(\Modules\Dashboard\Services\NotificationService::class)->bimtekEventPublished($event);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Gagal memicu notifikasi gelombang baru: ' . $e->getMessage());
+            }
+        }
+
         return redirect()->route('admin-pusat.management-course.bimtek-events.show', $event->id)
             ->with('success', 'Gelombang Bimtek Online berhasil dibuat!');
     }
@@ -963,6 +972,7 @@ class BimtekEventController extends Controller
     public function update(Request $request, $id)
     {
         $event = BimtekEvent::findOrFail($id);
+        $previousStatus = $event->status;
 
         $isUnlimitedQuota = $request->boolean('is_unlimited_quota');
         if ($isUnlimitedQuota) {
@@ -1291,6 +1301,15 @@ class BimtekEventController extends Controller
                 ->delete();
         } else {
             BimtekEventSession::where('bimtek_event_id', $event->id)->delete();
+        }
+
+        // Jika status berubah dari belum buka pendaftaran menjadi open_registration, kirim notifikasi katalog
+        if ($previousStatus !== 'open_registration' && $event->status === 'open_registration') {
+            try {
+                app(\Modules\Dashboard\Services\NotificationService::class)->bimtekEventPublished($event);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Gagal memicu notifikasi pembukaan gelombang: ' . $e->getMessage());
+            }
         }
 
         return redirect()->route('admin-pusat.management-course.bimtek-events.show', $event->id)

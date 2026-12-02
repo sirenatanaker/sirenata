@@ -5,7 +5,7 @@
 
         <!-- Header -->
         <header
-            class="flex flex-col gap-4 rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            class="flex flex-col gap-4 rounded-lg border border-slate-200/80 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div class="flex min-w-0 items-start gap-3">
                 <span class="grid h-11 w-11 shrink-0 place-items-center text-[#13416B]">
                     <i class="fas fa-bell text-xl" aria-hidden="true"></i>
@@ -13,7 +13,9 @@
                 <div class="min-w-0">
                     <h1 class="text-lg font-extrabold tracking-tight text-slate-800 sm:text-xl">Notifikasi</h1>
                     <p class="mt-0.5 text-xs leading-relaxed text-slate-500 sm:text-sm">
-                        Pemberitahuan persetujuan proyek serta status verifikasi &amp; persetujuan RTKD wilayah Anda.
+                        {{ auth()->user()->hasRole('user')
+                            ? 'Pemberitahuan pembukaan gelombang pelatihan baru di katalog dan koleksi perpustakaan terbaru.'
+                            : 'Pemberitahuan persetujuan proyek serta status verifikasi & persetujuan RTKD wilayah Anda.' }}
                     </p>
                 </div>
             </div>
@@ -30,11 +32,6 @@
                     @if (($unreadCount ?? 0) === 0) style="display: none" @endif>
                     <span>{{ (int) $unreadCount }} Belum Dibaca</span>
                 </span>
-
-                <button type="button" data-notif-read-all :disabled="unread <= 0 || busy"
-                    class="cursor-pointer rounded-lg bg-[#13416B] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0d3457] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#13416B]/40 disabled:cursor-not-allowed disabled:opacity-40">
-                    Tandai semua dibaca
-                </button>
             </div>
         </header>
 
@@ -53,7 +50,7 @@
         <!-- Tab filter (bisa digeser di layar sempit) -->
         <nav class="flex gap-2 overflow-x-auto pb-1" aria-label="Filter notifikasi">
             <a href="{{ route('notifications.index') }}"
-                class="shrink-0 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-bold transition-colors {{ ($filter ?? '') !== 'unread' ? 'bg-[#13416B] text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-[#13416B]/40' }}">
+                class="shrink-0 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-bold transition-colors {{ empty($filter) ? 'bg-[#13416B] text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-[#13416B]/40' }}">
                 Semua
             </a>
             <a href="{{ route('notifications.index', ['filter' => 'unread']) }}"
@@ -67,17 +64,28 @@
                 @endif
             </a>
 
-            <!-- Keterangan ikon (layar sedang ke atas) -->
-            <div class="ml-auto hidden shrink-0 items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-500 lg:flex">
-                <span class="inline-flex items-center gap-1.5"><i
-                        class="fas fa-circle-check text-emerald-500"></i> Disetujui</span>
-                <span class="inline-flex items-center gap-1.5"><i class="fas fa-check-double text-blue-500"></i>
-                    Diverifikasi</span>
-                <span class="inline-flex items-center gap-1.5"><i class="fas fa-circle-xmark text-rose-500"></i>
-                    Ditolak</span>
-                <span class="inline-flex items-center gap-1.5"><i class="fas fa-project-diagram text-indigo-500"></i>
-                    Proyek</span>
-            </div>
+            @if (auth()->user()->hasRole('user'))
+                <a href="{{ route('notifications.index', ['filter' => 'katalog']) }}"
+                    class="shrink-0 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-bold transition-colors {{ ($filter ?? '') === 'katalog' ? 'bg-[#13416B] text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-[#13416B]/40' }}">
+                    Katalog
+                </a>
+                <a href="{{ route('notifications.index', ['filter' => 'perpustakaan']) }}"
+                    class="shrink-0 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-bold transition-colors {{ ($filter ?? '') === 'perpustakaan' ? 'bg-[#13416B] text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-[#13416B]/40' }}">
+                    Perpustakaan
+                </a>
+            @else
+                <!-- Keterangan ikon (layar sedang ke atas, khusus Admin Wilayah) -->
+                <div class="ml-auto hidden shrink-0 items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-500 lg:flex">
+                    <span class="inline-flex items-center gap-1.5"><i
+                            class="fas fa-circle-check text-emerald-500"></i> Disetujui</span>
+                    <span class="inline-flex items-center gap-1.5"><i class="fas fa-check-double text-blue-500"></i>
+                        Diverifikasi</span>
+                    <span class="inline-flex items-center gap-1.5"><i class="fas fa-circle-xmark text-rose-500"></i>
+                        Ditolak</span>
+                    <span class="inline-flex items-center gap-1.5"><i class="fas fa-project-diagram text-indigo-500"></i>
+                        Proyek</span>
+                </div>
+            @endif
         </nav>
 
         <!-- Daftar notifikasi -->
@@ -93,7 +101,7 @@
                         {{ ($filter ?? '') === 'unread' ? 'Tidak ada notifikasi yang belum dibaca' : 'Belum ada notifikasi' }}
                     </p>
                     <p class="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-400">
-                        {{ auth()->user()->hasRole('user') ? 'Pemberitahuan katalog kursus baru dan pembelajaran akan muncul di sini.' : 'Pemberitahuan persetujuan proyek dan status RTKD akan muncul di sini.' }}
+                        {{ auth()->user()->hasRole('user') ? 'Pemberitahuan gelombang pelatihan baru di katalog dan koleksi perpustakaan akan muncul di sini.' : 'Pemberitahuan persetujuan proyek dan status RTKD akan muncul di sini.' }}
                     </p>
                 </div>
             @endforelse

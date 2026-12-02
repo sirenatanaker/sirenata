@@ -1002,6 +1002,30 @@ class CourseSeeder extends Seeder
             }
         }
 
+        // Seed notifikasi katalog gelombang event terbaru (open_registration di katalog) untuk seluruh akun seeder
+        \Modules\Dashboard\Models\Notification::whereIn('user_id', $seededUserIds)
+            ->whereIn('type', [
+                \Modules\Dashboard\Services\NotificationService::BIMTEK_PUBLISHED,
+                \Modules\Dashboard\Services\NotificationService::COURSE_PUBLISHED,
+            ])
+            ->delete();
+
+        $catalogNotifEvents = BimtekEvent::with('course')
+            ->where('status', 'open_registration')
+            ->whereNotIn('batch_code', ['PTK-MAKRO-2026-I', 'IPK-DAERAH-2026-II', 'MERIT-ASN-2026', 'AUDIT-K3-2026-I'])
+            ->orderBy('start_date')
+            ->take(4)
+            ->get();
+
+        $notifService = app(\Modules\Dashboard\Services\NotificationService::class);
+        foreach ($catalogNotifEvents as $nIdx => $cEvent) {
+            $notifService->bimtekEventPublished(
+                $cEvent,
+                $seededUserIds,
+                now()->subHours(($nIdx + 1) * 3)
+            );
+        }
+
         $this->command->info("CourseSeeder berhasil mengonfigurasi 4 Kursus Saya (1 Berlangsung RTK Makro Nasional, 1 Masa Evaluasi IPK, 1 Menunggu, 1 Selesai) dan 12 Kursus Katalog untuk seluruh akun seeder!");
     }
 }

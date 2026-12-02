@@ -2,6 +2,15 @@
     halaman baca user agar tampil IDENTIK dengan editor create/edit
     admin-pusat. Jangan duplikasi aturan ini di masing-masing view. --}}
 
+/* --- Paragraf & ritme vertikal teks --- */
+.quill-content-render p {
+    margin-top: 0;
+    margin-bottom: 1rem;
+}
+.quill-content-render p:last-child {
+    margin-bottom: 0;
+}
+
 /* --- Media: gambar, video, iframe (termasuk embed YouTube) --- */
 .quill-content-render img,
 .quill-content-render video:not(.plyr video):not(.yt-player-wrapper video),
@@ -10,10 +19,18 @@
     display: inline-block !important;
     max-width: 100% !important;
     height: auto;
-    margin-top: 1rem;
+    margin-top: 1.75rem;
     margin-bottom: 0.5rem;
     border-radius: 0.5rem;
     box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+.quill-content-render p:has(> img) {
+    margin-top: 1.75rem !important;
+    margin-bottom: 0.6rem !important;
+}
+.quill-content-render p:has(> img) > img {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
 }
 
 /* --- Keterangan / Caption Media (Gambar & Video) --- */
@@ -26,12 +43,15 @@
 .quill-choice .ql-media-caption,
 .quill-choice p.ql-align-center:has(em) {
     margin-top: 0.25rem !important;
-    margin-bottom: 1.25rem !important;
+    margin-bottom: 1.75rem !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    max-width: 720px;
     font-size: 0.85rem !important;
     color: #64748b !important;
     font-style: italic !important;
     text-align: center !important;
-    line-height: 1.4 !important;
+    line-height: 1.45 !important;
 }
 
 .quill-content-render img[style*="margin: auto"],

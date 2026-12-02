@@ -175,7 +175,7 @@
         {{-- Header Card (Gaya YouTube Playlist) --}}
         <!-- PERBAIKAN: rounded-none border-x-0 di mobile -->
         <div
-            class="bg-white rounded-none sm:rounded-md shadow-sm border-y border-x-0 sm:border border-slate-200 p-4 sm:p-5 lg:p-6 mb-6 transition-all">
+            class="bg-white rounded-none sm:rounded-lg shadow-sm border-y border-x-0 sm:border border-slate-200 p-4 sm:p-5 lg:p-6 mb-6 transition-all">
             
             <div class="flex flex-col md:flex-row gap-5 lg:gap-6 items-start">
                 {{-- Thumbnail Playlist YouTube Style (16:9 dengan Badge Overlay) --}}

@@ -91,11 +91,6 @@
             </div>
 
             <div class="flex items-center gap-3">
-                <button type="button" @click="markAll" :disabled="unreadCount === 0 || busy"
-                    class="cursor-pointer text-[11px] font-semibold text-slate-500 dark:text-slate-400 transition-colors hover:text-[#13416B] dark:hover:text-white disabled:cursor-not-allowed disabled:opacity-40">
-                    Tandai semua dibaca
-                </button>
-
                 {{-- Tombol buang semua (X) --}}
                 <button type="button" @click="clearAll" :disabled="items.length === 0 || busy" aria-label="Buang semua notifikasi"
                     class="grid h-6 w-6 cursor-pointer place-items-center rounded-md text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-600 dark:hover:text-white transition-colors disabled:cursor-not-allowed disabled:opacity-40">
@@ -139,7 +134,7 @@
                 <p class="text-[13px] font-semibold text-slate-700 dark:text-slate-200"
                    x-text="activeTab === 'semua' ? 'Belum ada notifikasi' : (activeTab === 'katalog' ? 'Belum ada notifikasi katalog' : 'Belum ada notifikasi perpustakaan')"></p>
                 <p class="mx-auto mt-1 max-w-[14rem] text-[11px] leading-relaxed text-slate-400 dark:text-slate-400">
-                    {{ auth()->user()->hasRole('user') ? 'Pemberitahuan katalog kursus baru dan koleksi perpustakaan akan muncul di sini.' : 'Pemberitahuan persetujuan proyek dan status RTKD akan muncul di sini.' }}
+                    {{ auth()->user()->hasRole('user') ? 'Pemberitahuan gelombang pelatihan baru di katalog dan koleksi perpustakaan akan muncul di sini.' : 'Pemberitahuan persetujuan proyek dan status RTKD akan muncul di sini.' }}
                 </p>
             </div>
 
@@ -191,8 +186,12 @@
                             </div>
                         </template>
 
-                        <!-- Isi: Judul, Deskripsi & Waktu -->
+                        <!-- Isi: Gelombang (untuk Katalog Event), Judul, Deskripsi & Waktu -->
                         <div class="min-w-0 flex-1 pr-1">
+                            <template x-if="item.batch_name">
+                                <p class="text-[11px] font-semibold text-[#547996] truncate mb-0.5" x-text="item.batch_name"></p>
+                            </template>
+
                             <p class="text-xs sm:text-[13px] leading-snug line-clamp-2 break-words text-slate-800 dark:text-white group-hover:text-[#13416B] dark:group-hover:text-slate-200 transition-colors"
                                :class="!item.read ? 'font-bold' : 'font-medium'"
                                x-text="item.title"></p>
@@ -200,6 +199,11 @@
                             <template x-if="item.description || item.message">
                                 <p class="mt-1 text-[11px] sm:text-xs leading-relaxed text-slate-500 dark:text-slate-300 line-clamp-2 break-words"
                                    x-text="item.description || item.message"></p>
+                            </template>
+
+                            <template x-if="item.quota_label">
+                                <p class="mt-0.5 text-[11px] sm:text-xs leading-snug text-slate-500 dark:text-slate-400 truncate"
+                                   x-text="item.quota_label"></p>
                             </template>
                             
                             <p class="mt-1.5 text-[11px] font-medium text-slate-400 dark:text-slate-400 flex items-center gap-1.5">
@@ -248,20 +252,20 @@
             timer: null,
 
             get filteredItems() {
+                const isCatalog = (i) => i.section === 'katalog' || i.type === 'bimtek.published' || i.type === 'course.published';
+                const isLibrary = (i) => i.section === 'perpustakaan' || i.type === 'library.published';
+
                 if (this.activeTab === 'katalog') {
-                    return this.items.filter(i => (i.section === 'katalog' || i.type === 'course.published'));
+                    return this.items.filter(isCatalog);
                 }
                 if (this.activeTab === 'perpustakaan') {
-                    return this.items.filter(i => (i.section === 'perpustakaan' || i.type === 'library.published'));
+                    return this.items.filter(isLibrary);
                 }
 
                 // Di tab 'semua': urutan section katalog dulu, baru koleksi perpustakaan
-                const katalogItems = this.items.filter(i => (i.section === 'katalog' || i.type === 'course.published'));
-                const perpustakaanItems = this.items.filter(i => (i.section === 'perpustakaan' || i.type === 'library.published'));
-                const otherItems = this.items.filter(i => 
-                    i.section !== 'katalog' && i.type !== 'course.published' &&
-                    i.section !== 'perpustakaan' && i.type !== 'library.published'
-                );
+                const katalogItems = this.items.filter(isCatalog);
+                const perpustakaanItems = this.items.filter(isLibrary);
+                const otherItems = this.items.filter(i => !isCatalog(i) && !isLibrary(i));
                 return [...katalogItems, ...perpustakaanItems, ...otherItems];
             },
 

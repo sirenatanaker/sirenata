@@ -1,9 +1,10 @@
 <x-dashboard::layouts.dashboard title="{{ data_get($content, 'name', 'Detail Topik') }} | SIRENATA">
-    <div class="p-0 sm:p-4 md:p-6 lg:p-8 max-w-full mx-auto min-h-screen" x-data="{
+    <div class="-m-2 sm:m-0 min-h-[calc(100vh-4.5rem)]" x-data="{
         reachedEnd: {{ data_get($content, 'is_completed') ? 'true' : 'false' }},
         videoCompleted: {{ data_get($content, 'is_completed') ? 'true' : 'false' }},
         submitting: false,
         showQuickSettings: false,
+        showTopicSheet: false,
         showScrollTop: false,
         isDark: window.isDarkMode ? window.isDarkMode() : false,
         readerPrefs: {
@@ -109,67 +110,58 @@
         }
     }" @dark-mode-toggled.window="isDark = $event.detail.isDark"
     @scroll.window.passive="showScrollTop = (window.scrollY > 350)"
-    x-effect="document.body.classList.toggle('overflow-hidden', showQuickSettings && window.innerWidth < 640)">
+    x-effect="document.body.classList.toggle('overflow-hidden', (showQuickSettings && window.innerWidth < 640) || (showTopicSheet && window.innerWidth < 1024))">
 
-        {{-- Main Content Container --}}
+        @php
+            $currentSectionId = data_get($content, 'course_section_id');
+            $currentContentId = (string) data_get($content, 'id');
+            $courseSlugVal = $slug ?? data_get($course, 'slug', '');
+            $courseSections = collect(data_get($course, 'sections', []));
+            $matchedIdx = $courseSections->search(fn ($sec) => (string) data_get($sec, 'id') === (string) $currentSectionId);
+            $matchedSection = $matchedIdx !== false ? $courseSections->get($matchedIdx) : null;
+            $agendaNum = $matchedIdx !== false
+                ? ($matchedIdx + 1)
+                : (data_get($content, 'section.position') ?: 1);
+            $rawAgendaName = $matchedSection
+                ? data_get($matchedSection, 'name', '')
+                : data_get($content, 'section.name', '');
+            $cleanAgendaName = trim(preg_replace('/^(?:Agenda(?:\s+ke-?\s*)?|Modul|Bab|Hari)\s*\d+\s*[:\-–—.]*\s*/i', '', (string) $rawAgendaName));
+            $backTargetLabel = !empty($currentSectionId)
+                ? ('Agenda ke-' . $agendaNum . ($cleanAgendaName !== '' ? ': ' . $cleanAgendaName : ''))
+                : data_get($course, 'course_name', 'Kursus');
+
+            $sectionTopics = collect(data_get($matchedSection, 'contents', []));
+            $completedTopicsCount = $sectionTopics->filter(fn ($t) => (bool) data_get($t, 'is_completed', false))->count();
+            $totalTopicsCount = $sectionTopics->count();
+            $canReviewAllTopics = (bool) data_get($course, 'can_review_all', false);
+            $isWaitingForCourseStart = (bool) data_get($course, 'is_waiting_for_start', false);
+        @endphp
+
+        {{-- Full-Canvas 2-Column Editorial Reader --}}
         <div
-            class="bg-white sm:rounded-md sm:shadow-sm border-b sm:border border-slate-200 overflow-hidden min-h-screen sm:min-h-0 reader-container transition-colors duration-200"
+            class="bg-white min-h-[calc(100vh-4.5rem)] flex flex-col lg:flex-row reader-container transition-colors duration-200"
             :class="{
                 'reader-theme-dark-sepia': isDark && readerPrefs.paperTheme === 'sepia',
                 'reader-theme-dark': isDark && readerPrefs.paperTheme !== 'sepia',
                 'reader-theme-sepia': !isDark && readerPrefs.paperTheme === 'sepia'
             }">
 
-            {{-- Body Content --}}
-            <div class="p-4 sm:p-7 lg:p-10 xl:p-14 transition-all duration-200">
+            {{-- Left Main Reading Column --}}
+            <div class="flex-1 min-w-0 flex flex-col">
 
-                {{-- Header Nav: Tombol Kembali --}}
-                <div class="mb-3.5 sm:mb-4">
-                    <a href="{{ $backToSectionUrl }}"
-                        class="group inline-flex items-center gap-2.5 text-sm font-medium text-slate-500 hover:text-[#13416B] transition-colors"
-                        :class="{
-                            '!text-slate-400 hover:!text-white': isDark
-                        }">
-
-                        {{-- Lingkaran Ikon Panah --}}
-                        <div
-                            class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-100 flex items-center justify-center shrink-0 group-hover:bg-[#13416B]/10 transition-colors"
-                            :class="{
-                                '!bg-[#263346] !text-slate-300': isDark
-                            }">
-                            <i class="fas fa-arrow-left text-xs text-slate-600 group-hover:text-[#13416B]"
-                                :class="{
-                                    '!text-slate-300': isDark
-                                }"></i>
-                        </div>
-
-                        {{-- Teks --}}
-                        <div class="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center sm:gap-1.5 leading-tight">
-                            <span class="text-[11px] sm:text-sm text-slate-400 mb-0.5 sm:mb-0"
-                                :class="{
-                                    '!text-slate-400': isDark
-                                }">Kembali ke</span>
-                            <span
-                                class="font-bold text-slate-700 truncate group-hover:text-[#13416B] transition-colors"
-                                :class="{
-                                    '!text-slate-200 group-hover:!text-white': isDark
-                                }">
-                                {{ data_get($course, 'course_name', 'Kursus') }}
-                            </span>
-                        </div>
-                    </a>
-                </div>
+                {{-- Body Content --}}
+                <div class="flex-1 w-full max-w-4xl mx-auto px-5 py-6 sm:px-8 sm:py-8 lg:px-12 xl:px-16 lg:py-10 transition-all duration-200">
 
                 {{-- Header & Title Materi --}}
                 <div class="border-b border-slate-100 pb-3.5 sm:pb-4 mb-4 sm:mb-5"
                     :class="{
                         '!border-[#263346]': isDark
                     }">
-                    <div class="flex items-center justify-start gap-2.5 mb-2 sm:mb-2.5">
+                    <div class="flex items-center justify-between lg:justify-start gap-2.5 mb-2.5 sm:mb-3">
                         {{-- Tombol Tampilan Baca (Quick Settings) di sebelah kiri di atas title --}}
                         <div class="relative" @click.away="if (window.innerWidth >= 640) showQuickSettings = false">
                             <button type="button" @click="showQuickSettings = !showQuickSettings"
-                                class="inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
+                                class="reader-control-btn inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
                                 :class="{
                                     '!bg-[#263346] !border-[#334155] !text-slate-200': isDark,
                                     'ring-2 ring-[#13416B]/30 !border-[#13416B]': showQuickSettings
@@ -439,12 +431,33 @@
                                 </div>
                             </div>
                         </div>
+
+                        {{-- Tombol Daftar Topik untuk membuka Side Sheet dari kanan (Mobile & Tablet: < lg) --}}
+                        <button type="button" @click="showTopicSheet = true"
+                            class="lg:hidden reader-control-btn inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
+                            :class="{
+                                '!bg-[#263346] !border-[#334155] !text-slate-200': isDark,
+                                'ring-2 ring-[#13416B]/30 !border-[#13416B]': showTopicSheet
+                            }"
+                            title="Lihat topik lainnya">
+                            <i class="fas fa-list-ul text-xs"
+                                :class="{
+                                    'text-white': isDark,
+                                    'text-[#13416B]': !isDark
+                                }"></i>
+                            <span>Topik Lainnya</span>
+                            @if ($totalTopicsCount > 0)
+                                <span class="text-[10px] font-semibold text-slate-400 tabular-nums"
+                                    :class="{ '!text-slate-400': isDark }">
+                                    {{ $completedTopicsCount }}/{{ $totalTopicsCount }}
+                                </span>
+                            @endif
+                        </button>
                     </div>
                     <h1
-                        class="text-lg sm:text-2xl lg:text-3xl font-extrabold text-slate-900 leading-snug sm:leading-tight"
+                        class="text-xl sm:text-2xl lg:text-3xl font-medium tracking-wide text-slate-900 leading-snug sm:leading-tight"
+                        style="font-family: 'Oswald', sans-serif;"
                         :class="{
-                            'font-serif': readerPrefs.fontFamily === 'serif',
-                            'font-sans': readerPrefs.fontFamily === 'sans',
                             '!text-slate-100': isDark
                         }">
                         {{ data_get($content, 'name') }}
@@ -483,142 +496,69 @@
                 @endphp
 
                 @if ($hasDoc || $hasLibrary)
-                    <div class="{{ !empty($contentText) ? 'pt-4 sm:pt-5 border-t border-slate-100' : '' }}"
+                    @php $refNumber = 1; @endphp
+                    <section class="{{ !empty($contentText) ? 'mt-8 pt-6 border-t border-slate-200' : '' }}"
                         :class="{
                             '!border-[#263346]': isDark
                         }">
-                        <div class="mb-3.5">
-                            <h3 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2 uppercase tracking-wider"
-                                :class="{
-                                    '!text-slate-200': isDark
-                                }">
-                                <i class="fas fa-bookmark text-[#13416B]" :class="{ '!text-[#8fbbe0]': isDark }"></i>
-                                Referensi & Sumber Belajar Lainnya
-                            </h3>
-                            <p class="text-xs sm:text-[13px] text-slate-500 mt-1"
-                                :class="{
-                                    '!text-slate-400': isDark
-                                }">
-                                Dokumen materi pelengkap dan literatur referensi perpustakaan terkait topik ini.
-                            </p>
-                        </div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-800 tracking-tight mb-3.5"
+                            :class="{
+                                '!text-slate-200': isDark
+                            }">
+                            Referensi &amp; Bahan Bacaan
+                        </h3>
 
-                        <div class="divide-y divide-slate-100"
-                            :class="{ '!divide-[#263346]': isDark }">
-                            {{-- Dokumen Lampiran (Bisa Banyak) --}}
+                        <ol class="space-y-2.5 text-[13px] sm:text-sm leading-relaxed text-slate-600"
+                            :class="{ '!text-slate-300': isDark }">
+                            {{-- Dokumen Lampiran --}}
                             @if ($hasDoc)
                                 @foreach ($allDocs as $doc)
                                     @php
                                         $docUrl = $doc->file_url ?? (filter_var($doc->file_path, FILTER_VALIDATE_URL) ? $doc->file_path : asset('storage/' . $doc->file_path));
                                         $docName = $doc->file_name ?? basename($doc->file_path);
-                                        $docExt = strtolower(pathinfo($docName, PATHINFO_EXTENSION));
-                                        $iconClass = 'fa-file-alt text-slate-500';
-                                        if (in_array($docExt, ['pdf'])) {
-                                            $iconClass = 'fa-file-pdf text-red-500';
-                                        } elseif (in_array($docExt, ['doc', 'docx'])) {
-                                            $iconClass = 'fa-file-word text-blue-600';
-                                        } elseif (in_array($docExt, ['xls', 'xlsx', 'csv'])) {
-                                            $iconClass = 'fa-file-excel text-emerald-600';
-                                        } elseif (in_array($docExt, ['ppt', 'pptx'])) {
-                                            $iconClass = 'fa-file-powerpoint text-amber-600';
-                                        } elseif (in_array($docExt, ['zip', 'rar'])) {
-                                            $iconClass = 'fa-file-archive text-yellow-600';
-                                        }
+                                        $docTitle = pathinfo($docName, PATHINFO_FILENAME);
                                     @endphp
-                                    <div class="group flex items-center justify-between gap-3 sm:gap-4 py-3 sm:py-3.5 px-2 sm:px-3 rounded-xl transition-colors"
-                                        :class="{
-                                            'hover:bg-slate-50/70': !isDark,
-                                            'hover:!bg-[#1e2837]/40': isDark
-                                        }">
-                                        <div class="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
-                                            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"
-                                                :class="{
-                                                    '!bg-[#263346]': isDark
-                                                }">
-                                                <i class="fas {{ $iconClass }} text-lg sm:text-xl"></i>
-                                            </div>
-                                            <div class="flex-1 min-w-0">
-                                                <h4 class="text-xs sm:text-[15px] font-bold text-slate-800 leading-snug group-hover:text-[#13416B] transition-colors line-clamp-2 sm:line-clamp-1 break-words"
-                                                    :class="{
-                                                        '!text-slate-200 group-hover:!text-white': isDark
-                                                    }" title="{{ $docName }}">
-                                                    {{ $docName }}
-                                                </h4>
-                                                @if (!empty($doc->formatted_file_size))
-                                                    <span class="text-[11px] sm:text-xs text-slate-400 font-medium inline-block mt-0.5">
-                                                        {{ $doc->formatted_file_size }}
-                                                    </span>
-                                                @endif
-                                            </div>
+                                    <li class="flex items-baseline gap-2.5 sm:gap-3">
+                                        <span class="text-xs sm:text-[13px] text-slate-400 tabular-nums shrink-0 select-none"
+                                            :class="{ '!text-slate-500': isDark }">[{{ $refNumber++ }}]</span>
+                                        <div class="min-w-0 flex-1 break-words">
+                                            <span>Kementerian Ketenagakerjaan RI.</span>
+                                            <span class="italic text-slate-700" :class="{ '!text-slate-200': isDark }">{{ $docTitle }}</span>.
+                                            <a href="{{ $docUrl }}" target="_blank" download
+                                                class="inline-flex items-center gap-1 ml-1 text-blue-600 hover:text-blue-700 underline underline-offset-4 decoration-blue-600/40 hover:decoration-blue-700 transition-colors"
+                                                :class="{ '!text-blue-400 hover:!text-blue-300 !decoration-blue-400/50': isDark }"
+                                                title="Unduh {{ $docName }}">
+                                                <span>Unduh</span>
+                                            </a>
                                         </div>
-                                        <a href="{{ $docUrl }}" target="_blank" download
-                                            class="inline-flex shrink-0 items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#13416B] hover:bg-[#0f3354] transition-all shadow-2xs hover:shadow-xs"
-                                            title="Unduh Berkas">
-                                            <i class="fas fa-download text-[11px] sm:text-xs"></i>
-                                            <span class="hidden sm:inline">Unduh</span>
-                                        </a>
-                                    </div>
+                                    </li>
                                 @endforeach
                             @endif
 
-                            {{-- Koleksi Perpustakaan Terkait (Bisa Banyak & Thumbnail Saja) --}}
+                            {{-- Koleksi Perpustakaan Terkait --}}
                             @if ($hasLibrary)
                                 @foreach ($allLibs as $lib)
                                     @php
-                                        $libCover = $lib->cover_image_url;
                                         $libUrl = route('user.library.index', ['open' => $lib->id]);
                                     @endphp
-                                    <div class="group flex items-center justify-between gap-3 sm:gap-4 py-3 sm:py-3.5 px-2 sm:px-3 rounded-xl transition-colors"
-                                        :class="{
-                                            'hover:bg-slate-50/70': !isDark,
-                                            'hover:!bg-[#1e2837]/40': isDark
-                                        }">
-                                        <div class="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
-                                            {{-- THUMBNAIL BUKU --}}
-                                            <div class="w-10 h-14 sm:w-11 sm:h-15 rounded-md bg-slate-100 overflow-hidden shrink-0 group-hover:scale-105 transition-transform relative shadow-2xs"
-                                                :class="{
-                                                    '!bg-[#263346]': isDark
-                                                }">
-                                                @if ($libCover)
-                                                    <img src="{{ $libCover }}" alt="{{ $lib->title }}" class="w-full h-full object-cover">
-                                                @else
-                                                    <div class="w-full h-full bg-gradient-to-br from-slate-200 to-slate-300 flex items-center justify-center text-slate-400"
-                                                        :class="{ '!from-[#2a384c] !to-[#1e2837]': isDark }">
-                                                        <span class="text-[9px] font-bold text-slate-400 uppercase">BUKU</span>
-                                                    </div>
-                                                @endif
-                                            </div>
-                                            <div class="flex-1 min-w-0">
-                                                <h4 class="text-xs sm:text-[15px] font-bold text-slate-800 leading-snug group-hover:text-[#13416B] transition-colors line-clamp-2 sm:line-clamp-1 break-words"
-                                                    :class="{
-                                                        '!text-slate-200 group-hover:!text-white': isDark
-                                                    }" title="{{ $lib->title }}">
-                                                    {{ $lib->title }}
-                                                </h4>
-                                                @if (!empty($lib->description))
-                                                    <p class="hidden sm:block text-[11px] sm:text-xs text-slate-500 line-clamp-1 leading-tight mt-0.5"
-                                                        :class="{
-                                                            '!text-slate-400': isDark
-                                                        }">
-                                                        {{ strip_tags($lib->description) }}
-                                                    </p>
-                                                @endif
-                                            </div>
+                                    <li class="flex items-baseline gap-2.5 sm:gap-3">
+                                        <span class="text-xs sm:text-[13px] text-slate-400 tabular-nums shrink-0 select-none"
+                                            :class="{ '!text-slate-500': isDark }">[{{ $refNumber++ }}]</span>
+                                        <div class="min-w-0 flex-1 break-words">
+                                            <span>Perpustakaan Digital SIRENATA.</span>
+                                            <span class="italic text-slate-700" :class="{ '!text-slate-200': isDark }">{{ $lib->title }}</span>.
+                                            <a href="{{ $libUrl }}" target="_blank"
+                                                class="inline-flex items-center gap-1 ml-1 text-blue-600 hover:text-blue-700 underline underline-offset-4 decoration-blue-600/40 hover:decoration-blue-700 transition-colors"
+                                                :class="{ '!text-blue-400 hover:!text-blue-300 !decoration-blue-400/50': isDark }"
+                                                title="Buka di Perpustakaan">
+                                                <span>Lihat literatur</span>
+                                            </a>
                                         </div>
-                                        <a href="{{ $libUrl }}" target="_blank"
-                                            class="inline-flex shrink-0 items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-[#13416B] bg-[#13416B]/10 hover:bg-[#13416B] hover:text-white transition-all shadow-2xs"
-                                            :class="{
-                                                '!bg-[#263346] !text-[#8fbbe0] hover:!bg-[#13416B] hover:!text-white': isDark
-                                            }"
-                                            title="Buka Koleksi Perpustakaan">
-                                            <span>Buka</span>
-                                            <i class="fas fa-arrow-up-right-from-square text-[10px]"></i>
-                                        </a>
-                                    </div>
+                                    </li>
                                 @endforeach
                             @endif
-                        </div>
-                    </div>
+                        </ol>
+                    </section>
                 @endif
 
                 {{-- Empty State --}}
@@ -651,35 +591,27 @@
                 <div x-ref="endSentinel" class="h-px w-full" aria-hidden="true"></div>
             </div>
 
-            {{-- Action Footer --}}
-            <div data-tour="aksi"
-                class="px-4 py-3.5 sm:px-8 sm:py-4.5 lg:px-10 xl:px-14 lg:py-5 border-t border-slate-100 bg-slate-50 flex flex-col-reverse sm:flex-row justify-between items-center gap-2.5 sm:gap-3 lg:gap-4 reader-footer transition-colors duration-200"
-                :class="{
-                    '!bg-[#131A26] !border-[#263346]': isDark
-                }">
-                <div class="flex items-center gap-2 lg:gap-3 w-full sm:w-auto">
+                {{-- Action Footer --}}
+                <div data-tour="aksi"
+                    class="mt-auto border-t border-slate-100 bg-slate-50/80 reader-footer transition-colors duration-200"
+                    :class="{
+                        '!bg-[#131A26] !border-[#263346]': isDark
+                    }">
+                    <div class="w-full max-w-4xl mx-auto px-5 py-4 sm:px-8 sm:py-5 lg:px-12 xl:px-16 flex flex-col-reverse sm:flex-row justify-between items-center gap-2.5 sm:gap-3 lg:gap-4">
+                    <div class="flex items-center gap-2 lg:gap-3 w-full sm:w-auto">
                     <a href="{{ $backToSectionUrl }}"
-                        class="flex-1 sm:flex-initial text-xs sm:text-sm lg:text-base font-bold text-slate-500 hover:text-slate-800 transition-colors text-center py-2 sm:py-2.5 lg:py-3 px-3.5 sm:px-4.5 lg:px-6 border border-slate-200 sm:border-slate-300 rounded-xl bg-white sm:bg-transparent flex items-center justify-center gap-2 shadow-2xs"
+                        class="reader-btn-secondary flex-1 sm:flex-initial text-xs sm:text-sm lg:text-base font-bold text-slate-500 hover:text-slate-800 transition-colors text-center py-2 sm:py-2.5 lg:py-3 px-3.5 sm:px-4.5 lg:px-6 border border-slate-200 sm:border-slate-300 rounded-xl bg-white sm:bg-transparent flex items-center justify-center gap-2 shadow-2xs"
                         :class="{
                             '!text-slate-300 sm:!bg-transparent !border-[#263346] !bg-[#1E2837]': isDark
                         }">
                         <i class="fas fa-list text-xs lg:text-sm"></i>
-                        <span>Daftar Modul</span>
+                        <span>Daftar Topik</span>
                     </a>
-                    <button type="button" @click="window.scrollTo({ top: 0, behavior: 'smooth' })"
-                        class="flex-1 sm:flex-initial text-xs sm:text-sm lg:text-base font-bold text-slate-500 hover:text-slate-800 transition-colors text-center py-2 sm:py-2.5 lg:py-3 px-3 sm:px-3.5 lg:px-5 border border-slate-200 sm:border-slate-300 rounded-xl bg-white sm:bg-transparent flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
-                        :class="{
-                            '!text-slate-300 sm:!bg-transparent !border-[#263346] !bg-[#1E2837]': isDark
-                        }"
-                        title="Kembali ke atas materi">
-                        <i class="fas fa-arrow-up text-xs lg:text-sm"></i>
-                        <span>Ke Atas</span>
-                    </button>
                 </div>
 
                 @if (!data_get($content, 'is_completed'))
                     <button type="button" x-show="!canComplete" @click="scrollToEnd()"
-                        class="w-full sm:w-auto px-4 sm:px-5 lg:px-6 py-2 sm:py-2.5 lg:py-3 text-xs sm:text-sm lg:text-base font-bold text-slate-500 bg-slate-100 border border-slate-200 rounded-xl flex items-center justify-center gap-2 hover:bg-slate-200 transition-colors"
+                        class="reader-btn-muted w-full sm:w-auto px-4 sm:px-5 lg:px-6 py-2 sm:py-2.5 lg:py-3 text-xs sm:text-sm lg:text-base font-bold text-slate-500 bg-slate-100 border border-slate-200 rounded-xl flex items-center justify-center gap-2 hover:bg-slate-200 transition-colors"
                         :class="{
                             '!bg-[#1E2837] !border-[#263346] !text-slate-300': isDark
                         }">
@@ -695,7 +627,7 @@
                         x-transition:enter-end="opacity-100 translate-y-0" @submit="submitting = true">
                         @csrf
                         <button type="submit" :disabled="submitting"
-                            class="w-full sm:w-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-2.5 lg:py-3 text-xs sm:text-sm lg:text-base font-bold text-white bg-[#13416B] rounded-xl hover:bg-[#0f3354] transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
+                            class="reader-btn-primary w-full sm:w-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-2.5 lg:py-3 text-xs sm:text-sm lg:text-base font-bold text-white bg-[#13416B] rounded-xl hover:bg-[#0f3354] transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
                             <i class="fas fa-check-circle text-xs sm:text-base lg:text-lg" x-show="!submitting"></i>
                             <i class="fas fa-spinner fa-spin text-xs sm:text-base lg:text-lg" x-show="submitting"
                                 style="display: none;"></i>
@@ -703,11 +635,238 @@
                         </button>
                     </form>
                 @else
-                    <a href="{{ !empty($nextUrl) ? $nextUrl : route('user.course.my-course.detail', $slug) }}"
-                        class="completed-pop w-full sm:w-auto px-5 sm:px-7 lg:px-9 py-2 sm:py-2.5 lg:py-3 text-xs sm:text-sm lg:text-base font-bold text-white bg-emerald-600 hover:bg-emerald-700 border border-emerald-600 rounded-xl transition-all shadow-sm flex items-center justify-center text-center whitespace-nowrap">
-                        <span>Lanjutkan</span>
+                        <a href="{{ !empty($nextUrl) ? $nextUrl : route('user.course.my-course.detail', $slug) }}"
+                            class="reader-btn-primary completed-pop w-full sm:w-auto px-5 sm:px-7 lg:px-9 py-2 sm:py-2.5 lg:py-3 text-xs sm:text-sm lg:text-base font-bold text-white bg-emerald-600 hover:bg-emerald-700 border border-emerald-600 rounded-xl transition-all shadow-sm flex items-center justify-center text-center whitespace-nowrap">
+                            <span>Lanjutkan</span>
+                        </a>
+                    @endif
+                    </div>
+                </div>
+            </div>
+
+            {{-- Right Sticky Topic Sidebar (Desktop Only) --}}
+            <aside
+                class="hidden lg:flex lg:flex-col lg:w-72 xl:w-80 shrink-0 border-l border-slate-200/70 bg-slate-50/40 reader-sidebar lg:sticky lg:top-18 lg:h-[calc(100vh-4.5rem)] overflow-y-auto px-5 py-7 xl:px-7 xl:py-10 transition-colors duration-200"
+                :class="{ '!border-[#263346]': isDark }">
+
+                {{-- Tombol Kembali ke Halaman Sebelumnya --}}
+                <div class="pb-5 mb-6 border-b border-slate-200/70 reader-sidebar-divider"
+                    :class="{ '!border-[#263346]': isDark }">
+                    <a href="{{ $backToSectionUrl }}"
+                        class="reader-sidebar-back group inline-flex items-center gap-2.5 text-xs font-semibold text-slate-600 hover:text-[#13416B] transition-colors"
+                        :class="{ '!text-slate-300 hover:!text-white': isDark }">
+                        <span class="reader-sidebar-back-icon w-7 h-7 rounded-full bg-white border border-slate-200 flex items-center justify-center shrink-0 group-hover:border-[#13416B]/30 group-hover:bg-[#13416B]/5 transition-colors"
+                            :class="{ '!bg-[#1e2837] !border-[#263346]': isDark }">
+                            <i class="fas fa-arrow-left text-[11px] text-slate-500 group-hover:text-[#13416B] group-hover:-translate-x-0.5 transition-all"
+                                :class="{ '!text-slate-300 group-hover:!text-white': isDark }"></i>
+                        </span>
+                        <span class="leading-snug">Kembali ke Agenda ke-{{ $agendaNum }}</span>
                     </a>
-                @endif
+                </div>
+
+                {{-- Agenda Heading --}}
+                <div class="mb-5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="reader-sidebar-badge inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200/70 text-slate-600"
+                            :class="{ '!bg-[#263346] !text-slate-300': isDark }">
+                            Topik Lainnya
+                        </span>
+                        @if ($totalTopicsCount > 0)
+                            <span class="text-xs font-semibold text-slate-400 tabular-nums"
+                                :class="{ '!text-slate-500': isDark }">
+                                {{ $completedTopicsCount }}/{{ $totalTopicsCount }}
+                            </span>
+                        @endif
+                    </div>
+                    @if ($cleanAgendaName !== '')
+                        <h2 class="text-sm font-bold text-slate-800 leading-snug mt-2.5"
+                            :class="{ '!text-slate-100': isDark }">
+                            {{ $cleanAgendaName }}
+                        </h2>
+                    @endif
+                </div>
+
+                {{-- Topic List --}}
+                <nav class="flex-1 space-y-2.5" aria-label="Daftar topik pada agenda saat ini">
+                    @php $isPrevTopicDone = true; @endphp
+                    @forelse ($sectionTopics as $topicItem)
+                        @php
+                            $topicId = (string) data_get($topicItem, 'id');
+                            $topicName = data_get($topicItem, 'name', 'Topik');
+                            $isTopicCompleted = (bool) data_get($topicItem, 'is_completed', false);
+                            $isCurrentTopic = $topicId === $currentContentId;
+                            $isTopicLocked = $canReviewAllTopics
+                                ? false
+                                : ($isWaitingForCourseStart || (!$isPrevTopicDone && !$isTopicCompleted && !$isCurrentTopic));
+                            $topicUrl = route('user.course.content.show', ['slug' => $courseSlugVal, 'content' => $topicId]);
+                        @endphp
+
+                        @if ($isTopicLocked)
+                            <div class="reader-topic-locked flex items-start gap-3 px-3.5 py-3 rounded-xl text-[13px] text-slate-400 cursor-not-allowed select-none"
+                                :class="{ '!text-slate-500': isDark }"
+                                title="Selesaikan topik sebelumnya terlebih dahulu">
+                                <span class="reader-topic-num-locked w-6 h-6 rounded-full border border-slate-200 bg-slate-100/80 text-slate-400 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5"
+                                    :class="{ '!bg-[#1e2837] !border-[#263346] !text-slate-500': isDark }">
+                                    {{ $loop->iteration }}
+                                </span>
+                                <span class="flex-1 min-w-0 leading-snug">{{ $topicName }}</span>
+                                <i class="reader-topic-lock fas fa-lock text-[11px] text-slate-300 shrink-0 mt-1"
+                                    :class="{ '!text-slate-600': isDark }"></i>
+                            </div>
+                        @else
+                            <a href="{{ $topicUrl }}"
+                                class="reader-topic-item {{ $isCurrentTopic ? 'reader-topic-active bg-[#13416B]/10 text-[#13416B] font-semibold' : 'text-slate-600 hover:bg-slate-200/50 hover:text-slate-900 font-medium' }} group flex items-start gap-3 px-3.5 py-3 rounded-xl text-[13px] transition-colors"
+                                :class="{
+                                    '{{ $isCurrentTopic ? '!bg-[#263346] !text-white' : '!text-slate-300 hover:!bg-[#1e2837] hover:!text-white' }}': isDark
+                                }"
+                                @if ($isCurrentTopic) aria-current="page" @endif>
+                                <span class="reader-topic-num w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 {{ $isCurrentTopic ? 'bg-[#13416B] text-white' : 'bg-slate-200/80 text-slate-600 group-hover:bg-slate-300/80' }}"
+                                    :class="{
+                                        '{{ $isCurrentTopic ? '!bg-blue-500 !text-white' : '!bg-[#263346] !text-slate-300' }}': isDark
+                                    }">
+                                    {{ $loop->iteration }}
+                                </span>
+                                <span class="flex-1 min-w-0 leading-snug">{{ $topicName }}</span>
+                                @if ($isTopicCompleted)
+                                    <i class="reader-topic-check fas fa-check text-[11px] text-emerald-600 shrink-0 mt-1"
+                                        :class="{ '!text-emerald-400': isDark }"
+                                        title="Selesai"></i>
+                                @endif
+                            </a>
+                        @endif
+
+                        @php $isPrevTopicDone = $isTopicCompleted; @endphp
+                    @empty
+                        <p class="px-3 py-2 text-xs text-slate-400">Belum ada topik lainnya.</p>
+                    @endforelse
+                </nav>
+            </aside>
+
+            {{-- Right Side Sheet Daftar Topik (Mobile & Tablet Only: < lg) --}}
+            <div x-show="showTopicSheet" x-cloak style="display: none;"
+                class="fixed inset-0 z-50 lg:hidden flex justify-end"
+                role="dialog" aria-modal="true" aria-label="Daftar Topik Agenda">
+
+                {{-- Backdrop --}}
+                <div x-show="showTopicSheet"
+                    x-transition.opacity.duration.200ms
+                    @click="showTopicSheet = false"
+                    class="absolute inset-0 bg-slate-900/55 backdrop-blur-xs"></div>
+
+                {{-- Slide-In Panel dari Samping Kanan --}}
+                <div x-show="showTopicSheet"
+                    x-transition:enter="transition ease-out duration-250 transform"
+                    x-transition:enter-start="translate-x-full"
+                    x-transition:enter-end="translate-x-0"
+                    x-transition:leave="transition ease-in duration-200 transform"
+                    x-transition:leave-start="translate-x-0"
+                    x-transition:leave-end="translate-x-full"
+                    @keydown.escape.window="showTopicSheet = false"
+                    class="relative w-[85vw] max-w-xs h-full bg-white reader-sidebar shadow-2xl border-l border-slate-200/80 flex flex-col overflow-hidden"
+                    :class="{ '!border-[#263346]': isDark }">
+
+                    {{-- Header Side Sheet: Kembali + Tombol Tutup --}}
+                    <div class="px-5 py-4 border-b border-slate-200/70 reader-sidebar-divider flex items-center justify-between gap-2 shrink-0"
+                        :class="{ '!border-[#263346]': isDark }">
+                        <a href="{{ $backToSectionUrl }}"
+                            class="reader-sidebar-back group inline-flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-[#13416B] transition-colors min-w-0"
+                            :class="{ '!text-slate-300 hover:!text-white': isDark }">
+                            <span class="reader-sidebar-back-icon w-7 h-7 rounded-full bg-white border border-slate-200 flex items-center justify-center shrink-0 transition-colors"
+                                :class="{ '!bg-[#1e2837] !border-[#263346]': isDark }">
+                                <i class="fas fa-arrow-left text-[11px] text-slate-500 group-hover:text-[#13416B]"
+                                    :class="{ '!text-slate-300 group-hover:!text-white': isDark }"></i>
+                            </span>
+                            <span class="truncate">Kembali ke Agenda ke-{{ $agendaNum }}</span>
+                        </a>
+
+                        <button type="button" @click="showTopicSheet = false"
+                            class="reader-sidebar-back-icon w-7 h-7 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 shrink-0 transition-colors cursor-pointer"
+                            :class="{ '!bg-[#263346] !border-[#334155] !text-slate-300': isDark }"
+                            aria-label="Tutup daftar topik">
+                            <i class="fas fa-times text-xs"></i>
+                        </button>
+                    </div>
+
+                    {{-- Body Side Sheet --}}
+                    <div class="flex-1 overflow-y-auto px-5 py-5">
+                        {{-- Agenda Heading --}}
+                        <div class="mb-5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="reader-sidebar-badge inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200/70 text-slate-600"
+                                    :class="{ '!bg-[#263346] !text-slate-300': isDark }">
+                                    Topik Lainnya
+                                </span>
+                                @if ($totalTopicsCount > 0)
+                                    <span class="text-xs font-semibold text-slate-400 tabular-nums"
+                                        :class="{ '!text-slate-500': isDark }">
+                                        {{ $completedTopicsCount }}/{{ $totalTopicsCount }}
+                                    </span>
+                                @endif
+                            </div>
+                            @if ($cleanAgendaName !== '')
+                                <h2 class="text-sm font-bold text-slate-800 leading-snug mt-2.5"
+                                    :class="{ '!text-slate-100': isDark }">
+                                    {{ $cleanAgendaName }}
+                                </h2>
+                            @endif
+                        </div>
+
+                        {{-- Topic List --}}
+                        <nav class="space-y-2.5" aria-label="Daftar topik pada agenda saat ini">
+                            @php $isPrevTopicDoneSheet = true; @endphp
+                            @forelse ($sectionTopics as $topicItem)
+                                @php
+                                    $topicId = (string) data_get($topicItem, 'id');
+                                    $topicName = data_get($topicItem, 'name', 'Topik');
+                                    $isTopicCompleted = (bool) data_get($topicItem, 'is_completed', false);
+                                    $isCurrentTopic = $topicId === $currentContentId;
+                                    $isTopicLocked = $canReviewAllTopics
+                                        ? false
+                                        : ($isWaitingForCourseStart || (!$isPrevTopicDoneSheet && !$isTopicCompleted && !$isCurrentTopic));
+                                    $topicUrl = route('user.course.content.show', ['slug' => $courseSlugVal, 'content' => $topicId]);
+                                @endphp
+
+                                @if ($isTopicLocked)
+                                    <div class="reader-topic-locked flex items-start gap-3 px-3.5 py-3 rounded-xl text-[13px] text-slate-400 cursor-not-allowed select-none"
+                                        :class="{ '!text-slate-500': isDark }"
+                                        title="Selesaikan topik sebelumnya terlebih dahulu">
+                                        <span class="reader-topic-num-locked w-6 h-6 rounded-full border border-slate-200 bg-slate-100/80 text-slate-400 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5"
+                                            :class="{ '!bg-[#1e2837] !border-[#263346] !text-slate-500': isDark }">
+                                            {{ $loop->iteration }}
+                                        </span>
+                                        <span class="flex-1 min-w-0 leading-snug">{{ $topicName }}</span>
+                                        <i class="reader-topic-lock fas fa-lock text-[11px] text-slate-300 shrink-0 mt-1"
+                                            :class="{ '!text-slate-600': isDark }"></i>
+                                    </div>
+                                @else
+                                    <a href="{{ $topicUrl }}"
+                                        class="reader-topic-item {{ $isCurrentTopic ? 'reader-topic-active bg-[#13416B]/10 text-[#13416B] font-semibold' : 'text-slate-600 hover:bg-slate-200/50 hover:text-slate-900 font-medium' }} group flex items-start gap-3 px-3.5 py-3 rounded-xl text-[13px] transition-colors"
+                                        :class="{
+                                            '{{ $isCurrentTopic ? '!bg-[#263346] !text-white' : '!text-slate-300 hover:!bg-[#1e2837] hover:!text-white' }}': isDark
+                                        }"
+                                        @if ($isCurrentTopic) aria-current="page" @endif>
+                                        <span class="reader-topic-num w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 {{ $isCurrentTopic ? 'bg-[#13416B] text-white' : 'bg-slate-200/80 text-slate-600 group-hover:bg-slate-300/80' }}"
+                                            :class="{
+                                                '{{ $isCurrentTopic ? '!bg-blue-500 !text-white' : '!bg-[#263346] !text-slate-300' }}': isDark
+                                            }">
+                                            {{ $loop->iteration }}
+                                        </span>
+                                        <span class="flex-1 min-w-0 leading-snug">{{ $topicName }}</span>
+                                        @if ($isTopicCompleted)
+                                            <i class="reader-topic-check fas fa-check text-[11px] text-emerald-600 shrink-0 mt-1"
+                                                :class="{ '!text-emerald-400': isDark }"
+                                                title="Selesai"></i>
+                                        @endif
+                                    </a>
+                                @endif
+
+                                @php $isPrevTopicDoneSheet = $isTopicCompleted; @endphp
+                            @empty
+                                <p class="px-3 py-2 text-xs text-slate-400">Belum ada topik lainnya.</p>
+                            @endforelse
+                        </nav>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -722,12 +881,10 @@
             x-transition:leave="transition ease-in duration-150"
             x-transition:leave-start="opacity-100 translate-y-0 scale-100"
             x-transition:leave-end="opacity-0 translate-y-3 scale-90"
-            class="fixed bottom-6 right-6 z-40 p-3 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 rounded-full sm:rounded-xl bg-white/95 hover:bg-white text-slate-700 hover:text-[#13416B] border border-slate-200/90 shadow-lg backdrop-blur-sm transition-all flex items-center gap-2 cursor-pointer group"
-            :class="{ '!bg-[#1a2230]/95 hover:!bg-[#1a2230] !border-[#263346] !text-slate-200': isDark }"
-            title="Kembali ke atas materi">
-            <i class="fas fa-arrow-up text-xs sm:text-sm lg:text-base group-hover:-translate-y-0.5 transition-transform text-[#13416B]"
-                :class="{ '!text-white': isDark }"></i>
-            <span class="hidden sm:inline text-xs lg:text-sm font-bold">Ke Atas</span>
+            class="fixed bottom-6 right-6 z-40 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/25 transition-all flex items-center justify-center cursor-pointer group"
+            title="Kembali ke atas materi"
+            aria-label="Kembali ke atas materi">
+            <i class="fas fa-arrow-up text-sm sm:text-base group-hover:-translate-y-0.5 transition-transform"></i>
         </button>
     </div>
 
@@ -762,9 +919,49 @@
                 }
                 if (window.katex) {
                     document.querySelectorAll('.quill-content-render .ql-formula[data-value]').forEach(function (el) {
-                        try { katex.render(el.getAttribute('data-value'), el, { throwOnError: false }); } catch (e) {}
+                        try {
+                            const parentP = el.closest('p');
+                            let isStandaloneBlock = false;
+                            if (parentP && parentP.classList.contains('ql-align-center')) {
+                                const clone = parentP.cloneNode(true);
+                                clone.querySelectorAll('.ql-formula').forEach(function (f) { f.remove(); });
+                                isStandaloneBlock = clone.textContent.trim() === '';
+                            }
+                            katex.render(el.getAttribute('data-value'), el, {
+                                throwOnError: false,
+                                displayMode: isStandaloneBlock
+                            });
+                        } catch (e) {}
                     });
                 }
+
+                // Samakan lebar maksimum keterangan (caption) dengan lebar gambar/video tepat di atasnya
+                function syncMediaCaptionWidths() {
+                    document.querySelectorAll('.quill-content-render .ql-media-caption, .quill-content-render p.ql-align-center:has(em)').forEach(function (caption) {
+                        const prev = caption.previousElementSibling;
+                        if (!prev) return;
+                        let mediaEl = null;
+                        if (prev.classList.contains('plyr') || prev.tagName === 'VIDEO' || prev.tagName === 'IMG') {
+                            mediaEl = prev;
+                        } else {
+                            mediaEl = prev.querySelector('.plyr, video, img, iframe');
+                        }
+                        if (!mediaEl) return;
+                        const rectWidth = mediaEl.getBoundingClientRect().width;
+                        const styledWidth = mediaEl.style.width;
+                        if (rectWidth > 0) {
+                            caption.style.maxWidth = Math.round(rectWidth) + 'px';
+                        } else if (styledWidth && styledWidth !== 'auto') {
+                            caption.style.maxWidth = styledWidth;
+                        }
+                    });
+                }
+
+                syncMediaCaptionWidths();
+                window.addEventListener('load', syncMediaCaptionWidths);
+                window.addEventListener('resize', syncMediaCaptionWidths);
+                setTimeout(syncMediaCaptionWidths, 400);
+                setTimeout(syncMediaCaptionWidths, 1000);
             });
         </script>
         <script>

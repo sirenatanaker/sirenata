@@ -4,7 +4,7 @@
 .reader-font-sm,
 .reader-font-sm p,
 .reader-font-sm li,
-.reader-font-sm span:not([class*="badge"]) {
+.reader-font-sm span[style*="font-size"]:not(.ql-formula):not(.ql-formula *):not(.katex):not(.katex *) {
     font-size: 0.875rem !important; /* 14px */
 }
 .reader-font-sm h1 { font-size: 1.5rem !important; }
@@ -14,7 +14,7 @@
 .reader-font-normal,
 .reader-font-normal p,
 .reader-font-normal li,
-.reader-font-normal span:not([class*="badge"]) {
+.reader-font-normal span[style*="font-size"]:not(.ql-formula):not(.ql-formula *):not(.katex):not(.katex *) {
     font-size: 1rem !important; /* 16px */
 }
 .reader-font-normal h1 { font-size: 1.875rem !important; }
@@ -24,7 +24,7 @@
 .reader-font-lg,
 .reader-font-lg p,
 .reader-font-lg li,
-.reader-font-lg span:not([class*="badge"]) {
+.reader-font-lg span[style*="font-size"]:not(.ql-formula):not(.ql-formula *):not(.katex):not(.katex *) {
     font-size: 1.125rem !important; /* 18px */
 }
 .reader-font-lg h1 { font-size: 2.125rem !important; }
@@ -34,7 +34,7 @@
 .reader-font-xl,
 .reader-font-xl p,
 .reader-font-xl li,
-.reader-font-xl span:not([class*="badge"]) {
+.reader-font-xl span[style*="font-size"]:not(.ql-formula):not(.ql-formula *):not(.katex):not(.katex *) {
     font-size: 1.25rem !important; /* 20px */
 }
 .reader-font-xl h1 { font-size: 2.375rem !important; }
@@ -129,7 +129,8 @@
 }
 .reader-theme-sepia .reader-card-header,
 .reader-theme-sepia .reader-card-footer,
-.reader-theme-sepia .reader-footer {
+.reader-theme-sepia .reader-footer,
+.reader-theme-sepia .reader-sidebar {
     background-color: #F3E8D7 !important;
     border-color: #E6D9C5 !important;
 }
@@ -165,6 +166,101 @@
 .reader-theme-sepia .text-slate-500 {
     color: #8C7B68 !important;
 }
+.reader-theme-sepia .reader-sidebar-divider {
+    border-color: #E3D3BA !important;
+}
+.reader-theme-sepia .reader-sidebar-back {
+    color: #6B5642 !important;
+    text-decoration: none !important;
+}
+.reader-theme-sepia .reader-sidebar-back:hover {
+    color: #4A3B2C !important;
+}
+.reader-theme-sepia .reader-sidebar-back-icon {
+    background-color: #F8F1E5 !important;
+    border-color: #DFCEB4 !important;
+}
+.reader-theme-sepia .reader-sidebar-back-icon i {
+    color: #6B5642 !important;
+}
+.reader-theme-sepia .reader-sidebar-badge {
+    background-color: #E8DBC5 !important;
+    color: #5C4936 !important;
+}
+.reader-theme-sepia .reader-topic-item {
+    color: #5C4936 !important;
+    text-decoration: none !important;
+}
+.reader-theme-sepia .reader-topic-item:hover {
+    background-color: #EADDC8 !important;
+    color: #3D2E20 !important;
+}
+.reader-theme-sepia .reader-topic-item.reader-topic-active {
+    background-color: #E6D5BA !important;
+    color: #4A3B2C !important;
+}
+.reader-theme-sepia .reader-topic-num {
+    background-color: #E6D7BE !important;
+    color: #5C4936 !important;
+}
+.reader-theme-sepia .reader-topic-active .reader-topic-num {
+    background-color: #8C531B !important;
+    color: #FFFDF9 !important;
+}
+.reader-theme-sepia .reader-topic-check {
+    color: #8C531B !important;
+}
+.reader-theme-sepia .reader-topic-locked {
+    color: #9C8A76 !important;
+}
+.reader-theme-sepia .reader-topic-num-locked {
+    background-color: #EFE4D2 !important;
+    border-color: #DFCEB4 !important;
+    color: #9C8A76 !important;
+}
+.reader-theme-sepia .reader-topic-lock {
+    color: #B29F8A !important;
+}
+.reader-theme-sepia .reader-btn-secondary {
+    background-color: transparent !important;
+    border-color: #D5C1A2 !important;
+    color: #5C4936 !important;
+    text-decoration: none !important;
+}
+.reader-theme-sepia .reader-btn-secondary:hover {
+    background-color: #E8DBC5 !important;
+    border-color: #C2A882 !important;
+    color: #3D2E20 !important;
+}
+.reader-theme-sepia .reader-btn-muted {
+    background-color: #EAE0CE !important;
+    border-color: #DAC8AC !important;
+    color: #6B5642 !important;
+}
+.reader-theme-sepia .reader-btn-muted:hover {
+    background-color: #E2D4BC !important;
+}
+.reader-theme-sepia .reader-btn-primary {
+    background-color: #8C531B !important;
+    border-color: #8C531B !important;
+    color: #FFFDF9 !important;
+    text-decoration: none !important;
+}
+.reader-theme-sepia .reader-btn-primary:hover {
+    background-color: #734214 !important;
+    border-color: #734214 !important;
+}
+.reader-theme-sepia .reader-control-btn {
+    background-color: #F3E8D7 !important;
+    border-color: #DFCEB4 !important;
+    color: #5C4936 !important;
+}
+.reader-theme-sepia .reader-control-btn:hover {
+    background-color: #EAE0CE !important;
+}
+.reader-theme-sepia .reader-control-btn i {
+    color: #8C531B !important;
+}
 
 /* --- 5. Reader Theme: Dark --- */
 .reader-theme-dark {
@@ -174,7 +270,8 @@
 }
 .reader-theme-dark .reader-card-header,
 .reader-theme-dark .reader-card-footer,
-.reader-theme-dark .reader-footer {
+.reader-theme-dark .reader-footer,
+.reader-theme-dark .reader-sidebar {
     background-color: #131A26 !important;
     border-color: #263346 !important;
 }
@@ -223,7 +320,8 @@
 }
 .reader-theme-dark-sepia .reader-card-header,
 .reader-theme-dark-sepia .reader-card-footer,
-.reader-theme-dark-sepia .reader-footer {
+.reader-theme-dark-sepia .reader-footer,
+.reader-theme-dark-sepia .reader-sidebar {
     background-color: #18130e !important;
     border-color: #382c22 !important;
 }
@@ -263,6 +361,101 @@
 .reader-theme-dark-sepia .text-slate-500 {
     color: #a89682 !important;
 }
+.reader-theme-dark-sepia .reader-sidebar-divider {
+    border-color: #382c22 !important;
+}
+.reader-theme-dark-sepia .reader-sidebar-back {
+    color: #cbb9a5 !important;
+    text-decoration: none !important;
+}
+.reader-theme-dark-sepia .reader-sidebar-back:hover {
+    color: #f3e8da !important;
+}
+.reader-theme-dark-sepia .reader-sidebar-back-icon {
+    background-color: #241d16 !important;
+    border-color: #3d3024 !important;
+}
+.reader-theme-dark-sepia .reader-sidebar-back-icon i {
+    color: #cbb9a5 !important;
+}
+.reader-theme-dark-sepia .reader-sidebar-badge {
+    background-color: #2b221a !important;
+    color: #dfcebc !important;
+}
+.reader-theme-dark-sepia .reader-topic-item {
+    color: #cbb9a5 !important;
+    text-decoration: none !important;
+}
+.reader-theme-dark-sepia .reader-topic-item:hover {
+    background-color: #261e17 !important;
+    color: #f3e8da !important;
+}
+.reader-theme-dark-sepia .reader-topic-item.reader-topic-active {
+    background-color: #2e241b !important;
+    color: #f5ece0 !important;
+}
+.reader-theme-dark-sepia .reader-topic-num {
+    background-color: #2a2119 !important;
+    color: #cbb9a5 !important;
+}
+.reader-theme-dark-sepia .reader-topic-active .reader-topic-num {
+    background-color: #a46322 !important;
+    color: #fffdf9 !important;
+}
+.reader-theme-dark-sepia .reader-topic-check {
+    color: #d49a5b !important;
+}
+.reader-theme-dark-sepia .reader-topic-locked {
+    color: #7c6b5a !important;
+}
+.reader-theme-dark-sepia .reader-topic-num-locked {
+    background-color: #211a14 !important;
+    border-color: #382c22 !important;
+    color: #7c6b5a !important;
+}
+.reader-theme-dark-sepia .reader-topic-lock {
+    color: #6b5a4a !important;
+}
+.reader-theme-dark-sepia .reader-btn-secondary {
+    background-color: transparent !important;
+    border-color: #47382b !important;
+    color: #dfcebc !important;
+    text-decoration: none !important;
+}
+.reader-theme-dark-sepia .reader-btn-secondary:hover {
+    background-color: #282018 !important;
+    border-color: #5c4837 !important;
+    color: #f5ece0 !important;
+}
+.reader-theme-dark-sepia .reader-btn-muted {
+    background-color: #241d16 !important;
+    border-color: #3d3024 !important;
+    color: #cbb9a5 !important;
+}
+.reader-theme-dark-sepia .reader-btn-muted:hover {
+    background-color: #2e241b !important;
+}
+.reader-theme-dark-sepia .reader-btn-primary {
+    background-color: #a46322 !important;
+    border-color: #a46322 !important;
+    color: #fffdf9 !important;
+    text-decoration: none !important;
+}
+.reader-theme-dark-sepia .reader-btn-primary:hover {
+    background-color: #8c531b !important;
+    border-color: #8c531b !important;
+}
+.reader-theme-dark-sepia .reader-control-btn {
+    background-color: #241d16 !important;
+    border-color: #3d3024 !important;
+    color: #dfcebc !important;
+}
+.reader-theme-dark-sepia .reader-control-btn:hover {
+    background-color: #2e241b !important;
+}
+.reader-theme-dark-sepia .reader-control-btn i {
+    color: #d49a5b !important;
+}
 
 /* --- 6. Text Alignment Presets --- */
 .reader-align-justify,
@@ -284,9 +477,38 @@
 .reader-weight-medium,
 .reader-weight-medium p,
 .reader-weight-medium li,
-.reader-weight-medium span:not([class*="badge"]),
+.reader-weight-medium span:not([class*="badge"]):not(.ql-formula):not(.ql-formula *):not(.katex):not(.katex *),
 .reader-weight-medium a:not([class*="btn"]) {
     font-weight: 500 !important;
+}
+
+/* --- 8. KaTeX / Formula Rendering Protection --- */
+.quill-content-render .ql-formula {
+    display: inline-block;
+    vertical-align: middle;
+    line-height: normal !important;
+    overflow: visible !important;
+}
+.quill-content-render .ql-formula:has(.katex-display) {
+    display: block !important;
+    width: 100%;
+    overflow: visible !important;
+}
+.quill-content-render p:has(.katex-display) {
+    margin-top: 1.25rem !important;
+    margin-bottom: 1.25rem !important;
+    overflow: visible !important;
+}
+.quill-content-render .katex {
+    font-size: 1.05em;
+    line-height: 1.2 !important;
+}
+.quill-content-render .katex-display {
+    margin: 0.25rem 0 !important;
+    overflow: visible !important;
+}
+.quill-content-render .katex .frac-line {
+    border-color: currentColor !important;
 }
 
 

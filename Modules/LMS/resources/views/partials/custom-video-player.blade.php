@@ -327,8 +327,8 @@
                         container.style.display = 'block';
                         container.style.marginLeft = 'auto';
                         container.style.marginRight = 'auto';
-                        container.style.marginTop = '1rem';
-                        container.style.marginBottom = '1rem';
+                        container.style.marginTop = '1.75rem';
+                        container.style.marginBottom = '0.65rem';
                         container.style.float = 'none';
                         container.style.clear = 'both';
                     }

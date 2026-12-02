@@ -1232,12 +1232,8 @@ class CourseService
                 'thumbnail'   => $thumbnailPath,
             ]);
 
-            // Kirim notifikasi katalog baru ke seluruh user
-            try {
-                app(\Modules\Dashboard\Services\NotificationService::class)->coursePublished($course);
-            } catch (\Throwable $e) {
-                Log::warning('Gagal memicu notifikasi kursus baru: ' . $e->getMessage());
-            }
+            // Catatan (LMS by Event): Notifikasi katalog dikirim saat Event/Gelombang (BimtekEvent) dibuka di katalog,
+            // bukan saat Master Kursus dibuat.
 
             return [
                 'success' => true,

@@ -10,6 +10,13 @@
 --}}
 @php($notifMeta = \Modules\Dashboard\Models\Notification::typeMeta($notification->type))
 @php($notifGroup = $notification->meta['group'] ?? $notifMeta['label'])
+@php($notifBatchName = $notification->meta['batch_name'] ?? null)
+@php($notifQuotaLabel = $notification->meta['quota_label'] ?? null)
+@php($notifActionLabel = $notification->meta['action_label'] ?? match ($notification->type) {
+    'bimtek.published', 'course.published' => 'Lihat di Katalog',
+    'library.published'                    => 'Buka Perpustakaan',
+    default                                => 'Buka tabel',
+})
 
 <div data-notif-id="{{ $notification->id }}"
     class="group relative flex items-start gap-3 border-b border-slate-100 px-3 py-3.5 transition-colors last:border-b-0 sm:gap-4 sm:px-5 sm:py-4 {{ $notification->read_at ? 'bg-white hover:bg-slate-50/70' : 'bg-slate-50/60 hover:bg-slate-100/60' }}">
@@ -35,12 +42,18 @@
 
     <!-- Konten -->
     <div class="min-w-0 flex-1">
+        @if ($notifBatchName)
+            <p class="text-[11px] sm:text-xs font-semibold text-[#547996] truncate mb-0.5">
+                {{ $notifBatchName }}
+            </p>
+        @endif
+
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h3 class="w-full sm:w-auto max-w-full break-words text-[13.5px] font-semibold leading-snug text-slate-700 sm:text-sm line-clamp-2 sm:line-clamp-none">
-                {{ preg_replace('/^(Katalog|Koleksi) (Baru|Kursus Baru|Perpustakaan Baru):\s*/i', '', $notification->title) }}
+                {{ preg_replace('/^(Katalog|Koleksi|Gelombang) (Baru|Kursus Baru|Perpustakaan Baru):\s*/i', '', $notification->title) }}
             </h3>
 
-            @if (!in_array($notification->type, ['course.published', 'library.published']))
+            @if (!in_array($notification->type, ['bimtek.published', 'course.published', 'library.published']))
                 {{-- Chip jenis kejadian (hanya untuk notifikasi sistem/proyek/RTKD) --}}
                 <span
                     class="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
@@ -52,6 +65,12 @@
         <p class="mt-1 text-[12.5px] leading-relaxed text-slate-500 break-words line-clamp-2">
             {{ $notification->description ?? $notification->message }}
         </p>
+
+        @if ($notifQuotaLabel)
+            <p class="mt-0.5 text-[12px] leading-snug text-slate-500 truncate">
+                {{ $notifQuotaLabel }}
+            </p>
+        @endif
 
         <!-- Aksi: menumpuk di bawah pada layar sempit -->
         <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
@@ -69,8 +88,8 @@
 
             @if ($notification->link)
                 <a href="{{ $notification->link }}" data-notif-open="{{ $notification->id }}"
-                    class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 transition-colors hover:text-[#13416B] hover:underline">
-                    Buka tabel <i class="fas fa-external-link-alt text-[9px]" aria-hidden="true"></i>
+                    class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 transition-colors hover:text-[#13416B] hover:underline">
+                    {{ $notifActionLabel }} <i class="fas fa-external-link-alt text-[9px]" aria-hidden="true"></i>
                 </a>
             @endif
         </div>

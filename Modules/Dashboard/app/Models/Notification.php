@@ -53,6 +53,11 @@ class Notification extends Model
             'icon'  => 'fas fa-circle-xmark',
             'tile'  => 'bg-rose-50 text-rose-600 ring-rose-100',
         ],
+        'bimtek.published' => [
+            'label' => 'Gelombang Baru',
+            'icon'  => 'far fa-calendar-check',
+            'tile'  => 'bg-blue-50 text-[#0B5CFF] ring-blue-100',
+        ],
         'course.published' => [
             'label' => 'Katalog Baru',
             'icon'  => 'fa-regular fa-graduation-cap',
@@ -163,7 +168,7 @@ class Notification extends Model
             return $this->meta['thumbnail'];
         }
 
-        if ($this->type === 'course.published') {
+        if (in_array($this->type, ['course.published', 'bimtek.published'], true)) {
             $courseId = $this->meta['course_id'] ?? null;
             if ($courseId) {
                 try {
@@ -207,7 +212,7 @@ class Notification extends Model
             return $this->meta['description'];
         }
 
-        if ($this->type === 'course.published') {
+        if (in_array($this->type, ['course.published', 'bimtek.published'], true)) {
             $courseId = $this->meta['course_id'] ?? null;
             if ($courseId) {
                 try {
@@ -245,33 +250,43 @@ class Notification extends Model
         $meta = self::typeMeta($this->type);
 
         $title = $this->title;
-        if ($this->type === 'course.published') {
-            $title = $this->meta['course_name'] ?? preg_replace('/^Katalog (Baru|Kursus Baru):\s*/i', '', $this->title);
+        if (in_array($this->type, ['course.published', 'bimtek.published'], true)) {
+            $title = $this->meta['course_name'] ?? preg_replace('/^(Katalog|Gelombang) (Baru|Kursus Baru):\s*/i', '', $this->title);
         } elseif ($this->type === 'library.published') {
             $title = $this->meta['library_title'] ?? preg_replace('/^Koleksi (Baru|Perpustakaan Baru):\s*/i', '', $this->title);
         }
 
         $section = match ($this->type) {
-            'course.published'  => 'katalog',
-            'library.published' => 'perpustakaan',
-            default             => 'lainnya',
+            'bimtek.published', 'course.published' => 'katalog',
+            'library.published'                    => 'perpustakaan',
+            default                                => 'lainnya',
+        };
+
+        $actionLabel = $this->meta['action_label'] ?? match ($this->type) {
+            'bimtek.published', 'course.published' => 'Lihat di Katalog',
+            'library.published'                    => 'Buka Perpustakaan',
+            default                                => 'Buka tabel',
         };
 
         return [
-            'id'          => $this->id,
-            'type'        => $this->type,
-            'section'     => $section,
-            'group'       => $this->meta['group'] ?? $meta['label'],
-            'icon'        => $this->meta['icon'] ?? $meta['icon'],
-            'tile'        => $this->meta['tile'] ?? $meta['tile'],
-            'title'       => $title,
-            'description' => $this->description,
-            'message'     => $this->message,
-            'thumbnail'   => $this->thumbnail_url,
-            'link'        => $this->link,
-            'time'        => $this->time_ago,
-            'read'        => $this->read_at !== null,
-            'created'     => $this->created_at?->toIso8601String(),
+            'id'           => $this->id,
+            'type'         => $this->type,
+            'section'      => $section,
+            'group'        => $this->meta['group'] ?? $meta['label'],
+            'icon'         => $this->meta['icon'] ?? $meta['icon'],
+            'tile'         => $this->meta['tile'] ?? $meta['tile'],
+            'batch_name'   => $this->meta['batch_name'] ?? null,
+            'quota_label'  => $this->meta['quota_label'] ?? null,
+            'status_badge' => $this->meta['status_badge'] ?? null,
+            'action_label' => $actionLabel,
+            'title'        => $title,
+            'description'  => $this->description,
+            'message'      => $this->message,
+            'thumbnail'    => $this->thumbnail_url,
+            'link'         => $this->link,
+            'time'         => $this->time_ago,
+            'read'         => $this->read_at !== null,
+            'created'      => $this->created_at?->toIso8601String(),
         ];
     }
 

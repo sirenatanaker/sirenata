@@ -28,6 +28,7 @@ class NotificationService
     public const RTKD_VERIFIED = 'rtkd.verified';
     public const RTKD_APPROVED = 'rtkd.approved';
     public const RTKD_REJECTED = 'rtkd.rejected';
+    public const BIMTEK_PUBLISHED = 'bimtek.published';
     public const COURSE_PUBLISHED = 'course.published';
     public const LIBRARY_PUBLISHED = 'library.published';
 
@@ -158,8 +159,119 @@ class NotificationService
     }
 
     /* ------------------------------------------------------------------ */
-    /* KATALOG KURSUS                                                      */
+    /* KATALOG GELOMBANG EVENT (LMS BY EVENT)                              */
     /* ------------------------------------------------------------------ */
+
+    /**
+     * Beritahu peserta yang memenuhi peruntukan (audience) saat gelombang pelatihan baru
+     * dibuka/ditambahkan ke Katalog.
+     *
+     * @param  \Modules\LMS\Models\BimtekEvent  $event
+     * @param  array<int, string>|null  $onlyUserIds
+     */
+    public function bimtekEventPublished($event, ?array $onlyUserIds = null, ?\Carbon\CarbonInterface $timestamp = null): void
+    {
+        try {
+            $course = $event->relationLoaded('course') ? $event->course : $event->course()->first();
+            if (!$course) {
+                return;
+            }
+
+            $audience = $course->audience ?? 'instansi';
+            $usersQuery = User::role('user')->with('profile:id,user_id,institution_type')->select('id');
+            if ($onlyUserIds !== null) {
+                $usersQuery->whereIn('id', $onlyUserIds);
+            }
+
+            $users = $usersQuery->get()->filter(function (User $u) use ($audience) {
+                // Kursus khusus instansi tidak dikirimkan ke peserta sektor swasta
+                if ($audience === 'instansi' && $u->isSwastaUser()) {
+                    return false;
+                }
+                return true;
+            })->values();
+
+            if ($users->isEmpty()) {
+                return;
+            }
+
+            $courseName = $course->name ?? 'Pelatihan Baru';
+            $waveSubtitle = $event->formatted_wave_subtitle
+                ?: (!empty($event->batch_name) ? preg_replace('/\bbatch\b/i', 'Gelombang', (string) $event->batch_name) : null);
+
+            $isOpenReg = ($event->status === 'open_registration');
+            $regEnd = $event->registration_end_at ?? $event->start_date?->copy()->subDay();
+            $execStart = $event->start_date;
+            $execEnd = $event->end_date ?? $execStart;
+
+            $scheduleLabel = null;
+            if ($isOpenReg && $regEnd) {
+                $scheduleLabel = 'Pendaftaran s/d ' . $regEnd->copy()->locale('id')->translatedFormat('d M Y');
+            } elseif ($execStart && $execEnd) {
+                $scheduleLabel = 'Pelaksanaan ' . $execStart->copy()->locale('id')->translatedFormat('d M')
+                    . ' – ' . $execEnd->copy()->locale('id')->translatedFormat('d M Y');
+            }
+
+            $quota = (int) ($event->quota ?? 0);
+            $quotaLabel = $quota > 0 ? "Kuota {$quota} peserta" : 'Tanpa batas kuota';
+
+            $description = $scheduleLabel ?: $quotaLabel;
+            $message = ($waveSubtitle ? "{$waveSubtitle} — " : '')
+                . ($isOpenReg ? "Pendaftaran pelatihan \"{$courseName}\" telah dibuka di katalog." : "Pelatihan \"{$courseName}\" telah tersedia di katalog.");
+
+            $link = $isOpenReg
+                ? route('user.catalog.index', ['status' => 'open_registration'])
+                : route('user.catalog.index');
+
+            $thumbnailUrl = null;
+            if (!empty($course->thumbnail)) {
+                $thumbnailUrl = str_starts_with($course->thumbnail, 'http')
+                    ? $course->thumbnail
+                    : asset('storage/' . $course->thumbnail);
+            } else {
+                $thumbnailUrl = 'https://ui-avatars.com/api/?name=' . urlencode(substr($courseName, 0, 2)) . '&background=13416B&color=fff&size=200';
+            }
+
+            $notifications = [];
+            $now = $timestamp ? \Carbon\Carbon::parse($timestamp) : now();
+            $metaJson = json_encode([
+                'bimtek_event_id' => (string) ($event->id ?? ''),
+                'course_id'       => (string) ($course->id ?? ''),
+                'course_name'     => $courseName,
+                'batch_name'      => $waveSubtitle,
+                'status_badge'    => $isOpenReg ? 'Pendaftaran Buka' : 'Sedang Berlangsung',
+                'description'     => $description,
+                'quota_label'     => $scheduleLabel ? $quotaLabel : null,
+                'thumbnail'       => $thumbnailUrl,
+                'group'           => 'Gelombang Baru',
+                'section'         => 'katalog',
+                'action_label'    => 'Lihat di Katalog',
+                'icon'            => 'far fa-calendar-check',
+                'tile'            => 'bg-blue-50 text-[#0B5CFF] ring-blue-100',
+            ]);
+
+            foreach ($users as $user) {
+                $notifications[] = [
+                    'id'         => (string) \Illuminate\Support\Str::uuid(),
+                    'user_id'    => $user->id,
+                    'type'       => self::BIMTEK_PUBLISHED,
+                    'title'      => $courseName,
+                    'message'    => $message,
+                    'link'       => $link,
+                    'meta'       => $metaJson,
+                    'read_at'    => null,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+
+            foreach (array_chunk($notifications, 250) as $chunk) {
+                Notification::insert($chunk);
+            }
+        } catch (Throwable $e) {
+            Log::warning('Notifikasi gelombang katalog baru gagal dibuat: ' . $e->getMessage());
+        }
+    }
 
     /**
      * Beritahu semua user saat ada katalog kursus baru ditambahkan oleh admin.
@@ -477,6 +589,10 @@ class NotificationService
 
         if ($filter === 'unread') {
             $query->unread();
+        } elseif ($filter === 'katalog') {
+            $query->whereIn('type', [self::BIMTEK_PUBLISHED, self::COURSE_PUBLISHED]);
+        } elseif ($filter === 'perpustakaan') {
+            $query->where('type', self::LIBRARY_PUBLISHED);
         }
 
         return $query->paginate($perPage)->withQueryString();
