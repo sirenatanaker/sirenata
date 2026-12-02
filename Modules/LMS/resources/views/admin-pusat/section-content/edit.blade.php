@@ -23,11 +23,15 @@
 
         <!-- Form Card Container -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="px-6 py-5 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+            <div class="px-6 py-5 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 class="text-lg font-extrabold text-slate-800">Edit Materi</h2>
-                    <p class="text-xs font-medium text-slate-500 mt-0.5">Bagian: <span class="text-[#13416B]">{{ $content->section->name }}</span></p>
                 </div>
+                <button type="button" onclick="openEditorInfoModal('guidelines')"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-[#13416B] bg-white border border-slate-200 hover:border-[#13416B]/40 hover:bg-[#13416B]/5 transition-colors shadow-2xs cursor-pointer">
+                    <i class="fas fa-book-open text-xs"></i>
+                    <span>Panduan Materi</span>
+                </button>
             </div>
 
             <x-validation-errors class="p-6 pb-0" />
@@ -47,16 +51,27 @@
                     <input type="text" id="name" name="name" required
                         value="{{ old('name', $content->name) }}"
                         class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-[#13416B] focus:ring-1 focus:ring-[#13416B] transition-all" />
+                    <p class="text-[11px] text-slate-500 mt-1.5">
+                        Gunakan 4–8 kata yang spesifik tanpa awalan nomor (mis. <em>Topik 1:</em> / <em>Modul 1:</em>) karena penomoran otomatis dari sistem.
+                    </p>
                 </div>
 
                 <!-- Rich Text Editor (Full Width) -->
                 <div>
-                    <div class="flex items-center gap-2 mb-2">
-                        <label class="block text-sm font-bold text-slate-700">
-                            Isi Materi Pembelajaran
-                        </label>
-                        <button type="button" onclick="openEditorInfoModal()" class="text-[#13416B] hover:text-[#0f3354] transition-colors" title="Panduan Teks Editor">
-                            <i class="fas fa-info-circle text-lg"></i>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                            <label class="block text-sm font-bold text-slate-700">
+                                Isi Materi Pembelajaran
+                            </label>
+                            <button type="button" onclick="openEditorInfoModal('editor')" class="text-[#13416B] hover:text-[#0f3354] transition-colors cursor-pointer" title="Panduan Alat Teks Editor">
+                                <i class="fas fa-info-circle text-base"></i>
+                            </button>
+                        </div>
+                        <button type="button" onclick="insertMaterialTemplate()"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-[#13416B] bg-[#13416B]/5 hover:bg-[#13416B]/10 border border-[#13416B]/15 transition-colors cursor-pointer"
+                            title="Masukkan kerangka struktur baku materi SIRENATA ke dalam editor">
+                            <i class="fas fa-file-lines text-[11px]"></i>
+                            <span>Sisipkan Kerangka Materi</span>
                         </button>
                     </div>
                     <div class="prose max-w-none bg-white relative">
@@ -77,60 +92,53 @@
                 @endphp
                 <div class="space-y-3">
                     <div>
-                        <h3 class="text-sm font-bold text-slate-700">
-                            Dokumen Lampiran & Referensi Belajar <span class="text-xs font-normal text-slate-400">(Opsional - Bisa Banyak)</span>
+                        <h3 class="text-sm font-bold text-slate-800">
+                            Referensi &amp; Bahan Bacaan <span class="text-xs font-normal text-slate-400">(Opsional - Bisa Banyak)</span>
                         </h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">
+                            Gunakan nama berkas yang formal dan rapi karena tampil langsung pada daftar <em>Referensi &amp; Bahan Bacaan</em> peserta.
+                        </p>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                        <!-- 1. Dropzone Unggah Berkas Dokumen (Bisa Banyak) -->
+                        <!-- 1. Dokumen Lampiran (Bisa Banyak) -->
                         <div class="flex flex-col justify-between p-4 rounded-xl bg-white border border-slate-200 shadow-2xs">
                             <div>
+                                <p class="text-xs font-bold text-slate-700 mb-3">Dokumen Lampiran</p>
                                 <input type="file" name="documents[]" id="document_file" class="hidden" multiple
                                     accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.csv" />
 
                                 <!-- Container Hidden Inputs untuk berkas yang ditandai dihapus -->
                                 <div id="delete-documents-container"></div>
 
-                                <!-- List Berkas Yang Sudah Tersimpan Sebelumnya -->
-                                <div id="existing-documents-list" class="{{ $existingDocuments->count() ? '' : 'hidden' }} space-y-2 mb-3">
+                                <!-- List Berkas Yang Sudah Tersimpan Sebelumnya (Gaya Jurnal Kalem) -->
+                                <div id="existing-documents-list" class="{{ $existingDocuments->count() ? '' : 'hidden' }} divide-y divide-slate-100 border border-slate-200/80 rounded-xl bg-slate-50/40 px-3.5 mb-3">
                                     @foreach ($existingDocuments as $doc)
                                         @php
-                                            $ext = strtolower($doc->file_extension);
-                                            $iconClass = match($ext) {
-                                                'pdf' => 'fas fa-file-pdf text-red-500',
-                                                'doc', 'docx' => 'fas fa-file-word text-blue-600',
-                                                'xls', 'xlsx', 'csv' => 'fas fa-file-excel text-emerald-600',
-                                                'ppt', 'pptx' => 'fas fa-file-powerpoint text-amber-600',
-                                                'zip', 'rar', '7z' => 'fas fa-file-archive text-yellow-600',
-                                                default => 'fas fa-file-alt text-[#13416B]',
-                                            };
+                                            $docTitle = pathinfo($doc->file_name ?? basename($doc->file_path), PATHINFO_FILENAME);
                                         @endphp
-                                        <div class="existing-doc-card p-3 sm:p-3.5 rounded-xl border border-blue-200 bg-blue-50/40 flex items-center justify-between gap-3 sm:gap-4 transition shadow-2xs" data-id="{{ $doc->id }}">
-                                            <div class="flex items-center gap-3 min-w-0">
-                                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-md bg-white border border-blue-200 flex items-center justify-center shrink-0 shadow-2xs">
-                                                    <i class="{{ $iconClass }} text-base sm:text-lg"></i>
-                                                </div>
-                                                <div class="min-w-0">
-                                                    <p class="text-xs sm:text-sm font-bold text-slate-800 line-clamp-2 leading-snug break-words">{{ $doc->file_name }}</p>
-                                                    <p class="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5">{{ $doc->formatted_file_size }}</p>
+                                        <div class="existing-doc-card py-2.5 flex items-baseline justify-between gap-3 transition" data-id="{{ $doc->id }}">
+                                            <div class="flex items-baseline gap-2.5 min-w-0 flex-1 text-xs leading-relaxed text-slate-600">
+                                                <span class="text-[11px] text-slate-400 tabular-nums shrink-0 select-none">[{{ $loop->iteration }}]</span>
+                                                <div class="min-w-0 flex-1 break-words">
+                                                    <span>Kementerian Ketenagakerjaan RI.</span>
+                                                    <span class="italic text-slate-700">{{ $docTitle }}</span>.
+                                                    <a href="{{ $doc->file_url }}" target="_blank" download
+                                                        class="inline-flex items-center ml-1 text-blue-600 hover:text-blue-700 underline underline-offset-4 decoration-blue-600/40 hover:decoration-blue-700 transition-colors"
+                                                        title="Unduh {{ $doc->file_name }}">
+                                                        Unduh
+                                                    </a>
                                                 </div>
                                             </div>
-                                            <div class="flex items-center gap-1.5 shrink-0">
-                                                <a href="{{ $doc->file_url }}" target="_blank"
-                                                    class="inline-flex items-center gap-1 text-xs font-bold text-[#13416B] hover:underline px-2 py-1">
-                                                    <i class="fas fa-external-link-alt text-[10px]"></i> Buka
-                                                </a>
-                                                <button type="button" class="btn-delete-existing-doc w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer" data-id="{{ $doc->id }}" title="Hapus Berkas Ini">
-                                                    <i class="fas fa-trash-alt text-xs sm:text-sm"></i>
-                                                </button>
-                                            </div>
+                                            <button type="button" class="btn-delete-existing-doc w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0 cursor-pointer" data-id="{{ $doc->id }}" title="Hapus Berkas Ini">
+                                                <i class="fas fa-trash-alt text-xs"></i>
+                                            </button>
                                         </div>
                                     @endforeach
                                 </div>
 
                                 <!-- List Berkas Baru Terpilih -->
-                                <div id="new-documents-list" class="hidden space-y-2 mb-3"></div>
+                                <div id="new-documents-list" class="hidden divide-y divide-slate-100 border border-slate-200/80 rounded-xl bg-slate-50/40 px-3.5 mb-3"></div>
 
                                 <!-- Dropzone Area -->
                                 <div id="document-dropzone"
@@ -154,13 +162,12 @@
                                     </button>
                                 </div>
                             </div>
-
-                         
                         </div>
 
-                        <!-- 2. Tautkan dari Perpustakaan (Bisa Banyak & Thumbnail Saja Tanpa Icon) -->
+                        <!-- 2. Literatur Perpustakaan Digital (Gaya Jurnal Kalem) -->
                         <div class="flex flex-col justify-between p-4 rounded-xl bg-white border border-slate-200 shadow-2xs">
                             <div>
+                                <p class="text-xs font-bold text-slate-700 mb-3">Literatur Perpustakaan Digital</p>
                                 <div id="library-inputs-container">
                                     @foreach ($selectedLibraries as $selLib)
                                         <input type="hidden" name="library_ids[]" value="{{ $selLib->id }}" class="lib-input-hidden" data-id="{{ $selLib->id }}">
@@ -168,7 +175,7 @@
                                 </div>
 
                                 <!-- State: Belum Ada Koleksi Terpilih -->
-                                <div id="library-empty-state" class="{{ $selectedLibraries->count() ? 'hidden' : '' }} border-2 border-dashed border-slate-300 rounded-xl p-5 text-center bg-slate-50/50 flex flex-col items-center justify-center min-h-[130px]">
+                                <div id="library-empty-state" class="{{ $selectedLibraries->count() ? 'hidden' : '' }} border-2 border-dashed border-slate-300 rounded-xl p-5 text-center bg-slate-50/50 flex flex-col items-center justify-center min-h-[120px]">
                                     <p class="text-xs font-medium text-slate-600 mb-2.5">
                                         Tautkan satu atau beberapa buku, jurnal, atau modul dari perpustakaan digital.
                                     </p>
@@ -178,33 +185,24 @@
                                     </button>
                                 </div>
 
-                                <!-- State: List Koleksi Terpilih -->
-                                <div id="selected-libraries-list" class="{{ $selectedLibraries->count() ? '' : 'hidden' }} space-y-2 mt-1">
+                                <!-- State: List Koleksi Terpilih (Gaya Jurnal Kalem) -->
+                                <div id="selected-libraries-list" class="{{ $selectedLibraries->count() ? '' : 'hidden' }} divide-y divide-slate-100 border border-slate-200/80 rounded-xl bg-slate-50/40 px-3.5">
                                     @foreach ($selectedLibraries as $selLib)
-                                        @php
-                                            $coverUrl = $selLib->cover_image_url;
-                                        @endphp
-                                        <div class="selected-lib-card border border-indigo-200 bg-indigo-50/30 rounded-xl p-3 sm:p-3.5 flex items-center justify-between gap-3 sm:gap-4 transition shadow-2xs" data-id="{{ $selLib->id }}">
-                                            <div class="flex items-start gap-3 min-w-0">
-                                                {{-- THUMBNAIL LEBIH BESAR --}}
-                                                <div class="w-12 h-16 sm:w-14 sm:h-20 rounded-md bg-slate-100 border border-slate-200 overflow-hidden shrink-0 shadow-2xs">
-                                                    @if ($coverUrl)
-                                                        <img src="{{ $coverUrl }}" alt="{{ $selLib->title }}" class="w-full h-full object-cover">
-                                                    @else
-                                                        <div class="w-full h-full bg-gradient-to-br from-slate-200 to-slate-300"></div>
-                                                    @endif
-                                                </div>
-                                                <div class="min-w-0">
-                                                    <h4 class="text-xs sm:text-sm font-bold text-slate-800 line-clamp-2 leading-snug">
-                                                        {{ $selLib->title }}
-                                                    </h4>
-                                                    <p class="text-[11px] sm:text-xs text-slate-500 line-clamp-2 mt-1 leading-relaxed">
-                                                        {{ Str::limit(strip_tags($selLib->description ?? ''), 140) }}
-                                                    </p>
+                                        <div class="selected-lib-card py-2.5 flex items-baseline justify-between gap-3 transition" data-id="{{ $selLib->id }}">
+                                            <div class="flex items-baseline gap-2.5 min-w-0 flex-1 text-xs leading-relaxed text-slate-600">
+                                                <span class="text-[11px] text-slate-400 tabular-nums shrink-0 select-none">[{{ $loop->iteration }}]</span>
+                                                <div class="min-w-0 flex-1 break-words">
+                                                    <span>Perpustakaan Digital SIRENATA.</span>
+                                                    <span class="italic text-slate-700">{{ $selLib->title }}</span>.
+                                                    <a href="{{ route('user.library.index', ['open' => $selLib->id]) }}" target="_blank"
+                                                        class="inline-flex items-center ml-1 text-blue-600 hover:text-blue-700 underline underline-offset-4 decoration-blue-600/40 hover:decoration-blue-700 transition-colors"
+                                                        title="Buka di Perpustakaan">
+                                                        Lihat literatur
+                                                    </a>
                                                 </div>
                                             </div>
-                                            <button type="button" class="btn-remove-selected-lib w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0 cursor-pointer" data-id="{{ $selLib->id }}" title="Hapus Tautan">
-                                                <i class="fas fa-trash-alt text-xs sm:text-sm"></i>
+                                            <button type="button" class="btn-remove-selected-lib w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0 cursor-pointer" data-id="{{ $selLib->id }}" title="Hapus Tautan">
+                                                <i class="fas fa-trash-alt text-xs"></i>
                                             </button>
                                         </div>
                                     @endforeach
@@ -213,13 +211,11 @@
                                 <!-- Tombol Tambah Koleksi Lainnya -->
                                 <div id="btn-add-more-libs-wrap" class="{{ $selectedLibraries->count() ? '' : 'hidden' }} mt-2.5">
                                     <button type="button" id="btn-add-more-libs"
-                                        class="w-full py-2 px-3 rounded-lg border border-dashed border-indigo-200 hover:border-[#13416B] text-[#13416B] bg-indigo-50/50 hover:bg-indigo-50 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-                                        <i class="fas fa-plus text-[10px]"></i> Tambah Koleksi Lainnya
+                                        class="w-full py-2 px-3 rounded-lg border border-dashed border-slate-300 hover:border-[#13416B] text-slate-600 hover:text-[#13416B] bg-slate-50 hover:bg-[#13416B]/5 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                                        <i class="fas fa-plus text-[10px]"></i> Tambah Literatur Lainnya
                                     </button>
                                 </div>
                             </div>
-
-                          
                         </div>
                     </div>
                 </div>
@@ -239,122 +235,7 @@
         </div>
     </div>
 
-    <!-- MODAL INFO EDITOR -->
-    <div id="editor-info-modal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm transition-opacity">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-0 border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
-            <!-- Header Modal -->
-            <div class="px-6 py-5 border-b border-slate-100 bg-slate-50 flex justify-between items-center shrink-0">
-                <h3 class="text-base font-extrabold text-slate-700 flex items-center gap-2"><i class="fas fa-info-circle text-[#13416B]"></i> Panduan Alat Teks Editor</h3>
-                <button type="button" onclick="closeEditorInfoModal()" class="text-slate-400 hover:text-slate-600 transition-colors"><i class="fas fa-times text-lg"></i></button>
-            </div>
-            
-            <!-- Body Modal (Scrollable) -->
-            <div class="p-6 overflow-y-auto grow space-y-6 text-sm text-slate-600 custom-scrollbar">
-                
-                <!-- Grup Format Teks -->
-                <div>
-                    <h4 class="font-bold text-slate-800 mb-3 border-b border-slate-100 pb-2">Format Teks & Paragraf</h4>
-                    <ul class="grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-4 text-xs">
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-between border border-slate-300 rounded px-2 py-0.5 bg-white shrink-0 text-[11px] gap-1.5"><span class="text-slate-500 font-semibold">Ukuran Huruf</span> <b>14</b> <i class="fas fa-caret-down"></i></span>
-                            <span>Menentukan ukuran huruf teks (10, 12, 14, 16, 18, 24, 32).</span>
-                        </li>
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-between border border-slate-300 rounded px-2 py-0.5 bg-white shrink-0 text-[11px] gap-1.5"><span class="text-slate-500 font-semibold">Jarak Baris</span> <b>1.5</b> <i class="fas fa-caret-down"></i></span>
-                            <span>Mengatur kerapatan baris (1.0, 1.2, 1.5, 2.0, 2.5).</span>
-                        </li>
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-between border border-slate-300 rounded px-2 py-0.5 bg-white shrink-0 text-[11px] gap-1.5"><span class="text-slate-500 font-semibold">Jarak Huruf</span> <b>0</b> <i class="fas fa-caret-down"></i></span>
-                            <span>Mengatur spasi / jarak antar huruf (0 (Default), 1, 2, 3, 4).</span>
-                        </li>
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-center border border-slate-300 rounded w-7 h-7 bg-white font-bold shrink-0">B</span>
-                            <span>Menebalkan tulisan (Bold).</span>
-                        </li>
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-center border border-slate-300 rounded w-7 h-7 bg-white italic shrink-0 font-serif">I</span>
-                            <span>Memiringkan tulisan (Italic).</span>
-                        </li>
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-center border border-slate-300 rounded w-7 h-7 bg-white underline shrink-0">U</span>
-                            <span>Memberi garis bawah (Underline).</span>
-                        </li>
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-center border border-slate-300 rounded w-7 h-7 bg-white line-through shrink-0">S</span>
-                            <span>Mencoret teks (Strikethrough).</span>
-                        </li>
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-center border border-slate-300 rounded w-7 h-7 bg-white shrink-0">X<sub class="text-[9px]">2</sub></span>
-                            <span>Format angka/pangkat di bawah (Subscript).</span>
-                        </li>
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-center border border-slate-300 rounded w-7 h-7 bg-white shrink-0">X<sup class="text-[9px]">2</sup></span>
-                            <span>Format angka/pangkat di atas (Superscript).</span>
-                        </li>
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-center border border-slate-300 rounded w-10 h-7 bg-white shrink-0"><u class="text-blue-600 font-bold decoration-blue-600 decoration-2">A</u><i class="fas fa-caret-down text-[10px] ml-1"></i></span>
-                            <span>Mengubah warna teks (Text Color).</span>
-                        </li>
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-center border border-slate-300 rounded w-10 h-7 bg-white shrink-0"><span class="bg-yellow-300 px-0.5 font-bold">A</span><i class="fas fa-caret-down text-[10px] ml-1"></i></span>
-                            <span>Warna latar belakang teks (Highlight).</span>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Grup Sisipan & Media -->
-                <div>
-                    <h4 class="font-bold text-slate-800 mb-3 border-b border-slate-100 pb-2">Media & Lainnya</h4>
-                    <ul class="grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-4 text-xs">
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-center border border-slate-300 rounded w-7 h-7 bg-white shrink-0"><i class="fas fa-link text-slate-500 text-[11px]"></i></span>
-                            <span>Menyisipkan tautan/URL (Link) ke teks.</span>
-                        </li>
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-center border border-slate-300 rounded w-7 h-7 bg-white shrink-0"><i class="fas fa-image text-slate-500 text-[11px]"></i></span>
-                            <span>Mengunggah dan menyisipkan Gambar.</span>
-                        </li>
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-center border border-slate-300 rounded w-7 h-7 bg-white shrink-0"><i class="fas fa-video text-slate-500 text-[11px]"></i></span>
-                            <span>Menyisipkan Video (.mp4 / link YouTube).</span>
-                        </li>
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-center border border-slate-300 rounded w-7 h-7 bg-white shrink-0"><i class="fas fa-quote-right text-slate-500 text-[11px]"></i></span>
-                            <span>Membuat format kutipan (Blockquote).</span>
-                        </li>
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-center border border-slate-300 rounded w-7 h-7 bg-white shrink-0"><i class="fas fa-code text-slate-500 text-[11px]"></i></span>
-                            <span>Menyisipkan blok kode pemrograman.</span>
-                        </li>
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-center border border-slate-300 rounded w-7 h-7 bg-white shrink-0"><i class="fas fa-square-root-variable text-slate-500 text-[11px]"></i></span>
-                            <span>Menyisipkan Rumus Matematika (Formula).</span>
-                        </li>
-                        <li class="flex gap-2 items-start">
-                            <span class="inline-flex items-center justify-center border border-slate-300 rounded w-7 h-7 bg-white shrink-0"><i class="fas fa-eraser text-slate-500 text-[11px]"></i></span>
-                            <span>Menghapus semua format (warna/tebal/miring) pada teks.</span>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Tips Tambahan -->
-                <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4">
-                    <h4 class="text-sm font-bold text-indigo-900 mb-2 flex items-center gap-2"><i class="fas fa-lightbulb text-indigo-500"></i> Tips Tambahan Editor:</h4>
-                    <ul class="list-disc pl-5 space-y-1.5 text-xs text-indigo-800">
-                        <li><b>Mengubah Ukuran (Resize) Gambar & Video:</b> Setelah menyisipkan gambar atau video, cukup <b>klik pada media tersebut</b>. Akan muncul kotak dengan titik di sudutnya. Tarik titik (drag) tersebut untuk mengecilkan atau membesarkan ukuran secara bebas.</li>
-                        <li><b>Tampilan Halaman:</b> Teks editor ini sengaja tidak dibuat menyerupai kertas batas tengah, melainkan <b>melebar penuh (Full Width)</b>. Tujuannya agar Anda bisa memiliki gambaran visual yang nyata mengenai proporsi peletakan teks dan media di halaman materi siswa nanti.</li>
-                        <li><b>Shortcut Keyboard:</b> Anda tetap bisa menggunakan pintasan dasar seperti <kbd class="bg-white border px-1 rounded shadow-sm text-[10px]">Ctrl+B</kbd> untuk Bold, <kbd class="bg-white border px-1 rounded shadow-sm text-[10px]">Ctrl+I</kbd> untuk Italic, dan <kbd class="bg-white border px-1 rounded shadow-sm text-[10px]">Ctrl+Z</kbd> untuk Undo/Mengembalikan perintah.</li>
-                    </ul>
-                </div>
-
-            </div>
-            
-            <!-- Footer Modal -->
-            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex justify-end shrink-0">
-                <button type="button" onclick="closeEditorInfoModal()" class="px-5 py-2 text-sm font-bold text-white bg-[#13416B] hover:bg-[#0f3354] rounded-xl transition-colors">Tutup Panduan</button>
-            </div>
-        </div>
-    </div>
+    @include('lms::admin-pusat.section-content.partials.guidelines-modal')
 
     <!-- MODAL LINK -->
     <div id="custom-link-modal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm transition-opacity">
@@ -686,11 +567,16 @@
             </div>
 
             <!-- Footer Modal -->
-            <div class="flex justify-end gap-2.5 pt-4 border-t border-slate-100 mt-4 shrink-0">
-                <button type="button" id="btn-cancel-formula" class="px-5 py-2 text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">Batal</button>
-                <button type="button" id="btn-save-formula" class="px-5 py-2 text-xs sm:text-sm font-bold text-white bg-[#13416B] hover:bg-[#0f3354] rounded-xl transition shadow-xs hover:shadow-sm cursor-pointer flex items-center gap-1.5">
-                    <i class="fas fa-check"></i> Sisipkan ke Dokumen
+            <div class="flex items-center justify-between gap-2.5 pt-4 border-t border-slate-100 mt-4 shrink-0">
+                <button type="button" id="btn-delete-formula" class="hidden px-4 py-2 text-xs sm:text-sm font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition cursor-pointer items-center gap-1.5">
+                    <i class="fas fa-trash-alt text-xs"></i> Hapus Rumus
                 </button>
+                <div class="flex justify-end gap-2.5 ml-auto">
+                    <button type="button" id="btn-cancel-formula" class="px-5 py-2 text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">Batal</button>
+                    <button type="button" id="btn-save-formula" class="px-5 py-2 text-xs sm:text-sm font-bold text-white bg-[#13416B] hover:bg-[#0f3354] rounded-xl transition shadow-xs hover:shadow-sm cursor-pointer flex items-center gap-1.5">
+                        <i class="fas fa-check"></i> Sisipkan ke Dokumen
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -845,10 +731,6 @@
         <script src="https://cdn.jsdelivr.net/npm/quill-blot-formatter@1.0.5/dist/quill-blot-formatter.min.js"></script>
 
         <script>
-            // LOGIKA MODAL INFO EDITOR
-            function openEditorInfoModal() { document.getElementById('editor-info-modal').classList.remove('hidden'); document.getElementById('editor-info-modal').classList.add('flex'); }
-            function closeEditorInfoModal() { document.getElementById('editor-info-modal').classList.add('hidden'); document.getElementById('editor-info-modal').classList.remove('flex'); }
-
             Quill.register('modules/blotFormatter', QuillBlotFormatter.default);
 
             const Parchment = Quill.import('parchment');
@@ -1609,14 +1491,46 @@
             // ============================================================
             const formulaModal = document.getElementById('custom-formula-modal');
             const mathField = document.getElementById('formula-math-field');
+            const btnSaveFormula = document.getElementById('btn-save-formula');
+            const btnDeleteFormula = document.getElementById('btn-delete-formula');
+            window.editingFormulaIndex = null;
 
             if (mathField) {
                 // Nonaktifkan virtual keyboard otomatis di layar agar tidak menghalangi popup
                 mathField.mathVirtualKeyboardPolicy = "manual";
             }
 
-            function openFormulaModal() {
+            function openFormulaModal(editLatex = null, editIndex = null) {
                 if (!formulaModal) return;
+
+                const isEditMode = editIndex !== null && editIndex !== undefined;
+                window.editingFormulaIndex = isEditMode ? editIndex : null;
+
+                if (mathField) {
+                    const initialVal = isEditMode ? (editLatex || '') : '';
+                    if (typeof mathField.setValue === 'function') {
+                        mathField.setValue(initialVal, { silenceNotifications: true });
+                    } else {
+                        mathField.value = initialVal;
+                    }
+                }
+
+                if (btnSaveFormula) {
+                    btnSaveFormula.innerHTML = isEditMode
+                        ? '<i class="fas fa-check"></i> Perbarui Rumus'
+                        : '<i class="fas fa-check"></i> Sisipkan ke Dokumen';
+                }
+
+                if (btnDeleteFormula) {
+                    if (isEditMode) {
+                        btnDeleteFormula.classList.remove('hidden');
+                        btnDeleteFormula.classList.add('inline-flex');
+                    } else {
+                        btnDeleteFormula.classList.add('hidden');
+                        btnDeleteFormula.classList.remove('inline-flex');
+                    }
+                }
+
                 formulaModal.classList.remove('hidden');
                 formulaModal.classList.add('flex');
                 setTimeout(() => {
@@ -1628,9 +1542,34 @@
 
             function closeFormulaModal() {
                 if (!formulaModal) return;
+                window.editingFormulaIndex = null;
                 formulaModal.classList.add('hidden');
                 formulaModal.classList.remove('flex');
             }
+
+            // Klik rumus yang sudah ada di editor untuk mengeditnya langsung
+            quill.root.addEventListener('click', function(e) {
+                const formulaEl = e.target.closest('.ql-formula');
+                if (!formulaEl) return;
+                e.preventDefault();
+                e.stopPropagation();
+
+                const blot = Quill.find(formulaEl);
+                if (!blot) return;
+                const formulaIndex = quill.getIndex(blot);
+                const existingLatex = formulaEl.getAttribute('data-value') || '';
+                openFormulaModal(existingLatex, formulaIndex);
+            });
+
+            btnDeleteFormula?.addEventListener('click', function() {
+                if (window.editingFormulaIndex !== null && window.editingFormulaIndex !== undefined) {
+                    const delIdx = window.editingFormulaIndex;
+                    quill.deleteText(delIdx, 1, 'user');
+                    closeFormulaModal();
+                    quill.focus();
+                    quill.setSelection(delIdx, 'silent');
+                }
+            });
 
             document.querySelectorAll('.close-formula-modal-btn, #btn-close-formula, #btn-cancel-formula').forEach(btn => {
                 btn.addEventListener('click', closeFormulaModal);
@@ -1681,10 +1620,21 @@
                     return;
                 }
 
+                const isEditMode = window.editingFormulaIndex !== null && window.editingFormulaIndex !== undefined;
                 const range = window.quillFormulaRange;
-                const index = range ? range.index : quill.getLength();
+                const index = isEditMode ? window.editingFormulaIndex : (range ? range.index : quill.getLength());
 
-                quill.insertEmbed(index, 'formula', latex, 'user');
+                if (isEditMode) {
+                    const existingFormats = quill.getFormat(index, 1);
+                    quill.deleteText(index, 1, 'user');
+                    quill.insertEmbed(index, 'formula', latex, 'user');
+                    if (existingFormats && existingFormats.size) {
+                        quill.formatText(index, 1, 'size', existingFormats.size, 'silent');
+                    }
+                } else {
+                    quill.insertEmbed(index, 'formula', latex, 'user');
+                }
+
                 quill.setSelection(index + 1, 'silent');
                 closeFormulaModal();
 
@@ -1797,20 +1747,19 @@
 
                     for (let i = 0; i < count; i++) {
                         const file = fileDt.files[i];
+                        const docTitle = file.name.replace(/\.[^/.]+$/, '');
                         const card = document.createElement('div');
-                        card.className = 'p-3 sm:p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50 flex items-center justify-between gap-3 sm:gap-4 transition shadow-2xs';
+                        card.className = 'py-2.5 flex items-baseline justify-between gap-3 transition';
                         card.innerHTML = `
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-md bg-white border border-emerald-200 flex items-center justify-center shrink-0 shadow-2xs">
-                                    ${getIconByExt(file.name)}
-                                </div>
-                                <div class="min-w-0">
-                                    <p class="text-xs sm:text-sm font-bold text-slate-800 line-clamp-2 leading-snug break-words">${file.name}</p>
-                                    <p class="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5">${formatBytes(file.size)}</p>
+                            <div class="flex items-baseline gap-2.5 min-w-0 flex-1 text-xs leading-relaxed text-slate-600">
+                                <span class="text-[11px] text-slate-400 tabular-nums shrink-0 select-none">[+${i + 1}]</span>
+                                <div class="min-w-0 flex-1 break-words">
+                                    <span>Kementerian Ketenagakerjaan RI.</span>
+                                    <span class="italic text-slate-700">${docTitle}</span>.
                                 </div>
                             </div>
-                            <button type="button" class="btn-remove-new-doc w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0 cursor-pointer" data-index="${i}" title="Batalkan Berkas">
-                                <i class="fas fa-times text-xs sm:text-sm"></i>
+                            <button type="button" class="btn-remove-new-doc w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0 cursor-pointer" data-index="${i}" title="Batalkan Berkas">
+                                <i class="fas fa-times text-xs"></i>
                             </button>
                         `;
                         newDocsList.appendChild(card);
@@ -2026,14 +1975,12 @@
                         libraryCountBadge.textContent = `${count} Koleksi`;
                     }
 
+                    let libIdx = 1;
                     selectedLibraryIds.forEach(id => {
                         const itemEl = document.querySelector(`.lib-item[data-id="${id}"]`);
                         if (!itemEl) return;
 
                         const title = itemEl.dataset.title;
-                        const category = itemEl.dataset.category;
-                        const cover = itemEl.dataset.cover;
-                        const desc = itemEl.dataset.desc;
 
                         // Tambah input hidden
                         const hiddenInput = document.createElement('input');
@@ -2044,27 +1991,21 @@
                         hiddenInput.dataset.id = id;
                         libInputsContainer.appendChild(hiddenInput);
 
-                        // Card di form (THUMBNAIL LEBIH BESAR)
+                        // Item bergaya jurnal kalem selaras halaman peserta
                         const card = document.createElement('div');
-                        card.className = 'selected-lib-card border border-indigo-200 bg-indigo-50/30 rounded-xl p-3 sm:p-3.5 flex items-center justify-between gap-3 sm:gap-4 transition shadow-2xs';
+                        card.className = 'selected-lib-card py-2.5 flex items-baseline justify-between gap-3 transition';
                         card.dataset.id = id;
 
-                        const thumbHtml = cover 
-                            ? `<img src="${cover}" alt="${title}" class="w-full h-full object-cover">` 
-                            : `<div class="w-full h-full bg-gradient-to-br from-slate-200 to-slate-300"></div>`;
-
                         card.innerHTML = `
-                            <div class="flex items-start gap-3 min-w-0">
-                                <div class="w-12 h-16 sm:w-14 sm:h-20 rounded-md bg-slate-100 border border-slate-200 overflow-hidden shrink-0 shadow-2xs">
-                                    ${thumbHtml}
-                                </div>
-                                <div class="min-w-0">
-                                    <h4 class="text-xs sm:text-sm font-bold text-slate-800 line-clamp-2 leading-snug">${title}</h4>
-                                    <p class="text-[11px] sm:text-xs text-slate-500 line-clamp-2 mt-1 leading-relaxed">${desc || ''}</p>
+                            <div class="flex items-baseline gap-2.5 min-w-0 flex-1 text-xs leading-relaxed text-slate-600">
+                                <span class="text-[11px] text-slate-400 tabular-nums shrink-0 select-none">[${libIdx++}]</span>
+                                <div class="min-w-0 flex-1 break-words">
+                                    <span>Perpustakaan Digital SIRENATA.</span>
+                                    <span class="italic text-slate-700">${title}</span>.
                                 </div>
                             </div>
-                            <button type="button" class="btn-remove-selected-lib w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0 cursor-pointer" data-id="${id}" title="Hapus Tautan">
-                                <i class="fas fa-trash-alt text-xs sm:text-sm"></i>
+                            <button type="button" class="btn-remove-selected-lib w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0 cursor-pointer" data-id="${id}" title="Hapus Tautan">
+                                <i class="fas fa-trash-alt text-xs"></i>
                             </button>
                         `;
                         selectedLibsList.appendChild(card);
@@ -2417,9 +2358,32 @@
             .ql-picker.ql-letterSpacing .ql-picker-label[data-value=""]::before,
             .ql-picker.ql-letterSpacing .ql-picker-label[data-value="false"]::before { content: '0'; }
 
-            /* STYLE EDITOR CONTAINER BAWAAN */
-            .ql-container.ql-snow { border-radius: 0 0 0.75rem 0.75rem; border-color: #cbd5e1; min-height: 520px; font-family: inherit; font-size: 0.98rem; line-height: 1.7; }
-            .ql-editor { min-height: 520px; padding: 24px; }
+            /* STYLE EDITOR CONTAINER SELARAS HALAMAN BACA PESERTA */
+            .ql-container.ql-snow { border-radius: 0 0 0.75rem 0.75rem; border-color: #cbd5e1; min-height: 520px; font-family: inherit; font-size: 1rem; line-height: 1.75; color: #334155; }
+            .ql-editor { min-height: 520px; padding: 28px 36px; }
+            .ql-editor p { margin-top: 0; margin-bottom: 1rem; }
+            .ql-editor p:last-child { margin-bottom: 0; }
+            .ql-editor img, .ql-editor video, .ql-editor iframe { max-width: 100%; height: auto; border-radius: 0.5rem; }
+            .ql-editor p:has(> img), .ql-editor p:has(> video) { margin-top: 1.75rem; margin-bottom: 0.6rem; }
+            .ql-editor > video { margin-top: 1.75rem; margin-bottom: 0.65rem; display: block; margin-left: auto; margin-right: auto; }
+            .ql-editor .ql-media-caption,
+            .ql-editor p.ql-align-center:has(em) {
+                margin-top: 0.25rem !important;
+                margin-bottom: 1.75rem !important;
+                margin-left: auto !important;
+                margin-right: auto !important;
+                max-width: 720px;
+                font-size: 0.85rem !important;
+                color: #64748b !important;
+                font-style: italic !important;
+                text-align: center !important;
+                line-height: 1.45 !important;
+            }
+            .ql-editor .ql-formula { display: inline-block; vertical-align: middle; line-height: normal !important; overflow: visible !important; cursor: pointer; border-radius: 0.375rem; padding: 2px 5px; transition: background-color 0.15s ease, box-shadow 0.15s ease; }
+            .ql-editor .ql-formula:hover { background-color: rgba(19, 65, 107, 0.08); box-shadow: 0 0 0 1px rgba(19, 65, 107, 0.22); }
+            .ql-editor p.ql-align-center:has(.ql-formula) { margin-top: 1.15rem !important; margin-bottom: 1.15rem !important; overflow: visible !important; }
+            .ql-editor p.ql-align-center:has(.ql-formula) .katex { font-size: 1.18em !important; line-height: 1.2 !important; }
+            .ql-editor .katex { line-height: 1.2 !important; }
             .ql-editor pre.ql-syntax { background-color: #0f172a; color: #e2e8f0; padding: 1.25rem; border-radius: 0.5rem; }
 
             /* ========================================================
