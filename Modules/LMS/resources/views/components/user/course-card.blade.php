@@ -89,67 +89,32 @@
             </p>
         @endif
 
-        {{-- Judul Utama (Nama Event Bebas, maksimal 3 baris) --}}
+        {{-- Judul Utama (Nama Kegiatan, maksimal 3 baris) --}}
         <h3 class="text-xs sm:text-sm lg:text-base font-bold text-slate-800 dark:text-white leading-snug group-hover:text-[#13416B] dark:group-hover:text-slate-200 transition-colors line-clamp-3 min-h-[3.125rem] sm:min-h-[3.625rem] lg:min-h-[4.125rem]"
             title="{{ $eventTitle }}">
             {{ $eventTitle }}
         </h3>
 
-        {{-- Info Jadwal Kontekstual (Tanpa Info Kuota) --}}
+        {{-- Info Jadwal Kontekstual (Tanpa Ikon & Tanpa Info Kuota) --}}
         <div class="mt-3 sm:mt-3.5 text-[11px] sm:text-xs lg:text-sm font-normal text-slate-500 dark:text-slate-400">
             @if ($cardType === 'finished')
-                <p class="inline-flex items-center gap-1.5 text-slate-500 truncate max-w-full">
-                    <i class="far fa-calendar-alt shrink-0 text-xs lg:text-sm text-slate-400"></i>
-                    <span class="truncate">{{ $execEndLabel ? 'Berakhir ' . $execEndLabel : 'Periode telah berakhir' }}</span>
+                <p class="text-slate-500 truncate">
+                    {{ $execEndLabel ? 'Berakhir ' . $execEndLabel : 'Periode telah berakhir' }}
                 </p>
             @elseif ($cardType === 'waiting')
-                <p class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 truncate max-w-full">
-                    <i class="far fa-calendar-alt shrink-0 text-xs lg:text-sm text-slate-400"></i>
-                    <span class="truncate">{{ $startDateLabel ? 'Dimulai ' . $startDateLabel : 'Menunggu jadwal' }}</span>
+                <p class="text-slate-600 dark:text-slate-300 truncate">
+                    {{ $startDateLabel ? 'Dimulai ' . $startDateLabel : 'Menunggu jadwal' }}
                 </p>
             @elseif ($cardType === 'evaluation')
-                <p class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 truncate max-w-full">
-                    <i class="far fa-calendar-alt shrink-0 text-xs lg:text-sm text-slate-400"></i>
-                    <span class="truncate">{{ $evalEndLabel ? 'Evaluasi s/d ' . $evalEndLabel : 'Masa evaluasi' }}</span>
+                <p class="text-slate-600 dark:text-slate-300 truncate">
+                    {{ $evalEndLabel ? 'Evaluasi s/d ' . $evalEndLabel : 'Masa evaluasi' }}
                 </p>
             @else
-                <p class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 truncate max-w-full">
-                    <i class="far fa-calendar-alt shrink-0 text-xs lg:text-sm text-slate-400"></i>
-                    <span class="truncate">{{ $execEndLabel ? 'Pelaksanaan s/d ' . $execEndLabel : 'Sedang berlangsung' }}</span>
+                <p class="text-slate-600 dark:text-slate-300 truncate">
+                    {{ $execEndLabel ? 'Pelaksanaan s/d ' . $execEndLabel : 'Sedang berlangsung' }}
                 </p>
             @endif
         </div>
-
-        {{-- Mini Progress Bar (untuk Sedang Berlangsung, Masa Evaluasi, dan Selesai) --}}
-        @if ($cardType === 'ongoing' || $cardType === 'evaluation' || $cardType === 'finished')
-            @php
-                $displayPct = $cardType === 'finished' ? 100 : $pct;
-                $barTrackCls = $cardType === 'finished'
-                    ? 'bg-emerald-100/70 dark:bg-emerald-950/40'
-                    : ($cardType === 'evaluation' ? 'bg-amber-100/80 dark:bg-amber-950/40' : 'bg-slate-100 dark:bg-slate-700');
-                $barFillCls = $cardType === 'finished' ? 'bg-emerald-500' : 'bg-amber-500';
-                $progressLabel = $cardType === 'finished'
-                    ? 'Pembelajaran tuntas'
-                    : ($cardType === 'evaluation' ? 'Tahap evaluasi akhir' : 'Progres belajar');
-                $progressValCls = $cardType === 'finished'
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : ($cardType === 'evaluation' ? 'text-amber-600 dark:text-amber-400' : 'text-slate-700 dark:text-slate-200');
-            @endphp
-            <div class="mt-3.5 sm:mt-4">
-                <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs mb-1.5">
-                    <span class="font-medium {{ $cardType === 'evaluation' ? 'text-amber-700 dark:text-amber-300' : 'text-slate-500 dark:text-slate-400' }} truncate">
-                        {{ $progressLabel }}
-                    </span>
-                    <span class="font-bold tabular-nums shrink-0 {{ $progressValCls }}">
-                        {{ $displayPct }}%
-                    </span>
-                </div>
-                <div class="w-full h-1.5 {{ $barTrackCls }} rounded-full overflow-hidden">
-                    <div class="h-full {{ $barFillCls }} rounded-full transition-all duration-500"
-                         style="width: {{ $displayPct }}%"></div>
-                </div>
-            </div>
-        @endif
 
         {{-- Footer Tombol Aksi --}}
         <div class="mt-auto pt-4 sm:pt-5">

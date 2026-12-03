@@ -1,5 +1,13 @@
+@php
+    $eventTitle = ($isBimtekEvent ?? false) && !empty($activeBimtek)
+        ? $activeBimtek->display_event_name
+        : (data_get($course, 'course_name') ?? data_get($course, 'name', 'Course'));
+    $waveSubtitle = ($isBimtekEvent ?? false) && !empty($activeBimtek)
+        ? $activeBimtek->formatted_wave_subtitle
+        : null;
+@endphp
 <x-dashboard::layouts.dashboard
-    title="Kursus Saya | {{ data_get($course, 'course_name') ?? data_get($course, 'name') }} | SIRENATA">
+    title="Kursus Saya | {{ $eventTitle }} | SIRENATA">
 
     @push('styles')
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,8 +30,8 @@
                 <li>
                     <div class="flex items-center gap-1.5 sm:gap-2">
                         <i class="fas fa-chevron-right text-slate-400 text-[9px] sm:text-[10px]"></i>
-                        <span class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug truncate max-w-[200px] xs:max-w-[260px] sm:max-w-none">
-                            {{ data_get($course, 'course_name') ?? data_get($course, 'name') }}
+                        <span class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug truncate max-w-[200px] xs:max-w-[260px] sm:max-w-none" title="{{ $eventTitle }}">
+                            {{ $eventTitle }}
                         </span>
                     </div>
                 </li>
@@ -205,15 +213,15 @@
                 {{-- Detail Informasi Playlist --}}
                 <div class="flex-1 min-w-0 w-full flex flex-col justify-between self-stretch gap-4">
                     <div class="space-y-2 w-[95%] max-w-[95%] sm:w-full sm:max-w-none">
-                        @if ($isBimtekEvent && $activeBimtek?->batch_name)
-                            <div class="flex items-center gap-2 text-xs">
-                                <span class="font-semibold text-slate-600 text-xs tracking-wide">{{ preg_replace('/\bbatch\b/i', 'Gelombang', $activeBimtek->batch_name) }}</span>
+                        @if ($waveSubtitle)
+                            <div class="flex items-center gap-2 text-xs sm:text-sm">
+                                <span class="font-semibold text-[#547996] tracking-wide">{{ $waveSubtitle }}</span>
                             </div>
                         @endif
 
-                        {{-- Judul Kursus --}}
+                        {{-- Judul Kegiatan --}}
                         <h1 class="text-lg sm:text-xl lg:text-2xl font-medium text-slate-800 tracking-wide leading-snug" style="font-family: 'Oswald', sans-serif;">
-                            {{ $courseName }}
+                            {{ $eventTitle }}
                         </h1>
 
                         {{-- Deskripsi dari Master Kursus --}}

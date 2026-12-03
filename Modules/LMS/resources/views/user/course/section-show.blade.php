@@ -2,7 +2,9 @@
     title="{{ ($isBimtekEvent ?? ($activeBimtek && ($activeBimtek->batch_name || $activeBimtek->start_date))) ? 'Agenda ke-' : 'Modul ' }}{{ $sectionIndex + 1 }}: {{ $sectionName }} | {{ data_get($course, 'course_name') ?? data_get($course, 'name') }} | SIRENATA">
 
     @php
-        $courseName = $courseName ?? data_get($course, 'course_name') ?? data_get($course, 'name', 'Course');
+        $courseName = !empty($activeBimtek)
+            ? $activeBimtek->display_event_name
+            : ($courseName ?? data_get($course, 'course_name') ?? data_get($course, 'name', 'Course'));
         $courseSlug = $slug ?? data_get($course, 'slug');
         $canReviewAll = data_get($course, 'can_review_all', false);
         $isWaitingForStart = data_get($course, 'is_waiting_for_start', false);
