@@ -30,26 +30,28 @@ class CourseSeeder extends Seeder
                 'category'    => 'Perencanaan',
                 'description' => 'Mempelajari metodologi penyusunan rencana tenaga kerja makro pada level nasional dan daerah dengan indikator demografi dan ketenagakerjaan komprehensif.',
                 'is_enrolled' => true,
-                'target_pct'  => 40,
+                'target_pct'  => 50,
                 'bimtek'      => [
-                    'batch_name'            => 'Gelombang 1 Nasional 2026',
-                    'batch_code'            => 'PTK-MAKRO-2026-I',
-                    'execution_type'        => 'online',
-                    'status'                => 'ongoing',
-                    'start_date'            => now()->subDays(4)->setTime(8, 30),
-                    'end_date'              => now()->addDays(4)->setTime(16, 0),
-                    'registration_start_at' => now()->subDays(14)->setTime(8, 0),
-                    'registration_end_at'   => now()->subDays(5)->setTime(23, 59),
-                    'assessment_start_at'   => now()->addDays(5)->setTime(8, 0),
-                    'assessment_end_at'     => now()->addDays(8)->setTime(23, 59),
-                    'zoom_url'              => 'https://zoom.us/j/1234567890',
-                    'zoom_meeting_id'       => '891 2345 6789',
-                    'zoom_passcode'         => 'MAKRO2026',
-                    'zoom_attendance_code'  => 'MAKRO99',
-                    'zoom_scheduled_at'     => now()->setTime(9, 0),
-                    'zoom_end_at'           => now()->setTime(11, 0),
-                    'quota'                 => 100,
-                    'description'           => 'Pelatihan intensif penyusunan dokumen perencanaan tenaga kerja makro lima tahunan.',
+                    'batch_name'               => 'Gelombang 1 Nasional 2026',
+                    'batch_code'               => 'PTK-MAKRO-2026-I',
+                    'execution_type'           => 'online',
+                    'status'                   => 'ongoing',
+                    'start_date'               => now()->subDays(4)->setTime(8, 30),
+                    'end_date'                 => now()->addDays(4)->setTime(16, 0),
+                    'registration_start_at'    => now()->subDays(14)->setTime(8, 0),
+                    'registration_end_at'      => now()->subDays(5)->setTime(23, 59),
+                    'assessment_start_at'      => now()->addDays(5)->setTime(8, 0),
+                    'assessment_end_at'        => now()->addDays(8)->setTime(23, 59),
+                    'zoom_url'                 => 'https://zoom.us/j/1234567890',
+                    'zoom_meeting_id'          => '891 2345 6789',
+                    'zoom_passcode'            => 'MAKRO2026',
+                    'zoom_attendance_code'     => 'MAKRO99',
+                    'zoom_scheduled_at'        => now()->subMinutes(30)->second(0),
+                    'zoom_end_at'              => now()->addHours(6)->second(0),
+                    'zoom_attendance_start_at' => now()->subMinutes(45)->second(0),
+                    'zoom_attendance_end_at'   => now()->addHours(6)->addMinutes(25)->second(0),
+                    'quota'                    => 100,
+                    'description'              => 'Pelatihan intensif penyusunan dokumen perencanaan tenaga kerja makro lima tahunan.',
                 ],
             ],
             [
@@ -710,9 +712,12 @@ class CourseSeeder extends Seeder
 
                         $zoomAttended = $activeBimtek ? 1 : 0;
                     } elseif ($targetPct > 0) {
-                        // Sedang Berjalan (In Progress): Agenda 1 (4 hari lalu) materi + bukti hadir selesai, Agenda 2 (Hari Ini) terbuka segar (0/4)
+                        // Sedang Berjalan (In Progress):
+                        // - Agenda 1 (4 hari lalu): materi + presensi Zoom + bukti hadir selesai
+                        // - Agenda 2 (Hari Ini): Materi Mandiri selesai sehingga langsung memasuki tahap Sesi Tatap Muka Zoom & tombol Konfirmasi Kehadiran aktif untuk diuji coba
                         $status = 'in_progress';
                         $firstSection = $orderedSections->first();
+                        $secondSection = $orderedSections->get(1);
                         $firstSectionContents = $firstSection ? $firstSection->contents : $allContents->take(max(1, (int) round(($targetPct / 100) * $allContents->count())));
 
                         foreach ($firstSectionContents as $content) {
@@ -721,6 +726,16 @@ class CourseSeeder extends Seeder
                                 'section_content_id' => $content->id,
                                 'completed_at'       => now()->subDays(3),
                             ]);
+                        }
+
+                        if ($secondSection) {
+                            foreach ($secondSection->contents as $content) {
+                                StudentContentProgress::create([
+                                    'user_id'            => $student->id,
+                                    'section_content_id' => $content->id,
+                                    'completed_at'       => now()->subMinutes(45),
+                                ]);
+                            }
                         }
 
                         if ($firstSection) {

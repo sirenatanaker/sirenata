@@ -128,6 +128,19 @@
                 animation: morphBlob 8s ease-in-out infinite;
             }
 
+            @keyframes scrollY {
+                0% {
+                    transform: translateY(0);
+                }
+                100% {
+                    transform: translateY(-50%);
+                }
+            }
+
+            .animate-scroll-y {
+                animation: scrollY 22s linear infinite;
+            }
+
             .reveal-left {
                 opacity: 0;
                 transform: translateX(-50px);
@@ -159,8 +172,10 @@
     <x-landingpage::hero />
     <x-landingpage::stats :stats="$stats" />
     <x-landingpage::features />
-    <x-landingpage::courses :courses="$courses" />
+    <x-landingpage::courses :courses="$courses" :events="$events" />
     <x-landingpage::lms-stats :lms-stats="$lmsStats" :stats="$stats" :courses="$courses" />
+    <x-landingpage::news :news="$news" :announcements="$announcements" />
+    <x-landingpage::gallery :video-profile="$videoProfile" :galleries="$galleries" />
     <x-landingpage::faq />
     <x-landingpage::cta :stats="$stats" />
 

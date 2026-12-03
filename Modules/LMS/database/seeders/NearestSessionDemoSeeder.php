@@ -50,8 +50,33 @@ class NearestSessionDemoSeeder extends Seeder
                     $cleanTitle = $rawTitle;
                 }
 
-                $startTime = $agendaDate->copy()->setTime(9, 0, 0);
-                $endTime = $agendaDate->copy()->setTime(11, 0, 0);
+                if ($agendaDate->isToday()) {
+                    $now = now()->copy()->second(0);
+                    $startTime = $now->copy()->subMinutes(30);
+                    if (!$startTime->isSameDay($now)) {
+                        $startTime = $now->copy()->startOfDay();
+                    }
+
+                    $endTime = $now->copy()->addHours(6);
+                    if (!$endTime->isSameDay($now)) {
+                        $endTime = $now->copy()->setTime(23, 30, 0);
+                        if ($endTime->lte($now->copy()->addMinutes(45))) {
+                            $endTime = $now->copy()->addHours(3);
+                        }
+                    }
+
+                    $attendanceStart = $startTime->copy()->subMinutes(15);
+                    if (!$attendanceStart->isSameDay($startTime)) {
+                        $attendanceStart = $startTime->copy()->startOfDay();
+                    }
+                    $attendanceEnd = $endTime->copy()->addMinutes(25);
+                } else {
+                    $startTime = $agendaDate->copy()->setTime(9, 0, 0);
+                    $endTime = $agendaDate->copy()->setTime(11, 0, 0);
+                    $attendanceStart = $startTime->copy()->subMinutes(15);
+                    $attendanceEnd = $endTime->copy()->addMinutes(30);
+                }
+
                 $sessionTitle = 'Sesi Live Zoom: ' . $cleanTitle;
 
                 $existing = $existingByNumber->get($dayNum);
@@ -61,8 +86,8 @@ class NearestSessionDemoSeeder extends Seeder
                         'session_date'        => $agendaDate->toDateString(),
                         'start_time'          => $startTime,
                         'end_time'            => $endTime,
-                        'attendance_start_at' => $startTime->copy()->subMinutes(15),
-                        'attendance_end_at'   => $endTime->copy()->addMinutes(30),
+                        'attendance_start_at' => $attendanceStart,
+                        'attendance_end_at'   => $attendanceEnd,
                     ]);
                 } else {
                     BimtekEventSession::create([
@@ -75,8 +100,17 @@ class NearestSessionDemoSeeder extends Seeder
                         'zoom_url'            => $event->zoom_url ?: 'https://zoom.us/j/98765432100',
                         'zoom_meeting_id'     => $event->zoom_meeting_id ?: '987 6543 2100',
                         'zoom_passcode'       => $event->zoom_passcode ?: 'SIRENATA',
-                        'attendance_start_at' => $startTime->copy()->subMinutes(15),
-                        'attendance_end_at'   => $endTime->copy()->addMinutes(30),
+                        'attendance_start_at' => $attendanceStart,
+                        'attendance_end_at'   => $attendanceEnd,
+                    ]);
+                }
+
+                if ($agendaDate->isToday()) {
+                    $event->update([
+                        'zoom_scheduled_at'        => $startTime,
+                        'zoom_end_at'              => $endTime,
+                        'zoom_attendance_start_at' => $attendanceStart,
+                        'zoom_attendance_end_at'   => $attendanceEnd,
                     ]);
                 }
 
