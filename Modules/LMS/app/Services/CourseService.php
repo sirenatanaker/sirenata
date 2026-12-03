@@ -1505,10 +1505,13 @@ class CourseService
         $waveStatus = $programType ?? 'all';
         $now = now();
 
+        $hasQuotaAvailableSql = "(bimtek_events.quota IS NULL OR bimtek_events.quota <= 0 OR (SELECT COUNT(*) FROM course_student WHERE course_student.bimtek_event_id = bimtek_events.id) < bimtek_events.quota)";
+
         $waveFilter = match ($waveStatus) {
             'open_registration' => fn($q) => $q->notCompleted($now)
                 ->where('status', 'open_registration')
-                ->where(fn($sub) => $sub->whereNull('start_date')->orWhere('start_date', '>', $now)),
+                ->where(fn($sub) => $sub->whereNull('start_date')->orWhere('start_date', '>', $now))
+                ->whereRaw($hasQuotaAvailableSql),
             'ongoing' => fn($q) => $q->notCompleted($now)
                 ->where(fn($sub) => $sub->where('status', 'ongoing')
                     ->orWhere(fn($sub2) => $sub2->where('status', 'open_registration')
@@ -1519,9 +1522,10 @@ class CourseService
 
         $query = Course::with([
             'bimtekEvents' => fn($q) => $waveFilter($q)
+                ->with(['sessions' => fn($sq) => $sq->orderBy('session_number')->orderBy('session_date')->orderBy('start_time')])
                 ->withCount('participants')
                 ->orderByRaw(
-                    "CASE WHEN status = 'open_registration' AND (start_date IS NULL OR start_date > ?) THEN 0 ELSE 1 END ASC",
+                    "CASE WHEN status = 'open_registration' AND (start_date IS NULL OR start_date > ?) AND {$hasQuotaAvailableSql} THEN 0 ELSE 1 END ASC",
                     [$now]
                 )
                 ->latest(),
@@ -1548,13 +1552,14 @@ class CourseService
         // Katalog hanya menampilkan kursus berbasis event dengan Bimtek Event sesuai filter status gelombang
         $query->whereHas('bimtekEvents', $waveFilter);
 
-        // Prioritaskan program yang pendaftarannya sedang dibuka agar tampil paling atas
+        // Prioritaskan program yang pendaftarannya sedang dibuka dan kuotanya masih tersedia
         $query->orderByRaw(
             "EXISTS (
                 SELECT 1 FROM bimtek_events
                 WHERE bimtek_events.course_id = courses.id
                   AND bimtek_events.status = 'open_registration'
                   AND (bimtek_events.start_date IS NULL OR bimtek_events.start_date > ?)
+                  AND {$hasQuotaAvailableSql}
             ) DESC",
             [$now]
         );
@@ -1601,83 +1606,135 @@ class CourseService
                     ->first();
             }
 
-            $existingEnrollment = $user->enrolledCourses()->where('course_id', $course->id)->first();
+            // Bungkus validasi kuota + pencatatan pendaftaran dalam transaksi atomik (cegah melebihi kuota saat daftar bersamaan)
+            $txResult = DB::transaction(function () use ($course, $user, $activeBimtek): array {
+                $lockedBimtek = $activeBimtek
+                    ? BimtekEvent::where('id', $activeBimtek->id)->lockForUpdate()->first()
+                    : null;
 
-            if ($existingEnrollment) {
-                // Jika sudah lulus / completed, tolak pendaftaran ulang
-                if ($existingEnrollment->pivot->status === 'completed' || (int) $existingEnrollment->pivot->progress >= 100) {
-                    return [
-                        'success' => false,
-                        'message' => 'Anda telah menyelesaikan kursus ini dan dinyatakan lulus. Anda dapat mengulas materi kapan saja di Kursus Saya.',
-                    ];
-                }
+                $existingEnrollment = $user->enrolledCourses()->where('course_id', $course->id)->first();
 
-                // User sudah punya kursus ini di "Kursus Saya"
-                if ($activeBimtek) {
-                    if ($existingEnrollment->pivot->bimtek_event_id === $activeBimtek->id) {
-                        return [
-                            'success' => true,
-                            'message' => "Anda sudah terdaftar di gelombang {$activeBimtek->batch_name}. Selamat belajar!",
-                        ];
-                    }
-
-                    // Jika gelombang sedang berlangsung atau tutup, tolak pendaftaran
-                    $isPhaseNotReg = ($activeBimtek->current_timeline_phase['phase'] ?? 'registration') !== 'registration';
-                    if ($activeBimtek->status !== 'open_registration' || $isPhaseNotReg) {
+                if ($existingEnrollment) {
+                    // Jika sudah lulus / completed, tolak pendaftaran ulang
+                    if ($existingEnrollment->pivot->status === 'completed' || (int) $existingEnrollment->pivot->progress >= 100) {
                         return [
                             'success' => false,
-                            'message' => 'Pendaftaran untuk gelombang ini sudah ditutup karena pelatihan sedang berlangsung. Silakan nantikan pembukaan gelombang berikutnya.',
+                            'message' => 'Anda telah menyelesaikan kursus ini dan dinyatakan lulus. Anda dapat mengulas materi kapan saja di Kursus Saya.',
                         ];
                     }
 
-                    // Retake / Bergabung ke gelombang Bimtek yang baru dibuka!
-                    // Reset kehadiran zoom dan submission sertifikat untuk gelombang baru
-                    $user->enrolledCourses()->updateExistingPivot($course->id, [
-                        'bimtek_event_id'        => $activeBimtek->id,
-                        'status'                 => 'enrolled',
-                        'zoom_attended'          => 0,
-                        'zoom_joined_at'         => null,
-                        'zoom_attended_at'       => null,
-                        'cert_submission_status' => 'belum_diajukan',
-                        'certificate_code'       => null,
-                        'official_cert_number'   => null,
-                        'certificate_file'       => null,
-                        'certificate_issued_at'  => null,
-                        'completed_at'           => null,
-                        'updated_at'             => now(),
-                    ]);
+                    // User sudah punya kursus ini di "Kursus Saya"
+                    if ($lockedBimtek) {
+                        if ($existingEnrollment->pivot->bimtek_event_id === $lockedBimtek->id) {
+                            return [
+                                'success' => true,
+                                'message' => "Anda sudah terdaftar di {$lockedBimtek->display_event_name}. Selamat belajar!",
+                            ];
+                        }
 
-                    return [
-                        'success' => true,
-                        'message' => "Selamat! Anda berhasil terdaftar pada {$activeBimtek->batch_name}.",
-                    ];
+                        // Cek kuota terpenuhi => tutup pendaftaran otomatis
+                        $currentCount = DB::table('course_student')
+                            ->where('bimtek_event_id', $lockedBimtek->id)
+                            ->count();
+                        if ($lockedBimtek->quota && $lockedBimtek->quota > 0 && $currentCount >= $lockedBimtek->quota) {
+                            return [
+                                'success' => false,
+                                'message' => 'Pendaftaran untuk gelombang ini telah ditutup otomatis karena kuota peserta sudah terpenuhi.',
+                            ];
+                        }
+
+                        // Jika gelombang sedang berlangsung atau tutup, tolak pendaftaran
+                        $phase = $lockedBimtek->current_timeline_phase['phase'] ?? 'registration';
+                        if ($lockedBimtek->status !== 'open_registration' || $phase !== 'registration') {
+                            return [
+                                'success' => false,
+                                'message' => $phase === 'registration_closed'
+                                    ? 'Pendaftaran untuk gelombang ini telah ditutup otomatis karena kuota peserta sudah terpenuhi.'
+                                    : 'Pendaftaran untuk gelombang ini sudah ditutup karena pelatihan sedang berlangsung. Silakan nantikan pembukaan gelombang berikutnya.',
+                            ];
+                        }
+
+                        // Retake / Bergabung ke gelombang Bimtek yang baru dibuka
+                        $user->enrolledCourses()->updateExistingPivot($course->id, [
+                            'bimtek_event_id'        => $lockedBimtek->id,
+                            'status'                 => 'enrolled',
+                            'zoom_attended'          => 0,
+                            'zoom_joined_at'         => null,
+                            'zoom_attended_at'       => null,
+                            'cert_submission_status' => 'belum_diajukan',
+                            'certificate_code'       => null,
+                            'official_cert_number'   => null,
+                            'certificate_file'       => null,
+                            'certificate_issued_at'  => null,
+                            'completed_at'           => null,
+                            'updated_at'             => now(),
+                        ]);
+
+                        return [
+                            'success'          => true,
+                            'message'          => "Selamat! Anda berhasil terdaftar pada {$lockedBimtek->display_event_name}.",
+                            'invalidate_cache' => true,
+                        ];
+                    }
+
+                    return ['success' => false, 'message' => 'Anda sudah terdaftar di kursus ini.'];
                 }
 
-                return ['success' => false, 'message' => 'Anda sudah terdaftar di kursus ini.'];
-            }
+                // Pendaftaran baru (belum pernah enroll kursus ini)
+                if ($lockedBimtek) {
+                    $currentCount = DB::table('course_student')
+                        ->where('bimtek_event_id', $lockedBimtek->id)
+                        ->count();
+                    if ($lockedBimtek->quota && $lockedBimtek->quota > 0 && $currentCount >= $lockedBimtek->quota) {
+                        return [
+                            'success' => false,
+                            'message' => 'Pendaftaran untuk gelombang ini telah ditutup otomatis karena kuota peserta sudah terpenuhi.',
+                        ];
+                    }
 
-            // Pendaftaran baru (belum pernah enroll kursus ini)
-            $isPhaseNotReg = ($activeBimtek?->current_timeline_phase['phase'] ?? 'registration') !== 'registration';
-            if ($activeBimtek && ($activeBimtek->status !== 'open_registration' || $isPhaseNotReg)) {
+                    $phase = $lockedBimtek->current_timeline_phase['phase'] ?? 'registration';
+                    if ($lockedBimtek->status !== 'open_registration' || $phase !== 'registration') {
+                        return [
+                            'success' => false,
+                            'message' => $phase === 'registration_closed'
+                                ? 'Pendaftaran untuk gelombang ini telah ditutup otomatis karena kuota peserta sudah terpenuhi.'
+                                : 'Pendaftaran untuk gelombang ini sudah ditutup karena pelatihan sedang berlangsung. Silakan nantikan pembukaan gelombang berikutnya.',
+                        ];
+                    }
+                }
+
+                $user->enrolledCourses()->attach($course->id, [
+                    'status'                 => 'enrolled',
+                    'progress'               => 0,
+                    'bimtek_event_id'        => $lockedBimtek?->id,
+                    'cert_submission_status' => $lockedBimtek ? 'belum_diajukan' : null,
+                    'created_at'             => now(),
+                    'updated_at'             => now(),
+                ]);
+
+                $message = $lockedBimtek
+                    ? "Selamat! Anda berhasil terdaftar pada {$lockedBimtek->display_event_name}."
+                    : 'Berhasil mendaftar kursus! Selamat belajar.';
+
                 return [
-                    'success' => false,
-                    'message' => 'Pendaftaran untuk gelombang ini sudah ditutup karena pelatihan sedang berlangsung. Silakan nantikan pembukaan gelombang berikutnya.',
+                    'success'          => true,
+                    'message'          => $message,
+                    'invalidate_cache' => true,
                 ];
+            });
+
+            if (!empty($txResult['invalidate_cache'])) {
+                \App\Support\SmartCache::bump([
+                    \App\Support\SmartCache::DOMAIN_LMS_EVENTS,
+                    \App\Support\SmartCache::DOMAIN_LMS_COURSES,
+                    \App\Support\SmartCache::userDomain($user->id),
+                ]);
             }
-            $user->enrolledCourses()->attach($course->id, [
-                'status'                 => 'enrolled',
-                'progress'               => 0,
-                'bimtek_event_id'        => $activeBimtek?->id,
-                'cert_submission_status' => $activeBimtek ? 'belum_diajukan' : null,
-                'created_at'             => now(),
-                'updated_at'             => now(),
-            ]);
 
-            $message = $activeBimtek
-                ? "Selamat! Anda berhasil terdaftar pada gelombang {$activeBimtek->batch_name}."
-                : 'Berhasil mendaftar kursus! Selamat belajar.';
-
-            return ['success' => true, 'message' => $message];
+            return [
+                'success' => $txResult['success'],
+                'message' => $txResult['message'],
+            ];
         } catch (\Exception $e) {
             Log::error('Enrollment error: ' . $e->getMessage());
 

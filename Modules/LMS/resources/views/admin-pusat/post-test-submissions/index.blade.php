@@ -194,7 +194,7 @@
                 <input type="text"
                        name="search"
                        value="{{ $search }}"
-                       placeholder="Cari nama event, kode gelombang, atau kursus..."
+                       placeholder="Cari nama kegiatan, kode gelombang, atau kursus..."
                        class="flex-1 px-3.5 py-2.5 text-sm sm:text-[15px] rounded-md border border-slate-300 focus:border-[#13416B] focus:ring-1 focus:ring-[#13416B] outline-none">
                 <div class="flex items-center gap-2 shrink-0">
                     @if ($search !== '')

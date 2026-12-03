@@ -16,7 +16,7 @@
     // 4. ongoing    : sedang berlangsung (periode pelaksanaan)
     if ($isDone || $isEventEnded) {
         $cardType = 'finished';
-    } elseif (!empty($course->is_waiting_for_start) || !empty($course->is_registration_phase) || $phaseKey === 'registration') {
+    } elseif (!empty($course->is_waiting_for_start) || !empty($course->is_registration_phase) || in_array($phaseKey, ['registration', 'registration_closed'], true)) {
         $cardType = 'waiting';
     } elseif ($phaseKey === 'assessment') {
         $cardType = 'evaluation';

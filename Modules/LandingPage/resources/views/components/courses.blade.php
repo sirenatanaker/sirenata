@@ -58,6 +58,11 @@
                                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                                     {{ $ev->status_label }}
                                                 </span>
+                                            @elseif (!empty($ev->is_quota_full) && $ev->status === 'open_registration')
+                                                <span class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wide bg-rose-50 text-rose-700 border border-rose-200">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                                    {{ $ev->status_label }}
+                                                </span>
                                             @else
                                                 <span class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wide bg-blue-50 text-blue-700 border border-blue-200">
                                                     <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>

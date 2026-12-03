@@ -45,7 +45,7 @@
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200 text-xs sm:text-[13px] font-bold text-slate-600 uppercase tracking-wider">
                             <th class="py-3 px-3.5 w-12 text-center">No.</th>
-                            <th class="py-3 px-3.5 min-w-[220px]">Nama Acara</th>
+                            <th class="py-3 px-3.5 min-w-[220px]">Nama Kegiatan</th>
                             <th class="py-3 px-3.5 min-w-[200px]">Master Kursus</th>
                             <th class="py-3 px-3.5 min-w-[170px]">Jadwal Pelaksanaan</th>
                             <th class="py-3 px-3.5 min-w-[110px]">Kuota</th>

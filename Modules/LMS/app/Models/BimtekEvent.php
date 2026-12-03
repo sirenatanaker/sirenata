@@ -67,6 +67,23 @@ class BimtekEvent extends Model
     }
 
     /**
+     * Cek apakah kuota peserta gelombang ini sudah terpenuhi (otomatis menutup pendaftaran).
+     */
+    public function getIsQuotaFullAttribute(): bool
+    {
+        $quota = (int) ($this->quota ?? 0);
+        if ($quota <= 0) {
+            return false;
+        }
+
+        $participantsCount = array_key_exists('participants_count', $this->attributes)
+            ? (int) $this->attributes['participants_count']
+            : $this->participants()->count();
+
+        return $participantsCount >= $quota;
+    }
+
+    /**
      * Scope event yang masih aktif (belum selesai secara status maupun melewati batas akhir evaluasi/pelaksanaan).
      */
     public function scopeNotCompleted($query, $now = null)
@@ -259,6 +276,10 @@ class BimtekEvent extends Model
             );
         }
 
+        if ($effectiveStatus === 'open_registration' && $this->is_quota_full) {
+            return ['label' => 'Pendaftaran Ditutup', 'class' => 'bg-rose-600 text-white'];
+        }
+
         return match ($effectiveStatus) {
             'draft'             => ['label' => 'Mendatang / Draft', 'class' => 'bg-slate-600 text-white'],
             'open_registration' => ['label' => 'Pendaftaran Buka', 'class' => 'bg-[#0B5CFF] text-white'],
@@ -326,30 +347,33 @@ class BimtekEvent extends Model
             ];
         }
 
-        if ($regStart && $regEnd && $now->between($regStart, $regEnd)) {
+        $regRangeText = ($regStart ? $regStart->translatedFormat('d M') : '-') . ' - ' . ($regEnd ? $regEnd->translatedFormat('d M Y') : '-');
+        if ($this->is_quota_full) {
             return [
-                'phase'      => 'registration',
-                'step'       => 1,
-                'label'      => 'Pendaftaran',
-                'badge'      => 'Pendaftaran Buka',
-                'badge_bg'   => 'bg-[#0B5CFF]',
-                'badge_text' => 'text-white',
-                'icon'       => 'fa-clock',
-                'date_range' => $regStart->translatedFormat('d M') . ' - ' . $regEnd->translatedFormat('d M Y'),
-                'is_active'  => true,
+                'phase'         => 'registration_closed',
+                'step'          => 1,
+                'label'         => 'Pendaftaran Ditutup',
+                'badge'         => 'Pendaftaran Ditutup',
+                'badge_bg'      => 'bg-rose-600',
+                'badge_text'    => 'text-white',
+                'icon'          => 'fa-lock',
+                'date_range'    => $regRangeText,
+                'is_active'     => false,
+                'is_quota_full' => true,
             ];
         }
 
         return [
-            'phase'      => 'registration',
-            'step'       => 1,
-            'label'      => 'Pendaftaran',
-            'badge'      => 'Pendaftaran Buka',
-            'badge_bg'   => 'bg-[#0B5CFF]',
-            'badge_text' => 'text-white',
-            'icon'       => 'fa-clock',
-            'date_range' => ($regStart ? $regStart->translatedFormat('d M') : '-') . ' - ' . ($regEnd ? $regEnd->translatedFormat('d M Y') : '-'),
-            'is_active'  => true,
+            'phase'         => 'registration',
+            'step'          => 1,
+            'label'         => 'Pendaftaran',
+            'badge'         => 'Pendaftaran Buka',
+            'badge_bg'      => 'bg-[#0B5CFF]',
+            'badge_text'    => 'text-white',
+            'icon'          => 'fa-clock',
+            'date_range'    => $regRangeText,
+            'is_active'     => true,
+            'is_quota_full' => false,
         ];
     }
 
@@ -374,6 +398,26 @@ class BimtekEvent extends Model
             return 'upcoming';
         };
 
+        $regStatus = $calcStatus($regStart, $regEnd);
+        if ($this->is_quota_full && $regStatus === 'active') {
+            $regStatus = 'completed';
+        }
+
+        $eventSessions = $this->relationLoaded('sessions')
+            ? $this->sessions->sortBy('session_number')->values()
+            : $this->sessions()->orderBy('session_number')->orderBy('session_date')->orderBy('start_time')->get();
+
+        $zoomSessionsList = $eventSessions->map(function ($sess, $idx) {
+            $num = (int) ($sess->session_number ?: ($idx + 1));
+
+            return [
+                'number'   => $num,
+                'label'    => "Agenda ke-{$num}",
+                'title'    => $sess->title ?: "Sesi Live Zoom Agenda ke-{$num}",
+                'schedule' => $sess->schedule_formatted,
+            ];
+        })->values()->all();
+
         return [
             [
                 'step'        => 1,
@@ -383,18 +427,19 @@ class BimtekEvent extends Model
                 'start_date'  => $regStart ? $regStart->translatedFormat('d M Y') : '-',
                 'end_date'    => $regEnd ? $regEnd->translatedFormat('d M Y') : '-',
                 'date_range'  => ($regStart ? $regStart->translatedFormat('d M') : '-') . ' s/d ' . ($regEnd ? $regEnd->translatedFormat('d M Y') : '-'),
-                'status'      => $calcStatus($regStart, $regEnd),
+                'status'      => $regStatus,
             ],
             [
-                'step'        => 2,
-                'title'       => 'Periode Pelaksanaan',
-                'subtitle'    => 'Pelajari materi topik di LMS dan ikuti tatap muka virtual Zoom interaktif',
-                'icon'        => 'fa-video',
-                'start_date'  => $execStart ? $execStart->translatedFormat('d M Y') : '-',
-                'end_date'    => $execEnd ? $execEnd->translatedFormat('d M Y') : '-',
-                'zoom_time'   => $this->zoom_schedule_formatted,
-                'date_range'  => ($execStart ? $execStart->translatedFormat('d M') : '-') . ' s/d ' . ($execEnd ? $execEnd->translatedFormat('d M Y') : '-'),
-                'status'      => $calcStatus($execStart, $execEnd),
+                'step'          => 2,
+                'title'         => 'Periode Pelaksanaan',
+                'subtitle'      => 'Pelajari materi topik di LMS dan ikuti tatap muka virtual Zoom interaktif',
+                'icon'          => 'fa-video',
+                'start_date'    => $execStart ? $execStart->translatedFormat('d M Y') : '-',
+                'end_date'      => $execEnd ? $execEnd->translatedFormat('d M Y') : '-',
+                'zoom_time'     => $this->zoom_schedule_formatted,
+                'zoom_sessions' => $zoomSessionsList,
+                'date_range'    => ($execStart ? $execStart->translatedFormat('d M') : '-') . ' s/d ' . ($execEnd ? $execEnd->translatedFormat('d M Y') : '-'),
+                'status'        => $calcStatus($execStart, $execEnd),
             ],
             [
                 'step'        => 3,

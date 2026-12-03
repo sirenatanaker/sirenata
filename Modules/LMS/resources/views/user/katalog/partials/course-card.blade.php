@@ -19,7 +19,14 @@
     if ($phaseKey === 'completed') {
         return;
     }
-    $isRegistrationOpen = ($phaseKey === 'registration' && $activeBimtek->status === 'open_registration');
+
+    // Status penuh kuota (otomatis menutup pendaftaran saat kuota terpenuhi)
+    $quotaTotal = (int) ($activeBimtek->quota ?? 0);
+    $participantsCount = (int) ($activeBimtek->participants_count ?? 0);
+    $remainingQuota = $quotaTotal > 0 ? max(0, $quotaTotal - $participantsCount) : null;
+    $isQuotaFull = ($remainingQuota !== null && $remainingQuota === 0) || !empty($curPhase['is_quota_full']);
+    $isRegistrationClosedByQuota = $isQuotaFull && $activeBimtek->status === 'open_registration';
+    $isRegistrationOpen = ($phaseKey === 'registration' && $activeBimtek->status === 'open_registration' && !$isQuotaFull);
 
     $execStart = $activeBimtek->start_date;
     $execEnd   = $activeBimtek->end_date ?? $activeBimtek->start_date;
@@ -31,7 +38,9 @@
     $waveYearLabel = $activeBimtek->wave_year_label;
     $eventTitle = $activeBimtek->display_event_name;
 
-    if ($phaseKey === 'registration') {
+    if ($isRegistrationClosedByQuota || $phaseKey === 'registration_closed') {
+        $timelineLine = 'Pendaftaran ditutup';
+    } elseif ($phaseKey === 'registration') {
         $timelineLine = $regEnd ? 'Daftar s/d ' . $regEnd->translatedFormat('d M Y') : 'Pendaftaran dibuka';
     } elseif ($phaseKey === 'assessment') {
         $timelineLine = $evalEnd ? 'Evaluasi s/d ' . $evalEnd->translatedFormat('d M Y') : 'Periode evaluasi';
@@ -40,12 +49,6 @@
     } else {
         $timelineLine = $execEnd ? 'Pelaksanaan s/d ' . $execEnd->translatedFormat('d M Y') : 'Sedang berlangsung';
     }
-
-    // Status penuh kuota (hanya untuk menonaktifkan tombol daftar, tidak ditampilkan sebagai angka kuota di card)
-    $quotaTotal = (int) ($activeBimtek->quota ?? 0);
-    $participantsCount = (int) ($activeBimtek->participants_count ?? 0);
-    $remainingQuota = $quotaTotal > 0 ? max(0, $quotaTotal - $participantsCount) : null;
-    $isQuotaFull = $remainingQuota !== null && $remainingQuota === 0;
 
     $regDaysLeft = ($isRegistrationOpen && $regEnd)
         ? (int) now()->startOfDay()->diffInDays($regEnd->copy()->startOfDay(), false)
@@ -73,12 +76,18 @@
             </div>
         @endif
 
-        {{-- Badge Status Event di Pojok Kanan Atas (Selaras Palet Gantt Chart) --}}
+        {{-- Badge Status Event di Pojok Kanan Atas --}}
         @if ($curPhase)
-            @php $isDonePhase = ($curPhase['phase'] ?? '') === 'completed'; @endphp
-            <span class="absolute top-0 right-0 z-10 px-2 sm:px-3 py-0.5 sm:py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-wider {{ $curPhase['badge_text'] ?? 'text-white' }} {{ $curPhase['badge_bg'] ?? 'bg-[#0B5CFF]' }} shadow-xs flex items-center gap-0.5 sm:gap-1 rounded-none rounded-bl-[10px] rounded-tr-[10px]">
-                <i class="{{ $isDonePhase ? 'fas fa-check-circle' : 'far fa-clock' }} text-[7px] sm:text-[9px]"></i>
-                <span>{{ $curPhase['badge'] ?? 'Pendaftaran Buka' }}</span>
+            @php
+                $isDonePhase = ($curPhase['phase'] ?? '') === 'completed';
+                $isClosedQuotaPhase = $isRegistrationClosedByQuota || ($curPhase['phase'] ?? '') === 'registration_closed';
+                $badgeIcon = $isDonePhase ? 'fas fa-check-circle' : ($isClosedQuotaPhase ? 'fas fa-lock' : 'far fa-clock');
+                $badgeBg = $isClosedQuotaPhase ? 'bg-rose-600' : ($curPhase['badge_bg'] ?? 'bg-[#0B5CFF]');
+                $badgeLabel = $isClosedQuotaPhase ? 'Pendaftaran Ditutup' : ($curPhase['badge'] ?? 'Pendaftaran Buka');
+            @endphp
+            <span class="absolute top-0 right-0 z-10 px-2 sm:px-3 py-0.5 sm:py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-wider {{ $curPhase['badge_text'] ?? 'text-white' }} {{ $badgeBg }} shadow-xs flex items-center gap-0.5 sm:gap-1 rounded-none rounded-bl-[10px] rounded-tr-[10px]">
+                <i class="{{ $badgeIcon }} text-[7px] sm:text-[9px]"></i>
+                <span>{{ $badgeLabel }}</span>
             </span>
         @endif
     </div>
@@ -97,7 +106,7 @@
         </h3>
 
         {{-- Info Jadwal Inti (Tanpa Sisa Kuota) --}}
-        <p class="mt-3 sm:mt-3.5 text-[11px] sm:text-xs lg:text-sm font-normal truncate {{ $isRegClosingSoon ? ($regDaysLeft <= 1 ? 'text-rose-600 font-medium' : 'text-amber-700 font-medium') : 'text-slate-600 dark:text-slate-300' }}">
+        <p class="mt-3 sm:mt-3.5 text-[11px] sm:text-xs lg:text-sm font-normal truncate {{ $isRegistrationClosedByQuota ? 'text-rose-600 font-medium' : ($isRegClosingSoon ? ($regDaysLeft <= 1 ? 'text-rose-600 font-medium' : 'text-amber-700 font-medium') : 'text-slate-600 dark:text-slate-300') }}">
             {{ $timelineLine }}@if ($regUrgencyText) · {{ $regUrgencyText }}@endif
         </p>
 

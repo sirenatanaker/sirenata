@@ -150,15 +150,15 @@
                         </div>
                     </div>
 
-                    {{-- Identitas Gelombang & Nama Event Bebas (Tanpa Template Kaku) --}}
+                    {{-- Identitas Gelombang & Nama Kegiatan Bebas (Tanpa Template Kaku) --}}
                     <div class="pt-6 border-t border-slate-100 space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                             <div>
                                 <h3 class="text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wider">
-                                    Identitas Gelombang &amp; Nama Event <span class="text-rose-500">*</span>
+                                    Identitas Gelombang &amp; Nama Kegiatan <span class="text-rose-500">*</span>
                                 </h3>
                                 <p class="text-xs text-slate-500 mt-0.5">
-                                    Gelombang &amp; tahun tampil di baris atas kartu, sedangkan Nama Event menjadi judul utama (maks. 3 baris).
+                                    Gelombang &amp; tahun tampil di baris atas kartu, sedangkan Nama Kegiatan menjadi judul utama (maks. 3 baris).
                                 </p>
                             </div>
                             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#EBF3FA] text-xs sm:text-sm font-bold text-[#13416B] self-start sm:self-center shrink-0">
@@ -203,11 +203,11 @@
                             </div>
                         </div>
 
-                        {{-- Nama Event (Input Bebas) --}}
+                        {{-- Nama Kegiatan (Input Bebas) --}}
                         <div>
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                                 <label for="batch_name" class="block text-xs sm:text-sm font-semibold text-slate-700">
-                                    Nama Event <span class="text-rose-500">*</span>
+                                    Nama Kegiatan <span class="text-rose-500">*</span>
                                 </label>
                                 <button type="button"
                                         x-show="selectedCourseId && courseNamesMap[selectedCourseId]"
@@ -233,19 +233,19 @@
                                  class="mt-2.5 p-3 rounded-md bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2.5">
                                 <i class="fas fa-circle-exclamation text-rose-600 mt-0.5 shrink-0"></i>
                                 <div>
-                                    <p class="font-bold text-rose-900">Nama Event duplikat pada periode yang sama</p>
+                                    <p class="font-bold text-rose-900">Nama Kegiatan duplikat pada periode yang sama</p>
                                     <p class="mt-0.5 leading-relaxed">
-                                        Event <strong x-text="exactDuplicateEvent?.batch_name"></strong> sudah terdaftar pada <strong x-text="exactDuplicateEvent?.wave_label"></strong>. Ubah nomor gelombang/tahun atau tambahkan pembeda pada nama event.
+                                        Kegiatan <strong x-text="exactDuplicateEvent?.batch_name"></strong> sudah terdaftar pada <strong x-text="exactDuplicateEvent?.wave_label"></strong>. Ubah nomor gelombang/tahun atau tambahkan pembeda pada nama kegiatan.
                                     </p>
                                 </div>
                             </div>
 
-                            {{-- Soft Warning: Nama Event Mirip di Gelombang & Tahun Sama --}}
+                            {{-- Soft Warning: Nama Kegiatan Mirip di Gelombang & Tahun Sama --}}
                             <div x-show="!exactDuplicateEvent && similarEvents.length > 0" x-cloak
                                  class="mt-2.5 p-3 rounded-md bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
                                 <i class="fas fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
                                 <div class="min-w-0 flex-1">
-                                    <p class="font-bold">Ditemukan nama event serupa pada <span x-text="waveSubtitlePreview"></span></p>
+                                    <p class="font-bold">Ditemukan nama kegiatan serupa pada <span x-text="waveSubtitlePreview"></span></p>
                                     <ul class="mt-1 space-y-0.5 list-disc list-inside text-amber-800">
                                         <template x-for="sim in similarEvents" :key="sim.id">
                                             <li class="truncate" :title="sim.batch_name">
@@ -785,11 +785,11 @@
                                 return false;
                             }
                             if (!String(this.batchName || '').trim()) {
-                                showBimtekAlert('Silakan isi Nama Event terlebih dahulu.', 'Peringatan', batchName);
+                                showBimtekAlert('Silakan isi Nama Kegiatan terlebih dahulu.', 'Peringatan', batchName);
                                 return false;
                             }
                             if (this.exactDuplicateEvent) {
-                                showBimtekAlert(`Event "${this.exactDuplicateEvent.batch_name}" sudah terdaftar pada ${this.exactDuplicateEvent.wave_label}. Gunakan nomor gelombang/tahun berbeda atau tambahkan pembeda pada nama event.`, 'Duplikasi Event', batchName);
+                                showBimtekAlert(`Kegiatan "${this.exactDuplicateEvent.batch_name}" sudah terdaftar pada ${this.exactDuplicateEvent.wave_label}. Gunakan nomor gelombang/tahun berbeda atau tambahkan pembeda pada nama kegiatan.`, 'Duplikasi Kegiatan', batchName);
                                 return false;
                             }
                             if (!this.isUnlimited && quota && (!quota.value || parseInt(quota.value) < 1)) {

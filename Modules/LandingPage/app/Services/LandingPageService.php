@@ -146,13 +146,18 @@ class LandingPageService
                     default                  => 'Instansi & Umum',
                 };
 
-                $isOpen = $ev->status === 'open_registration';
+                $isQuotaFull = ($quota > 0 && $enrolled >= $quota);
+                $isOpen = ($ev->status === 'open_registration') && !$isQuotaFull;
+                $statusLabel = $isOpen
+                    ? 'Pendaftaran Buka'
+                    : (($ev->status === 'open_registration' && $isQuotaFull) ? 'Pendaftaran Ditutup' : 'Sedang Berlangsung');
 
                 return (object) [
                     'id'                 => $ev->id,
                     'status'             => $ev->status,
                     'is_open'            => $isOpen,
-                    'status_label'       => $isOpen ? 'Pendaftaran Buka' : 'Sedang Berlangsung',
+                    'is_quota_full'      => $isQuotaFull,
+                    'status_label'       => $statusLabel,
                     'wave_subtitle'      => $ev->formatted_wave_subtitle,
                     'wave_number_label'  => $ev->wave_number_label,
                     'wave_year_label'    => $ev->wave_year_label,

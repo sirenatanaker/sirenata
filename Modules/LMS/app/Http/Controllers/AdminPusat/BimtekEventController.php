@@ -269,7 +269,7 @@ class BimtekEventController extends Controller
         $validator->after(function ($v) use ($request, $cleanBatchName, $normalizedWaveNumber, $normalizedWaveYear) {
             if ($cleanBatchName !== '' && $this->hasDuplicateEventIdentity($cleanBatchName, $normalizedWaveNumber, $normalizedWaveYear)) {
                 $waveText = $normalizedWaveNumber ? "Gelombang {$normalizedWaveNumber} {$normalizedWaveYear}" : (string) $normalizedWaveYear;
-                $v->errors()->add('batch_name', "Event dengan nama yang sama pada {$waveText} sudah terdaftar. Gunakan nomor gelombang atau tahun berbeda, atau tambahkan pembeda pada nama event.");
+                $v->errors()->add('batch_name', "Kegiatan dengan nama yang sama pada {$waveText} sudah terdaftar. Gunakan nomor gelombang atau tahun berbeda, atau tambahkan pembeda pada nama kegiatan.");
             }
 
             $execStart = $request->input('start_date');
@@ -1104,7 +1104,7 @@ class BimtekEventController extends Controller
         $validator->after(function ($v) use ($request, $event, $cleanBatchName, $normalizedWaveNumber, $normalizedWaveYear) {
             if ($cleanBatchName !== '' && $this->hasDuplicateEventIdentity($cleanBatchName, $normalizedWaveNumber, $normalizedWaveYear, (string) $event->id)) {
                 $waveText = $normalizedWaveNumber ? "Gelombang {$normalizedWaveNumber} {$normalizedWaveYear}" : (string) $normalizedWaveYear;
-                $v->errors()->add('batch_name', "Event dengan nama yang sama pada {$waveText} sudah terdaftar. Gunakan nomor gelombang atau tahun berbeda, atau tambahkan pembeda pada nama event.");
+                $v->errors()->add('batch_name', "Kegiatan dengan nama yang sama pada {$waveText} sudah terdaftar. Gunakan nomor gelombang atau tahun berbeda, atau tambahkan pembeda pada nama kegiatan.");
             }
 
             $execStart = $request->input('start_date');

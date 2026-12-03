@@ -37,6 +37,17 @@ class NearestSessionDemoSeeder extends Seeder
 
             $existingByNumber = $event->sessions->keyBy('session_number');
 
+            // Hapus sesi berlebih jika jumlah sesi melebihi jumlah agenda kursus
+            BimtekEventSession::where('bimtek_event_id', $event->id)
+                ->where('session_number', '>', $totalAgendas)
+                ->delete();
+
+            $hasTodaySession = false;
+            $firstStart = null;
+            $firstAttStart = null;
+            $lastEnd = null;
+            $lastAttEnd = null;
+
             for ($i = 0; $i < $totalAgendas; $i++) {
                 $dayNum = $i + 1;
                 $offset = $totalAgendas === 1
@@ -77,6 +88,13 @@ class NearestSessionDemoSeeder extends Seeder
                     $attendanceEnd = $endTime->copy()->addMinutes(30);
                 }
 
+                if ($i === 0) {
+                    $firstStart = $startTime;
+                    $firstAttStart = $attendanceStart;
+                }
+                $lastEnd = $endTime;
+                $lastAttEnd = $attendanceEnd;
+
                 $sessionTitle = 'Sesi Live Zoom: ' . $cleanTitle;
 
                 $existing = $existingByNumber->get($dayNum);
@@ -106,6 +124,7 @@ class NearestSessionDemoSeeder extends Seeder
                 }
 
                 if ($agendaDate->isToday()) {
+                    $hasTodaySession = true;
                     $event->update([
                         'zoom_scheduled_at'        => $startTime,
                         'zoom_end_at'              => $endTime,
@@ -115,6 +134,15 @@ class NearestSessionDemoSeeder extends Seeder
                 }
 
                 $syncedCount++;
+            }
+
+            if (!$hasTodaySession && $firstStart && $lastEnd) {
+                $event->update([
+                    'zoom_scheduled_at'        => $firstStart,
+                    'zoom_end_at'              => $lastEnd,
+                    'zoom_attendance_start_at' => $firstAttStart,
+                    'zoom_attendance_end_at'   => $lastAttEnd,
+                ]);
             }
         }
 

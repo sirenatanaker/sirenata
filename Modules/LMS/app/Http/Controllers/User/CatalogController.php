@@ -126,7 +126,15 @@ class CatalogController extends Controller
             $isEnrolledInThisBimtek = $activeB && in_array($activeB->id, $userBimtekEventIds);
             $curPhase = $activeB?->current_timeline_phase ?? [];
             $phaseKey = $curPhase['phase'] ?? ($activeB?->status === 'open_registration' ? 'registration' : 'learning');
-            $isRegistrationOpen = ($phaseKey === 'registration' && $activeB?->status === 'open_registration');
+            $isQuotaFull = (bool) ($activeB?->is_quota_full ?? false);
+            $isRegistrationOpen = ($phaseKey === 'registration' && $activeB?->status === 'open_registration' && !$isQuotaFull);
+
+            $execType = strtolower((string) ($activeB?->execution_type ?? 'online'));
+            $execLabel = match ($execType) {
+                'offline' => 'Tatap Muka',
+                'hybrid'  => 'Hybrid',
+                default   => 'Daring (Zoom)',
+            };
 
             return [$c->id => [
                 'name'                   => $activeB ? $activeB->display_event_name : $c->name,
@@ -145,6 +153,7 @@ class CatalogController extends Controller
                 'enrollUrl'              => route('user.catalog.enroll', $c->slug),
                 'isEvent'                => (bool) $activeB,
                 'isRegistrationOpen'     => $isRegistrationOpen,
+                'isQuotaFull'            => $isQuotaFull,
                 'bimtekId'               => $activeB?->id,
                 'bimtekBatchName'        => $activeB?->formatted_wave_subtitle,
                 'bimtekWaveNumberLabel'  => $activeB?->wave_number_label,
@@ -153,6 +162,8 @@ class CatalogController extends Controller
                 'bimtekStatus'           => $activeB?->status,
                 'bimtekStatusBadge'      => $activeB?->status_badge,
                 'bimtekExecutionType'    => $activeB?->execution_type,
+                'bimtekExecutionLabel'   => $execLabel,
+                'bimtekOverallRange'     => $activeB?->overall_timeline_formatted,
                 'bimtekDates'            => $activeB ? ($activeB->start_date ? $activeB->start_date->format('d M') : '-') . ' s/d ' . ($activeB->end_date ? $activeB->end_date->format('d M Y') : '-') : null,
                 'bimtekTime'             => $activeB?->start_date ? $activeB->start_date->format('H:i') . ' WIB' : '08:00 WIB',
                 'bimtekQuota'            => (int) ($activeB?->quota ?? 0),
