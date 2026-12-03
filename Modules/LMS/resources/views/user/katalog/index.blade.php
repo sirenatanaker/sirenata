@@ -400,7 +400,7 @@
                                                     </div>
                                                 </template>
 
-                                                <h3 id="enroll-title" class="text-base sm:text-xl font-bold text-white leading-snug line-clamp-2"
+                                                <h3 id="enroll-title" class="text-base sm:text-xl font-bold text-white leading-snug line-clamp-3"
                                                     :title="selected.name" x-text="selected.name"></h3>
 
                                                 <p class="text-xs sm:text-sm text-blue-100/90 leading-relaxed mt-1 sm:mt-1.5 line-clamp-2"
@@ -713,8 +713,8 @@
                                 {{-- Kartu Ringkasan Tiket Event --}}
                                 <div class="p-3 sm:p-3.5 rounded-md bg-slate-50 border border-slate-200 text-left text-xs sm:text-sm space-y-2 mb-4">
                                     <div>
-                                        <span class="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider block">Materi Program</span>
-                                        <p class="font-bold text-slate-900 mt-0.5 line-clamp-2 leading-snug" :title="selected.name" x-text="selected.name"></p>
+                                        <span class="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider block">Nama Event</span>
+                                        <p class="font-bold text-slate-900 mt-0.5 line-clamp-3 leading-snug" :title="selected.name" x-text="selected.name"></p>
                                     </div>
                                     <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/80">
                                         <div>

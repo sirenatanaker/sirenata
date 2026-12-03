@@ -20,6 +20,8 @@ class BimtekEvent extends Model
         'course_id',
         'batch_name',
         'batch_code',
+        'wave_number',
+        'wave_year',
         'execution_type',
         'start_date',
         'end_date',
@@ -44,17 +46,19 @@ class BimtekEvent extends Model
     ];
 
     protected $casts = [
-        'start_date'            => 'datetime',
-        'end_date'              => 'datetime',
-        'registration_start_at' => 'datetime',
-        'registration_end_at'   => 'datetime',
+        'start_date'               => 'datetime',
+        'end_date'                 => 'datetime',
+        'registration_start_at'    => 'datetime',
+        'registration_end_at'      => 'datetime',
         'zoom_scheduled_at'        => 'datetime',
         'zoom_end_at'              => 'datetime',
         'zoom_attendance_start_at' => 'datetime',
         'zoom_attendance_end_at'   => 'datetime',
         'assessment_start_at'      => 'datetime',
-        'assessment_end_at'     => 'datetime',
-        'quota'                 => 'integer',
+        'assessment_end_at'        => 'datetime',
+        'quota'                    => 'integer',
+        'wave_number'              => 'integer',
+        'wave_year'                => 'integer',
     ];
 
     public function getIsUnlimitedQuotaAttribute(): bool
@@ -85,57 +89,69 @@ class BimtekEvent extends Model
     }
 
     /**
-     * Subjudul standar kartu gelombang: "Gelombang [nomor] [wilayah] [tahun]"
+     * Normalisasi nama event (trim, lowercase, gabung spasi ganda) untuk pengecekan duplikasi.
+     */
+    public static function normalizeEventName(?string $name): string
+    {
+        return mb_strtolower(trim((string) preg_replace('/\s+/', ' ', (string) $name)));
+    }
+
+    /**
+     * Judul utama event (bebas, tidak bertemplate). Fallback ke nama master kursus jika kosong.
+     */
+    public function getDisplayEventNameAttribute(): string
+    {
+        $rawName = trim((string) ($this->batch_name ?? ''));
+        if ($rawName !== '') {
+            return $rawName;
+        }
+
+        return (string) ($this->course?->name ?? 'Bimbingan Teknis SIRENATA');
+    }
+
+    /**
+     * Tahun efektif event (dari wave_year, batch_name, start_date, atau tahun berjalan).
+     */
+    public function getWaveYearLabelAttribute(): string
+    {
+        if (!empty($this->wave_year)) {
+            return (string) $this->wave_year;
+        }
+
+        $rawName = trim((string) ($this->batch_name ?? ''));
+        if (preg_match('/\b(20\d{2})\b/', $rawName, $m)) {
+            return $m[1];
+        }
+
+        if ($this->start_date) {
+            return $this->start_date->format('Y');
+        }
+
+        return now()->format('Y');
+    }
+
+    /**
+     * Label gelombang saja ("Gelombang 1") atau null jika event tunggal tanpa gelombang.
+     */
+    public function getWaveNumberLabelAttribute(): ?string
+    {
+        if (!is_null($this->wave_number) && (int) $this->wave_number > 0) {
+            return "Gelombang {$this->wave_number}";
+        }
+
+        return null;
+    }
+
+    /**
+     * Label ringkas gelombang & tahun di atas judul event:
+     * "Gelombang [nomor] [tahun]" atau "[tahun]" jika event non-gelombang.
      */
     public function getFormattedWaveSubtitleAttribute(): string
     {
-        $rawName = trim((string) ($this->batch_name ?? ''));
-        $rawCode = trim((string) ($this->batch_code ?? ''));
-        $rawLoc  = trim((string) ($this->location_name ?? ''));
+        $year = $this->wave_year_label;
+        $wave = $this->wave_number_label;
 
-        // Jika batch_name sudah mengikuti template standar "Gelombang [nomor] [wilayah] [tahun]"
-        if (preg_match('/^Gelombang\s+(\d+)\s+(.+?)\s+(20\d{2})$/i', $rawName, $std)) {
-            $num = (int) $std[1];
-            $reg = trim($std[2]);
-            $yr  = $std[3];
-            return "Gelombang {$num} {$reg} {$yr}";
-        }
-
-        $romanToInt = [
-            'I' => 1, 'II' => 2, 'III' => 3, 'IV' => 4, 'V' => 5,
-            'VI' => 6, 'VII' => 7, 'VIII' => 8, 'IX' => 9, 'X' => 10,
-        ];
-
-        // 1. Nomor gelombang
-        $waveNumber = 1;
-        if (preg_match('/\b(?:Gelombang|Batch|Angkatan)\s+([0-9]+|[IVX]+)\b/i', $rawName, $m)) {
-            $token = strtoupper($m[1]);
-            $waveNumber = is_numeric($token) ? (int) $token : ($romanToInt[$token] ?? 1);
-        } elseif (preg_match('/(?:[-_](?:B|A|G)([0-9]+)|[-_](I{1,3}|IV|VI{0,3}|IX|X))$/i', $rawCode, $m)) {
-            $token = strtoupper(!empty($m[1]) ? $m[1] : $m[2]);
-            $waveNumber = is_numeric($token) ? (int) $token : ($romanToInt[$token] ?? 1);
-        }
-
-        // 2. Wilayah (ambil dari location_name jika ada, atau deteksi dari batch_name, default Nasional)
-        $region = 'Nasional';
-        if ($rawLoc !== '') {
-            $region = $rawLoc;
-        } elseif (preg_match('/\b(Sumatera|Sumatra|Jawa|Kalimantan|Sulawesi|Papua|Bali|Maluku|Nusa Tenggara|Aceh|Jakarta|Bandung|Surabaya|Medan|Makassar|Yogyakarta|Semarang|Nasional)\b/i', $rawName, $m)) {
-            $matched = strtolower($m[1]);
-            $region = $matched === 'sumatra' ? 'Sumatera' : ucwords($matched);
-        }
-
-        // 3. Tahun
-        $year = null;
-        if (preg_match('/\b(20\d{2})\b/', $rawName, $m)) {
-            $year = $m[1];
-        } elseif ($this->start_date) {
-            $year = $this->start_date->format('Y');
-        } else {
-            $year = now()->format('Y');
-        }
-
-        return "Gelombang {$waveNumber} {$region} {$year}";
+        return $wave ? "{$wave} {$year}" : $year;
     }
 
     public function course(): BelongsTo

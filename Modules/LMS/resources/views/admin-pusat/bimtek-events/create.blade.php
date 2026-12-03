@@ -27,12 +27,12 @@
                 $initialStep = 2;
             }
 
-            $waveRegionOptions = $waveRegionOptions ?? ['Nasional'];
-            $provinceOptions = array_values(array_filter($waveRegionOptions, fn($r) => $r !== 'Nasional'));
-            $oldWaveNumber = old('wave_number', 1);
-            $oldWaveRegion = old('wave_region', 'Nasional');
-            $oldWaveRegionCustom = old('wave_region_custom', '');
-            $oldWaveYear = old('wave_year', now()->format('Y'));
+            $oldCourseId = (string) old('course_id', '');
+            $oldBatchName = (string) old('batch_name', '');
+            $oldWaveNumber = old('wave_number', '1');
+            $oldWaveYear = (string) old('wave_year', now()->format('Y'));
+            $courseNamesMap = $courseNamesMap ?? $courses->pluck('name', 'id')->all();
+            $existingEvents = $existingEvents ?? [];
         @endphp
 
         {{-- Form Card dengan Header Biru & Stepper Wizard --}}
@@ -41,10 +41,12 @@
                  initialStep: {{ $initialStep }},
                  isUnlimitedQuota: {{ old('is_unlimited_quota') ? 'true' : 'false' }},
                  isEdit: false,
-                 waveNumber: {{ (int) $oldWaveNumber }},
-                 waveRegion: @js($oldWaveRegion),
-                 waveRegionCustom: @js($oldWaveRegionCustom),
-                 waveYear: @js((string) $oldWaveYear)
+                 selectedCourseId: @js($oldCourseId),
+                 batchName: @js($oldBatchName),
+                 waveNumber: @js((string) $oldWaveNumber),
+                 waveYear: @js($oldWaveYear),
+                 courseNamesMap: @js($courseNamesMap),
+                 existingEvents: @js($existingEvents)
              })">
 
             {{-- Header Biru Terpisah dari Form --}}
@@ -117,7 +119,7 @@
                         <label for="course_id" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
                             Master Kursus / Kurikulum <span class="text-rose-500">*</span>
                         </label>
-                        <select id="course_id" name="course_id"
+                        <select id="course_id" name="course_id" x-model="selectedCourseId"
                                 class="w-full px-3.5 py-2.5 rounded-md border border-slate-300 text-sm sm:text-[15px] focus:ring-1 focus:ring-slate-900 focus:border-slate-900 bg-white">
                             <option value="">-- Pilih Kursus yang Akan Dijadikan Bimtek --</option>
                             @foreach ($courses as $c)
@@ -129,79 +131,135 @@
                         @error('course_id')
                             <p class="text-xs sm:text-sm text-rose-500 mt-1">{{ $message }}</p>
                         @enderror
+
+                        {{-- Referensi Event Sebelumnya pada Master Kursus Terpilih (Jaga Konsistensi Penamaan) --}}
+                        <div x-show="courseRelatedEvents.length > 0" x-cloak
+                             class="mt-3 p-3 rounded-md bg-slate-50 border border-slate-200/80 space-y-1.5">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                Event sebelumnya pada kursus ini (acuan konsistensi penamaan):
+                            </p>
+                            <ul class="space-y-1">
+                                <template x-for="ev in courseRelatedEvents.slice(0, 4)" :key="ev.id">
+                                    <li class="text-xs text-slate-600 flex items-baseline gap-2">
+                                        <span class="font-semibold text-[#547996] shrink-0" x-text="ev.wave_label"></span>
+                                        <span class="text-slate-300">·</span>
+                                        <span class="font-medium text-slate-700 truncate" :title="ev.batch_name" x-text="ev.batch_name"></span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
                     </div>
 
-                    {{-- Template Penamaan Event: Gelombang [Nomor] [Wilayah] [Tahun] (Flat) --}}
-                    <div class="pt-6 border-t border-slate-100 space-y-3.5">
+                    {{-- Identitas Gelombang & Nama Event Bebas (Tanpa Template Kaku) --}}
+                    <div class="pt-6 border-t border-slate-100 space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                             <div>
                                 <h3 class="text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wider">
-                                    Penamaan Gelombang Event <span class="text-rose-500">*</span>
+                                    Identitas Gelombang &amp; Nama Event <span class="text-rose-500">*</span>
                                 </h3>
                                 <p class="text-xs text-slate-500 mt-0.5">
-                                    Format standar otomatis: <span class="font-semibold text-slate-700">Gelombang [Nomor] [Wilayah] [Tahun]</span>
+                                    Gelombang &amp; tahun tampil di baris atas kartu, sedangkan Nama Event menjadi judul utama (maks. 3 baris).
                                 </p>
                             </div>
-                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#EBF3FA] text-xs sm:text-sm font-bold text-[#13416B] self-start sm:self-center">
-                                <span class="text-[11px] font-medium text-[#547996]">Hasil:</span>
-                                <span x-text="computedBatchName || 'Gelombang ...'"></span>
+                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#EBF3FA] text-xs sm:text-sm font-bold text-[#13416B] self-start sm:self-center shrink-0">
+                                <span class="text-[11px] font-medium text-[#547996]">Label Atas:</span>
+                                <span x-text="waveSubtitlePreview"></span>
                             </div>
                         </div>
 
-                        <input type="hidden" id="batch_name" name="batch_name" :value="computedBatchName">
-
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            {{-- Nomor Gelombang --}}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            {{-- Nomor Gelombang (Opsional untuk event tunggal) --}}
                             <div>
                                 <label for="wave_number" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
-                                    Nomor Gelombang <span class="text-rose-500">*</span>
+                                    Nomor Gelombang <span class="text-xs font-normal text-slate-400">(opsional)</span>
                                 </label>
                                 <div class="flex items-center">
                                     <span class="px-3 py-2.5 rounded-l-md border border-r-0 border-slate-300 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-600 select-none">
                                         Gelombang
                                     </span>
-                                    <input type="number" id="wave_number" name="wave_number" x-model="waveNumber" min="1" max="99" required
+                                    <input type="number" id="wave_number" name="wave_number" x-model="waveNumber" min="1" max="99"
                                            placeholder="1"
                                            class="w-full px-3 py-2.5 rounded-r-md border border-slate-300 text-sm sm:text-[15px] bg-white focus:ring-1 focus:ring-slate-900 focus:border-slate-900">
                                 </div>
+                                <p class="text-[11px] text-slate-400 mt-1">
+                                    Kosongkan jika kegiatan tunggal tanpa pembagian gelombang.
+                                </p>
+                                @error('wave_number')
+                                    <p class="text-xs sm:text-sm text-rose-500 mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
 
-                            {{-- Wilayah --}}
-                            <div>
-                                <label for="wave_region" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
-                                    Wilayah <span class="text-rose-500">*</span>
-                                </label>
-                                <select id="wave_region" name="wave_region" x-model="waveRegion" required
-                                        class="w-full px-3 py-2.5 rounded-md border border-slate-300 text-sm sm:text-[15px] bg-white focus:ring-1 focus:ring-slate-900 focus:border-slate-900">
-                                    <option value="Nasional">Nasional</option>
-                                    <optgroup label="Provinsi">
-                                        @foreach ($provinceOptions as $regionOpt)
-                                            <option value="{{ $regionOpt }}">{{ $regionOpt }}</option>
-                                        @endforeach
-                                    </optgroup>
-                                    <option value="__custom__">Wilayah Lainnya (Ketik Manual)...</option>
-                                </select>
-                                <div x-show="waveRegion === '__custom__'" x-cloak class="mt-2">
-                                    <input type="text" id="wave_region_custom" name="wave_region_custom" x-model="waveRegionCustom"
-                                           placeholder="Contoh: Jawa Barat, Jakarta, Aceh"
-                                           class="w-full px-3 py-2 rounded-md border border-slate-300 text-sm sm:text-[15px] bg-white focus:ring-1 focus:ring-slate-900 focus:border-slate-900">
-                                </div>
-                            </div>
-
-                            {{-- Tahun --}}
+                            {{-- Tahun Pelaksanaan --}}
                             <div>
                                 <label for="wave_year" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
                                     Tahun <span class="text-rose-500">*</span>
                                 </label>
                                 <input type="number" id="wave_year" name="wave_year" x-model="waveYear" min="2020" max="2099" required
                                        placeholder="{{ now()->format('Y') }}"
-                                       class="w-full px-3 py-2.5 rounded-md border border-slate-300 text-sm sm:text-[15px] bg-white focus:ring-1 focus:ring-slate-900 focus:border-slate-900">
+                                       class="w-full px-3.5 py-2.5 rounded-md border border-slate-300 text-sm sm:text-[15px] bg-white focus:ring-1 focus:ring-slate-900 focus:border-slate-900">
+                                @error('wave_year')
+                                    <p class="text-xs sm:text-sm text-rose-500 mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
                         </div>
 
-                        @error('batch_name')
-                            <p class="text-xs sm:text-sm text-rose-500 mt-1">{{ $message }}</p>
-                        @enderror
+                        {{-- Nama Event (Input Bebas) --}}
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <label for="batch_name" class="block text-xs sm:text-sm font-semibold text-slate-700">
+                                    Nama Event <span class="text-rose-500">*</span>
+                                </label>
+                                <button type="button"
+                                        x-show="selectedCourseId && courseNamesMap[selectedCourseId]"
+                                        x-cloak
+                                        @click="prefillFromCourse()"
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold text-[#13416B] bg-[#EBF3FA] hover:bg-[#dceaf6] transition-colors cursor-pointer">
+                                    <i class="fas fa-magic text-[10px]"></i>
+                                    <span>Isi Awalan dari Judul Kursus</span>
+                                </button>
+                            </div>
+                            <input type="text" id="batch_name" name="batch_name" x-model="batchName" maxlength="255" required
+                                   placeholder="Contoh: Penyusunan Rencana Tenaga Kerja Makro Wilayah Barat &amp; Timur"
+                                   class="w-full px-3.5 py-2.5 rounded-md border border-slate-300 text-sm sm:text-[15px] bg-white focus:ring-1 focus:ring-slate-900 focus:border-slate-900">
+                            <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+                                Tulis nama resmi kegiatan secara bebas (dapat mencakup 2–3 wilayah sekaligus). Tidak perlu mengulang kata <em>Gelombang</em> atau <em>Tahun</em> karena sudah ditampilkan otomatis di baris atas kartu.
+                            </p>
+                            @error('batch_name')
+                                <p class="text-xs sm:text-sm text-rose-500 mt-1">{{ $message }}</p>
+                            @enderror
+
+                            {{-- Hard Warning: Nama Persis Sama di Gelombang & Tahun Sama --}}
+                            <div x-show="exactDuplicateEvent" x-cloak
+                                 class="mt-2.5 p-3 rounded-md bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2.5">
+                                <i class="fas fa-circle-exclamation text-rose-600 mt-0.5 shrink-0"></i>
+                                <div>
+                                    <p class="font-bold text-rose-900">Nama Event duplikat pada periode yang sama</p>
+                                    <p class="mt-0.5 leading-relaxed">
+                                        Event <strong x-text="exactDuplicateEvent?.batch_name"></strong> sudah terdaftar pada <strong x-text="exactDuplicateEvent?.wave_label"></strong>. Ubah nomor gelombang/tahun atau tambahkan pembeda pada nama event.
+                                    </p>
+                                </div>
+                            </div>
+
+                            {{-- Soft Warning: Nama Event Mirip di Gelombang & Tahun Sama --}}
+                            <div x-show="!exactDuplicateEvent && similarEvents.length > 0" x-cloak
+                                 class="mt-2.5 p-3 rounded-md bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
+                                <i class="fas fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
+                                <div class="min-w-0 flex-1">
+                                    <p class="font-bold">Ditemukan nama event serupa pada <span x-text="waveSubtitlePreview"></span></p>
+                                    <ul class="mt-1 space-y-0.5 list-disc list-inside text-amber-800">
+                                        <template x-for="sim in similarEvents" :key="sim.id">
+                                            <li class="truncate" :title="sim.batch_name">
+                                                <span class="font-semibold" x-text="sim.batch_name"></span>
+                                                <span class="text-amber-700/80" x-text="' (' + sim.period_label + ')'"></span>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                    <p class="mt-1 text-[11px] text-amber-800/90">
+                                        Pastikan menambahkan pembeda wilayah atau menggunakan nomor gelombang berbeda agar peserta tidak keliru.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     {{-- Kuota Peserta dengan Opsi Tanpa Batasan (Flat) --}}
@@ -563,29 +621,97 @@
             });
 
             function bimtekFormWizard(config = {}) {
+                const normalizeEventText = (str) => String(str || '').toLowerCase().replace(/\s+/g, ' ').trim();
+                const tokenizeText = (str) => {
+                    const stop = new Set(['dan', 'di', 'ke', 'dari', 'yang', 'untuk', 'pada', 'dengan', 'tahun', 'wilayah', 'regional', 'bimbingan', 'teknis', 'bimtek']);
+                    return new Set(
+                        normalizeEventText(str)
+                            .replace(/[^a-z0-9\s]/g, ' ')
+                            .split(' ')
+                            .filter((w) => w.length >= 2 && !stop.has(w))
+                    );
+                };
+                const calcSimilarity = (a, b) => {
+                    const na = normalizeEventText(a);
+                    const nb = normalizeEventText(b);
+                    if (!na || !nb) return 0;
+                    if (na === nb) return 1;
+                    const ta = tokenizeText(na);
+                    const tb = tokenizeText(nb);
+                    if (ta.size === 0 || tb.size === 0) return 0;
+                    let inter = 0;
+                    ta.forEach((w) => { if (tb.has(w)) inter++; });
+                    return (2 * inter) / (ta.size + tb.size);
+                };
+
                 return {
                     step: config.initialStep || 1,
                     maxStepReached: config.isEdit ? 3 : (config.initialStep || 1),
                     isUnlimited: config.isUnlimitedQuota || false,
-                    waveNumber: config.waveNumber || 1,
-                    waveRegion: config.waveRegion || 'Nasional',
-                    waveRegionCustom: config.waveRegionCustom || '',
-                    waveYear: config.waveYear || String(new Date().getFullYear()),
+                    selectedCourseId: String(config.selectedCourseId || ''),
+                    batchName: String(config.batchName || ''),
+                    waveNumber: config.waveNumber !== undefined && config.waveNumber !== null ? String(config.waveNumber) : '1',
+                    waveYear: String(config.waveYear || new Date().getFullYear()),
+                    courseNamesMap: config.courseNamesMap || {},
+                    existingEvents: Array.isArray(config.existingEvents) ? config.existingEvents : [],
 
-                    get effectiveWaveRegion() {
-                        return this.waveRegion === '__custom__'
-                            ? (this.waveRegionCustom || '').trim()
-                            : (this.waveRegion || '').trim();
+                    get parsedWaveNumber() {
+                        const trimmed = String(this.waveNumber ?? '').trim();
+                        if (trimmed === '') return null;
+                        const num = parseInt(trimmed, 10);
+                        return (!isNaN(num) && num >= 1) ? num : null;
                     },
 
-                    get computedBatchName() {
-                        const num = parseInt(this.waveNumber, 10);
-                        const reg = this.effectiveWaveRegion;
-                        const yr = String(this.waveYear || '').trim();
-                        if (!num || num < 1 || !reg || !/^20\d{2}$/.test(yr)) {
-                            return '';
-                        }
-                        return `Gelombang ${num} ${reg} ${yr}`;
+                    get waveSubtitlePreview() {
+                        const yr = /^\d{4}$/.test(String(this.waveYear || '').trim())
+                            ? String(this.waveYear).trim()
+                            : String(new Date().getFullYear());
+                        return this.parsedWaveNumber ? `Gelombang ${this.parsedWaveNumber} ${yr}` : yr;
+                    },
+
+                    get courseRelatedEvents() {
+                        if (!this.selectedCourseId) return [];
+                        return this.existingEvents.filter((ev) => String(ev.course_id) === String(this.selectedCourseId));
+                    },
+
+                    get samePeriodEvents() {
+                        const yr = parseInt(String(this.waveYear || ''), 10);
+                        const wNum = this.parsedWaveNumber;
+                        if (isNaN(yr)) return [];
+                        return this.existingEvents.filter((ev) => {
+                            const evYear = parseInt(String(ev.wave_year || ''), 10);
+                            const evNum = ev.wave_number === null || ev.wave_number === '' || ev.wave_number === undefined
+                                ? null
+                                : parseInt(String(ev.wave_number), 10);
+                            return evYear === yr && evNum === wNum;
+                        });
+                    },
+
+                    get exactDuplicateEvent() {
+                        const norm = normalizeEventText(this.batchName);
+                        if (!norm) return null;
+                        return this.samePeriodEvents.find((ev) => normalizeEventText(ev.batch_name) === norm) || null;
+                    },
+
+                    get similarEvents() {
+                        const norm = normalizeEventText(this.batchName);
+                        if (norm.length < 6) return [];
+                        return this.samePeriodEvents
+                            .filter((ev) => normalizeEventText(ev.batch_name) !== norm && calcSimilarity(norm, ev.batch_name) >= 0.72)
+                            .slice(0, 3);
+                    },
+
+                    prefillFromCourse() {
+                        const cname = this.courseNamesMap[this.selectedCourseId];
+                        if (!cname) return;
+                        this.batchName = cname;
+                        this.$nextTick(() => {
+                            const el = document.getElementById('batch_name');
+                            if (el) {
+                                el.focus();
+                                el.setSelectionRange(el.value.length, el.value.length);
+                            }
+                        });
                     },
 
                     init() {
@@ -648,24 +774,23 @@
                                 return false;
                             }
                             const waveNumberEl = document.getElementById('wave_number');
-                            const waveRegionEl = document.getElementById('wave_region');
-                            const waveRegionCustomEl = document.getElementById('wave_region_custom');
                             const waveYearEl = document.getElementById('wave_year');
 
-                            if (!this.waveNumber || parseInt(this.waveNumber, 10) < 1) {
-                                showBimtekAlert('Silakan isi Nomor Gelombang minimal 1.', 'Peringatan', waveNumberEl);
-                                return false;
-                            }
-                            if (!this.effectiveWaveRegion) {
-                                showBimtekAlert('Silakan pilih atau ketik Wilayah gelombang.', 'Peringatan', this.waveRegion === '__custom__' ? waveRegionCustomEl : waveRegionEl);
+                            if (String(this.waveNumber ?? '').trim() !== '' && (!this.parsedWaveNumber || this.parsedWaveNumber < 1 || this.parsedWaveNumber > 99)) {
+                                showBimtekAlert('Nomor Gelombang harus berupa angka antara 1 sampai 99, atau kosongkan untuk kegiatan tanpa gelombang.', 'Peringatan', waveNumberEl);
                                 return false;
                             }
                             if (!/^20\d{2}$/.test(String(this.waveYear || '').trim())) {
-                                showBimtekAlert('Silakan isi Tahun gelombang dengan format 4 digit yang valid (contoh: 2026).', 'Peringatan', waveYearEl);
+                                showBimtekAlert('Silakan isi Tahun pelaksanaan dengan format 4 digit yang valid (contoh: 2026).', 'Peringatan', waveYearEl);
                                 return false;
                             }
-                            if (batchName) {
-                                batchName.value = this.computedBatchName;
+                            if (!String(this.batchName || '').trim()) {
+                                showBimtekAlert('Silakan isi Nama Event terlebih dahulu.', 'Peringatan', batchName);
+                                return false;
+                            }
+                            if (this.exactDuplicateEvent) {
+                                showBimtekAlert(`Event "${this.exactDuplicateEvent.batch_name}" sudah terdaftar pada ${this.exactDuplicateEvent.wave_label}. Gunakan nomor gelombang/tahun berbeda atau tambahkan pembeda pada nama event.`, 'Duplikasi Event', batchName);
+                                return false;
                             }
                             if (!this.isUnlimited && quota && (!quota.value || parseInt(quota.value) < 1)) {
                                 showBimtekAlert('Silakan tentukan kuota peserta (minimal 1) atau centang Tanpa Batas.', 'Peringatan', quota);

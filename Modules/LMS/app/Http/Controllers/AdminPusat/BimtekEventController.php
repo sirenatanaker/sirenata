@@ -106,13 +106,62 @@ class BimtekEventController extends Controller
     }
 
     /**
-     * Daftar pilihan wilayah gelombang: Nasional + seluruh provinsi resmi dari MasterData\Province.
+     * Ringkasan daftar event eksisting untuk referensi konsistensi penamaan & deteksi kemiripan di form admin.
      */
-    private function getWaveRegionOptions(): array
+    private function buildExistingEventsCatalog(?string $ignoreId = null): array
     {
-        $provinces = Province::orderBy('name')->pluck('name')->all();
+        return BimtekEvent::query()
+            ->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))
+            ->orderByDesc('wave_year')
+            ->orderByDesc('start_date')
+            ->orderByDesc('created_at')
+            ->get(['id', 'course_id', 'batch_name', 'wave_number', 'wave_year', 'start_date', 'end_date'])
+            ->map(function (BimtekEvent $ev) {
+                $period = $ev->start_date
+                    ? $ev->start_date->translatedFormat('M Y')
+                    : ($ev->wave_year ? (string) $ev->wave_year : '-');
 
-        return array_values(array_unique(array_merge(['Nasional'], $provinces)));
+                return [
+                    'id'           => (string) $ev->id,
+                    'course_id'    => (string) $ev->course_id,
+                    'batch_name'   => $ev->display_event_name,
+                    'wave_number'  => $ev->wave_number,
+                    'wave_year'    => $ev->wave_year ?? ($ev->start_date ? (int) $ev->start_date->format('Y') : (int) now()->format('Y')),
+                    'wave_label'   => $ev->formatted_wave_subtitle,
+                    'period_label' => $period,
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Cek apakah kombinasi (Nama Event ternormalisasi + Gelombang + Tahun) sudah ada di database.
+     */
+    private function hasDuplicateEventIdentity(string $batchName, ?int $waveNumber, int $waveYear, ?string $ignoreId = null): bool
+    {
+        $normalizedTarget = BimtekEvent::normalizeEventName($batchName);
+        if ($normalizedTarget === '') {
+            return false;
+        }
+
+        $candidates = BimtekEvent::query()
+            ->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))
+            ->where('wave_year', $waveYear)
+            ->when(
+                is_null($waveNumber),
+                fn($q) => $q->whereNull('wave_number'),
+                fn($q) => $q->where('wave_number', $waveNumber)
+            )
+            ->get(['id', 'batch_name']);
+
+        foreach ($candidates as $cand) {
+            if (BimtekEvent::normalizeEventName($cand->batch_name) === $normalizedTarget) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -124,9 +173,10 @@ class BimtekEventController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'slug']);
         $courseAgendasMap = $this->buildCourseAgendasMap($courses);
-        $waveRegionOptions = $this->getWaveRegionOptions();
+        $courseNamesMap = $courses->pluck('name', 'id')->all();
+        $existingEvents = $this->buildExistingEventsCatalog();
 
-        return view('lms::admin-pusat.bimtek-events.create', compact('courses', 'courseAgendasMap', 'waveRegionOptions'));
+        return view('lms::admin-pusat.bimtek-events.create', compact('courses', 'courseAgendasMap', 'courseNamesMap', 'existingEvents'));
     }
 
     /**
@@ -139,36 +189,25 @@ class BimtekEventController extends Controller
             $request->merge(['quota' => null]);
         }
 
-        // Susun otomatis batch_name dari template "Gelombang [nomor] [wilayah] [tahun]" bila field template dikirim
-        if ($request->filled('wave_number') || $request->filled('wave_region') || $request->filled('wave_year')) {
-            $waveNum = max(1, (int) $request->input('wave_number', 1));
-            $waveRegionRaw = trim((string) $request->input('wave_region', ''));
-            $waveRegion = $waveRegionRaw === '__custom__'
-                ? trim((string) $request->input('wave_region_custom', ''))
-                : $waveRegionRaw;
-            $waveYear = trim((string) $request->input('wave_year', now()->format('Y')));
+        // Rapikan spasi ganda pada Nama Event & normalisasi wave_number opsional
+        $cleanBatchName = trim((string) preg_replace('/\s+/', ' ', (string) $request->input('batch_name', '')));
+        $rawWaveNumber = $request->input('wave_number');
+        $normalizedWaveNumber = ($rawWaveNumber === null || $rawWaveNumber === '') ? null : (int) $rawWaveNumber;
+        $normalizedWaveYear = $request->filled('wave_year')
+            ? (int) $request->input('wave_year')
+            : ($request->filled('start_date') ? (int) Carbon::parse($request->input('start_date'))->format('Y') : (int) now()->format('Y'));
 
-            if ($waveRegion !== '' && preg_match('/^20\d{2}$/', $waveYear)) {
-                $mergePayload = [
-                    'batch_name' => "Gelombang {$waveNum} {$waveRegion} {$waveYear}",
-                ];
-                if (!$request->filled('location_name')) {
-                    $mergePayload['location_name'] = $waveRegion;
-                }
-                $request->merge($mergePayload);
-            }
-        }
-
-        $hasRegStart = $request->filled('registration_start_at');
-        $hasRegEnd = $request->filled('registration_end_at');
-        $hasAssessmentStart = $request->filled('assessment_start_at');
-        $hasZoomStart = $request->filled('zoom_scheduled_at');
-        $hasZoomEnd = $request->filled('zoom_end_at');
-        $hasAttendanceStart = $request->filled('zoom_attendance_start_at');
+        $request->merge([
+            'batch_name'  => $cleanBatchName,
+            'wave_number' => $normalizedWaveNumber,
+            'wave_year'   => $normalizedWaveYear,
+        ]);
 
         $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
             'course_id'                => 'required|exists:courses,id',
             'batch_name'               => 'required|string|max:255',
+            'wave_number'              => 'nullable|integer|min:1|max:99',
+            'wave_year'                => 'required|integer|min:2020|max:2099',
             'batch_code'               => 'nullable|string|max:100|unique:bimtek_events,batch_code',
             'quota'                    => $isUnlimitedQuota ? 'nullable' : 'required|integer|min:1',
 
@@ -226,8 +265,13 @@ class BimtekEventController extends Controller
             'assessment_end_at.after_or_equal'   => 'Tanggal batas akhir evaluasi & sertifikat harus sama atau setelah tanggal mulai evaluasi.',
         ]);
 
-        // Validasi ketat sesi Zoom & Presensi di dalam rentang waktu yang diizinkan
-        $validator->after(function ($v) use ($request) {
+        // Validasi ketat duplikasi identitas event + sesi Zoom & Presensi di dalam rentang waktu yang diizinkan
+        $validator->after(function ($v) use ($request, $cleanBatchName, $normalizedWaveNumber, $normalizedWaveYear) {
+            if ($cleanBatchName !== '' && $this->hasDuplicateEventIdentity($cleanBatchName, $normalizedWaveNumber, $normalizedWaveYear)) {
+                $waveText = $normalizedWaveNumber ? "Gelombang {$normalizedWaveNumber} {$normalizedWaveYear}" : (string) $normalizedWaveYear;
+                $v->errors()->add('batch_name', "Event dengan nama yang sama pada {$waveText} sudah terdaftar. Gunakan nomor gelombang atau tahun berbeda, atau tambahkan pembeda pada nama event.");
+            }
+
             $execStart = $request->input('start_date');
             $execEnd = $request->input('end_date');
             $zoomStart = $request->input('zoom_scheduled_at');
@@ -961,9 +1005,10 @@ class BimtekEventController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'slug']);
         $courseAgendasMap = $this->buildCourseAgendasMap($courses);
-        $waveRegionOptions = $this->getWaveRegionOptions();
+        $courseNamesMap = $courses->pluck('name', 'id')->all();
+        $existingEvents = $this->buildExistingEventsCatalog((string) $event->id);
 
-        return view('lms::admin-pusat.bimtek-events.edit', compact('event', 'courses', 'courseAgendasMap', 'waveRegionOptions'));
+        return view('lms::admin-pusat.bimtek-events.edit', compact('event', 'courses', 'courseAgendasMap', 'courseNamesMap', 'existingEvents'));
     }
 
     /**
@@ -979,36 +1024,25 @@ class BimtekEventController extends Controller
             $request->merge(['quota' => null]);
         }
 
-        // Susun otomatis batch_name dari template "Gelombang [nomor] [wilayah] [tahun]" bila field template dikirim
-        if ($request->filled('wave_number') || $request->filled('wave_region') || $request->filled('wave_year')) {
-            $waveNum = max(1, (int) $request->input('wave_number', 1));
-            $waveRegionRaw = trim((string) $request->input('wave_region', ''));
-            $waveRegion = $waveRegionRaw === '__custom__'
-                ? trim((string) $request->input('wave_region_custom', ''))
-                : $waveRegionRaw;
-            $waveYear = trim((string) $request->input('wave_year', now()->format('Y')));
+        // Rapikan spasi ganda pada Nama Event & normalisasi wave_number opsional
+        $cleanBatchName = trim((string) preg_replace('/\s+/', ' ', (string) $request->input('batch_name', '')));
+        $rawWaveNumber = $request->input('wave_number');
+        $normalizedWaveNumber = ($rawWaveNumber === null || $rawWaveNumber === '') ? null : (int) $rawWaveNumber;
+        $normalizedWaveYear = $request->filled('wave_year')
+            ? (int) $request->input('wave_year')
+            : ($request->filled('start_date') ? (int) Carbon::parse($request->input('start_date'))->format('Y') : ($event->wave_year ?? (int) now()->format('Y')));
 
-            if ($waveRegion !== '' && preg_match('/^20\d{2}$/', $waveYear)) {
-                $mergePayload = [
-                    'batch_name' => "Gelombang {$waveNum} {$waveRegion} {$waveYear}",
-                ];
-                if (!$request->filled('location_name')) {
-                    $mergePayload['location_name'] = $waveRegion;
-                }
-                $request->merge($mergePayload);
-            }
-        }
-
-        $hasRegStart = $request->filled('registration_start_at');
-        $hasRegEnd = $request->filled('registration_end_at');
-        $hasAssessmentStart = $request->filled('assessment_start_at');
-        $hasZoomStart = $request->filled('zoom_scheduled_at');
-        $hasZoomEnd = $request->filled('zoom_end_at');
-        $hasAttendanceStart = $request->filled('zoom_attendance_start_at');
+        $request->merge([
+            'batch_name'  => $cleanBatchName,
+            'wave_number' => $normalizedWaveNumber,
+            'wave_year'   => $normalizedWaveYear,
+        ]);
 
         $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
             'course_id'                => 'required|exists:courses,id',
             'batch_name'               => 'required|string|max:255',
+            'wave_number'              => 'nullable|integer|min:1|max:99',
+            'wave_year'                => 'required|integer|min:2020|max:2099',
             'batch_code'               => 'nullable|string|max:100|unique:bimtek_events,batch_code,' . $event->id,
             'quota'                    => $isUnlimitedQuota ? 'nullable' : 'required|integer|min:1',
 
@@ -1066,8 +1100,13 @@ class BimtekEventController extends Controller
             'assessment_end_at.after_or_equal'   => 'Tanggal batas akhir evaluasi & sertifikat harus sama atau setelah tanggal mulai evaluasi.',
         ]);
 
-        // Validasi ketat sesi Zoom & Presensi di dalam rentang waktu yang diizinkan
-        $validator->after(function ($v) use ($request) {
+        // Validasi ketat duplikasi identitas event (abaikan event ini sendiri) + sesi Zoom & Presensi
+        $validator->after(function ($v) use ($request, $event, $cleanBatchName, $normalizedWaveNumber, $normalizedWaveYear) {
+            if ($cleanBatchName !== '' && $this->hasDuplicateEventIdentity($cleanBatchName, $normalizedWaveNumber, $normalizedWaveYear, (string) $event->id)) {
+                $waveText = $normalizedWaveNumber ? "Gelombang {$normalizedWaveNumber} {$normalizedWaveYear}" : (string) $normalizedWaveYear;
+                $v->errors()->add('batch_name', "Event dengan nama yang sama pada {$waveText} sudah terdaftar. Gunakan nomor gelombang atau tahun berbeda, atau tambahkan pembeda pada nama event.");
+            }
+
             $execStart = $request->input('start_date');
             $execEnd = $request->input('end_date');
             $zoomStart = $request->input('zoom_scheduled_at');

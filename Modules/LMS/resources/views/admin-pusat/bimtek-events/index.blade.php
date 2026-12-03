@@ -60,10 +60,13 @@
                                     {{ $events->firstItem() + $index }}
                                 </td>
                                 <td class="py-3 px-3.5">
+                                    <p class="text-[11px] sm:text-xs font-semibold text-[#547996] mb-0.5">
+                                        {{ $item->formatted_wave_subtitle }}
+                                    </p>
                                     <a href="{{ route('admin-pusat.management-course.bimtek-events.show', $item->id) }}"
                                        class="text-sm sm:text-base font-bold text-slate-900 hover:text-[#13416B] transition-colors line-clamp-2 leading-snug"
-                                       title="{{ $item->batch_name }}">
-                                        {{ $item->batch_name }}
+                                       title="{{ $item->display_event_name }}">
+                                        {{ $item->display_event_name }}
                                     </a>
                                 </td>
                                 <td class="py-3 px-3.5">

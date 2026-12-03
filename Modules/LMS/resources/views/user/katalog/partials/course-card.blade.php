@@ -27,9 +27,9 @@
     $evalEnd   = $activeBimtek->assessment_end_at ?? $execEnd?->copy()->addDays(3);
 
     $waveSubtitle = $activeBimtek->formatted_wave_subtitle;
-    $fullBatchName = $activeBimtek->batch_name
-        ? preg_replace('/\bbatch\b/i', 'Gelombang', (string) $activeBimtek->batch_name)
-        : $waveSubtitle;
+    $waveNumberLabel = $activeBimtek->wave_number_label;
+    $waveYearLabel = $activeBimtek->wave_year_label;
+    $eventTitle = $activeBimtek->display_event_name;
 
     if ($phaseKey === 'registration') {
         $timelineLine = $regEnd ? 'Daftar s/d ' . $regEnd->translatedFormat('d M Y') : 'Pendaftaran dibuka';
@@ -41,13 +41,11 @@
         $timelineLine = $execEnd ? 'Pelaksanaan s/d ' . $execEnd->translatedFormat('d M Y') : 'Sedang berlangsung';
     }
 
-    // Sisa kuota, persentase keterisian & urgensi batas waktu pendaftaran
+    // Status penuh kuota (hanya untuk menonaktifkan tombol daftar, tidak ditampilkan sebagai angka kuota di card)
     $quotaTotal = (int) ($activeBimtek->quota ?? 0);
     $participantsCount = (int) ($activeBimtek->participants_count ?? 0);
     $remainingQuota = $quotaTotal > 0 ? max(0, $quotaTotal - $participantsCount) : null;
-    $quotaFilledPct = $quotaTotal > 0 ? min(100, max(0, (int) round(($participantsCount / $quotaTotal) * 100))) : null;
     $isQuotaFull = $remainingQuota !== null && $remainingQuota === 0;
-    $isQuotaLow = $remainingQuota !== null && !$isQuotaFull && ($remainingQuota <= 10 || ($quotaFilledPct !== null && $quotaFilledPct >= 80));
 
     $regDaysLeft = ($isRegistrationOpen && $regEnd)
         ? (int) now()->startOfDay()->diffInDays($regEnd->copy()->startOfDay(), false)
@@ -56,33 +54,6 @@
     $regUrgencyText = $isRegClosingSoon
         ? ($regDaysLeft === 0 ? 'Hari terakhir' : ($regDaysLeft === 1 ? 'Besok ditutup' : $regDaysLeft . ' hari lagi'))
         : null;
-
-    // Styling bar keterisian kuota (isi bar = peserta / kuota)
-    if (!$isRegistrationOpen) {
-        $quotaLabelText = 'Peserta terdaftar';
-        $quotaLabelCls  = 'font-medium text-slate-500 dark:text-slate-400';
-        $quotaRatioCls  = 'font-bold text-slate-600 dark:text-slate-300';
-        $quotaTrackCls  = 'bg-slate-100 dark:bg-slate-700';
-        $quotaFillCls   = 'bg-slate-400';
-    } elseif ($isQuotaFull) {
-        $quotaLabelText = 'Kuota penuh';
-        $quotaLabelCls  = 'font-semibold text-rose-600 dark:text-rose-400';
-        $quotaRatioCls  = 'font-bold text-rose-600 dark:text-rose-400';
-        $quotaTrackCls  = 'bg-rose-100/80 dark:bg-rose-950/40';
-        $quotaFillCls   = 'bg-rose-500';
-    } elseif ($isQuotaLow) {
-        $quotaLabelText = 'Sisa ' . $remainingQuota . ' kuota';
-        $quotaLabelCls  = 'font-semibold text-amber-700 dark:text-amber-300';
-        $quotaRatioCls  = 'font-bold text-amber-600 dark:text-amber-400';
-        $quotaTrackCls  = 'bg-amber-100/80 dark:bg-amber-950/40';
-        $quotaFillCls   = 'bg-amber-500';
-    } else {
-        $quotaLabelText = 'Sisa ' . $remainingQuota . ' kuota';
-        $quotaLabelCls  = 'font-medium text-slate-500 dark:text-slate-400';
-        $quotaRatioCls  = 'font-bold text-slate-700 dark:text-slate-200';
-        $quotaTrackCls  = 'bg-slate-100 dark:bg-slate-700';
-        $quotaFillCls   = 'bg-[#0B5CFF]';
-    }
 @endphp
 
 <div @click="show('{{ $course->id }}')"
@@ -92,7 +63,7 @@
     <div class="relative w-full aspect-[4/3] sm:aspect-video overflow-hidden bg-slate-100 dark:bg-slate-900/50 rounded-[10px] sm:rounded-b-none sm:rounded-t-[10px]">
         @if (!empty($thumbnailUrl))
             <img src="{{ $thumbnailUrl }}"
-                alt="{{ $course->name }}"
+                alt="{{ $eventTitle }}"
                 loading="lazy"
                 decoding="async"
                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -114,40 +85,21 @@
 
     {{-- Konten Text Ringkas & Lega --}}
     <div class="px-0 pt-4 pb-0 sm:p-5 flex flex-col flex-1">
-        {{-- Label Gelombang Standar di Atas Judul: Gelombang [nomor] [wilayah] [tahun] --}}
-        <p class="text-xs sm:text-sm lg:text-[15px] font-semibold text-[#547996] truncate mb-2" title="{{ $fullBatchName }}">
+        {{-- Baris Atas: Gelombang [nomor] [tahun] --}}
+        <p class="text-[11px] sm:text-xs lg:text-[13px] font-semibold text-[#547996] truncate mb-1.5" title="{{ $waveSubtitle }}">
             {{ $waveSubtitle }}
         </p>
 
-        {{-- 1 Judul Utama (Nama Kursus) --}}
-        <h3 class="text-sm sm:text-base lg:text-lg font-bold text-slate-800 dark:text-white leading-snug group-hover:text-[#13416B] dark:group-hover:text-slate-200 transition-colors line-clamp-2 min-h-[2.5rem] sm:min-h-[2.75rem] lg:min-h-[3.25rem]"
-            title="{{ $course->name }}">
-            {{ $course->name }}
+        {{-- Judul Utama (Nama Event Bebas, maksimal 3 baris) --}}
+        <h3 class="text-xs sm:text-sm lg:text-base font-bold text-slate-800 dark:text-white leading-snug group-hover:text-[#13416B] dark:group-hover:text-slate-200 transition-colors line-clamp-3 min-h-[3.125rem] sm:min-h-[3.625rem] lg:min-h-[4.125rem]"
+            title="{{ $eventTitle }}">
+            {{ $eventTitle }}
         </h3>
 
-        {{-- Info Jadwal Inti (Tanpa Ikon agar Tepi Kiri Lurus dengan Judul & Bar) --}}
-        <p class="mt-3.5 sm:mt-4 text-xs sm:text-sm lg:text-[15px] font-normal truncate {{ $isRegClosingSoon ? ($regDaysLeft <= 1 ? 'text-rose-600 font-medium' : 'text-amber-700 font-medium') : 'text-slate-600 dark:text-slate-300' }}">
+        {{-- Info Jadwal Inti (Tanpa Sisa Kuota) --}}
+        <p class="mt-3 sm:mt-3.5 text-[11px] sm:text-xs lg:text-sm font-normal truncate {{ $isRegClosingSoon ? ($regDaysLeft <= 1 ? 'text-rose-600 font-medium' : 'text-amber-700 font-medium') : 'text-slate-600 dark:text-slate-300' }}">
             {{ $timelineLine }}@if ($regUrgencyText) · {{ $regUrgencyText }}@endif
         </p>
-
-        {{-- Mini Progress Bar Keterisian Kuota / Info Tanpa Batas Kuota --}}
-        @if ($quotaTotal > 0)
-            <div class="mt-3.5 sm:mt-4">
-                <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs mb-1.5">
-                    <span class="{{ $quotaLabelCls }} truncate">{{ $quotaLabelText }}</span>
-                    <span class="{{ $quotaRatioCls }} tabular-nums shrink-0">{{ $participantsCount }}/{{ $quotaTotal }}</span>
-                </div>
-                <div class="w-full h-1.5 {{ $quotaTrackCls }} rounded-full overflow-hidden">
-                    <div class="h-full {{ $quotaFillCls }} rounded-full transition-all duration-500"
-                         style="width: {{ $quotaFilledPct }}%"></div>
-                </div>
-            </div>
-        @else
-            <div class="mt-3.5 sm:mt-4 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
-                <span class="font-medium text-slate-500 dark:text-slate-400 truncate">Tanpa batas kuota</span>
-                <span class="font-bold text-slate-700 dark:text-slate-200 tabular-nums shrink-0">{{ $participantsCount }} peserta</span>
-            </div>
-        @endif
 
         {{-- Footer Aksi --}}
         <div class="mt-auto pt-4 sm:pt-5 w-full">

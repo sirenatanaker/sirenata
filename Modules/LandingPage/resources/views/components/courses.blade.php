@@ -6,7 +6,7 @@
 @php
     $eventList = collect($events)->values();
     $catalogUrl = auth()->check() && auth()->user()->hasRole('user')
-        ? route('user.katalog.index')
+        ? route('user.catalog.index')
         : route('login');
 @endphp
 
@@ -64,17 +64,18 @@
                                                     {{ $ev->status_label }}
                                                 </span>
                                             @endif
-                                            <span class="text-[11px] font-semibold text-[#547996] truncate">
+                                            <span class="text-[11px] font-semibold text-[#547996] truncate" title="{{ $ev->wave_subtitle }}">
                                                 {{ $ev->wave_subtitle }}
                                             </span>
                                         </div>
 
-                                        {{-- Judul Pelatihan --}}
-                                        <h4 class="font-bold text-sm sm:text-[15px] text-slate-900 leading-snug mb-2.5 group-hover:text-[#13416B] transition-colors line-clamp-2">
-                                            {{ $ev->course_name }}
+                                        {{-- Judul Event Pelatihan (Nama Event Bebas, maks 3 baris) --}}
+                                        <h4 class="font-bold text-[13px] sm:text-sm text-slate-900 leading-snug mb-2.5 group-hover:text-[#13416B] transition-colors line-clamp-3"
+                                            title="{{ $ev->event_name ?? $ev->course_name }}">
+                                            {{ $ev->event_name ?? $ev->course_name }}
                                         </h4>
 
-                                        {{-- Metadata Jadwal, Media & Kuota --}}
+                                        {{-- Metadata Jadwal & Media (Tanpa Sisa Kuota) --}}
                                         <div class="flex flex-col gap-1.5 text-xs text-slate-500 font-medium">
                                             <div class="flex items-center gap-2">
                                                 <i class="far fa-calendar-check w-3.5 text-center text-slate-400 shrink-0"></i>
@@ -84,15 +85,9 @@
                                                 <i class="far fa-clock w-3.5 text-center text-slate-400 shrink-0"></i>
                                                 <span class="truncate">Pelaksanaan: <strong class="font-semibold text-slate-700">{{ $ev->execution_range }}</strong></span>
                                             </div>
-                                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-                                                <span class="inline-flex items-center gap-2">
-                                                    <i class="fas fa-video w-3.5 text-center text-slate-400 shrink-0 text-[11px]"></i>
-                                                    <span>{{ $ev->execution_label }}</span>
-                                                </span>
-                                                <span class="inline-flex items-center gap-1.5">
-                                                    <i class="far fa-user text-slate-400 shrink-0 text-[11px]"></i>
-                                                    <span>{{ $ev->quota_text }}</span>
-                                                </span>
+                                            <div class="flex items-center gap-2">
+                                                <i class="fas fa-video w-3.5 text-center text-slate-400 shrink-0 text-[11px]"></i>
+                                                <span>{{ $ev->execution_label }}</span>
                                             </div>
                                         </div>
 

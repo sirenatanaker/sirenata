@@ -31,13 +31,12 @@
     $execEndLabel = $execEnd ? $execEnd->translatedFormat('d M Y') : null;
     $evalEndLabel = $evalEnd ? $evalEnd->translatedFormat('d M Y') : null;
 
-    // Subjudul standar: "Gelombang [nomor] [wilayah] [tahun]"
+    // Baris atas: "Gelombang [nomor]   [tahun]" & judul utama: Nama Event
     $waveSubtitle = $course->bimtek_event?->formatted_wave_subtitle;
-    $fullBatchName = !empty($course->bimtek_event?->batch_name)
-        ? preg_replace('/\bbatch\b/i', 'Gelombang', (string) $course->bimtek_event->batch_name)
-        : $waveSubtitle;
-    $participantsCount = (int) ($course->batch_students_count ?? $course->students_count ?? 0);
-    $quotaTotal = (int) ($course->bimtek_event?->quota ?? 0);
+    $waveNumberLabel = $course->bimtek_event?->wave_number_label;
+    $waveYearLabel = $course->bimtek_event?->wave_year_label;
+    $eventTitle = $course->bimtek_event?->display_event_name
+        ?? ($course->course_name ?? $course->name);
 @endphp
 
 <a href="{{ route('user.course.my-course.detail', $course->slug) }}"
@@ -47,7 +46,7 @@
     <div class="relative w-full aspect-[4/3] sm:aspect-video overflow-hidden bg-slate-100 dark:bg-slate-900/50 rounded-[10px] sm:rounded-b-none sm:rounded-t-[10px]">
         @if (!empty($course->thumbnail_url))
             <img src="{{ $course->thumbnail_url }}"
-                alt="{{ $course->course_name ?? $course->name }}"
+                alt="{{ $eventTitle }}"
                 loading="lazy"
                 decoding="async"
                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -83,28 +82,28 @@
 
     {{-- Konten Text Ringkas & Lega --}}
     <div class="px-0 pt-4 pb-0 sm:p-5 flex flex-col flex-1">
-        {{-- Label Gelombang Standar di Atas Judul: Gelombang [nomor] [wilayah] [tahun] --}}
+        {{-- Baris Atas: Gelombang [nomor] [tahun] --}}
         @if ($waveSubtitle)
-            <p class="text-xs sm:text-sm lg:text-[15px] font-semibold text-[#547996] truncate mb-2" title="{{ $fullBatchName }}">
+            <p class="text-[11px] sm:text-xs lg:text-[13px] font-semibold text-[#547996] truncate mb-1.5" title="{{ $waveSubtitle }}">
                 {{ $waveSubtitle }}
             </p>
         @endif
 
-        {{-- 1 Judul Utama (Nama Kursus) --}}
-        <h3 class="text-sm sm:text-base lg:text-lg font-bold text-slate-800 dark:text-white leading-snug group-hover:text-[#13416B] dark:group-hover:text-slate-200 transition-colors line-clamp-2 min-h-[2.5rem] sm:min-h-[2.75rem] lg:min-h-[3.25rem]"
-            title="{{ $course->course_name ?? $course->name }}">
-            {{ $course->course_name ?? $course->name }}
+        {{-- Judul Utama (Nama Event Bebas, maksimal 3 baris) --}}
+        <h3 class="text-xs sm:text-sm lg:text-base font-bold text-slate-800 dark:text-white leading-snug group-hover:text-[#13416B] dark:group-hover:text-slate-200 transition-colors line-clamp-3 min-h-[3.125rem] sm:min-h-[3.625rem] lg:min-h-[4.125rem]"
+            title="{{ $eventTitle }}">
+            {{ $eventTitle }}
         </h3>
 
-        {{-- Info Ringkas Kontekstual (Timeline + Jumlah Peserta) --}}
-        <div class="mt-3.5 sm:mt-4 flex flex-col gap-2 sm:gap-2.5 text-xs sm:text-sm lg:text-[15px] font-normal text-slate-500 dark:text-slate-400">
+        {{-- Info Jadwal Kontekstual (Tanpa Info Kuota) --}}
+        <div class="mt-3 sm:mt-3.5 text-[11px] sm:text-xs lg:text-sm font-normal text-slate-500 dark:text-slate-400">
             @if ($cardType === 'finished')
-                <p class="inline-flex items-center gap-1.5 text-slate-500 truncate">
+                <p class="inline-flex items-center gap-1.5 text-slate-500 truncate max-w-full">
                     <i class="far fa-calendar-alt shrink-0 text-xs lg:text-sm text-slate-400"></i>
                     <span class="truncate">{{ $execEndLabel ? 'Berakhir ' . $execEndLabel : 'Periode telah berakhir' }}</span>
                 </p>
             @elseif ($cardType === 'waiting')
-                <p class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 truncate">
+                <p class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 truncate max-w-full">
                     <i class="far fa-calendar-alt shrink-0 text-xs lg:text-sm text-slate-400"></i>
                     <span class="truncate">{{ $startDateLabel ? 'Dimulai ' . $startDateLabel : 'Menunggu jadwal' }}</span>
                 </p>
@@ -119,16 +118,6 @@
                     <span class="truncate">{{ $execEndLabel ? 'Pelaksanaan s/d ' . $execEndLabel : 'Sedang berlangsung' }}</span>
                 </p>
             @endif
-
-            {{-- Jumlah Peserta Bergabung --}}
-            <span class="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400 whitespace-nowrap truncate">
-                <i class="far fa-user shrink-0 text-xs lg:text-sm text-slate-400"></i>
-                @if ($quotaTotal > 0)
-                    <span>{{ $participantsCount }} dari {{ $quotaTotal }} peserta</span>
-                @else
-                    <span>{{ $participantsCount }} peserta bergabung</span>
-                @endif
-            </span>
         </div>
 
         {{-- Mini Progress Bar (untuk Sedang Berlangsung, Masa Evaluasi, dan Selesai) --}}

@@ -129,7 +129,8 @@ class CatalogController extends Controller
             $isRegistrationOpen = ($phaseKey === 'registration' && $activeB?->status === 'open_registration');
 
             return [$c->id => [
-                'name'                   => $c->name,
+                'name'                   => $activeB ? $activeB->display_event_name : $c->name,
+                'courseName'             => $c->name,
                 'slug'                   => $c->slug,
                 'myCourseUrl'            => route('user.course.my-course.detail', $c->slug),
                 'description'            => $c->description,
@@ -146,6 +147,8 @@ class CatalogController extends Controller
                 'isRegistrationOpen'     => $isRegistrationOpen,
                 'bimtekId'               => $activeB?->id,
                 'bimtekBatchName'        => $activeB?->formatted_wave_subtitle,
+                'bimtekWaveNumberLabel'  => $activeB?->wave_number_label,
+                'bimtekWaveYearLabel'    => $activeB?->wave_year_label,
                 'bimtekBatchCode'        => $activeB?->batch_code,
                 'bimtekStatus'           => $activeB?->status,
                 'bimtekStatusBadge'      => $activeB?->status_badge,
