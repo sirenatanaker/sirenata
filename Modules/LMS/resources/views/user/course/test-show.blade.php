@@ -1,11 +1,37 @@
-<x-dashboard::layouts.dashboard title="Evaluasi : {{ data_get($course, 'course_name') ?? data_get($course, 'name') }} | SIRENATA">
+@php
+    $courseDisplayName = !empty(data_get($course, 'active_bimtek'))
+        ? data_get($course, 'active_bimtek')->display_event_name
+        : (data_get($course, 'course_name') ?? data_get($course, 'name', 'Pelatihan'));
+
+    $sectionIdForTitle = data_get($postTest, 'course_section_id');
+    if (!empty($sectionIdForTitle)) {
+        $sectionsForTitle = collect(data_get($course, 'sections', []))->values();
+        $matchedIndex = $sectionsForTitle->search(fn ($sec) => (string) (data_get($sec, 'id') ?? data_get($sec, 'section_id')) === (string) $sectionIdForTitle);
+        $agendaNumber = $matchedIndex !== false ? ($matchedIndex + 1) : 1;
+        $rawAgendaName = $matchedIndex !== false
+            ? (string) data_get($sectionsForTitle->get($matchedIndex), 'name', '')
+            : (string) ($postTest->section?->name ?? '');
+        $cleanAgendaName = trim((string) preg_replace('/^(modul|hari|agenda)\s*(ke[\-\s]*)?\d+\s*[:\-–]\s*/i', '', $rawAgendaName));
+        $agendaName = $cleanAgendaName !== '' ? $cleanAgendaName : ($rawAgendaName !== '' ? $rawAgendaName : $courseDisplayName);
+        $displayTestTitle = "Evaluasi Agenda ke - {$agendaNumber}: {$agendaName}";
+    } else {
+        $displayTestTitle = "Evaluasi Akhir : {$courseDisplayName}";
+    }
+@endphp
+<x-dashboard::layouts.dashboard title="{{ $displayTestTitle }} | SIRENATA">
+    @push('styles')
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+    @endpush
+
     {{-- PERBAIKAN RESPONSIVE: Hilangkan padding luar di HP (p-0) agar mepet --}}
     <div class="p-0 sm:px-8 sm:py-7 lg:px-12 lg:py-9 xl:px-14 xl:py-10 max-w-full mx-auto font-sans min-h-screen bg-slate-50 sm:bg-transparent">
 
-        <!-- HEADER EVALUASI (DI LUAR CARD SOAL) -->
-        <header class="px-4 pt-4 pb-5 sm:px-0 sm:pt-0 sm:pb-6">
+        <!-- HEADER EVALUASI -->
+        <header class="mb-4 sm:mb-5">
             {{-- Breadcrumb: Tombol Kembali --}}
-            <div class="mb-4 sm:mb-5">
+            <div class="px-4 pt-4 pb-4 sm:px-0 sm:pt-0 sm:pb-5">
                 <a href="{{ $backToUrl }}"
                     class="group inline-flex items-center gap-3 text-sm font-medium text-slate-500 hover:text-[#13416B] transition-colors">
 
@@ -16,62 +42,52 @@
                     <div class="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center sm:gap-1.5 leading-tight">
                         <span class="text-[11px] sm:text-sm text-slate-400 mb-0.5 sm:mb-0">Kembali ke</span>
                         <span class="font-bold text-slate-700 truncate group-hover:text-[#13416B] transition-colors max-w-[200px] sm:max-w-md">
-                            {{ data_get($course, 'course_name') ?? data_get($course, 'name') }}
+                            {{ $courseDisplayName }}
                         </span>
                     </div>
                 </a>
             </div>
 
-            {{-- Header Title --}}
+            {{-- Header Card Title Evaluasi + Ilustrasi --}}
             @php
-                $rawTestTitle = trim((string) ($postTest->title ?? ''));
-                $fallbackCourseTitle = data_get($course, 'course_name') ?? data_get($course, 'name');
-                if ($evalType === 'uraian') {
-                    $displayTestTitle = $rawTestTitle !== ''
-                        ? (preg_match('/^evaluasi/i', $rawTestTitle) ? $rawTestTitle : 'Evaluasi Uraian : ' . $rawTestTitle)
-                        : 'Evaluasi Uraian : ' . $fallbackCourseTitle;
-                } elseif ($evalType === 'upload') {
-                    $displayTestTitle = $rawTestTitle !== ''
-                        ? (preg_match('/^(penugasan|evaluasi)/i', $rawTestTitle) ? $rawTestTitle : 'Penugasan Berkas : ' . $rawTestTitle)
-                        : 'Penugasan Berkas : ' . $fallbackCourseTitle;
-                } else {
-                    $displayTestTitle = $rawTestTitle !== '' ? $rawTestTitle : 'Evaluasi : ' . $fallbackCourseTitle;
-                }
+                $evalTypeBadgeLabel = match ($evalType) {
+                    'uraian' => 'Evaluasi Uraian',
+                    'upload' => 'Penugasan Berkas',
+                    default  => 'Evaluasi Pilihan Ganda',
+                };
             @endphp
-            <div class="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
-                <div class="min-w-0 flex-1">
-                    <h1 class="text-lg sm:text-2xl font-bold text-slate-900 leading-tight mb-1.5">
-                        {{ $displayTestTitle }}
-                    </h1>
-                    <p class="text-xs md:text-sm text-slate-500 leading-relaxed max-w-3xl">
-                        @if ($evalType === 'uraian')
-                            Bacalah setiap pertanyaan studi kasus dengan cermat. Uraikan analisis jawaban Anda secara terstruktur dan komprehensif pada kolom yang disediakan.
-                        @elseif ($evalType === 'upload')
-                            Unduh berkas soal, kerjakan sesuai petunjuk, lalu unggah berkas jawaban Anda.
-                        @else
-                            Pilihlah salah satu jawaban yang paling tepat pada setiap soal. Selesaikan seluruh pertanyaan sebelum batas waktu berakhir dan capai nilai ambang batas (KKM: {{ $postTest->passing_score }}) untuk dinyatakan lulus evaluasi.
-                        @endif
-                    </p>
-                </div>
-
-                {{-- Badge Spesifikasi --}}
-                <div class="hidden sm:flex flex-col items-end shrink-0">
-                    @if (in_array($evalType, ['uraian', 'upload'], true))
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Metode Penilaian</div>
-                        <div class="text-base font-extrabold text-[#13416B]">
-                            Penilaian Panitia
+            <div class="relative overflow-hidden bg-white border-y sm:border border-slate-200 sm:rounded-lg shadow-none sm:shadow-sm px-5 py-5 sm:px-8 sm:py-6 lg:px-10 lg:py-6">
+                <div class="flex flex-row items-center justify-between gap-6">
+                    {{-- Kiri: Jenis Evaluasi & Judul Oswald --}}
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-blue-600">
+                            {{ $evalTypeBadgeLabel }}
                         </div>
-                    @else
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Ambang Batas</div>
-                        <div class="text-2xl font-extrabold text-[#13416B]">{{ $postTest->passing_score }}</div>
-                    @endif
+
+                        <h1 class="text-xl sm:text-2xl lg:text-[26px] font-medium text-slate-900 tracking-wide leading-snug" style="font-family: 'Oswald', sans-serif;">
+                            {{ $displayTestTitle }}
+                        </h1>
+                    </div>
+
+                    {{-- Kanan: Spesifikasi --}}
+                    <div class="hidden sm:flex flex-col items-end shrink-0 border-l border-slate-200 pl-6">
+                        @if (in_array($evalType, ['uraian', 'upload'], true))
+                            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Metode Penilaian</div>
+                            <div class="text-sm sm:text-base font-bold text-[#13416B]">
+                                Penilaian Panitia
+                            </div>
+                        @else
+                            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Ambang Batas</div>
+                            <div class="text-2xl font-bold text-[#13416B] tabular-nums" style="font-family: 'Oswald', sans-serif;">{{ $postTest->passing_score }}</div>
+                        @endif
+                    </div>
                 </div>
             </div>
         </header>
 
         {{-- Main Container Card Soal / Lembar Pengumpulan --}}
-        <div class="bg-transparent sm:bg-white sm:rounded-lg shadow-none sm:shadow-sm sm:border border-slate-200 overflow-hidden flex flex-col gap-4 sm:gap-0 pb-0 sm:pb-0">
-            <div class="bg-transparent sm:bg-slate-50/50">
+        <div class="{{ $evalType === 'upload' ? 'bg-transparent flex flex-col gap-4 sm:gap-5' : 'bg-transparent sm:bg-white sm:rounded-lg shadow-none sm:shadow-sm sm:border border-slate-200 overflow-hidden flex flex-col gap-4 sm:gap-0 pb-0 sm:pb-0' }}">
+            <div class="{{ $evalType === 'upload' ? 'space-y-4 sm:space-y-5' : 'bg-transparent sm:bg-slate-50/50' }}">
                 @if ($evalType === 'uraian')
                     {{-- ======================================================= --}}
                     {{-- TAMPILAN LEMBAR KERJA URAIAN / ESAI                    --}}
@@ -84,40 +100,52 @@
                             $isEssayPassed = (bool) ($evalResult?->is_passed ?? true);
                         @endphp
                         <div class="bg-white p-5 sm:p-8 lg:p-10 text-left space-y-6 animate-fadeIn">
-                            {{-- Ringkasan Status Pengumpulan (Ringkas & Rata Kiri Tanpa Kotak Besar) --}}
-                            <div class="pb-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-2.5 flex-wrap">
-                                        <h2 class="text-base sm:text-lg font-bold text-slate-800">
-                                            Salinan Jawaban Anda ({{ count($postTest->questions) }} Soal)
-                                        </h2>
-                                        @if ($isEssayGraded)
-                                            <span class="text-xs font-bold text-white {{ $isEssayPassed ? 'bg-emerald-600' : 'bg-rose-600' }} px-2.5 py-0.5 rounded-md">
-                                                Nilai: {{ $evalResult?->score ?? 0 }} ({{ $isEssayPassed ? 'Lulus' : 'Perlu Revisi' }})
-                                            </span>
-                                        @else
-                                            <span class="text-xs font-bold text-white bg-amber-500 px-2.5 py-0.5 rounded-md">
-                                                Menunggu Penilaian
-                                            </span>
-                                        @endif
-                                    </div>
-                                    <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                            {{-- Ringkasan Nilai & Status (Scorecard Header Profesional) --}}
+                            <div class="pb-6 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-5">
+                                <div class="space-y-1 min-w-0">
+                                    <h2 class="text-base sm:text-lg font-bold text-slate-900">
+                                        Salinan Jawaban Anda ({{ count($postTest->questions) }} Soal)
+                                    </h2>
+                                    <p class="text-xs sm:text-sm text-slate-500">
                                         Diserahkan pada {{ $evalResult?->completed_at ? $evalResult->completed_at->translatedFormat('d M Y, H:i') . ' WIB' : 'Hari ini' }}
                                     </p>
-                                    @if ($isEssayGraded && !empty($evalResult?->notes))
-                                        <p class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">
-                                            <span class="font-semibold text-[#13416B]">Catatan Instruktur:</span>
-                                            <span>{{ $evalResult->notes }}</span>
-                                        </p>
-                                    @endif
                                 </div>
 
-                                @if (!$isEssayGraded && empty($postTest->is_submission_locked))
-                                    <a href="?retake=1" class="inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 transition-colors shadow-2xs whitespace-nowrap shrink-0">
-                                        <i class="fas fa-edit text-xs text-slate-500"></i>
-                                        <span>Edit Jawaban</span>
-                                    </a>
-                                @endif
+                                <div class="flex flex-wrap items-center justify-between md:justify-end gap-5 pt-4 md:pt-0 border-t md:border-t-0 border-slate-200 shrink-0">
+                                    <div class="flex items-center divide-x divide-slate-200">
+                                        {{-- KKM --}}
+                                        <div class="pr-4 sm:pr-5">
+                                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">KKM</div>
+                                            <div class="text-2xl sm:text-3xl font-semibold text-slate-700 leading-none mt-1 tabular-nums" style="font-family: 'Oswald', sans-serif;">
+                                                {{ (int) $postTest->effectivePassingGrade() }}
+                                            </div>
+                                        </div>
+
+                                        {{-- Nilai Akhir --}}
+                                        <div class="pl-4 sm:pl-5">
+                                            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Nilai Akhir</div>
+                                            @if ($isEssayGraded)
+                                                <div class="flex items-baseline gap-1 mt-0.5 leading-none">
+                                                    <span class="text-3xl sm:text-4xl font-semibold tabular-nums {{ $isEssayPassed ? 'text-emerald-600' : 'text-rose-600' }}" style="font-family: 'Oswald', sans-serif;">
+                                                        {{ $evalResult?->score ?? 0 }}
+                                                    </span>
+                                                    <span class="text-xs sm:text-sm font-medium text-slate-400">/ 100</span>
+                                                </div>
+                                            @else
+                                                <div class="text-2xl sm:text-3xl font-semibold text-slate-300 leading-none mt-1 tabular-nums" style="font-family: 'Oswald', sans-serif;">
+                                                    &mdash;
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    @if (empty($postTest->is_submission_locked) && (!$isEssayGraded || !$isEssayPassed))
+                                        <a href="?retake=1" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-md text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 transition-colors shadow-2xs whitespace-nowrap shrink-0">
+                                            <i class="fas fa-edit text-xs text-slate-500"></i>
+                                            <span>Edit Jawaban</span>
+                                        </a>
+                                    @endif
+                                </div>
                             </div>
 
                             <div class="space-y-6 text-left">
@@ -178,7 +206,7 @@
                                 @endforelse
 
                                 <div class="flex items-center justify-end pt-6 border-t border-slate-100">
-                                    <button type="submit" class="px-6 py-2.5 rounded-md text-xs sm:text-sm font-bold text-white bg-[#13416B] hover:bg-[#0f3354] transition-colors shadow-2xs inline-flex items-center gap-2 cursor-pointer">
+                                    <button type="submit" class="px-6 py-2.5 rounded-md text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 transition-colors shadow-2xs inline-flex items-center gap-2 cursor-pointer">
                                         <i class="fas fa-paper-plane text-xs"></i>
                                         <span>{{ $isEssayDone ? 'Simpan Perubahan Jawaban' : 'Kirim Jawaban Uraian' }}</span>
                                     </button>
@@ -193,10 +221,13 @@
                     {{-- ======================================================= --}}
                     @php
                         $adminFileExt = strtolower(pathinfo((string) ($postTest->admin_file_name ?? $postTest->admin_file_path ?? ''), PATHINFO_EXTENSION));
+                        $uploadFormat = $postTest->allowedUploadFormat();
                         $adminFileIcon = match (true) {
                             in_array($adminFileExt, ['xlsx', 'xls', 'csv'], true) => ['icon' => 'fa-file-excel', 'color' => 'text-emerald-600 bg-emerald-50 border-emerald-200'],
                             $adminFileExt === 'pdf'                               => ['icon' => 'fa-file-pdf', 'color' => 'text-rose-600 bg-rose-50 border-rose-200'],
                             in_array($adminFileExt, ['doc', 'docx'], true)        => ['icon' => 'fa-file-word', 'color' => 'text-blue-600 bg-blue-50 border-blue-200'],
+                            in_array($adminFileExt, ['ppt', 'pptx'], true)        => ['icon' => 'fa-file-powerpoint', 'color' => 'text-orange-600 bg-orange-50 border-orange-200'],
+                            in_array($adminFileExt, ['zip', 'rar'], true)         => ['icon' => 'fa-file-archive', 'color' => 'text-amber-600 bg-amber-50 border-amber-200'],
                             default                                               => ['icon' => 'fa-file-alt', 'color' => 'text-[#13416B] bg-[#EBF3FA] border-[#C5DBEE]'],
                         };
                         $isAssignGraded = ($evalResult?->grading_status ?? '') === 'PUBLISHED';
@@ -207,79 +238,91 @@
                             in_array($submittedFileExt, ['xlsx', 'xls', 'csv'], true) => ['icon' => 'fa-file-excel', 'color' => 'text-emerald-600 bg-emerald-50 border-emerald-200'],
                             $submittedFileExt === 'pdf'                               => ['icon' => 'fa-file-pdf', 'color' => 'text-rose-600 bg-rose-50 border-rose-200'],
                             in_array($submittedFileExt, ['doc', 'docx'], true)        => ['icon' => 'fa-file-word', 'color' => 'text-blue-600 bg-blue-50 border-blue-200'],
+                            in_array($submittedFileExt, ['ppt', 'pptx'], true)        => ['icon' => 'fa-file-powerpoint', 'color' => 'text-orange-600 bg-orange-50 border-orange-200'],
+                            in_array($submittedFileExt, ['zip', 'rar'], true)         => ['icon' => 'fa-file-archive', 'color' => 'text-amber-600 bg-amber-50 border-amber-200'],
                             default                                                   => ['icon' => 'fa-file-alt', 'color' => 'text-[#13416B] bg-[#EBF3FA] border-[#C5DBEE]'],
                         };
                     @endphp
 
-                    <div class="bg-white p-5 sm:p-8 lg:p-10 text-left animate-fadeIn">
-                        <div class="space-y-6">
-                            {{-- ================================================= --}}
-                            {{-- 1. SOAL / TEMPLATE BERKAS                         --}}
-                            {{-- ================================================= --}}
-                            <div class="space-y-3">
-                                <div>
-                                    <h2 class="text-base sm:text-lg font-bold text-slate-800">
-                                        Unduh Soal / Template Berkas
-                                    </h2>
-                                    <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-                                        {{ $postTest->instructions ?? 'Unduh dokumen soal atau template lembar kerja di bawah ini dan kerjakan sesuai petunjuk.' }}
-                                    </p>
-                                </div>
+                    {{-- ================================================= --}}
+                    {{-- CARD 1: UNDUH SOAL / TEMPLATE BERKAS              --}}
+                    {{-- ================================================= --}}
+                    <div class="bg-white sm:rounded-lg shadow-none sm:shadow-sm border-y sm:border border-slate-200 p-5 sm:p-8 lg:p-10 text-left space-y-4 animate-fadeIn">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-800">
+                                Unduh Soal / Template Berkas
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+                                {{ $postTest->instructions ?? 'Unduh dokumen soal atau template lembar kerja di bawah ini dan kerjakan sesuai petunjuk.' }}
+                            </p>
+                        </div>
 
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3.5 sm:p-4 rounded-md bg-slate-50/80 border border-slate-200">
-                                    <div class="flex items-center gap-3 min-w-0">
-                                        <div class="w-10 h-10 rounded-md border {{ $adminFileIcon['color'] }} flex items-center justify-center shrink-0">
-                                            <i class="fas {{ $adminFileIcon['icon'] }} text-lg"></i>
-                                        </div>
-                                        <p class="text-sm sm:text-base font-semibold text-slate-800 truncate" title="{{ $postTest->admin_file_name ?? 'Dokumen_Panduan_Soal.pdf' }}">
-                                            {{ $postTest->admin_file_name ?? 'Dokumen_Panduan_Soal.pdf' }}
-                                        </p>
-                                    </div>
-
-                                    <a href="{{ $postTest->admin_file_url ?? asset('storage/' . ($postTest->admin_file_path ?? 'assignments/soal/Soal_Tugas_Studi_Kasus.pdf')) }}"
-                                        download="{{ $postTest->admin_file_name ?? 'Dokumen_Soal.pdf' }}"
-                                        target="_blank"
-                                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md text-xs sm:text-sm font-bold text-white bg-[#13416B] hover:bg-[#0f3354] transition-colors shadow-2xs shrink-0 whitespace-nowrap cursor-pointer">
-                                        <i class="fas fa-download text-xs"></i>
-                                        <span>Unduh Berkas</span>
-                                    </a>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-md border {{ $adminFileIcon['color'] }} flex items-center justify-center shrink-0">
+                                    <i class="fas {{ $adminFileIcon['icon'] }} text-lg"></i>
                                 </div>
+                                <p class="text-sm sm:text-base font-semibold text-slate-800 truncate" title="{{ $postTest->admin_file_name ?? 'Dokumen_Panduan_Soal.pdf' }}">
+                                    {{ $postTest->admin_file_name ?? 'Dokumen_Panduan_Soal.pdf' }}
+                                </p>
                             </div>
 
-                            {{-- ================================================= --}}
-                            {{-- 2. UNGGAH / STATUS BERKAS JAWABAN                 --}}
-                            {{-- ================================================= --}}
-                            <div class="pt-6 border-t border-slate-100 space-y-3">
+                            <a href="{{ $postTest->admin_file_url ?? asset('storage/' . ($postTest->admin_file_path ?? 'assignments/soal/Soal_Tugas_Studi_Kasus.pdf')) }}"
+                                download="{{ $postTest->admin_file_name ?? 'Dokumen_Soal.pdf' }}"
+                                target="_blank"
+                                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 transition-colors shadow-2xs shrink-0 whitespace-nowrap cursor-pointer">
+                                <i class="fas fa-download text-xs"></i>
+                                <span>Unduh Berkas</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    {{-- ================================================= --}}
+                    {{-- CARD 2: UNGGAH / STATUS BERKAS JAWABAN            --}}
+                    {{-- ================================================= --}}
+                    <div class="bg-white sm:rounded-lg shadow-none sm:shadow-sm border-y sm:border border-slate-200 p-5 sm:p-8 lg:p-10 text-left space-y-4 animate-fadeIn">
                                 @if ($showSubmittedState)
-                                    <div>
-                                        <div class="flex items-center gap-2.5 flex-wrap">
-                                            <h2 class="text-base sm:text-lg font-bold text-slate-800">
+                                    {{-- Ringkasan Nilai & Status (Scorecard Header Profesional) --}}
+                                    <div class="pb-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-5">
+                                        <div class="space-y-1 min-w-0">
+                                            <h2 class="text-base sm:text-lg font-bold text-slate-900">
                                                 Berkas Jawaban Anda
                                             </h2>
-                                            @if ($isAssignGraded)
-                                                <span class="text-xs font-bold {{ $isAssignPassed ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-rose-700 bg-rose-50 border-rose-200' }} border px-2 py-0.5 rounded-md">
-                                                    Nilai: {{ $evalResult?->score ?? 0 }} ({{ $isAssignPassed ? 'Lulus' : 'Perlu Revisi' }})
-                                                </span>
-                                            @else
-                                                <span class="text-xs font-bold text-white bg-amber-500 px-2.5 py-0.5 rounded-md">
-                                                    Menunggu Penilaian
-                                                </span>
-                                            @endif
-                                        </div>
-                                        <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-                                            {{ $isAssignGraded ? 'Berkas tugas telah dinilai' : 'Berkas jawaban berhasil dikumpulkan' }}
-                                            — Diserahkan pada {{ $evalResult?->completed_at ? $evalResult->completed_at->translatedFormat('d M Y, H:i') . ' WIB' : 'Hari ini' }}.
-                                        </p>
-                                        @if ($isAssignGraded && !empty($evalResult?->notes))
-                                            <p class="text-xs sm:text-sm text-slate-600 mt-2">
-                                                <span class="font-semibold text-[#13416B]">Catatan Instruktur:</span>
-                                                <span>{{ $evalResult->notes }}</span>
+                                            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                                                Diserahkan pada {{ $evalResult?->completed_at ? $evalResult->completed_at->translatedFormat('d M Y, H:i') . ' WIB' : 'Hari ini' }}
                                             </p>
-                                        @endif
+                                        </div>
+
+                                        <div class="flex items-center divide-x divide-slate-200 pt-4 md:pt-0 border-t md:border-t-0 border-slate-200 shrink-0">
+                                            {{-- KKM --}}
+                                            <div class="pr-4 sm:pr-5">
+                                                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">KKM</div>
+                                                <div class="text-2xl sm:text-3xl font-semibold text-slate-700 leading-none mt-1 tabular-nums" style="font-family: 'Oswald', sans-serif;">
+                                                    {{ (int) $postTest->effectivePassingGrade() }}
+                                                </div>
+                                            </div>
+
+                                            {{-- Nilai Akhir --}}
+                                            <div class="pl-4 sm:pl-5">
+                                                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Nilai Akhir</div>
+                                                @if ($isAssignGraded)
+                                                    <div class="flex items-baseline gap-1 mt-0.5 leading-none">
+                                                        <span class="text-3xl sm:text-4xl font-semibold tabular-nums {{ $isAssignPassed ? 'text-emerald-600' : 'text-rose-600' }}" style="font-family: 'Oswald', sans-serif;">
+                                                            {{ $evalResult?->score ?? 0 }}
+                                                        </span>
+                                                        <span class="text-xs sm:text-sm font-medium text-slate-400">/ 100</span>
+                                                    </div>
+                                                @else
+                                                    <div class="text-2xl sm:text-3xl font-semibold text-slate-300 leading-none mt-1 tabular-nums" style="font-family: 'Oswald', sans-serif;">
+                                                        &mdash;
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        </div>
                                     </div>
 
-                                    {{-- Kartu Berkas Jawaban yang Diunggah --}}
-                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3.5 sm:p-4 rounded-md bg-slate-50/80 border border-slate-200">
+                                    {{-- Baris Berkas Jawaban yang Diunggah (Tanpa Nested Card) --}}
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
                                         <div class="flex items-center gap-3 min-w-0">
                                             <div class="w-10 h-10 rounded-md border {{ $submittedFileIcon['color'] }} flex items-center justify-center shrink-0">
                                                 <i class="fas {{ $submittedFileIcon['icon'] }} text-lg"></i>
@@ -292,7 +335,7 @@
                                         <div class="flex flex-wrap items-center gap-2 shrink-0">
                                             @if (!empty($evalResult?->file_url))
                                                 <a href="{{ $evalResult->file_url }}" target="_blank"
-                                                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md text-xs sm:text-sm font-bold bg-[#13416B] text-white hover:bg-[#0f3354] transition-colors shadow-2xs">
+                                                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition-colors shadow-2xs">
                                                     <i class="fas fa-eye text-xs"></i>
                                                     <span>Lihat Berkas</span>
                                                 </a>
@@ -313,14 +356,26 @@
                                         x-data="{
                                             fileName: '',
                                             fileSize: '',
+                                            fileError: '',
                                             isDragging: false,
+                                            allowedExts: @js($uploadFormat['extensions']),
+                                            allowedLabel: @js($uploadFormat['short']),
                                             formatSize(bytes) {
                                                 if (!bytes) return '';
                                                 if (bytes >= 1048576) return (bytes / 1048576).toFixed(2) + ' MB';
                                                 return Math.max(1, Math.round(bytes / 1024)) + ' KB';
                                             },
                                             handleSelect(file) {
+                                                this.fileError = '';
                                                 if (!file) { this.fileName = ''; this.fileSize = ''; return; }
+                                                const ext = (file.name.split('.').pop() || '').toLowerCase();
+                                                if (this.allowedExts.length && !this.allowedExts.includes(ext)) {
+                                                    this.fileName = '';
+                                                    this.fileSize = '';
+                                                    if (this.$refs.fileInput) this.$refs.fileInput.value = '';
+                                                    this.fileError = 'Format berkas tidak sesuai. Harap unggah berkas berformat ' + this.allowedLabel + '.';
+                                                    return;
+                                                }
                                                 this.fileName = file.name;
                                                 this.fileSize = this.formatSize(file.size);
                                             },
@@ -328,7 +383,9 @@
                                                 this.isDragging = false;
                                                 const files = e.dataTransfer?.files;
                                                 if (files && files.length > 0) {
-                                                    this.$refs.fileInput.files = files;
+                                                    const dt = new DataTransfer();
+                                                    dt.items.add(files[0]);
+                                                    this.$refs.fileInput.files = dt.files;
                                                     this.handleSelect(files[0]);
                                                 }
                                             }
@@ -342,7 +399,7 @@
                                                 Unggah Berkas Jawaban
                                             </h2>
                                             <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                                                Format Excel (XLSX, XLS, CSV), PDF, DOCX, atau ZIP — Maks. 10 MB.
+                                                {{ $uploadFormat['label'] }} — Maks. 10 MB.
                                             </p>
                                         </div>
 
@@ -351,35 +408,31 @@
                                              @dragleave.prevent="isDragging = false"
                                              @drop.prevent="handleDrop($event)"
                                              @click="$refs.fileInput.click()"
-                                             :class="isDragging ? 'border-[#13416B] bg-[#EBF3FA]/60' : (fileName ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-300 bg-slate-50/70 hover:border-[#13416B] hover:bg-slate-50')"
-                                             class="border-2 border-dashed rounded-md p-6 sm:p-8 text-center transition-colors cursor-pointer">
+                                             :class="fileError ? 'border-rose-400 bg-rose-50/40' : (isDragging ? 'border-blue-500 bg-blue-50/40' : (fileName ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-300 bg-white hover:border-blue-500 hover:bg-slate-50/50'))"
+                                             class="border border-dashed rounded-md p-6 sm:p-8 text-center transition-colors cursor-pointer">
                                             <input type="file"
                                                 x-ref="fileInput"
                                                 name="assignment_file"
                                                 required
-                                                accept=".xlsx,.xls,.csv,.pdf,.docx,.doc,.zip,.rar"
+                                                accept="{{ $uploadFormat['accept'] }}"
                                                 @change="handleSelect($event.target.files[0])"
                                                 class="sr-only" />
 
                                             <template x-if="!fileName">
-                                                <div class="space-y-2">
-                                                    <div class="w-11 h-11 rounded-md bg-white border border-slate-200 text-[#13416B] flex items-center justify-center mx-auto shadow-2xs">
-                                                        <i class="fas fa-cloud-upload-alt text-lg"></i>
-                                                    </div>
+                                                <div class="space-y-1.5">
+                                                    <i class="fas fa-cloud-upload-alt text-2xl text-blue-600"></i>
                                                     <p class="text-sm sm:text-base font-semibold text-slate-700">
                                                         Klik untuk memilih berkas <span class="font-normal text-slate-500">atau seret ke area ini</span>
                                                     </p>
                                                     <p class="text-xs text-slate-400">
-                                                        XLSX, XLS, CSV, PDF, DOCX, ZIP — Maks. 10 MB
+                                                        {{ $uploadFormat['short'] }} — Maks. 10 MB
                                                     </p>
                                                 </div>
                                             </template>
 
                                             <template x-if="fileName">
                                                 <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-                                                    <div class="w-10 h-10 rounded-md bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                                                        <i class="fas fa-file-check text-lg"></i>
-                                                    </div>
+                                                    <i class="fas fa-file-check text-2xl text-emerald-600 shrink-0"></i>
                                                     <div class="text-center sm:text-left min-w-0">
                                                         <p class="text-sm sm:text-base font-bold text-slate-800 break-all" x-text="fileName"></p>
                                                         <p class="text-xs text-slate-500 mt-0.5">
@@ -390,6 +443,11 @@
                                             </template>
                                         </div>
 
+                                        <p x-show="fileError" x-text="fileError" x-cloak class="text-xs sm:text-sm font-medium text-rose-600"></p>
+                                        @error('assignment_file')
+                                            <p class="text-xs sm:text-sm font-medium text-rose-600">{{ $message }}</p>
+                                        @enderror
+
                                         <div class="flex items-center {{ $isAssignmentDone ? 'justify-between' : 'justify-end' }} pt-1 flex-wrap gap-2">
                                             @if ($isAssignmentDone)
                                                 <a href="{{ url()->current() }}"
@@ -398,15 +456,13 @@
                                                 </a>
                                             @endif
                                             <button type="submit"
-                                                class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-md text-xs sm:text-sm font-bold text-white bg-[#13416B] hover:bg-[#0f3354] transition-colors shadow-2xs cursor-pointer">
+                                                class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-md text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 transition-colors shadow-2xs cursor-pointer">
                                                 <i class="fas fa-paper-plane text-xs"></i>
                                                 <span>Kirim Berkas Jawaban</span>
                                             </button>
                                         </div>
                                     </form>
                                 @endif
-                            </div>
-                        </div>
                     </div>
 
                 @else
@@ -565,7 +621,7 @@
                                     <button type="button" x-on:click="$dispatch('close-modal', 'modal-confirm-submit')" class="w-full sm:w-auto px-5 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl font-bold text-sm transition-colors">
                                         Periksa Kembali
                                     </button>
-                                    <button type="button" x-on:click="executeSubmit" class="w-full sm:w-auto px-5 py-2.5 bg-emerald-600 text-white hover:bg-emerald-700 rounded-xl font-bold text-sm transition-colors shadow-sm">
+                                    <button type="button" x-on:click="executeSubmit" class="w-full sm:w-auto px-5 py-2.5 bg-blue-600 text-white hover:bg-blue-700 rounded-xl font-bold text-sm transition-colors shadow-sm cursor-pointer">
                                         Ya, Kirim Jawaban
                                     </button>
                                 </div>
@@ -692,7 +748,7 @@
                                     {{-- Submit --}}
                                     <div class="w-full sm:w-auto mt-2 sm:mt-0">
                                         <button type="button" x-show="idx === total - 1" x-on:click="submitTest" :disabled="isSubmitting"
-                                            class="w-full flex items-center justify-center gap-2 bg-emerald-600 text-white px-8 py-3.5 sm:py-3 rounded-xl font-bold hover:bg-emerald-700 transition-colors shadow-sm text-sm disabled:opacity-70 disabled:cursor-wait">
+                                            class="w-full flex items-center justify-center gap-2 bg-blue-600 text-white px-8 py-3.5 sm:py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-sm text-sm disabled:opacity-70 disabled:cursor-wait cursor-pointer">
                                             <span x-text="isSubmitting ? 'Memproses...' : 'Kirim Jawaban'"></span>
                                             <i class="fas fa-paper-plane" x-show="!isSubmitting"></i>
                                             <i class="fas fa-circle-notch fa-spin" x-show="isSubmitting" style="display: none;"></i>

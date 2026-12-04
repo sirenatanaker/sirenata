@@ -188,6 +188,7 @@ class CourseController extends Controller
             'currentProgress'              => $course->current_progress,
             'isFullyCompleted'             => $course->is_fully_completed,
             'evaluasiAkhir'                => $course->evaluasi_akhir,
+            'evaluasiAkhirResult'          => $course->evaluasi_akhir_result,
             'isEvaluasiAkhirCompleted'     => $course->is_evaluasi_akhir_completed,
             'isEvaluasiNarasumberCompleted' => $course->is_evaluasi_narasumber_completed,
             'existingEvaluasiNarasumber'   => $course->existing_evaluasi_narasumber,
@@ -280,17 +281,21 @@ class CourseController extends Controller
 
     public function submitAssignment(Request $request, string $slug, string $sectionId): RedirectResponse
     {
+        $userId = $request->user()?->id;
+        $postTest = PostTest::where('course_section_id', $sectionId)->first();
+        $uploadFormat = $postTest ? $postTest->allowedUploadFormat() : [
+            'mimes' => 'xlsx,xls,csv,pdf,docx,doc,zip,rar',
+            'short' => 'XLSX, XLS, CSV, PDF, DOCX, ZIP',
+        ];
+
         $request->validate([
-            'assignment_file' => 'required|file|mimes:xlsx,xls,csv,pdf,docx,doc,zip,rar,jpg,png|max:10240',
+            'assignment_file' => "required|file|mimes:{$uploadFormat['mimes']}|max:10240",
             'notes'           => 'nullable|string|max:500',
         ], [
             'assignment_file.required' => 'Harap pilih berkas jawaban tugas yang ingin diunggah.',
-            'assignment_file.mimes'    => 'Format berkas jawaban harus berupa XLSX, XLS, CSV, PDF, DOCX, DOC, atau ZIP.',
+            'assignment_file.mimes'    => "Format berkas jawaban harus berupa {$uploadFormat['short']}.",
             'assignment_file.max'      => 'Ukuran berkas jawaban maksimal 10 MB.',
         ]);
-
-        $userId = $request->user()?->id;
-        $postTest = PostTest::where('course_section_id', $sectionId)->first();
 
         if ($postTest && $userId) {
             $errorMsg = $this->handleFileSubmissionEntry($request, $postTest, $slug, $userId);
@@ -1073,12 +1078,13 @@ class CourseController extends Controller
 
         // 1. Submit Tipe Upload File / Penugasan Berkas
         if ($postTest->is_file_upload || $request->hasFile('assignment_file')) {
+            $uploadFormat = $postTest->allowedUploadFormat();
             $request->validate([
-                'assignment_file' => 'required|file|mimes:xlsx,xls,csv,pdf,docx,doc,zip,rar,jpg,png|max:10240',
+                'assignment_file' => "required|file|mimes:{$uploadFormat['mimes']}|max:10240",
                 'notes'           => 'nullable|string|max:500',
             ], [
                 'assignment_file.required' => 'Harap pilih berkas jawaban tugas yang ingin diunggah.',
-                'assignment_file.mimes'    => 'Format berkas jawaban harus berupa XLSX, XLS, CSV, PDF, DOCX, DOC, atau ZIP.',
+                'assignment_file.mimes'    => "Format berkas jawaban harus berupa {$uploadFormat['short']}.",
                 'assignment_file.max'      => 'Ukuran berkas jawaban maksimal 10 MB.',
             ]);
 

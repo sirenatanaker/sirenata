@@ -139,11 +139,10 @@ class LandingPageService
                     default   => 'Daring (Zoom Meeting)',
                 };
 
-                $target = strtolower((string) ($ev->course?->target_audience ?? 'all'));
+                $target = strtolower((string) ($ev->course?->audience ?? 'instansi'));
                 $audienceLabel = match ($target) {
-                    'government', 'instansi' => 'Instansi Pemerintah',
-                    'private', 'swasta'      => 'Perusahaan & Swasta',
-                    default                  => 'Instansi & Umum',
+                    'private', 'swasta' => 'Swasta & Instansi',
+                    default             => 'Instansi / Lembaga',
                 };
 
                 $isQuotaFull = ($quota > 0 && $enrolled >= $quota);

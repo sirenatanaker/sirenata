@@ -216,9 +216,6 @@ class GradingBatchService
             $intScore = (int) round($finalScore);
             $isPassed = $finalScore >= $passingGrade;
 
-            $feedbackSummary = trim((string) ($result->ai_feedback_json['overall_feedback'] ?? ''));
-            $notes = $feedbackSummary !== '' ? $feedbackSummary : null;
-
             $result->update([
                 'final_score'         => $finalScore,
                 'score'               => $intScore,
@@ -226,7 +223,7 @@ class GradingBatchService
                 'status'              => 'graded',
                 'grading_status'      => PostTestResult::GRADING_PUBLISHED,
                 'needs_manual_review' => false,
-                'notes'               => $notes !== '' ? $notes : null,
+                'notes'               => null,
                 'graded_at'           => $result->graded_at ?? now(),
             ]);
 

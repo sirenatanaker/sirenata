@@ -341,7 +341,7 @@
                                             {{ $dayDate->locale('id')->isoFormat('dddd, D MMMM Y') }}
                                         </span>
                                         @if ($dayDate->isToday())
-                                            <span class="text-[11px] sm:text-xs font-bold text-white bg-[#13416B] px-2.5 py-0.5 rounded-md shadow-2xs shrink-0">Hari Ini</span>
+                                            <span class="text-[11px] sm:text-xs font-bold text-white bg-blue-600 px-2.5 py-0.5 rounded-md shadow-2xs shrink-0">Hari Ini</span>
                                         @endif
                                         <div class="h-px bg-slate-200 flex-1"></div>
                                     </div>
@@ -366,16 +366,16 @@
                                                 {{ $displayTitle }}
                                             </h3>
 
-                                            {{-- Baris Aktivitas: Checklist Bulat Bersih & Urut Sesuai Tahapan (Materi -> Tatap Muka -> Bukti Hadir -> Evaluasi Harian) --}}
+                                            {{-- Baris Aktivitas: Indikator Radio Button Bersih & Urut Sesuai Tahapan (Materi -> Tatap Muka -> Bukti Hadir -> Evaluasi Harian) --}}
                                             <div class="grid grid-cols-2 gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2.5 mt-3">
                                                 {{-- 1. Topik Materi Mandiri --}}
                                                 <div class="inline-flex items-center gap-2 text-[13px] sm:text-sm lg:text-[15px] {{ $isLocked ? 'text-slate-400' : ($isContentCompleted ? 'text-slate-800 font-medium' : 'text-slate-500') }}" title="Materi Pembelajaran">
                                                     @if ($isContentCompleted)
-                                                        <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-[8px] sm:text-[9px] shadow-2xs">
-                                                            <i class="fas fa-check"></i>
+                                                        <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border-[1.75px] border-emerald-600 bg-white text-emerald-600 flex items-center justify-center shrink-0">
+                                                            <svg class="w-2.5 h-2.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2L5 8.7L9.5 3.5"/></svg>
                                                         </span>
                                                     @else
-                                                        <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border border-slate-300 bg-white shrink-0"></span>
+                                                        <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border-[1.5px] border-slate-300 bg-white shrink-0"></span>
                                                     @endif
                                                     <span>{{ $isBimtekEvent ? 'Materi' : 'Materi (' . $totalCount . ' Topik)' }}</span>
                                                 </div>
@@ -387,11 +387,11 @@
                                                 @if ($isBimtekEvent && $hasZoom)
                                                     <div class="inline-flex items-center gap-2 text-[13px] sm:text-sm lg:text-[15px] {{ $isLocked ? 'text-slate-400' : ($secZoomAttended ? 'text-slate-800 font-medium' : 'text-slate-500') }}" title="{{ $secZoomAttended ? 'Tatap Muka: Hadir' : 'Tatap Muka: Belum Hadir' }}">
                                                         @if ($secZoomAttended)
-                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-[8px] sm:text-[9px] shadow-2xs">
-                                                                <i class="fas fa-check"></i>
+                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border-[1.75px] border-emerald-600 bg-white text-emerald-600 flex items-center justify-center shrink-0">
+                                                                <svg class="w-2.5 h-2.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2L5 8.7L9.5 3.5"/></svg>
                                                             </span>
                                                         @else
-                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border border-slate-300 bg-white shrink-0"></span>
+                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border-[1.5px] border-slate-300 bg-white shrink-0"></span>
                                                         @endif
                                                         <span>Tatap Muka</span>
                                                     </div>
@@ -401,11 +401,11 @@
                                                 @if ($isBimtekEvent && $hasZoom)
                                                     <div class="inline-flex items-center gap-2 text-[13px] sm:text-sm lg:text-[15px] {{ $isLocked ? 'text-slate-400' : ($hasZoomProof ? 'text-slate-800 font-medium' : 'text-slate-500') }}" title="{{ $hasZoomProof ? 'Bukti pelengkap sudah diunggah' : 'Belum upload bukti pelengkap' }}">
                                                         @if ($hasZoomProof)
-                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-[8px] sm:text-[9px] shadow-2xs">
-                                                                <i class="fas fa-check"></i>
+                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border-[1.75px] border-emerald-600 bg-white text-emerald-600 flex items-center justify-center shrink-0">
+                                                                <svg class="w-2.5 h-2.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2L5 8.7L9.5 3.5"/></svg>
                                                             </span>
                                                         @else
-                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border border-slate-300 bg-white shrink-0"></span>
+                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border-[1.5px] border-slate-300 bg-white shrink-0"></span>
                                                         @endif
                                                         <span>Bukti Hadir</span>
                                                     </div>
@@ -415,11 +415,11 @@
                                                 @if ($postTestBab)
                                                     <div class="inline-flex items-center gap-2 text-[13px] sm:text-sm lg:text-[15px] {{ $isLocked ? 'text-slate-400' : ($isPostTestBabCompleted ? 'text-slate-800 font-medium' : 'text-slate-500') }}" title="{{ $isPostTestBabCompleted ? 'Evaluasi tuntas' : 'Evaluasi belum dikerjakan' }}">
                                                         @if ($isPostTestBabCompleted)
-                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 text-[8px] sm:text-[9px] shadow-2xs">
-                                                                <i class="fas fa-check"></i>
+                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border-[1.75px] border-emerald-600 bg-white text-emerald-600 flex items-center justify-center shrink-0">
+                                                                <svg class="w-2.5 h-2.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2L5 8.7L9.5 3.5"/></svg>
                                                             </span>
                                                         @else
-                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border border-slate-300 bg-white shrink-0"></span>
+                                                            <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full border-[1.5px] border-slate-300 bg-white shrink-0"></span>
                                                         @endif
                                                         <span>{{ $isBimtekEvent ? 'Evaluasi Harian' : 'Evaluasi Modul' }}</span>
                                                     </div>
@@ -432,13 +432,15 @@
                                             @if ($isWaitingForStart || $isLocked)
                                                 <button type="button" disabled
                                                     title="{{ $sectionLockReason }}"
-                                                    class="w-full md:w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-md text-sm sm:text-[15px] font-semibold bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed select-none whitespace-nowrap">
+                                                    class="w-full md:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md text-sm sm:text-[15px] font-semibold bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed select-none whitespace-nowrap">
+                                                    <i class="fas fa-lock text-xs"></i>
                                                     <span>Terkunci</span>
                                                 </button>
                                             @else
                                                 <a href="{{ route('user.course.section.show', ['slug' => $courseSlug, 'sectionId' => $sectionId]) }}"
-                                                    class="w-full md:w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-md text-sm sm:text-[15px] font-bold bg-[#1E568A] hover:bg-[#13416B] text-white shadow-xs transition-all whitespace-nowrap">
+                                                    class="w-full md:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md text-sm sm:text-[15px] font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-all whitespace-nowrap">
                                                     <span>Masuk</span>
+                                                    <i class="fas fa-chevron-right text-[10px] sm:text-xs"></i>
                                                 </a>
                                             @endif
                                         </div>
@@ -484,15 +486,39 @@
 
                             {{-- CARD EVALUASI AKHIR (FLEKSIBEL: PILIHAN GANDA CBT / PENUGASAN GOOGLE DRIVE) --}}
                             @if ($evaluasiAkhir)
+                                @php
+                                    $finalEvalResult = $evaluasiAkhirResult ?? null;
+                                    $finalEvalIsGraded = $isCbtPostTest
+                                        ? ($isEvaluasiAkhirCompleted || !empty($finalEvalResult))
+                                        : (($finalEvalResult?->grading_status ?? '') === 'PUBLISHED');
+                                    $finalEvalIsSubmitted = !empty($finalEvalResult);
+                                    $finalEvalIsPassed = $isEvaluasiAkhirCompleted || ($finalEvalIsGraded && (bool) ($finalEvalResult?->is_passed ?? false));
+                                    $finalEvalStatus = null;
+                                    if ($isEvaluasiAkhirCompleted || $finalEvalIsPassed) {
+                                        $finalEvalStatus = ['label' => 'Lulus', 'icon' => 'fa-check-circle', 'color' => 'text-emerald-300'];
+                                    } elseif ($finalEvalIsSubmitted && !$finalEvalIsGraded && !$isCbtPostTest) {
+                                        $finalEvalStatus = ['label' => 'Menunggu Penilaian', 'icon' => 'fa-clock', 'color' => 'text-amber-300'];
+                                    } elseif ($finalEvalIsSubmitted && $finalEvalIsGraded && !$finalEvalIsPassed) {
+                                        $finalEvalStatus = ['label' => $isCbtPostTest ? 'Belum Lulus' : 'Perlu Revisi', 'icon' => 'fa-exclamation-circle', 'color' => 'text-rose-300'];
+                                    }
+                                @endphp
                                 <div data-tour="evaluasi"
                                     x-data="{ showStartEvaluasiModal: false }"
-                                    class="overflow-hidden border border-[#0f3354] bg-[#13416B] text-white shadow-sm hover:shadow-md rounded-md p-4 sm:px-6 sm:py-5 lg:px-7 lg:py-6 transition-all">
+                                    class="relative overflow-hidden border border-[#0f3354] bg-[#13416B] text-white shadow-sm hover:shadow-md rounded-md p-4 sm:px-6 sm:py-5 lg:px-7 lg:py-6 transition-all">
                                     <div class="flex flex-row items-end justify-between gap-6 lg:gap-8">
                                         {{-- Kolom Kiri: Informasi Evaluasi & Tombol Aksi --}}
                                         <div class="flex-1 min-w-0 sm:py-1">
-                                            <h3 class="text-base sm:text-lg lg:text-xl font-medium text-white leading-snug tracking-wide max-w-full lg:max-w-[85%] line-clamp-2" style="font-family: 'Oswald', sans-serif;" title="{{ $evaluasiAkhirTitle }}">
-                                                {{ $evaluasiAkhirTitle }}
-                                            </h3>
+                                            <div class="flex items-start justify-between gap-3">
+                                                <h3 class="text-base sm:text-lg lg:text-xl font-medium text-white leading-snug tracking-wide max-w-full lg:max-w-[85%] line-clamp-2" style="font-family: 'Oswald', sans-serif;" title="{{ $evaluasiAkhirTitle }}">
+                                                    {{ $evaluasiAkhirTitle }}
+                                                </h3>
+                                                @if ($finalEvalStatus)
+                                                    <span class="sm:absolute sm:top-5 sm:right-6 lg:top-6 lg:right-7 inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold {{ $finalEvalStatus['color'] }} shrink-0 whitespace-nowrap">
+                                                        <i class="fas {{ $finalEvalStatus['icon'] }} text-xs"></i>
+                                                        <span>{{ $finalEvalStatus['label'] }}</span>
+                                                    </span>
+                                                @endif
+                                            </div>
 
                                             {{-- Deskripsi Dinamis Mengenai Evaluasi Akhir --}}
                                             <p class="text-xs sm:text-sm text-white/85 mt-1.5 leading-relaxed max-w-full lg:max-w-[90%]">
@@ -507,7 +533,7 @@
                                                 @if ($isEvaluasiAkhirCompleted)
                                                     <a href="{{ route('user.course.test.show', ['slug' => $courseSlug, 'postTestId' => $evaluasiAkhir->id]) }}"
                                                         class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md text-xs sm:text-sm font-bold bg-white hover:bg-slate-100 text-[#13416B] transition-all shadow-sm">
-                                                        <i class="fas fa-eye text-xs"></i> Lihat Hasil
+                                                        <i class="fas fa-eye text-xs"></i> {{ $isCbtPostTest ? 'Lihat Hasil' : 'Lihat Lembar Tugas' }}
                                                     </a>
                                                 @elseif ($isWaitingForStart)
                                                     <button type="button" disabled
@@ -528,7 +554,7 @@
                                                     </button>
                                                 @elseif ($isCbtPostTest)
                                                     <button type="button" @click="showStartEvaluasiModal = true"
-                                                        class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-md text-xs sm:text-sm font-bold bg-white hover:bg-slate-100 text-[#13416B] shadow-sm transition-all cursor-pointer">
+                                                        class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-md text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-900 shadow-sm transition-all cursor-pointer">
                                                         <i class="fas fa-play text-xs"></i> Mulai Evaluasi
                                                     </button>
                                                 @else
@@ -541,11 +567,19 @@
                                                             <i class="fas fa-external-link-alt text-[10px] ml-0.5 opacity-80"></i>
                                                         </a>
                                                     @endif
-                                                    <a href="{{ route('user.course.test.show', ['slug' => $courseSlug, 'postTestId' => $evaluasiAkhir->id]) }}"
-                                                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md text-xs sm:text-sm font-bold bg-white hover:bg-slate-100 text-[#13416B] transition-all shadow-sm">
-                                                        <i class="fas fa-tasks text-xs"></i>
-                                                        <span>Lembar Penyerahan Tugas</span>
-                                                    </a>
+                                                    @if ($finalEvalIsSubmitted && !$finalEvalIsGraded)
+                                                        <a href="{{ route('user.course.test.show', ['slug' => $courseSlug, 'postTestId' => $evaluasiAkhir->id]) }}"
+                                                            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md text-xs sm:text-sm font-bold bg-white hover:bg-slate-100 text-[#13416B] transition-all shadow-sm">
+                                                            <i class="fas fa-eye text-xs"></i>
+                                                            <span>Lihat Lembar Tugas</span>
+                                                        </a>
+                                                    @else
+                                                        <a href="{{ route('user.course.test.show', ['slug' => $courseSlug, 'postTestId' => $evaluasiAkhir->id]) }}"
+                                                            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-900 transition-all shadow-sm">
+                                                            <i class="fas fa-file-alt text-xs"></i>
+                                                            <span>Buka Lembar Tugas</span>
+                                                        </a>
+                                                    @endif
                                                 @endif
                                             </div>
                                         </div>
@@ -582,14 +616,9 @@
 
                                                 {{-- Header Modal / Bottom Sheet --}}
                                                 <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
-                                                    <div class="flex items-center gap-2.5 min-w-0">
-                                                        <div class="w-9 h-9 rounded-md bg-[#13416B]/10 text-[#13416B] flex items-center justify-center text-sm font-bold shrink-0">
-                                                            <i class="fas fa-clipboard-check"></i>
-                                                        </div>
-                                                        <div class="min-w-0">
-                                                            <h4 class="text-base font-bold text-slate-800 leading-tight">Konfirmasi Mulai Evaluasi</h4>
-                                                            <p class="text-[11px] text-slate-500 mt-0.5 truncate">{{ $evaluasiAkhirTitle }}</p>
-                                                        </div>
+                                                    <div class="min-w-0">
+                                                        <h4 class="text-base font-bold text-slate-800 leading-tight">Konfirmasi Mulai Evaluasi</h4>
+                                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">{{ $evaluasiAkhirTitle }}</p>
                                                     </div>
                                                     <button type="button" @click="showStartEvaluasiModal = false"
                                                         class="text-slate-400 hover:text-slate-600 p-1.5 rounded-md transition-colors cursor-pointer shrink-0">
@@ -640,7 +669,7 @@
                                                         Batal
                                                     </button>
                                                     <a href="{{ route('user.course.test.show', ['slug' => $courseSlug, 'postTestId' => $evaluasiAkhir->id]) }}"
-                                                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md text-xs sm:text-sm font-bold bg-[#1E568A] hover:bg-[#13416B] text-white shadow-sm transition-all">
+                                                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all">
                                                         <i class="fas fa-play text-xs"></i>
                                                         <span>Ya, Kerjakan Sekarang</span>
                                                     </a>
@@ -696,9 +725,9 @@
                                                     </a>
                                                 @else
                                                     <button type="button" @click="showStartNarasumberModal = true"
-                                                        class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-md text-xs sm:text-sm font-bold transition-all bg-white hover:bg-slate-100 text-[#13416B] shadow-sm cursor-pointer">
+                                                        class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-md text-xs sm:text-sm font-bold transition-all bg-amber-400 hover:bg-amber-300 text-slate-900 shadow-sm cursor-pointer">
                                                         <i class="fas fa-pen-alt text-xs"></i>
-                                                        <span>Buka Kuesioner Evaluasi</span>
+                                                        <span>Buka Kuesioner</span>
                                                     </button>
                                                 @endif
                                             </div>
@@ -736,14 +765,9 @@
 
                                                 {{-- Header Modal / Bottom Sheet --}}
                                                 <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
-                                                    <div class="flex items-center gap-2.5 min-w-0">
-                                                        <div class="w-9 h-9 rounded-md bg-[#13416B]/10 text-[#13416B] flex items-center justify-center text-sm font-bold shrink-0">
-                                                            <i class="fas fa-poll-h"></i>
-                                                        </div>
-                                                        <div class="min-w-0">
-                                                            <h4 class="text-base font-bold text-slate-800 leading-tight">Konfirmasi Kuesioner Evaluasi</h4>
-                                                            <p class="text-[11px] text-slate-500 mt-0.5 truncate">Evaluasi Narasumber</p>
-                                                        </div>
+                                                    <div class="min-w-0">
+                                                        <h4 class="text-base font-bold text-slate-800 leading-tight">Konfirmasi Kuesioner Evaluasi</h4>
+                                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">Evaluasi Narasumber</p>
                                                     </div>
                                                     <button type="button" @click="showStartNarasumberModal = false"
                                                         class="text-slate-400 hover:text-slate-600 p-1.5 rounded-md transition-colors cursor-pointer shrink-0">
@@ -794,7 +818,7 @@
                                                         Batal
                                                     </button>
                                                     <a href="{{ route('user.course.my-course.evaluasi-narasumber', ['slug' => $courseSlug]) }}"
-                                                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md text-xs sm:text-sm font-bold bg-[#1E568A] hover:bg-[#13416B] text-white shadow-sm transition-all">
+                                                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all">
                                                         <i class="fas fa-pen-alt text-xs"></i>
                                                         <span>Ya, Isi Kuesioner Sekarang</span>
                                                     </a>
@@ -1126,8 +1150,8 @@
                                         <div class="py-3.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3.5">
                                             <div class="flex items-start gap-3 min-w-0">
                                                 @if ($reqAg['is_completed'])
-                                                    <span class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
-                                                        <i class="fas fa-check text-[11px]"></i>
+                                                    <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 tabular-nums">
+                                                        {{ $reqStepNo }}
                                                     </span>
                                                 @elseif ($reqAg['is_locked'])
                                                     <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 tabular-nums">
@@ -1159,7 +1183,7 @@
                                                     </span>
                                                 @else
                                                     <a href="{{ route('user.course.section.show', ['slug' => $courseSlug, 'sectionId' => $reqAg['id']]) }}"
-                                                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold text-white bg-blue-500 hover:bg-blue-600 shadow-2xs transition-colors whitespace-nowrap">
+                                                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-2xs transition-colors whitespace-nowrap">
                                                         <span>Masuk</span>
                                                         <i class="fas fa-chevron-right text-[9px]"></i>
                                                     </a>
@@ -1177,8 +1201,8 @@
                                         <div class="py-3.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3.5">
                                             <div class="flex items-start gap-3 min-w-0">
                                                 @if ($isEvaluasiAkhirCompleted)
-                                                    <span class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
-                                                        <i class="fas fa-check text-[11px]"></i>
+                                                    <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 tabular-nums">
+                                                        {{ $reqStepNo }}
                                                     </span>
                                                 @elseif ($evalLockedState)
                                                     <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 tabular-nums">
@@ -1222,8 +1246,8 @@
                                         <div class="py-3.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3.5">
                                             <div class="flex items-start gap-3 min-w-0">
                                                 <template x-if="evalNarasumberDone">
-                                                    <span class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
-                                                        <i class="fas fa-check text-[11px]"></i>
+                                                    <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 tabular-nums">
+                                                        {{ $reqStepNo }}
                                                     </span>
                                                 </template>
                                                 <template x-if="!evalNarasumberDone && {{ $isEvaluasiNarasumberLocked ? 'true' : 'false' }}">

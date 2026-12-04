@@ -68,14 +68,14 @@
     @keydown.escape.window="activeArticle = null; showArchiveModal = false">
 
     <div class="max-w-7xl mx-auto">
-        {{-- Header Section (Mengikuti gaya border-l-4 Oswald dari referensi) --}}
+        {{-- Header Section --}}
         <div class="mb-6 md:mb-10 border-b border-slate-200 pb-4 md:pb-0 reveal-up">
             <div class="relative block">
-                <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-800 pl-4 border-l-4 border-[#13416B] mb-3 sm:mb-2 tracking-tight"
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-800 mb-3 sm:mb-2 tracking-tight"
                     style="font-family: 'Oswald', sans-serif;">
                     Berita &amp; Pengumuman
                 </h2>
-                <div class="flex flex-col md:flex-row md:justify-between md:items-end ml-0 sm:ml-4 gap-4">
+                <div class="flex flex-col md:flex-row md:justify-between md:items-end gap-4">
                     <p class="text-slate-600 text-sm md:text-base max-w-2xl leading-relaxed md:pb-4">
                         Ikuti perkembangan informasi terbaru seputar kebijakan perencanaan ketenagakerjaan,
                         pelaksanaan bimbingan teknis, dan pengumuman resmi SIRENATA.

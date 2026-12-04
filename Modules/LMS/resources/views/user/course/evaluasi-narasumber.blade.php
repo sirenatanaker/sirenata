@@ -1,4 +1,10 @@
 <x-dashboard::layouts.dashboard title="Evaluasi Narasumber & Bimtek - {{ data_get($course, 'course_name') ?? data_get($course, 'name') }} | SIRENATA">
+    @push('styles')
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+    @endpush
+
     <div class="min-h-screen bg-slate-100/70 py-4 sm:py-6 px-3 sm:px-6 lg:px-8 font-sans">
         <div class="w-full max-w-full space-y-4 sm:space-y-5">
 
@@ -23,7 +29,7 @@
                         </div>
 
                         <div class="space-y-2">
-                            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">
+                            <h2 class="text-2xl sm:text-3xl font-medium text-slate-800 tracking-wide leading-snug" style="font-family: 'Oswald', sans-serif;">
                                 Tanggapan Anda Telah Berhasil Direkam!
                             </h2>
                             <p class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto leading-relaxed">
@@ -74,7 +80,7 @@
                                 <span class="inline-block px-2.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider text-[#13416B] bg-[#13416B]/10">
                                     Kuesioner Resmi Bimtek
                                 </span>
-                                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-snug">
+                                <h1 class="text-2xl sm:text-3xl font-medium text-slate-900 tracking-wide leading-snug" style="font-family: 'Oswald', sans-serif;">
                                     Evaluasi Narasumber & Penyelenggaraan Bimtek
                                 </h1>
                                 <p class="text-sm sm:text-base font-semibold text-slate-700">
@@ -174,7 +180,7 @@
                     {{-- 3. FOOTER AKSI SUBMIT (GAYA GOOGLE FORM) --}}
                     <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 lg:px-12 lg:py-6 shadow-xs flex items-center gap-3">
                         <button type="submit"
-                                class="w-full sm:w-auto px-7 py-3 rounded-lg text-sm sm:text-[15px] font-bold text-white bg-[#13416B] hover:bg-[#0f3354] transition-all shadow-sm inline-flex items-center justify-center gap-2">
+                                class="w-full sm:w-auto px-7 py-3 rounded-lg text-sm sm:text-[15px] font-bold text-white bg-blue-600 hover:bg-blue-700 transition-all shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer">
                             <i class="fas fa-paper-plane text-xs"></i>
                             <span>{{ $isSubmitted ? 'Perbarui Tanggapan Evaluasi' : 'Kirim Tanggapan Evaluasi' }}</span>
                         </button>

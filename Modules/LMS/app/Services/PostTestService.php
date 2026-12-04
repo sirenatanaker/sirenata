@@ -537,14 +537,12 @@ class PostTestService
         $passingScore = $postTest->passing_score > 0 ? (int) $postTest->passing_score : 70;
         $isPassed = $overallScore >= $passingScore;
 
-        $note = "[Koreksi Otomatis Sistem] Jawaban uraian dicocokkan dengan kata/poin kunci (Skor: {$overallScore}/100, KKM: {$passingScore}). Rincian: " . implode('; ', $detailNotes) . '.';
-
         return [
             'auto_graded' => true,
             'status'      => 'graded',
             'is_passed'   => $isPassed,
             'score'       => $overallScore,
-            'notes'       => $note,
+            'notes'       => null,
         ];
     }
 
@@ -633,18 +631,12 @@ class PostTestService
         $score = (int) round(($matchedCells / $totalCells) * 100);
         $isPassed = $score >= $passingScore;
 
-        $note = "[Koreksi Otomatis Sistem] Berkas Excel dicocokkan dengan kunci jawaban: {$matchedCells} dari {$totalCells} sel jawaban sesuai (Skor: {$score}/100, KKM: {$passingScore}).";
-        if (!empty($mismatchedCoords)) {
-            $preview = array_slice($mismatchedCoords, 0, 8);
-            $note .= ' Sel belum sesuai: ' . implode(', ', $preview) . (count($mismatchedCoords) > 8 ? ', dll.' : '.');
-        }
-
         return [
             'auto_graded' => true,
             'status'      => 'graded',
             'is_passed'   => $isPassed,
             'score'       => $score,
-            'notes'       => $note,
+            'notes'       => null,
         ];
     }
 
@@ -701,14 +693,13 @@ class PostTestService
         }
 
         $isPassed = $score >= $passingScore;
-        $note = "[Koreksi Otomatis Sistem] Dokumen dicocokkan dengan kunci jawaban: {$matchedCount} dari {$tokenCount} kata/poin kunci ditemukan (Skor: {$score}/100, KKM: {$passingScore}).";
 
         return [
             'auto_graded' => true,
             'status'      => 'graded',
             'is_passed'   => $isPassed,
             'score'       => $score,
-            'notes'       => $note,
+            'notes'       => null,
         ];
     }
 

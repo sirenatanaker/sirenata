@@ -1,217 +1,170 @@
-<section id="features" class="py-16 sm:py-20 lg:py-24 bg-white relative overflow-hidden">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <!-- Header: 1 Kolom Rata Kiri -->
-        <div class="max-w-3xl mb-12 sm:mb-14 lg:mb-16 text-left reveal-left">
-            <h2 class="section-title !text-[32px] sm:!text-4xl lg:!text-5xl text-slate-900 mb-3 sm:mb-4 leading-[1.15]">
-                Solusi Terpadu <span class="text-[#13416B]">Perencanaan Ketenagakerjaan</span>
+@php
+    $dashboardOrLoginUrl = auth()->check() ? url('/dashboard') : route('login');
+    $ipkPortalUrl = config('services.ipk.url', 'https://ipk.kemnaker.go.id');
+@endphp
+
+<section id="features" class="py-16 sm:py-20 lg:py-24 bg-[#F3F6FA] relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+
+        {{-- Header Rata Kiri (Konsisten dengan Section Lain di Landing Page) --}}
+        <div class="max-w-2xl mb-10 sm:mb-12 text-left reveal-left">
+            <h2 class="section-title !text-3xl sm:!text-4xl lg:!text-[42px] text-slate-900 mb-3 tracking-wide">
+                Layanan Utama <span class="text-[#13416B]">SIRENATA</span>
             </h2>
-            <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
-                Aplikasi yang mendigitalkan pengumpulan data, perhitungan rencana tenaga kerja, dan pemantauan capaian kinerja daerah secara terukur dan konsisten.
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Platform digital terpadu untuk mendukung perencanaan ketenagakerjaan, peningkatan kapasitas aparatur, serta pemantauan kinerja daerah secara transparan dan terukur.
             </p>
         </div>
 
-        <!-- Grid 3 Card SaaS Style -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 reveal-up">
+        {{-- Grid 2x2 Kartu Horizontal (Lega untuk 4 Layanan; Siap Naik ke lg:grid-cols-3 Saat Layanan Bertambah) --}}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6 reveal-up">
 
-            <!-- Card 1: Penghitungan RTK (Kalkulator RTK Daerah) -->
-            <div class="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-[#13416B]/40 hover:shadow-xl shadow-xs">
-                <!-- SaaS UI Thumbnail: Alur Transformasi File (Full Width Edge-to-Edge Clean) -->
-                <div class="w-full h-[215px] bg-slate-50/80 border-b border-slate-200/80 p-4 sm:p-5 flex flex-col justify-between group-hover:bg-[#13416B]/[0.02] transition-colors">
-                    <!-- Window Top Bar -->
-                    <div class="flex items-center justify-between pb-2 border-b border-slate-200/60">
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-slate-300"></span>
-                            <span class="w-2 h-2 rounded-full bg-slate-300"></span>
-                            <span class="text-[11px] font-bold text-slate-700 ml-1">Kalkulator RTK</span>
-                        </div>
-                        <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-blue-50 text-[#13416B] border border-blue-200/70">
-                            Otomasi Dokumen
-                        </span>
-                    </div>
-
-                    <!-- Alur Transformasi: Excel -> Kalkulasi -> Word (Clean & Lapang) -->
-                    <div class="space-y-1.5 my-auto">
-                        <!-- Input File: Excel -->
-                        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-slate-200/90 shadow-2xs">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs shrink-0 border border-emerald-100">
-                                    <i class="fas fa-file-excel"></i>
-                                </div>
-                                <span class="text-xs font-bold text-slate-800 truncate">Data_RTK_Makro.xlsx</span>
-                            </div>
-                            <span class="text-[9px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60 shrink-0">
-                                Input
-                            </span>
-                        </div>
-
-                        <!-- Connector: Indikator Proses Kalkulasi -->
-                        <div class="flex items-center justify-center gap-2 py-0.5">
-                            <span class="h-px w-10 bg-slate-200"></span>
-                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[8.5px] font-bold border border-slate-200/70">
-                                <i class="fas fa-arrows-rotate text-[#13416B] text-[7.5px] animate-spin" style="animation-duration: 4s;"></i>
-                                <span>Kalkulasi 9 Indikator</span>
-                            </div>
-                            <span class="h-px w-10 bg-slate-200"></span>
-                        </div>
-
-                        <!-- Output File: Dokumen Word Draft RTKD -->
-                        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-blue-50/40 border border-blue-200/80 shadow-2xs">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <div class="w-7 h-7 rounded-lg bg-blue-100/80 text-[#13416B] flex items-center justify-center text-xs shrink-0 border border-blue-200/60">
-                                    <i class="fas fa-file-word"></i>
-                                </div>
-                                <span class="text-xs font-bold text-slate-800 truncate">Draft_RTKD_Dokumen.docx</span>
-                            </div>
-                            <span class="text-[9px] font-bold text-[#13416B] bg-white px-2.5 py-0.5 rounded-md border border-blue-300/70 shrink-0 flex items-center gap-1 shadow-2xs">
-                                <i class="fas fa-download text-[7.5px]"></i> Unduh
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Footer: Identitas Resmi & 9 Indikator -->
-                    <div class="pt-2 border-t border-slate-200/50 flex items-center justify-between text-[10px] text-slate-500 font-medium">
-                        <span class="flex items-center gap-1"><i class="fas fa-check-circle text-emerald-500 text-[9px]"></i> Format Otomatis</span>
-                        <span class="text-[#13416B] font-bold">Standar Kemnaker RI</span>
-                    </div>
-                </div>
-
-                <!-- Text Content (Padded) -->
-                <div class="p-5 sm:p-6 flex flex-col flex-1 justify-between">
-                    <div>
-                        <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-2 group-hover:text-[#13416B] transition-colors">
+                {{-- Card 1: Penghitungan RTK --}}
+                <div
+                    class="group flex items-center justify-between gap-5 sm:gap-6 rounded-2xl bg-white border border-slate-200/60 p-6 sm:p-7 shadow-xs transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-lg hover:border-[#13416B]/25">
+                    <div class="flex-1 min-w-0 flex flex-col items-start">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
                             Penghitungan RTK
                         </h3>
-                        <p class="text-slate-600 leading-relaxed text-sm">
-                            Alat bantu otomasi penghitungan proyeksi 9 indikator makro dari data Excel menjadi draft dokumen RTKD format Word siap telaah.
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                            Otomasi perhitungan 9 indikator makro dari data Excel menjadi draf dokumen RTKD siap telaah.
                         </p>
+                        <a href="{{ $dashboardOrLoginUrl }}"
+                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-bold text-blue-600 bg-blue-50/80 hover:bg-blue-600 hover:text-white border border-blue-100 hover:border-blue-600 transition-all duration-200">
+                            <span>Buka Layanan</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
+                                <path d="M7 17L17 7M17 7H9M17 7V15" />
+                            </svg>
+                        </a>
                     </div>
-                </div>
-            </div>
-
-            <!-- Card 2: LMS Terintegrasi (Konteks Layout Halaman Detail LMS) -->
-            <div class="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-[#13416B]/40 hover:shadow-xl shadow-xs">
-                <!-- SaaS UI Thumbnail: Menyerupai Halaman Detail & Card Course LMS (Full Width Edge-to-Edge) -->
-                <div class="relative w-full h-[215px] bg-slate-50/80 border-b border-slate-200/80 p-4 sm:p-5 flex flex-col justify-between group-hover:bg-[#547996]/[0.02] transition-colors">
-                    <!-- Status Tag (Header Bar) -->
-                    <div class="flex items-center justify-between pb-2.5 border-b border-slate-200/60">
-                        <span class="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white bg-amber-500 rounded-md flex items-center gap-1">
-                            <i class="fas fa-clock text-[8px]"></i> Berjalan
-                        </span>
-                        <span class="text-[9px] font-bold text-slate-400">
-                            E-Learning
-                        </span>
-                    </div>
-
-                    <!-- Judul Kursus & Progress Belajar -->
-                    <div class="my-auto py-1">
-                        <h4 class="font-extrabold text-slate-800 text-xs sm:text-[13px] leading-snug line-clamp-1">
-                            Metodologi Penyusunan RTK
-                        </h4>
-                        <div class="mt-2">
-                            <div class="flex justify-between items-center text-[10px] mb-1 font-semibold text-slate-500">
-                                <span>Progress Pembelajaran</span>
-                                <span class="font-bold text-[#13416B]">75%</span>
-                            </div>
-                            <div class="w-full bg-slate-200/80 rounded-full h-2 overflow-hidden">
-                                <div class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 75%"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Mini Statistik Belajar (Modul, Selesai, Sertifikat) -->
-                    <div class="grid grid-cols-3 gap-1.5 sm:gap-2 pt-2 border-t border-slate-200/60 text-center">
-                        <div class="bg-white p-1.5 rounded-md border border-slate-200/60 flex flex-col justify-center">
-                            <span class="text-[8px] uppercase font-bold text-slate-400 block">Modul</span>
-                            <span class="text-[11px] font-extrabold text-slate-800">4 Topik</span>
-                        </div>
-                        <div class="bg-white p-1.5 rounded-md border border-slate-200/60 flex flex-col justify-center">
-                            <span class="text-[8px] uppercase font-bold text-slate-400 block">Selesai</span>
-                            <span class="text-[11px] font-extrabold text-slate-700">9 / 12</span>
-                        </div>
-                        <div class="bg-white p-1.5 rounded-md border border-slate-200/60 flex flex-col justify-center">
-                            <span class="text-[8px] uppercase font-bold text-slate-400 block">Sertifikat</span>
-                            <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 inline-flex items-center justify-center gap-1">
-                                <i class="fas fa-lock text-[8px] text-slate-400"></i>
-                                <span>Terkunci</span>
-                            </span>
+                    <div class="relative w-[74px] h-[78px] shrink-0 pt-1.5 transition-transform duration-300 group-hover:scale-105">
+                        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-2.5 rounded-b-md rounded-t-[2px] bg-gradient-to-b from-blue-600 to-[#13416B] z-10 shadow-2xs"></div>
+                        <div class="w-full h-full rounded-xl bg-white border-[1.5px] border-[#13416B]/85 flex flex-col items-center justify-between pt-3 pb-1.5 px-1.5 shadow-2xs">
+                            <svg viewBox="0 0 64 64" fill="none" class="w-9 h-9" aria-hidden="true">
+                                <rect x="10" y="6" width="38" height="50" rx="8" fill="#EBF3FA" stroke="#13416B" stroke-width="2.4" />
+                                <rect x="16" y="13" width="26" height="10" rx="3" fill="#2563EB" />
+                                <rect x="20" y="16.5" width="12" height="3" rx="1.5" fill="#FFFFFF" opacity="0.9" />
+                                <rect x="16" y="28" width="7" height="6" rx="2" fill="#FFFFFF" stroke="#13416B" stroke-width="1.8" />
+                                <rect x="26" y="28" width="7" height="6" rx="2" fill="#FFFFFF" stroke="#13416B" stroke-width="1.8" />
+                                <rect x="36" y="28" width="6" height="6" rx="2" fill="#F59E0B" />
+                                <rect x="16" y="38" width="7" height="6" rx="2" fill="#FFFFFF" stroke="#13416B" stroke-width="1.8" />
+                                <rect x="26" y="38" width="7" height="6" rx="2" fill="#FFFFFF" stroke="#13416B" stroke-width="1.8" />
+                                <rect x="36" y="38" width="6" height="12" rx="2" fill="#10B981" />
+                                <circle cx="48" cy="48" r="10" fill="#13416B" />
+                                <path d="M44 48.2L46.8 51L52.5 45" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <span class="text-[8.5px] font-extrabold italic tracking-wider text-[#13416B] uppercase leading-none">RTK</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Text Content (Padded) -->
-                <div class="p-5 sm:p-6 flex flex-col flex-1 justify-between">
-                    <div>
-                        <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-2 group-hover:text-[#13416B] transition-colors">
+                {{-- Card 2: Penilaian IPK (External Portal Link) --}}
+                <div
+                    class="group flex items-center justify-between gap-5 sm:gap-6 rounded-2xl bg-white border border-slate-200/60 p-6 sm:p-7 shadow-xs transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-lg hover:border-[#13416B]/25">
+                    <div class="flex-1 min-w-0 flex flex-col items-start">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
+                            Penilaian IPK
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                            Pengukuran, pemantauan, dan analisis capaian Indeks Pembangunan Ketenagakerjaan daerah.
+                        </p>
+                        <a href="{{ $ipkPortalUrl }}" target="_blank" rel="noopener noreferrer"
+                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-bold text-blue-600 bg-blue-50/80 hover:bg-blue-600 hover:text-white border border-blue-100 hover:border-blue-600 transition-all duration-200">
+                            <span>Kunjungi Portal IPK</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
+                                <path d="M7 17L17 7M17 7H9M17 7V15" />
+                            </svg>
+                        </a>
+                    </div>
+                    <div class="relative w-[74px] h-[78px] shrink-0 pt-1.5 transition-transform duration-300 group-hover:scale-105">
+                        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-2.5 rounded-b-md rounded-t-[2px] bg-gradient-to-b from-blue-600 to-[#13416B] z-10 shadow-2xs"></div>
+                        <div class="w-full h-full rounded-xl bg-white border-[1.5px] border-[#13416B]/85 flex flex-col items-center justify-between pt-3 pb-1.5 px-1.5 shadow-2xs">
+                            <svg viewBox="0 0 64 64" fill="none" class="w-9 h-9" aria-hidden="true">
+                                <rect x="8" y="10" width="46" height="40" rx="8" fill="#EBF3FA" stroke="#13416B" stroke-width="2.4" />
+                                <line x1="15" y1="42" x2="47" y2="42" stroke="#13416B" stroke-width="2.2" stroke-linecap="round" />
+                                <rect x="17" y="30" width="6" height="12" rx="2" fill="#93C5FD" />
+                                <rect x="26" y="24" width="6" height="18" rx="2" fill="#2563EB" />
+                                <rect x="35" y="18" width="6" height="24" rx="2" fill="#13416B" />
+                                <path d="M18 25L27 19L35 14L44 16" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                                <circle cx="44" cy="16" r="3" fill="#F59E0B" />
+                                <circle cx="48" cy="46" r="10" fill="#F59E0B" />
+                                <path d="M48 40.5L49.7 44L53.5 44.5L50.7 47.2L51.4 51L48 49.1L44.6 51L45.3 47.2L42.5 44.5L46.3 44L48 40.5Z" fill="#FFFFFF" />
+                            </svg>
+                            <span class="text-[8.5px] font-extrabold italic tracking-wider text-[#13416B] uppercase leading-none">IPK</span>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Card 3: LMS Terintegrasi --}}
+                <div
+                    class="group flex items-center justify-between gap-5 sm:gap-6 rounded-2xl bg-white border border-slate-200/60 p-6 sm:p-7 shadow-xs transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-lg hover:border-[#13416B]/25">
+                    <div class="flex-1 min-w-0 flex flex-col items-start">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
                             LMS Terintegrasi
                         </h3>
-                        <p class="text-slate-600 leading-relaxed text-sm">
-                            Transfer pengetahuan terstruktur melalui modul pelatihan daring, video pembelajaran, hingga sertifikasi kelulusan resmi.
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                            Pembelajaran daring terjadwal dengan materi mandiri, sesi Zoom, evaluasi, dan sertifikat.
                         </p>
+                        <a href="#courses"
+                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-bold text-blue-600 bg-blue-50/80 hover:bg-blue-600 hover:text-white border border-blue-100 hover:border-blue-600 transition-all duration-200">
+                            <span>Lihat Agenda</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
+                                <path d="M7 17L17 7M17 7H9M17 7V15" />
+                            </svg>
+                        </a>
                     </div>
-                </div>
-            </div>
-
-            <!-- Card 3: Pelaporan & Arsip (Konteks Modul Laporan & Status RTK) -->
-            <div class="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-[#13416B]/40 hover:shadow-xl shadow-xs md:col-span-2 lg:col-span-1">
-                <!-- SaaS UI Thumbnail: Menyerupai Modul Laporan & Status Dokumen RTK (Full Width Edge-to-Edge) -->
-                <div class="w-full h-[215px] bg-slate-50/80 border-b border-slate-200/80 p-4 sm:p-5 flex flex-col justify-between group-hover:bg-[#2D5B84]/[0.02] transition-colors">
-                    <!-- Wilayah & Periode (Sesuai Header Laporan RTKD) -->
-                    <div class="flex items-center justify-between pb-2.5 border-b border-slate-200/60">
-                        <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md text-[9px] font-medium border border-slate-200 flex items-center gap-1">
-                            <i class="fas fa-map-marker-alt text-[#13416B]"></i> Kab/Kota &amp; Provinsi
-                        </span>
-                        <span class="text-[9px] font-bold text-slate-400">
-                            2025 - 2029
-                        </span>
-                    </div>
-
-                    <!-- Dokumen Card & Status Bar (Sesuai Status Bar & StatusCard RTK) -->
-                    <div class="my-auto py-1 space-y-2">
-                        <h4 class="font-extrabold text-slate-800 text-xs sm:text-[13px] leading-snug line-clamp-1">
-                            Rencana Tenaga Kerja Daerah
-                        </h4>
-                        <!-- Status Berlaku Aktif (Sesuai laporan.blade.php) -->
-                        <div class="flex items-center justify-between p-2.5 sm:p-3 rounded-lg border bg-emerald-50/70 border-emerald-200/80">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center shrink-0 text-xs shadow-2xs">
-                                    <i class="fas fa-check text-[11px]"></i>
-                                </div>
-                                <div class="flex flex-col gap-1">
-                                    <span class="text-[10px] sm:text-[11px] font-medium text-slate-500 leading-tight">Status Dokumen</span>
-                                    <span class="text-xs sm:text-[13px] font-bold text-emerald-700 leading-tight">Berlaku Aktif</span>
-                                </div>
-                            </div>
-                            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0">Valid</span>
-                        </div>
-                    </div>
-
-                    <!-- Status Verifikasi & Status Dokumen (Sesuai Tabel RTK show-kab-kota.blade.php) -->
-                    <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px]">
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-slate-400 text-[9px]">Verifikasi:</span>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold text-white bg-green-500 shadow-2xs">Disetujui</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-slate-400 text-[9px]">Dokumen:</span>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold text-white bg-[#13416B] shadow-2xs">RTK Acuan</span>
+                    <div class="relative w-[74px] h-[78px] shrink-0 pt-1.5 transition-transform duration-300 group-hover:scale-105">
+                        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-2.5 rounded-b-md rounded-t-[2px] bg-gradient-to-b from-blue-600 to-[#13416B] z-10 shadow-2xs"></div>
+                        <div class="w-full h-full rounded-xl bg-white border-[1.5px] border-[#13416B]/85 flex flex-col items-center justify-between pt-3 pb-1.5 px-1.5 shadow-2xs">
+                            <svg viewBox="0 0 64 64" fill="none" class="w-9 h-9" aria-hidden="true">
+                                <rect x="8" y="16" width="44" height="30" rx="6" fill="#EBF3FA" stroke="#13416B" stroke-width="2.4" />
+                                <path d="M4 50H56" stroke="#13416B" stroke-width="2.6" stroke-linecap="round" />
+                                <path d="M22 46L20 50H40L38 46" fill="#CBD5E1" />
+                                <circle cx="30" cy="31" r="8" fill="#2563EB" />
+                                <path d="M28 27.5L34 31L28 34.5V27.5Z" fill="#FFFFFF" />
+                                <path d="M34 11L47 6L60 11L47 16L34 11Z" fill="#13416B" />
+                                <path d="M40 13.5V19C40 20.8 43.1 22 47 22C50.9 22 54 20.8 54 19V13.5" fill="#F59E0B" stroke="#13416B" stroke-width="1.8" />
+                                <line x1="58" y1="12" x2="58" y2="20" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" />
+                            </svg>
+                            <span class="text-[8.5px] font-extrabold italic tracking-wider text-[#13416B] uppercase leading-none">LMS</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Text Content (Padded) -->
-                <div class="p-5 sm:p-6 flex flex-col flex-1 justify-between">
-                    <div>
-                        <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-2 group-hover:text-[#13416B] transition-colors">
+                {{-- Card 4: Pelaporan & Arsip --}}
+                <div
+                    class="group flex items-center justify-between gap-5 sm:gap-6 rounded-2xl bg-white border border-slate-200/60 p-6 sm:p-7 shadow-xs transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-lg hover:border-[#13416B]/25">
+                    <div class="flex-1 min-w-0 flex flex-col items-start">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
                             Pelaporan &amp; Arsip
                         </h3>
-                        <p class="text-slate-600 leading-relaxed text-sm">
-                            Pemantauan dokumen RTKD dan fitur sanggahan nilai dengan integrasi bukti pendukung yang aman dari daerah ke pusat.
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                            Pemantauan dokumen RTKD, verifikasi berjenjang, dan arsip digital aman daerah ke pusat.
                         </p>
+                        <a href="{{ $dashboardOrLoginUrl }}"
+                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-bold text-blue-600 bg-blue-50/80 hover:bg-blue-600 hover:text-white border border-blue-100 hover:border-blue-600 transition-all duration-200">
+                            <span>Buka Layanan</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
+                                <path d="M7 17L17 7M17 7H9M17 7V15" />
+                            </svg>
+                        </a>
+                    </div>
+                    <div class="relative w-[74px] h-[78px] shrink-0 pt-1.5 transition-transform duration-300 group-hover:scale-105">
+                        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-2.5 rounded-b-md rounded-t-[2px] bg-gradient-to-b from-blue-600 to-[#13416B] z-10 shadow-2xs"></div>
+                        <div class="w-full h-full rounded-xl bg-white border-[1.5px] border-[#13416B]/85 flex flex-col items-center justify-between pt-3 pb-1.5 px-1.5 shadow-2xs">
+                            <svg viewBox="0 0 64 64" fill="none" class="w-9 h-9" aria-hidden="true">
+                                <path d="M8 18C8 14.7 10.7 12 14 12H25L30 17H48C51.3 17 54 19.7 54 23V46C54 49.3 51.3 52 48 52H14C10.7 52 8 49.3 8 46V18Z" fill="#EBF3FA" stroke="#13416B" stroke-width="2.4" />
+                                <rect x="16" y="24" width="24" height="3.5" rx="1.75" fill="#2563EB" />
+                                <rect x="16" y="31" width="18" height="3" rx="1.5" fill="#94A3B8" />
+                                <rect x="16" y="38" width="14" height="3" rx="1.5" fill="#94A3B8" />
+                                <path d="M48 34L57 37.5V44.5C57 50.2 53 54.6 48 56C43 54.6 39 50.2 39 44.5V37.5L48 34Z" fill="#10B981" stroke="#FFFFFF" stroke-width="1.8" />
+                                <path d="M44.5 45L47 47.5L52 42" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <span class="text-[8.5px] font-extrabold italic tracking-wider text-[#13416B] uppercase leading-none">ARSIP</span>
+                        </div>
                     </div>
                 </div>
-            </div>
 
+            </div>
         </div>
-    </div>
-</section>
+    </section>

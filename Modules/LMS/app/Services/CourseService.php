@@ -733,6 +733,9 @@ class CourseService
             }
 
             $evaluasiAkhir = PostTest::with('questions')->where('course_id', $course->id)->whereNull('course_section_id')->first();
+            $evaluasiAkhirResult = ($evaluasiAkhir && $user)
+                ? PostTestResult::where('post_test_id', $evaluasiAkhir->id)->where('user_id', $user->id)->first()
+                : null;
             $isEvaluasiAkhirCompleted = false;
             if ($evaluasiAkhir) {
                 $totalTests++;
@@ -875,6 +878,7 @@ class CourseService
             $course->sections = $sectionsList;
             $course->course_sections = $sectionsList;
             $course->evaluasi_akhir = $evaluasiAkhir;
+            $course->evaluasi_akhir_result = $evaluasiAkhirResult;
             $course->is_evaluasi_akhir_completed = $isEvaluasiAkhirCompleted;
             $course->is_evaluasi_akhir_locked = $isEvaluasiAkhirLocked;
             $course->total_contents = $totalContents;

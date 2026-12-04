@@ -23,8 +23,40 @@ class CourseSeeder extends Seeder
         // 16 Kursus Realistis: 4 Kursus Saya (Enrolled) & 12 Katalog (Un-enrolled)
         $courseData = [
             // =========================================================================
-            // 4 KURSUS SAYA (TERDAFTAR)
+            // 5 KURSUS SAYA (TERDAFTAR)
             // =========================================================================
+            [
+                'name'        => 'Rencana Tenaga Kerja Mikro Perusahaan',
+                'category'    => 'Perencanaan',
+                'audience'    => 'swasta',
+                'description' => 'Panduan penyusunan dokumen Rencana Tenaga Kerja (RTK) Mikro perusahaan meliputi pemetaan jabatan, proyeksi kebutuhan SDM, dan pelaporan berkala.',
+                'is_enrolled' => true,
+                'target_pct'  => 0, // Sedang Berlangsung, 0% (belum ada materi dibaca / belum mulai belajar)
+                'bimtek'      => [
+                    'batch_name'               => 'Penyusunan Rencana Tenaga Kerja Mikro Wilayah Barat & Timur',
+                    'batch_code'               => 'RTK-MIKRO-DEMO-2026-I',
+                    'wave_number'              => 1,
+                    'wave_year'                => 2026,
+                    'execution_type'           => 'online',
+                    'status'                   => 'ongoing',
+                    'start_date'               => now()->setTime(8, 30),
+                    'end_date'                 => now()->addDays(2)->setTime(16, 0),
+                    'registration_start_at'    => now()->subDays(10)->setTime(8, 0),
+                    'registration_end_at'      => now()->subDays(1)->setTime(23, 59),
+                    'assessment_start_at'      => now()->addDays(3)->setTime(8, 0),
+                    'assessment_end_at'        => now()->addDays(6)->setTime(23, 59),
+                    'zoom_url'                 => 'https://zoom.us/j/1234567800',
+                    'zoom_meeting_id'          => '891 2345 6700',
+                    'zoom_passcode'            => 'MIKRO2026',
+                    'zoom_attendance_code'     => 'MIKRO01',
+                    'zoom_scheduled_at'        => now()->subMinutes(30)->second(0),
+                    'zoom_end_at'              => now()->addHours(6)->second(0),
+                    'zoom_attendance_start_at' => now()->subMinutes(45)->second(0),
+                    'zoom_attendance_end_at'   => now()->addHours(6)->addMinutes(25)->second(0),
+                    'quota'                    => 100,
+                    'description'              => 'Pelatihan teknis penyusunan Rencana Tenaga Kerja Mikro perusahaan berbasis kompetensi.',
+                ],
+            ],
             [
                 'name'        => 'Perencanaan Tenaga Kerja Makro',
                 'category'    => 'Perencanaan',
@@ -599,6 +631,7 @@ class CourseSeeder extends Seeder
                             SectionZoomProof::create([
                                 'course_section_id' => $sec->id,
                                 'user_id'           => $student->id,
+                                'file_path'         => 'zoom-proofs/demo_zoom_bimtek_screenshot.jpg',
                                 'notes'             => 'Hadir mengikuti sesi tatap muka Zoom hingga selesai.',
                                 'status'            => 'verified',
                                 'submitted_at'      => now()->subDays(2),
@@ -670,6 +703,7 @@ class CourseSeeder extends Seeder
                             SectionZoomProof::create([
                                 'course_section_id' => $sec->id,
                                 'user_id'           => $student->id,
+                                'file_path'         => 'zoom-proofs/demo_zoom_bimtek_screenshot.jpg',
                                 'notes'             => 'Hadir mengikuti sesi tatap muka Zoom hingga selesai.',
                                 'status'            => 'verified',
                                 'submitted_at'      => now()->subDays(2),
@@ -759,6 +793,7 @@ class CourseSeeder extends Seeder
                             SectionZoomProof::create([
                                 'course_section_id' => $firstSection->id,
                                 'user_id'           => $student->id,
+                                'file_path'         => 'zoom-proofs/demo_zoom_bimtek_screenshot.jpg',
                                 'notes'             => 'Hadir mengikuti sesi tatap muka Zoom Agenda 1.',
                                 'status'            => 'verified',
                                 'submitted_at'      => now()->subDays(3),
@@ -994,7 +1029,7 @@ class CourseSeeder extends Seeder
 
         // Sinkronkan presensi per-sesi Zoom (BimtekSessionAttendance) agar konsisten dengan progres tiap agenda
         $syncAttendanceEvents = BimtekEvent::with(['sessions' => fn ($q) => $q->orderBy('session_number')])
-            ->whereIn('batch_code', ['PTK-MAKRO-2026-I', 'IPK-DAERAH-2026-II', 'MERIT-ASN-2026'])
+            ->whereIn('batch_code', ['RTK-MIKRO-DEMO-2026-I', 'PTK-MAKRO-2026-I', 'IPK-DAERAH-2026-II', 'MERIT-ASN-2026'])
             ->get()
             ->keyBy('batch_code');
 
@@ -1003,7 +1038,7 @@ class CourseSeeder extends Seeder
                 ->whereIn('user_id', $seededUserIds)
                 ->delete();
 
-            if ($batchCode === 'MERIT-ASN-2026') {
+            if (in_array($batchCode, ['RTK-MIKRO-DEMO-2026-I', 'MERIT-ASN-2026'], true)) {
                 continue;
             }
 
@@ -1044,7 +1079,7 @@ class CourseSeeder extends Seeder
 
         $catalogNotifEvents = BimtekEvent::with('course')
             ->where('status', 'open_registration')
-            ->whereNotIn('batch_code', ['PTK-MAKRO-2026-I', 'IPK-DAERAH-2026-II', 'MERIT-ASN-2026', 'AUDIT-K3-2026-I'])
+            ->whereNotIn('batch_code', ['RTK-MIKRO-DEMO-2026-I', 'PTK-MAKRO-2026-I', 'IPK-DAERAH-2026-II', 'MERIT-ASN-2026', 'AUDIT-K3-2026-I'])
             ->orderBy('start_date')
             ->take(4)
             ->get();

@@ -747,13 +747,6 @@
                                                     </div>
                                                 @endforeach
                                             @endforelse
-
-                                            @if (!$isPublished && !empty($sub->notes))
-                                                <div class="p-3.5 rounded bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 shadow-2xs">
-                                                    <span class="font-bold text-slate-600">Catatan Peserta:</span>
-                                                    <span class="italic">“{{ $sub->notes }}”</span>
-                                                </div>
-                                            @endif
                                         @elseif ($isUpload)
                                             <div class="bg-white rounded-md border border-slate-200 p-4 sm:p-5 space-y-4 shadow-2xs">
                                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -771,13 +764,6 @@
                                                         </a>
                                                     @endif
                                                 </div>
-
-                                                @if (!$isPublished && !empty($sub->notes))
-                                                    <div class="p-3.5 rounded bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700">
-                                                        <span class="font-bold text-slate-600">Catatan Peserta:</span>
-                                                        <span class="italic">“{{ $sub->notes }}”</span>
-                                                    </div>
-                                                @endif
 
                                                 @if (!empty($feedbackData['criteria_breakdown']) && is_array($feedbackData['criteria_breakdown']))
                                                     <div class="pt-3 border-t border-slate-100 space-y-2.5">
@@ -912,14 +898,6 @@
                                                         <span>Perlu Revisi</span>
                                                     </label>
                                                 </div>
-                                            </div>
-
-                                            <div>
-                                                <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">Umpan Balik untuk Peserta</label>
-                                                <textarea name="notes"
-                                                          rows="3"
-                                                          placeholder="Tuliskan catatan atau umpan balik penilaian yang akan dibaca oleh peserta..."
-                                                          class="w-full px-3.5 py-2.5 text-sm sm:text-[15px] rounded-md border border-slate-300 text-slate-800 placeholder:text-slate-400 focus:border-[#13416B] focus:ring-1 focus:ring-[#13416B] outline-none">{{ $isPublished ? ($sub->notes ?: ($feedbackData['overall_feedback'] ?? '')) : ($isDraft ? ($feedbackData['overall_feedback'] ?? '') : '') }}</textarea>
                                             </div>
 
                                             <label class="flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">

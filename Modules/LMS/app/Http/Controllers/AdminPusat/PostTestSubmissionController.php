@@ -566,27 +566,19 @@ class PostTestSubmissionController extends Controller
 
         $publishNow = $request->boolean('publish_now', true);
         $finalScore = round((float) $validated['score'], 2);
-        $feedback = trim((string) ($validated['notes'] ?? ''));
-
-        $existingFeedbackJson = is_array($result->ai_feedback_json) ? $result->ai_feedback_json : [];
-        if ($feedback !== '') {
-            $existingFeedbackJson['overall_feedback'] = $feedback;
-        }
 
         $updates = [
             'final_score'         => $finalScore,
-            'ai_feedback_json'    => !empty($existingFeedbackJson) ? $existingFeedbackJson : $result->ai_feedback_json,
             'needs_manual_review' => false,
             'graded_at'           => now(),
         ];
 
         if ($publishNow) {
-            $finalNote = $feedback !== '' ? $feedback : trim((string) ($existingFeedbackJson['overall_feedback'] ?? ''));
             $updates['score'] = (int) round($finalScore);
             $updates['is_passed'] = (bool) $validated['is_passed'];
             $updates['status'] = 'graded';
             $updates['grading_status'] = PostTestResult::GRADING_PUBLISHED;
-            $updates['notes'] = $finalNote !== '' ? $finalNote : null;
+            $updates['notes'] = null;
         } else {
             $updates['grading_status'] = PostTestResult::GRADING_DRAFT_GRADED;
         }

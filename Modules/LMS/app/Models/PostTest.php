@@ -146,6 +146,69 @@ class PostTest extends Model
         return in_array($this->type, ['file_upload', 'upload']);
     }
 
+    /**
+     * Format berkas jawaban yang diperbolehkan, disesuaikan otomatis dengan
+     * ekstensi berkas soal/template yang diunggah admin.
+     *
+     * @return array{group: string, extensions: array<int, string>, mimes: string, accept: string, label: string, short: string}
+     */
+    public function allowedUploadFormat(): array
+    {
+        $sourceFile = (string) ($this->admin_file_name ?: $this->admin_file_path ?: $this->answer_key_file_name ?: $this->answer_key_file_path ?: '');
+        $ext = strtolower(pathinfo($sourceFile, PATHINFO_EXTENSION));
+
+        return match (true) {
+            in_array($ext, ['xlsx', 'xls', 'csv'], true) => [
+                'group'      => 'excel',
+                'extensions' => ['xlsx', 'xls', 'csv'],
+                'mimes'      => 'xlsx,xls,csv',
+                'accept'     => '.xlsx,.xls,.csv',
+                'label'      => 'Format Excel (XLSX, XLS, CSV)',
+                'short'      => 'XLSX, XLS, CSV',
+            ],
+            $ext === 'pdf' => [
+                'group'      => 'pdf',
+                'extensions' => ['pdf'],
+                'mimes'      => 'pdf',
+                'accept'     => '.pdf',
+                'label'      => 'Format PDF',
+                'short'      => 'PDF',
+            ],
+            in_array($ext, ['doc', 'docx'], true) => [
+                'group'      => 'word',
+                'extensions' => ['docx', 'doc'],
+                'mimes'      => 'docx,doc',
+                'accept'     => '.docx,.doc',
+                'label'      => 'Format Word (DOCX, DOC)',
+                'short'      => 'DOCX, DOC',
+            ],
+            in_array($ext, ['ppt', 'pptx'], true) => [
+                'group'      => 'powerpoint',
+                'extensions' => ['pptx', 'ppt'],
+                'mimes'      => 'pptx,ppt',
+                'accept'     => '.pptx,.ppt',
+                'label'      => 'Format PowerPoint (PPTX, PPT)',
+                'short'      => 'PPTX, PPT',
+            ],
+            in_array($ext, ['zip', 'rar'], true) => [
+                'group'      => 'archive',
+                'extensions' => ['zip', 'rar'],
+                'mimes'      => 'zip,rar',
+                'accept'     => '.zip,.rar',
+                'label'      => 'Format Arsip (ZIP, RAR)',
+                'short'      => 'ZIP, RAR',
+            ],
+            default => [
+                'group'      => 'all',
+                'extensions' => ['xlsx', 'xls', 'csv', 'pdf', 'docx', 'doc', 'zip', 'rar'],
+                'mimes'      => 'xlsx,xls,csv,pdf,docx,doc,zip,rar',
+                'accept'     => '.xlsx,.xls,.csv,.pdf,.docx,.doc,.zip,.rar',
+                'label'      => 'Format Excel (XLSX, XLS, CSV), PDF, DOCX, atau ZIP',
+                'short'      => 'XLSX, XLS, CSV, PDF, DOCX, ZIP',
+            ],
+        };
+    }
+
     public function getIsMultipleChoiceAttribute(): bool
     {
         return in_array($this->type, ['multiple_choice', 'pilgan']) || empty($this->type);
