@@ -104,25 +104,25 @@
                 </div>
             </div>
 
-            <!-- Kolom Kanan (40%): Ilustrasi Bantuan + Grounded Floating UI (Opsi 1) -->
-            <div class="order-1 lg:order-2 relative hidden lg:flex h-[460px] xl:h-[500px] items-center justify-center reveal-right">
+            <!-- Kolom Kanan (40%): Ilustrasi Bantuan -->
+            <div class="order-1 lg:order-2 relative hidden lg:flex h-[480px] xl:h-[540px] items-end justify-center mt-10 xl:mt-14 reveal-right">
                 {{-- Ornamen Lingkaran Putus-Putus --}}
-                <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[340px] w-[340px] xl:h-[380px] xl:w-[380px] rounded-full border border-[#13416B]/15 border-dashed animate-[spin_55s_linear_infinite]"></div>
+                <div class="absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 h-[370px] w-[370px] xl:h-[420px] xl:w-[420px] rounded-full border border-[#13416B]/15 border-dashed animate-[spin_55s_linear_infinite]"></div>
 
                 {{-- Blob Amber Bersih (Tanpa Garis Putih agar Siluet Kemeja Tetap Tajam) --}}
-                <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[52%] h-[285px] w-[285px] xl:h-[325px] xl:w-[325px] bg-gradient-to-tr from-amber-400 via-amber-300 to-amber-200 opacity-85"
+                <div class="absolute left-1/2 top-[55%] -translate-x-1/2 -translate-y-1/2 h-[320px] w-[320px] xl:h-[365px] xl:w-[365px] bg-gradient-to-tr from-amber-400 via-amber-300 to-amber-200 opacity-85"
                     style="border-radius: 56% 44% 38% 62% / 42% 52% 48% 58%;">
                 </div>
 
                 {{-- Garis Lengkung Dekoratif Penghubung --}}
-                <svg class="absolute inset-0 h-full w-full opacity-45 pointer-events-none" viewBox="0 0 460 500" fill="none" aria-hidden="true">
+                <svg class="absolute inset-0 h-full w-full opacity-45 pointer-events-none translate-y-4" viewBox="0 0 460 500" fill="none" aria-hidden="true">
                     <path d="M58 360C110 165 235 88 402 155" stroke="#13416B" stroke-width="1.5" stroke-dasharray="5 8" />
                     <circle cx="58" cy="360" r="5" fill="#F59E0B" />
                     <circle cx="402" cy="155" r="5" fill="#13416B" />
                 </svg>
 
                 {{-- Ilustrasi Karakter Mirrored Menghadap Kiri --}}
-                <div class="relative z-10 w-full max-w-[330px] xl:max-w-[380px] drop-shadow-2xl">
+                <div class="relative z-10 w-full max-w-[380px] xl:max-w-[440px] drop-shadow-2xl">
                     <div class="relative">
                         <img src="{{ asset('images/FAQ_mirrored.webp') }}" alt="Pusat Bantuan Kemnaker"
                             class="relative z-10 w-full h-auto object-contain"
@@ -130,29 +130,6 @@
                         <div class="pointer-events-none absolute inset-x-[-6%] bottom-0 h-14 bg-gradient-to-t from-white via-white/60 to-transparent blur-sm"></div>
                     </div>
                 </div>
-
-                {{-- Floating Anchor Card Kiri Bawah: Integrasi SIAPKerja --}}
-                <div class="absolute bottom-4 left-0 xl:left-2 z-20 flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white/95 backdrop-blur-xs px-3.5 py-3 shadow-xl transition-all duration-300 hover:scale-105">
-                    <img src="{{ asset('images/siapkerja.webp') }}" alt="SIAPKerja"
-                        class="w-10 h-10 rounded-xl object-contain shrink-0 border border-slate-100">
-                    <div>
-                        <p class="text-sm font-extrabold text-[#13416B] leading-tight">SIAPKerja ID</p>
-                        <p class="text-[11px] text-slate-500 mt-0.5">1 akun untuk semua layanan</p>
-                    </div>
-                </div>
-
-                {{-- Floating Chat Bubble Kanan Bawah: Pusat Bantuan (Seragam dengan Agenda Pembelajaran) --}}
-                <a href="https://bantuan.kemnaker.go.id/" target="_blank" rel="noopener noreferrer"
-                    class="absolute bottom-22 right-0 xl:right-2 z-20 flex items-center gap-3 border border-white/80 bg-[#13416B] px-3.5 py-2.5 text-white shadow-xl transition-all duration-300 hover:scale-105"
-                    style="border-radius: 18px 18px 18px 3px;">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400 text-[#13416B] shrink-0">
-                        <i class="fas fa-headset text-sm"></i>
-                    </span>
-                    <div>
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-white/70 mb-0.5">Pusat Bantuan</p>
-                        <p class="text-xs sm:text-sm font-bold text-white leading-none">Siap Membantu</p>
-                    </div>
-                </a>
             </div>
 
         </div>

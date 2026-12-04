@@ -134,9 +134,6 @@
                             <h4 class="text-white font-semibold text-sm md:text-base leading-tight group-hover:text-amber-300 transition-colors line-clamp-2">
                                 {{ $gal->category }}
                             </h4>
-                            <p class="text-slate-300 text-[11px] md:text-xs line-clamp-2 mt-1 leading-snug">
-                                {{ $gal->description }}
-                            </p>
                         </div>
                     </button>
                 @endforeach
