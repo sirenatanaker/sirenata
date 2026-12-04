@@ -51,8 +51,15 @@
 @endphp
 
 <section class="py-10 sm:py-14 lg:py-12 bg-slate-900 relative overflow-hidden">
-    <!-- Dekorasi Halftone 1/4 Elips -->
-    <div class="absolute bottom-0 right-0 w-[380px] h-[210px] sm:w-[760px] sm:h-[420px] pointer-events-none opacity-40"
+    <!-- Parallax Background Gedung Kemnaker RI (Memudar Halus ke Kanan agar Titik-Titik Halftone Tetap Jelas) -->
+    <div class="absolute inset-0 bg-cover bg-center bg-no-repeat md:bg-fixed opacity-35 pointer-events-none"
+        style="background-image: url('{{ asset('images/gedung_kemnaker_bg.webp') }}');"
+        aria-hidden="true"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-[#0B1E36]/70 via-slate-900/85 to-slate-900/95 pointer-events-none"
+        aria-hidden="true"></div>
+
+    <!-- Dekorasi Halftone 1/4 Elips (Di Atas Overlay agar Tetap Tajam & Terlihat) -->
+    <div class="absolute bottom-0 right-0 w-[380px] h-[210px] sm:w-[760px] sm:h-[420px] pointer-events-none opacity-45 z-[5]"
         aria-hidden="true">
         <svg class="w-full h-full" viewBox="0 0 {{ $W }} {{ $H }}" fill="#ffffff"
             xmlns="http://www.w3.org/2000/svg">

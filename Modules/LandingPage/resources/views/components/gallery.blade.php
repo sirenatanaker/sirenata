@@ -23,9 +23,7 @@
 
 <section id="galeri"
     class="relative py-14 sm:py-18 lg:py-20 px-4 sm:px-6 lg:px-8 bg-slate-900 overflow-hidden bg-center bg-cover md:bg-fixed"
-    @if (!empty($videoProfile?->bg_url))
-        style="background-image: url('{{ $videoProfile->bg_url }}');"
-    @endif
+    style="background-image: url('{{ asset('images/gedung_kemnaker_bg.webp') }}');"
     x-data="{
         isVideoPlaying: false,
         photos: @js($photosPayload),

@@ -116,12 +116,9 @@
                                 style="font-family: 'Kalam', cursive;">
                                 {{ $mainNews->category ?? 'Kegiatan' }}
                             </span>
-                            <h3 class="text-lg sm:text-xl md:text-3xl font-bold text-white mb-1.5 sm:mb-2 group-hover:text-blue-300 transition-colors line-clamp-2 leading-snug">
+                            <h3 class="text-lg sm:text-xl md:text-3xl font-semibold text-white group-hover:text-blue-300 transition-colors line-clamp-2 leading-snug">
                                 {{ $mainNews->title }}
                             </h3>
-                            <p class="text-slate-200 text-xs sm:text-sm md:text-base line-clamp-2 leading-relaxed">
-                                {{ $mainNews->excerpt }}
-                            </p>
                             <div class="mt-4 flex items-center justify-between text-slate-300 text-xs md:text-sm">
                                 <div class="flex items-center gap-1.5">
                                     <i class="far fa-calendar-alt text-xs"></i>
@@ -166,13 +163,10 @@
                                         style="font-family: 'Kalam', cursive;">
                                         {{ $item->category ?? 'Berita' }}
                                     </span>
-                                    <h4 class="font-bold text-slate-900 text-sm sm:text-[15px] mb-1.5 group-hover:text-[#13416B] transition-colors line-clamp-2 leading-snug">
+                                    <h4 class="font-medium text-slate-900 text-sm sm:text-[15px] mb-3 group-hover:text-[#13416B] transition-colors line-clamp-3 leading-snug">
                                         {{ $item->title }}
                                     </h4>
-                                    <p class="text-xs text-slate-500 line-clamp-2 mb-3 leading-relaxed">
-                                        {{ $item->excerpt }}
-                                    </p>
-                                    <div class="mt-auto flex items-center justify-between text-slate-400 text-[11px] pt-1 border-t border-slate-100">
+                                    <div class="mt-auto flex items-center justify-between text-slate-400 text-[11px] pt-2 border-t border-slate-100">
                                         <div class="flex items-center gap-1">
                                             <i class="far fa-calendar-alt text-[10px]"></i>
                                             <span>{{ $subDate->locale('id')->translatedFormat('d M Y') }}</span>
@@ -233,19 +227,16 @@
                                                 $monthStr = $monthMap[(int) $annDate->format('n')] ?? 'Jan';
                                             @endphp
                                             <button type="button" @click="openArticle('{{ $ann->id }}')"
-                                                class="w-full text-left p-4 sm:p-5 border-b border-slate-100 hover:bg-blue-50/60 transition-colors flex items-start gap-3.5 cursor-pointer">
+                                                class="w-full text-left p-4 sm:p-5 border-b border-slate-100 hover:bg-blue-50/60 transition-colors flex items-center gap-3.5 cursor-pointer">
                                                 <div class="bg-[#13416B]/10 text-[#13416B] rounded-lg px-2.5 py-2 text-center min-w-[58px] shrink-0"
                                                     style="font-family: 'Kalam', cursive;">
                                                     <span class="block text-xl font-bold leading-none">{{ $dayStr }}</span>
                                                     <span class="block text-xs uppercase mt-1 font-bold">{{ $monthStr }}</span>
                                                 </div>
                                                 <div class="min-w-0 flex-1">
-                                                    <h4 class="font-bold text-slate-900 text-sm mb-1 line-clamp-2 leading-snug">
+                                                    <h4 class="font-medium text-slate-900 text-sm line-clamp-3 leading-snug">
                                                         {{ $ann->title }}
                                                     </h4>
-                                                    <p class="text-xs text-slate-500 line-clamp-3 leading-relaxed">
-                                                        {{ $ann->excerpt }}
-                                                    </p>
                                                 </div>
                                             </button>
                                         @endforeach

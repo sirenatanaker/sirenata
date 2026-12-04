@@ -3,7 +3,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-6 lg:gap-16 items-center">
 
             <!-- Kolom Kiri: Judul & Accordion -->
-            <div class="order-2 reveal-left lg:order-2">
+            <div class="order-2 sm:order-1 reveal-left">
                 <div class="text-left mb-6 lg:mb-10">
                     <h2 class="section-title text-slate-900 mb-4 lg:mb-6">
                         Pertanyaan yang Sering <span class="text-[#13416B]">Diajukan</span>
@@ -104,11 +104,11 @@
                 </div>
             </div>
 
-            <!-- Kolom Kanan: Ilustrasi Bantuan -->
-            <div class="order-1 relative hidden h-[300px] items-center justify-center reveal-right sm:flex lg:h-full">
-                <div class="absolute right-0 top-1/2 h-[240px] w-[240px] -translate-y-1/2 rounded-full border border-[#13416B]/15 border-dashed animate-[spin_55s_linear_infinite] lg:h-[420px] lg:w-[420px]"></div>
-                <div class="absolute right-12 top-1/2 h-[210px] w-[210px] -translate-y-1/2 overflow-hidden bg-gradient-to-tr from-amber-400 to-yellow-200 opacity-90 lg:right-32 lg:h-[380px] lg:w-[380px]"
-                    style="border-radius: 44% 56% 62% 38% / 52% 42% 58% 48%;">
+            <!-- Kolom Kanan: Ilustrasi Bantuan (Mirrored Menghadap Kiri) -->
+            <div class="order-1 sm:order-2 relative hidden h-[300px] items-center justify-center reveal-right sm:flex lg:h-full">
+                <div class="absolute left-0 top-1/2 h-[240px] w-[240px] -translate-y-1/2 rounded-full border border-[#13416B]/15 border-dashed animate-[spin_55s_linear_infinite] lg:h-[420px] lg:w-[420px]"></div>
+                <div class="absolute left-12 top-1/2 h-[210px] w-[210px] -translate-y-1/2 overflow-hidden bg-gradient-to-tl from-amber-400 to-yellow-200 opacity-90 lg:left-32 lg:h-[380px] lg:w-[380px]"
+                    style="border-radius: 56% 44% 38% 62% / 42% 52% 48% 58%;">
                     <svg class="absolute inset-0 h-full w-full opacity-25" viewBox="0 0 380 380" fill="none"
                         preserveAspectRatio="none" aria-hidden="true">
                         <path d="M48 -24C96 72 10 130 58 222C88 282 38 336 60 404" stroke="white" stroke-width="18" />
@@ -117,7 +117,7 @@
                         <path d="M300 -24C348 72 262 130 310 222C340 282 290 336 312 404" stroke="white" stroke-width="18" />
                     </svg>
                 </div>
-                <img src="{{ asset('images/FAQ.webp') }}" alt="Pusat Bantuan Kemnaker"
+                <img src="{{ asset('images/FAQ_mirrored.webp') }}" alt="Pusat Bantuan Kemnaker"
                     class="relative z-10 w-full max-w-[280px] md:max-w-[340px] lg:max-w-[480px] h-auto object-contain drop-shadow-2xl mt-4 lg:mt-8"
                     style="-webkit-mask-image: linear-gradient(to bottom, black 87%, transparent 100%); mask-image: linear-gradient(to bottom, black 87%, transparent 100%);">
             </div>

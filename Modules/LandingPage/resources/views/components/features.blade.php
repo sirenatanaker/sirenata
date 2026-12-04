@@ -3,25 +3,39 @@
     $ipkPortalUrl = config('services.ipk.url', 'https://ipk.kemnaker.go.id');
 @endphp
 
-<section id="features" class="py-16 sm:py-20 lg:py-24 bg-[#F3F6FA] relative overflow-hidden">
+<section id="features" class="relative py-14 sm:py-18 lg:py-24 bg-white overflow-hidden">
+    {{-- Latar Ilustrasi Vektor Sisi Kanan Atas (Gaya Section Kemnaker.go.id, Selaras dengan Vektor SIRENATA) --}}
+    <div class="hidden lg:block absolute top-0 right-0 w-[64%] xl:w-[62%] h-[400px] xl:h-[440px] pointer-events-none select-none overflow-hidden"
+        aria-hidden="true">
+        <img src="{{ asset('images/layanan_hero_bg.webp') }}?v=2"
+            alt=""
+            loading="lazy"
+            class="w-full h-full object-cover object-right" />
+        {{-- Transisi Halus Sisi Kiri ke Latar Putih --}}
+        <div class="absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-white via-white/50 to-transparent"></div>
+        {{-- Transisi Halus Sisi Bawah --}}
+        <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white/75 to-transparent"></div>
+    </div>
+
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
-        {{-- Header Rata Kiri (Konsisten dengan Section Lain di Landing Page) --}}
-        <div class="max-w-2xl mb-10 sm:mb-12 text-left reveal-left">
-            <h2 class="section-title !text-3xl sm:!text-4xl lg:!text-[42px] text-slate-900 mb-3 tracking-wide">
-                Layanan Utama <span class="text-[#13416B]">SIRENATA</span>
+        {{-- Header Rata Kiri (Menempati Sisi Kiri Bersih di Sebelah Foto Editorial) --}}
+        <div class="max-w-xl lg:max-w-[44%] pt-0 lg:pt-6 mb-8 sm:mb-10 lg:mb-14 text-left reveal-left">
+            <h2 class="section-title !text-3xl sm:!text-4xl lg:!text-[44px] text-slate-900 mb-3 sm:mb-4 leading-[1.15] tracking-wide">
+                Layanan Utama <br class="hidden sm:inline">
+                <span class="text-[#13416B]">SIRENATA</span>
             </h2>
             <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
                 Platform digital terpadu untuk mendukung perencanaan ketenagakerjaan, peningkatan kapasitas aparatur, serta pemantauan kinerja daerah secara transparan dan terukur.
             </p>
         </div>
 
-        {{-- Grid 2x2 Kartu Horizontal (Lega untuk 4 Layanan; Siap Naik ke lg:grid-cols-3 Saat Layanan Bertambah) --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6 reveal-up">
+        {{-- Satu Panel Putih Mengapung (Overlapping Foto Kanan Atas) dengan Pembatas Garis Tipis 2x2 --}}
+        <div class="bg-white rounded-2xl border border-slate-200/85 shadow-[0_14px_40px_rgba(15,23,42,0.08)] overflow-hidden reveal-up">
+            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 divide-slate-200/80">
 
-                {{-- Card 1: Penghitungan RTK --}}
-                <div
-                    class="group flex items-center justify-between gap-5 sm:gap-6 rounded-2xl bg-white border border-slate-200/60 p-6 sm:p-7 shadow-xs transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-lg hover:border-[#13416B]/25">
+                {{-- Item 1: Penghitungan RTK --}}
+                <div class="group flex items-center justify-between gap-5 sm:gap-6 p-6 sm:p-8 lg:p-9 md:border-r md:border-b border-slate-200/80 hover:bg-slate-50/75 transition-colors duration-200">
                     <div class="flex-1 min-w-0 flex flex-col items-start">
                         <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
                             Penghitungan RTK
@@ -58,9 +72,8 @@
                     </div>
                 </div>
 
-                {{-- Card 2: Penilaian IPK (External Portal Link) --}}
-                <div
-                    class="group flex items-center justify-between gap-5 sm:gap-6 rounded-2xl bg-white border border-slate-200/60 p-6 sm:p-7 shadow-xs transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-lg hover:border-[#13416B]/25">
+                {{-- Item 2: Penilaian IPK (External Portal Link) --}}
+                <div class="group flex items-center justify-between gap-5 sm:gap-6 p-6 sm:p-8 lg:p-9 md:border-b border-slate-200/80 hover:bg-slate-50/75 transition-colors duration-200">
                     <div class="flex-1 min-w-0 flex flex-col items-start">
                         <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
                             Penilaian IPK
@@ -95,9 +108,8 @@
                     </div>
                 </div>
 
-                {{-- Card 3: LMS Terintegrasi --}}
-                <div
-                    class="group flex items-center justify-between gap-5 sm:gap-6 rounded-2xl bg-white border border-slate-200/60 p-6 sm:p-7 shadow-xs transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-lg hover:border-[#13416B]/25">
+                {{-- Item 3: LMS Terintegrasi --}}
+                <div class="group flex items-center justify-between gap-5 sm:gap-6 p-6 sm:p-8 lg:p-9 md:border-r border-slate-200/80 hover:bg-slate-50/75 transition-colors duration-200">
                     <div class="flex-1 min-w-0 flex flex-col items-start">
                         <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
                             LMS Terintegrasi
@@ -131,9 +143,8 @@
                     </div>
                 </div>
 
-                {{-- Card 4: Pelaporan & Arsip --}}
-                <div
-                    class="group flex items-center justify-between gap-5 sm:gap-6 rounded-2xl bg-white border border-slate-200/60 p-6 sm:p-7 shadow-xs transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-lg hover:border-[#13416B]/25">
+                {{-- Item 4: Pelaporan & Arsip --}}
+                <div class="group flex items-center justify-between gap-5 sm:gap-6 p-6 sm:p-8 lg:p-9 hover:bg-slate-50/75 transition-colors duration-200">
                     <div class="flex-1 min-w-0 flex flex-col items-start">
                         <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
                             Pelaporan &amp; Arsip
@@ -167,4 +178,5 @@
 
             </div>
         </div>
-    </section>
+    </div>
+</section>
