@@ -173,7 +173,6 @@
     <x-landingpage::stats :stats="$stats" />
     <x-landingpage::features />
     <x-landingpage::courses :courses="$courses" :events="$events" />
-    <x-landingpage::lms-stats :lms-stats="$lmsStats" :stats="$stats" :courses="$courses" />
     <x-landingpage::news :news="$news" :announcements="$announcements" />
     <x-landingpage::gallery :video-profile="$videoProfile" :galleries="$galleries" />
     <x-landingpage::faq />

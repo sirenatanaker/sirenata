@@ -63,9 +63,9 @@
     </div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 reveal-up">
-        <div class="mb-6 text-left">
-            <span class="text-xs font-semibold tracking-widest text-slate-400 uppercase block mb-1">Capaian Pelatihan</span>
-            <h3 class="section-title section-title-stat text-white tracking-tight">
+        <div class="mb-8 text-left">
+            <span class="text-sm font-semibold tracking-widest text-slate-400 uppercase block mb-1.5">Capaian Pelatihan</span>
+            <h3 class="section-title !text-2xl sm:!text-3xl lg:!text-4xl text-white tracking-tight">
                 Ekosistem Pembelajaran SIRENATA
             </h3>
         </div>
@@ -73,38 +73,38 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             <!-- Item 1 -->
             <div class="border-l-2 border-slate-700 pl-5 py-2 flex flex-col justify-between hover:border-amber-400 transition-colors duration-300">
-                <p class="text-xs font-semibold text-slate-400 mb-2">Total Kursus</p>
-                <h4 class="text-4xl sm:text-5xl font-extrabold text-white mb-2 stat-counter tracking-tight"
+                <p class="text-sm font-semibold text-slate-300 mb-2">Total Kursus</p>
+                <h4 class="text-5xl sm:text-6xl font-extrabold text-white mb-2.5 stat-counter tracking-tight"
                     data-target="{{ $lmsCourseCount }}" data-suffix=""
                     style="font-family: 'Oswald', sans-serif;">0</h4>
-                <p class="text-xs text-slate-400 leading-relaxed">Kursus aktif siap dipelajari oleh aparatur daerah.</p>
+                <p class="text-sm text-slate-300/90 leading-relaxed">Kursus aktif siap dipelajari oleh aparatur daerah.</p>
             </div>
 
             <!-- Item 2 -->
             <div class="border-l-2 border-slate-700 pl-5 py-2 flex flex-col justify-between hover:border-amber-400 transition-colors duration-300">
-                <p class="text-xs font-semibold text-slate-400 mb-2">Total Modul Pembelajaran</p>
-                <h4 class="text-4xl sm:text-5xl font-extrabold text-white mb-2 stat-counter tracking-tight"
+                <p class="text-sm font-semibold text-slate-300 mb-2">Total Modul Pembelajaran</p>
+                <h4 class="text-5xl sm:text-6xl font-extrabold text-white mb-2.5 stat-counter tracking-tight"
                     data-target="{{ $lmsModuleCount }}" data-suffix=""
                     style="font-family: 'Oswald', sans-serif;">0</h4>
-                <p class="text-xs text-slate-400 leading-relaxed">Modul dan topik terstruktur yang tersedia di seluruh kursus.</p>
+                <p class="text-sm text-slate-300/90 leading-relaxed">Modul dan topik terstruktur yang tersedia di seluruh kursus.</p>
             </div>
 
             <!-- Item 3 -->
             <div class="border-l-2 border-slate-700 pl-5 py-2 flex flex-col justify-between hover:border-amber-400 transition-colors duration-300">
-                <p class="text-xs font-semibold text-slate-400 mb-2">Gelombang Pelatihan</p>
-                <h4 class="text-4xl sm:text-5xl font-extrabold text-white mb-2 stat-counter tracking-tight"
+                <p class="text-sm font-semibold text-slate-300 mb-2">Gelombang Pelatihan</p>
+                <h4 class="text-5xl sm:text-6xl font-extrabold text-white mb-2.5 stat-counter tracking-tight"
                     data-target="{{ $lmsEventCount }}" data-suffix=""
                     style="font-family: 'Oswald', sans-serif;">0</h4>
-                <p class="text-xs text-slate-400 leading-relaxed">Periode bimbingan teknis daring terjadwal lintas wilayah.</p>
+                <p class="text-sm text-slate-300/90 leading-relaxed">Periode bimbingan teknis daring terjadwal lintas wilayah.</p>
             </div>
 
             <!-- Item 4 -->
             <div class="border-l-2 border-slate-700 pl-5 py-2 flex flex-col justify-between hover:border-amber-400 transition-colors duration-300">
-                <p class="text-xs font-semibold text-slate-400 mb-2">Peserta Terdaftar</p>
-                <h4 class="text-4xl sm:text-5xl font-extrabold text-white mb-2 stat-counter tracking-tight"
+                <p class="text-sm font-semibold text-slate-300 mb-2">Peserta Terdaftar</p>
+                <h4 class="text-5xl sm:text-6xl font-extrabold text-white mb-2.5 stat-counter tracking-tight"
                     data-target="{{ $lmsParticipantCount }}" data-suffix="+"
                     style="font-family: 'Oswald', sans-serif;">0</h4>
-                <p class="text-xs text-slate-400 leading-relaxed">Aparatur dan perencana yang aktif meningkatkan kompetensi.</p>
+                <p class="text-sm text-slate-300/90 leading-relaxed">Aparatur dan perencana yang aktif meningkatkan kompetensi.</p>
             </div>
         </div>
     </div>

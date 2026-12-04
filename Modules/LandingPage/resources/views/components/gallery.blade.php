@@ -53,17 +53,16 @@
     }"
     @keydown.escape.window="lightboxPhoto ? (lightboxPhoto = null) : (showGalleryModal = false)">
 
-    {{-- Overlay Gelap Gradien SIRENATA --}}
-    <div class="absolute inset-0 bg-gradient-to-b from-[#13416B]/85 via-slate-900/92 to-slate-950/95 backdrop-blur-[2px]"></div>
+    {{-- Overlay Gelap Tajam (Selaras dengan Section Statistik SIRENATA) --}}
+    <div class="absolute inset-0 bg-gradient-to-r from-[#0B1E36]/80 via-slate-900/88 to-slate-900/95"></div>
 
     <div class="max-w-7xl mx-auto relative z-10">
-        {{-- Header Section --}}
+        {{-- Header Section (Selaras dengan Section Lain di Landing Page) --}}
         <div class="mb-8 md:mb-10 reveal-up">
-            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3 sm:mb-2 tracking-wide"
-                style="font-family: 'Oswald', sans-serif;">
-                Video Profil &amp; Galeri
+            <h2 class="section-title !text-3xl sm:!text-4xl lg:!text-[44px] text-white mb-3 tracking-wide">
+                Video Profil &amp; <span class="text-amber-400">Galeri</span>
             </h2>
-            <p class="text-blue-200 text-sm md:text-base max-w-2xl leading-relaxed">
+            <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
                 Kenali lebih dekat ekosistem SIRENATA, pelaksanaan bimbingan teknis ketenagakerjaan,
                 serta dokumentasi kegiatan bersama aparatur dan praktisi di seluruh Indonesia.
             </p>
@@ -73,7 +72,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 items-stretch">
 
             {{-- Kolom Kiri (2/3): Video Profil Interaktif --}}
-            <div class="lg:col-span-2 relative group rounded-xl overflow-hidden shadow-2xl h-[280px] sm:h-[400px] md:h-[450px] w-full bg-slate-950 border border-white/10 reveal-left">
+            <div class="lg:col-span-2 relative group rounded-2xl overflow-hidden shadow-lg h-[280px] sm:h-[400px] md:h-[450px] w-full bg-slate-950 border border-white/10 reveal-left">
                 @if (!empty($videoProfile?->video_url))
                     {{-- Poster Sebelum Diputar --}}
                     <div x-show="!isVideoPlaying" @click="isVideoPlaying = true"
@@ -90,12 +89,12 @@
                         </div>
 
                         {{-- Teks Bawah Poster --}}
-                        <div class="absolute bottom-0 left-0 p-5 md:p-8 w-full bg-gradient-to-t from-[#0b253d]/95 via-[#0b253d]/50 to-transparent z-10">
-                            <h3 class="text-xl md:text-3xl font-bold text-white mb-1.5"
-                                style="font-family: 'Kalam', cursive;">
+                        <div class="absolute bottom-0 left-0 p-5 md:p-8 w-full bg-gradient-to-t from-slate-950/95 via-slate-900/55 to-transparent z-10">
+                            <h3 class="text-xl md:text-3xl font-semibold text-white mb-1.5 tracking-wide"
+                                style="font-family: 'Oswald', sans-serif;">
                                 {{ $videoProfile->title }}
                             </h3>
-                            <p class="text-slate-200 text-xs sm:text-sm md:text-base line-clamp-2 max-w-2xl leading-relaxed">
+                            <p class="text-slate-300 text-xs sm:text-sm md:text-base line-clamp-2 max-w-2xl leading-relaxed">
                                 {{ $videoProfile->description }}
                             </p>
                         </div>
@@ -116,7 +115,7 @@
                         </div>
                     </template>
                 @else
-                    <div class="absolute inset-0 flex flex-col items-center justify-center bg-[#13416B]/30 text-blue-200/60">
+                    <div class="absolute inset-0 flex flex-col items-center justify-center bg-[#13416B]/30 text-slate-300/60">
                         <i class="fas fa-play-circle text-5xl mb-3 opacity-60"></i>
                         <span class="text-base font-semibold">Video Profil Belum Tersedia</span>
                     </div>
@@ -127,15 +126,15 @@
             <div class="lg:col-span-1 grid grid-cols-2 gap-4 h-[320px] sm:h-[400px] md:h-[450px] reveal-right">
                 @foreach ($galleryCategories as $gal)
                     <button type="button" @click="openGallery('{{ $gal->category }}')"
-                        class="group relative rounded-xl overflow-hidden shadow-md h-full block text-left border border-white/10 cursor-pointer">
+                        class="group relative rounded-2xl overflow-hidden shadow-md h-full block text-left border border-white/10 cursor-pointer">
                         <img src="{{ $gal->image }}" alt="{{ $gal->category }}" loading="lazy"
-                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#0b253d]/95 via-[#13416B]/25 to-transparent"></div>
-                        <div class="absolute bottom-0 left-0 p-3 md:p-4 w-full z-20">
-                            <h4 class="text-white font-bold text-sm md:text-base leading-tight group-hover:text-blue-300 transition-colors line-clamp-2">
+                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-900/25 to-transparent"></div>
+                        <div class="absolute bottom-0 left-0 p-3.5 md:p-4 w-full z-20">
+                            <h4 class="text-white font-semibold text-sm md:text-base leading-tight group-hover:text-amber-300 transition-colors line-clamp-2">
                                 {{ $gal->category }}
                             </h4>
-                            <p class="text-slate-200 text-[11px] md:text-xs line-clamp-2 mt-1 leading-snug">
+                            <p class="text-slate-300 text-[11px] md:text-xs line-clamp-2 mt-1 leading-snug">
                                 {{ $gal->description }}
                             </p>
                         </div>
@@ -143,7 +142,7 @@
                 @endforeach
 
                 @for ($i = 0; $i < $emptyCardsCount; $i++)
-                    <div class="relative rounded-xl overflow-hidden shadow-sm h-full bg-[#13416B]/30 border border-white/10 flex flex-col items-center justify-center text-blue-200/50">
+                    <div class="relative rounded-2xl overflow-hidden shadow-sm h-full bg-slate-800/40 border border-white/10 flex flex-col items-center justify-center text-slate-400">
                         <i class="far fa-image text-2xl mb-2 opacity-60"></i>
                         <span class="text-xs font-semibold">Belum ada foto</span>
                     </div>
@@ -151,19 +150,19 @@
 
                 {{-- Kartu ke-4: Lihat Semua Galeri --}}
                 <button type="button" @click="openGallery('Semua')"
-                    class="group relative rounded-xl overflow-hidden shadow-md h-full block bg-[#13416B]/40 border border-white/15 cursor-pointer">
+                    class="group relative rounded-2xl overflow-hidden shadow-md h-full block bg-slate-800/40 border border-white/15 cursor-pointer">
                     @if ($fourthImage)
                         <img src="{{ $fourthImage }}" alt="Lihat Galeri SIRENATA" loading="lazy"
-                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     @endif
-                    <div class="absolute inset-0 flex items-center justify-center bg-[#0b253d]/75 backdrop-blur-[2px] group-hover:bg-[#13416B]/80 transition-colors">
+                    <div class="absolute inset-0 flex items-center justify-center bg-slate-950/75 group-hover:bg-[#13416B]/85 transition-colors">
                         <div class="text-center relative z-10 px-2">
-                            <div class="bg-blue-400/20 rounded-full w-11 h-11 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform duration-300 border border-blue-300/25">
-                                <i class="far fa-images text-lg text-blue-200"></i>
+                            <div class="bg-white/15 rounded-full w-11 h-11 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform duration-300 border border-white/20">
+                                <i class="far fa-images text-lg text-white"></i>
                             </div>
-                            <span class="text-blue-100 text-xs sm:text-sm font-semibold block">Lihat Galeri</span>
+                            <span class="text-white text-xs sm:text-sm font-semibold block">Lihat Galeri</span>
                             @if ($allPhotos->count() > 0)
-                                <span class="text-[11px] text-blue-300/80">{{ $allPhotos->count() }} Dokumentasi</span>
+                                <span class="text-[11px] text-slate-300">{{ $allPhotos->count() }} Dokumentasi</span>
                             @endif
                         </div>
                     </div>

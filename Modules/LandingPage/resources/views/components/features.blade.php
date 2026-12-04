@@ -21,11 +21,11 @@
 
         {{-- Header Rata Kiri (Menempati Sisi Kiri Bersih di Sebelah Foto Editorial) --}}
         <div class="max-w-xl lg:max-w-[44%] pt-0 lg:pt-6 mb-8 sm:mb-10 lg:mb-14 text-left reveal-left">
-            <h2 class="section-title !text-3xl sm:!text-4xl lg:!text-[44px] text-slate-900 mb-3 sm:mb-4 leading-[1.15] tracking-wide">
+            <h2 class="section-title !text-4xl sm:!text-[44px] lg:!text-[52px] text-slate-900 mb-3 sm:mb-4 leading-[1.15] tracking-wide">
                 Layanan Utama <br class="hidden sm:inline">
                 <span class="text-[#13416B]">SIRENATA</span>
             </h2>
-            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
                 Platform digital terpadu untuk mendukung perencanaan ketenagakerjaan, peningkatan kapasitas aparatur, serta pemantauan kinerja daerah secara transparan dan terukur.
             </p>
         </div>
@@ -44,7 +44,7 @@
                             Otomasi perhitungan 9 indikator makro dari data Excel menjadi draf dokumen RTKD siap telaah.
                         </p>
                         <a href="{{ $dashboardOrLoginUrl }}"
-                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-bold text-blue-600 bg-blue-50/80 hover:bg-blue-600 hover:text-white border border-blue-100 hover:border-blue-600 transition-all duration-200">
+                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
                             <span>Buka Layanan</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
                                 <path d="M7 17L17 7M17 7H9M17 7V15" />
@@ -82,7 +82,7 @@
                             Pengukuran, pemantauan, dan analisis capaian Indeks Pembangunan Ketenagakerjaan daerah.
                         </p>
                         <a href="{{ $ipkPortalUrl }}" target="_blank" rel="noopener noreferrer"
-                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-bold text-blue-600 bg-blue-50/80 hover:bg-blue-600 hover:text-white border border-blue-100 hover:border-blue-600 transition-all duration-200">
+                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
                             <span>Kunjungi Portal IPK</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
                                 <path d="M7 17L17 7M17 7H9M17 7V15" />
@@ -118,7 +118,7 @@
                             Pembelajaran daring terjadwal dengan materi mandiri, sesi Zoom, evaluasi, dan sertifikat.
                         </p>
                         <a href="#courses"
-                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-bold text-blue-600 bg-blue-50/80 hover:bg-blue-600 hover:text-white border border-blue-100 hover:border-blue-600 transition-all duration-200">
+                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
                             <span>Lihat Agenda</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
                                 <path d="M7 17L17 7M17 7H9M17 7V15" />
@@ -153,7 +153,7 @@
                             Pemantauan dokumen RTKD, verifikasi berjenjang, dan arsip digital aman daerah ke pusat.
                         </p>
                         <a href="{{ $dashboardOrLoginUrl }}"
-                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-bold text-blue-600 bg-blue-50/80 hover:bg-blue-600 hover:text-white border border-blue-100 hover:border-blue-600 transition-all duration-200">
+                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
                             <span>Buka Layanan</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
                                 <path d="M7 17L17 7M17 7H9M17 7V15" />

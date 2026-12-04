@@ -73,8 +73,8 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 reveal-up">
         <!-- Header Kecil Section -->
         <div class="mb-10 text-left">
-            <span class="text-xs font-semibold tracking-widest text-slate-400 uppercase block mb-1">Statistik</span>
-            <h3 class="section-title section-title-stat text-white tracking-tight">
+            <span class="text-sm font-semibold tracking-widest text-slate-400 uppercase block mb-1.5">Statistik</span>
+            <h3 class="section-title !text-2xl sm:!text-3xl lg:!text-4xl text-white tracking-tight">
                 SIRENATA dalam Angka
             </h3>
         </div>
@@ -83,38 +83,38 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <!-- Item 1 -->
             <div class="border-l-2 border-slate-700 pl-5 py-2 flex flex-col justify-between hover:border-amber-400 transition-colors duration-300">
-                <p class="text-xs font-semibold text-slate-400 mb-2">Jangkauan Wilayah</p>
-                <h4 class="text-4xl sm:text-5xl font-extrabold text-white mb-2 stat-counter tracking-tight"
+                <p class="text-sm font-semibold text-slate-300 mb-2">Jangkauan Wilayah</p>
+                <h4 class="text-5xl sm:text-6xl font-extrabold text-white mb-2.5 stat-counter tracking-tight"
                     data-target="{{ $sProv['num'] }}" data-suffix="{{ $sProv['suf'] }}"
                     style="font-family: 'Oswald', sans-serif;">0</h4>
-                <p class="text-xs text-slate-400 leading-relaxed">Provinsi yang telah terintegrasi dalam sistem perencanaan.</p>
+                <p class="text-sm text-slate-300/90 leading-relaxed">Provinsi yang telah terintegrasi dalam sistem perencanaan.</p>
             </div>
 
             <!-- Item 2 -->
             <div class="border-l-2 border-slate-700 pl-5 py-2 flex flex-col justify-between hover:border-amber-400 transition-colors duration-300">
-                <p class="text-xs font-semibold text-slate-400 mb-2">Pemerintah Daerah</p>
-                <h4 class="text-4xl sm:text-5xl font-extrabold text-white mb-2 stat-counter tracking-tight"
+                <p class="text-sm font-semibold text-slate-300 mb-2">Pemerintah Daerah</p>
+                <h4 class="text-5xl sm:text-6xl font-extrabold text-white mb-2.5 stat-counter tracking-tight"
                     data-target="{{ $sReg['num'] }}" data-suffix="{{ $sReg['suf'] }}"
                     style="font-family: 'Oswald', sans-serif;">0</h4>
-                <p class="text-xs text-slate-400 leading-relaxed">Kabupaten/Kota yang mengunggah dan menyusun dokumen RTK.</p>
+                <p class="text-sm text-slate-300/90 leading-relaxed">Kabupaten/Kota yang mengunggah dan menyusun dokumen RTK.</p>
             </div>
 
             <!-- Item 3 -->
             <div class="border-l-2 border-slate-700 pl-5 py-2 flex flex-col justify-between hover:border-amber-400 transition-colors duration-300">
-                <p class="text-xs font-semibold text-slate-400 mb-2">Dokumen Terarsip</p>
-                <h4 class="text-4xl sm:text-5xl font-extrabold text-white mb-2 stat-counter tracking-tight"
+                <p class="text-sm font-semibold text-slate-300 mb-2">Dokumen Terarsip</p>
+                <h4 class="text-5xl sm:text-6xl font-extrabold text-white mb-2.5 stat-counter tracking-tight"
                     data-target="{{ $sRtk['num'] }}" data-suffix="{{ $sRtk['suf'] }}"
                     style="font-family: 'Oswald', sans-serif;">0</h4>
-                <p class="text-xs text-slate-400 leading-relaxed">Total Rencana Tenaga Kerja yang telah diverifikasi.</p>
+                <p class="text-sm text-slate-300/90 leading-relaxed">Total Rencana Tenaga Kerja yang telah diverifikasi.</p>
             </div>
 
             <!-- Item 4 -->
             <div class="border-l-2 border-slate-700 pl-5 py-2 flex flex-col justify-between hover:border-amber-400 transition-colors duration-300">
-                <p class="text-xs font-semibold text-slate-400 mb-2">Peningkatan Kompetensi</p>
-                <h4 class="text-4xl sm:text-5xl font-extrabold text-white mb-2 stat-counter tracking-tight"
+                <p class="text-sm font-semibold text-slate-300 mb-2">Peningkatan Kompetensi</p>
+                <h4 class="text-5xl sm:text-6xl font-extrabold text-white mb-2.5 stat-counter tracking-tight"
                     data-target="{{ $sCourse['num'] }}" data-suffix="{{ $sCourse['suf'] }}"
                     style="font-family: 'Oswald', sans-serif;">0</h4>
-                <p class="text-xs text-slate-400 leading-relaxed">Pelatihan aktif untuk aparatur daerah.</p>
+                <p class="text-sm text-slate-300/90 leading-relaxed">Pelatihan aktif untuk aparatur daerah.</p>
             </div>
         </div>
     </div>

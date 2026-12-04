@@ -68,29 +68,30 @@
     @keydown.escape.window="activeArticle = null; showArchiveModal = false">
 
     <div class="max-w-7xl mx-auto">
-        {{-- Header Section --}}
-        <div class="mb-6 md:mb-10 border-b border-slate-200 pb-4 md:pb-0 reveal-up">
-            <div class="relative block">
-                <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-800 mb-3 sm:mb-2 tracking-tight"
-                    style="font-family: 'Oswald', sans-serif;">
-                    Berita &amp; Pengumuman
-                </h2>
-                <div class="flex flex-col md:flex-row md:justify-between md:items-end gap-4">
-                    <p class="text-slate-600 text-sm md:text-base max-w-2xl leading-relaxed md:pb-4">
+        {{-- Header Section (Selaras dengan Section Lain di Landing Page) --}}
+        <div class="mb-8 md:mb-10 reveal-up">
+            <div class="flex flex-col md:flex-row md:justify-between md:items-end gap-4">
+                <div class="max-w-2xl">
+                    <h2 class="section-title !text-3xl sm:!text-4xl lg:!text-[44px] text-slate-900 mb-3 tracking-wide">
+                        Berita &amp; <span class="text-[#13416B]">Pengumuman</span>
+                    </h2>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
                         Ikuti perkembangan informasi terbaru seputar kebijakan perencanaan ketenagakerjaan,
                         pelaksanaan bimbingan teknis, dan pengumuman resmi SIRENATA.
                     </p>
-                    <button type="button" @click="openArchive('Semua')"
-                        class="hidden md:inline-flex items-center text-[#13416B] hover:text-blue-700 text-sm font-semibold transition-colors shrink-0 md:pb-4 md:-mb-px border-b-2 border-transparent hover:border-[#13416B] cursor-pointer">
-                        <span>Lihat berita lainnya</span>
-                        <i class="fas fa-chevron-right text-[11px] ml-1.5"></i>
-                    </button>
                 </div>
+                <button type="button" @click="openArchive('Semua')"
+                    class="group/btn hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-blue-600 bg-blue-50/80 hover:bg-blue-600 hover:text-white border border-blue-100 hover:border-blue-600 transition-all duration-200 shrink-0 cursor-pointer">
+                    <span>Lihat Berita Lainnya</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
+                        <path d="M7 17L17 7M17 7H9M17 7V15" />
+                    </svg>
+                </button>
             </div>
         </div>
 
-        {{-- Main 3-Column Grid (2 Kolom Berita + 1 Kolom Pengumuman Auto-Scroll) --}}
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+        {{-- Main 3-Column Grid (2 Kolom Berita + 1 Kolom Pengumuman) --}}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
 
             {{-- Kolom Kiri (2/3): 1 Berita Utama + 3 Sub-Berita --}}
             <div class="lg:col-span-2 flex flex-col gap-6 reveal-left">
@@ -101,7 +102,7 @@
                             : \Carbon\Carbon::parse($mainNews->created_at ?? now());
                     @endphp
                     <button type="button" @click="openArticle('{{ $mainNews->id }}')"
-                        class="group relative rounded-xl overflow-hidden shadow-lg h-[280px] sm:h-[350px] md:h-[400px] w-full block text-left transition-all duration-500 cursor-pointer">
+                        class="group relative rounded-2xl overflow-hidden shadow-md border border-slate-200/80 h-[280px] sm:h-[350px] md:h-[400px] w-full block text-left transition-all duration-500 cursor-pointer">
                         @if (!empty($mainNews->image))
                             <img src="{{ $mainNews->image }}" alt="{{ $mainNews->title }}" loading="lazy"
                                 class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -110,13 +111,12 @@
                                 <i class="fas fa-newspaper text-5xl text-slate-400 opacity-50"></i>
                             </div>
                         @endif
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/40 to-transparent"></div>
                         <div class="absolute bottom-0 left-0 p-5 md:p-8 w-full">
-                            <span class="inline-block px-3.5 py-1 mb-3 text-xs sm:text-sm font-bold text-white bg-[#13416B] rounded-full shadow-sm"
-                                style="font-family: 'Kalam', cursive;">
+                            <span class="inline-block px-3 py-1 mb-3 text-[11px] font-bold uppercase tracking-wider text-white bg-blue-600 rounded-full shadow-xs">
                                 {{ $mainNews->category ?? 'Kegiatan' }}
                             </span>
-                            <h3 class="text-lg sm:text-xl md:text-3xl font-semibold text-white group-hover:text-blue-300 transition-colors line-clamp-2 leading-snug">
+                            <h3 class="text-lg sm:text-xl md:text-2xl lg:text-3xl font-semibold text-white group-hover:text-blue-200 transition-colors line-clamp-2 leading-snug">
                                 {{ $mainNews->title }}
                             </h3>
                             <div class="mt-4 flex items-center justify-between text-slate-300 text-xs md:text-sm">
@@ -132,14 +132,14 @@
                         </div>
                     </button>
                 @else
-                    <div class="h-[280px] sm:h-[350px] md:h-[400px] w-full bg-slate-100 rounded-xl flex items-center justify-center border border-dashed border-slate-300">
+                    <div class="h-[280px] sm:h-[350px] md:h-[400px] w-full bg-slate-100 rounded-2xl flex items-center justify-center border border-dashed border-slate-300">
                         <span class="text-slate-400 text-sm font-medium">Berita Belum Tersedia</span>
                     </div>
                 @endif
 
                 {{-- 3 Sub-News Cards --}}
                 @if ($subNews->isNotEmpty())
-                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
                         @foreach ($subNews as $index => $item)
                             @php
                                 $subDate = $item->created_at instanceof \Carbon\CarbonInterface
@@ -147,27 +147,26 @@
                                     : \Carbon\Carbon::parse($item->created_at ?? now());
                             @endphp
                             <button type="button" @click="openArticle('{{ $item->id }}')"
-                                class="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg border border-slate-200/80 flex flex-row sm:flex-col h-full text-left transition-all duration-300 cursor-pointer {{ $index === 2 ? 'sm:hidden xl:flex' : '' }}">
+                                class="group bg-white rounded-2xl overflow-hidden shadow-xs hover:shadow-md hover:border-[#13416B]/30 border border-slate-200/80 flex flex-row sm:flex-col h-full text-left transition-all duration-300 cursor-pointer {{ $index === 2 ? 'sm:hidden xl:flex' : '' }}">
                                 <div class="w-2/5 sm:w-full min-h-[120px] sm:h-40 overflow-hidden relative shrink-0 bg-slate-100">
                                     @if (!empty($item->image))
                                         <img src="{{ $item->image }}" alt="{{ $item->title }}" loading="lazy"
-                                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                                     @else
                                         <div class="absolute inset-0 w-full h-full flex items-center justify-center">
                                             <i class="fas fa-newspaper text-2xl text-slate-400 opacity-50"></i>
                                         </div>
                                     @endif
                                 </div>
-                                <div class="p-3.5 sm:p-4 flex flex-col flex-grow justify-center sm:justify-start">
-                                    <span class="text-xs sm:text-sm font-bold tracking-wide text-[#13416B] mb-1"
-                                        style="font-family: 'Kalam', cursive;">
+                                <div class="p-4 flex flex-col flex-grow justify-center sm:justify-start">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 mb-1.5">
                                         {{ $item->category ?? 'Berita' }}
                                     </span>
                                     <h4 class="font-medium text-slate-900 text-sm sm:text-[15px] mb-3 group-hover:text-[#13416B] transition-colors line-clamp-3 leading-snug">
                                         {{ $item->title }}
                                     </h4>
-                                    <div class="mt-auto flex items-center justify-between text-slate-400 text-[11px] pt-2 border-t border-slate-100">
-                                        <div class="flex items-center gap-1">
+                                    <div class="mt-auto flex items-center justify-between text-slate-400 text-xs pt-2.5 border-t border-slate-100">
+                                        <div class="flex items-center gap-1.5">
                                             <i class="far fa-calendar-alt text-[10px]"></i>
                                             <span>{{ $subDate->locale('id')->translatedFormat('d M Y') }}</span>
                                         </div>
@@ -185,23 +184,25 @@
                 {{-- Mobile CTA Berita Lainnya --}}
                 <div class="md:hidden text-center">
                     <button type="button" @click="openArchive('Semua')"
-                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#13416B] hover:underline cursor-pointer">
-                        <span>Lihat berita lainnya</span>
-                        <i class="fas fa-chevron-right text-[11px]"></i>
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold text-blue-600 bg-blue-50 border border-blue-100 cursor-pointer">
+                        <span>Lihat Berita Lainnya</span>
+                        <i class="fas fa-chevron-right text-[10px]"></i>
                     </button>
                 </div>
             </div>
 
-            {{-- Kolom Kanan (1/3): Panel Pengumuman Auto-Scroll --}}
+            {{-- Kolom Kanan (1/3): Panel Pengumuman --}}
             <div class="lg:col-span-1 relative h-[520px] lg:h-auto reveal-right">
-                <div class="absolute inset-0 bg-white rounded-xl shadow-md border border-slate-200/80 flex flex-col overflow-hidden">
+                <div class="absolute inset-0 bg-white rounded-2xl shadow-xs border border-slate-200/80 flex flex-col overflow-hidden">
                     {{-- Header Pengumuman --}}
-                    <div class="p-5 md:p-6 border-b border-slate-200/80 bg-slate-50 z-20 flex items-center justify-between shadow-2xs shrink-0">
-                        <h3 class="text-base md:text-xl font-bold text-slate-800 flex items-center gap-2.5">
-                            <i class="far fa-bell text-[#13416B]"></i>
+                    <div class="px-5 py-4 md:px-6 md:py-5 border-b border-slate-100 bg-white z-20 flex items-center justify-between shrink-0">
+                        <h3 class="text-base md:text-lg font-bold text-slate-900 flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-[#13416B]/10 text-[#13416B] flex items-center justify-center text-sm shrink-0">
+                                <i class="far fa-bell"></i>
+                            </span>
                             <span>Pengumuman</span>
                         </h3>
-                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#13416B]/10 text-[#13416B]">
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 border border-blue-100">
                             {{ $announcementCollection->count() }} Terbaru
                         </span>
                     </div>
@@ -227,14 +228,13 @@
                                                 $monthStr = $monthMap[(int) $annDate->format('n')] ?? 'Jan';
                                             @endphp
                                             <button type="button" @click="openArticle('{{ $ann->id }}')"
-                                                class="w-full text-left p-4 sm:p-5 border-b border-slate-100 hover:bg-blue-50/60 transition-colors flex items-center gap-3.5 cursor-pointer">
-                                                <div class="bg-[#13416B]/10 text-[#13416B] rounded-lg px-2.5 py-2 text-center min-w-[58px] shrink-0"
-                                                    style="font-family: 'Kalam', cursive;">
-                                                    <span class="block text-xl font-bold leading-none">{{ $dayStr }}</span>
-                                                    <span class="block text-xs uppercase mt-1 font-bold">{{ $monthStr }}</span>
+                                                class="w-full text-left p-4 sm:p-5 border-b border-slate-100 hover:bg-slate-50/80 transition-colors flex items-center gap-3.5 cursor-pointer group/ann">
+                                                <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-2 text-center min-w-[58px] shrink-0 group-hover/ann:border-[#13416B]/30 transition-colors">
+                                                    <span class="block text-xl font-light text-slate-800 leading-none tracking-tight group-hover/ann:text-[#13416B]">{{ $dayStr }}</span>
+                                                    <span class="block text-[10px] uppercase mt-1 font-bold tracking-widest text-slate-400">{{ $monthStr }}</span>
                                                 </div>
                                                 <div class="min-w-0 flex-1">
-                                                    <h4 class="font-medium text-slate-900 text-sm line-clamp-3 leading-snug">
+                                                    <h4 class="font-medium text-slate-900 text-sm line-clamp-3 leading-snug group-hover/ann:text-[#13416B] transition-colors">
                                                         {{ $ann->title }}
                                                     </h4>
                                                 </div>
@@ -251,9 +251,9 @@
                     </div>
 
                     {{-- Footer Pengumuman --}}
-                    <div class="p-4 bg-white z-20 border-t border-slate-200/80 text-center shrink-0">
+                    <div class="p-4 bg-white z-20 border-t border-slate-100 text-center shrink-0">
                         <button type="button" @click="openArchive('Pengumuman')"
-                            class="text-sm font-semibold text-[#13416B] hover:text-blue-700 transition-colors cursor-pointer">
+                            class="text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-700 transition-colors cursor-pointer">
                             Lihat Semua Pengumuman
                         </button>
                     </div>
