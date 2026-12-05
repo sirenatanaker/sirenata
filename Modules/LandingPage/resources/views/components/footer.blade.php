@@ -1,12 +1,17 @@
+@php
+    $dashboardOrLoginUrl = auth()->check() ? url('/dashboard') : route('login');
+    $ipkPortalUrl = config('services.ipk.url', 'https://ipk.kemnaker.go.id');
+@endphp
+
 <footer class="relative py-12 md:py-14 lg:py-20 px-4 overflow-hidden" style="background-color: #0b2641;">
     <!-- Dekorasi Latar Belakang Footer -->
     <div class="absolute top-0 right-0 -mt-20 -mr-20 w-[500px] h-[500px] rounded-full bg-blue-500/5 blur-[100px] pointer-events-none z-0"></div>
 
     <div class="max-w-7xl mx-auto relative z-10 reveal-up">
-        <div class="flex flex-col sm:flex-row gap-6 sm:gap-8 lg:gap-24 mb-10 lg:mb-16">
+        <div class="flex flex-col lg:flex-row gap-10 lg:gap-16 mb-10 lg:mb-16">
 
             <!-- Kiri: Brand, Deskripsi & Sosial Media -->
-            <div class="sm:w-5/12 flex flex-col justify-between">
+            <div class="lg:w-4/12 flex flex-col justify-between">
                 <div>
                     <div class="flex items-center gap-4 mb-6">
                         <img src="{{ asset('images/logo.png') }}" alt="SIRENATA" class="h-8 w-auto brightness-0 invert">
@@ -41,8 +46,45 @@
                 </div>
             </div>
 
-            <!-- Kanan: Tautan & Hubungi Kami -->
-            <div class="sm:w-7/12 grid grid-cols-1 sm:grid-cols-2 gap-6 lg:gap-16 pt-2">
+            <!-- Kanan: Layanan Kami, Tautan Publik & Pusat Informasi -->
+            <div class="lg:w-8/12 grid grid-cols-1 sm:grid-cols-3 gap-8 lg:gap-10 pt-2">
+                <!-- Layanan Kami -->
+                <div>
+                    <h3 class="font-bold text-white mb-6 uppercase tracking-widest text-xs border-b border-white/10 pb-4 inline-block">
+                        Layanan Kami
+                    </h3>
+                    <ul class="space-y-4 text-slate-400 text-sm">
+                        <li>
+                            <a href="{{ $dashboardOrLoginUrl }}"
+                                class="hover:text-white transition-colors flex items-center gap-2 group">
+                                <i class="fas fa-arrow-right text-[10px] opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 text-blue-400"></i>
+                                Penghitungan RTK
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ $ipkPortalUrl }}" target="_blank" rel="noopener noreferrer"
+                                class="hover:text-white transition-colors flex items-center gap-2 group">
+                                <i class="fas fa-arrow-right text-[10px] opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 text-blue-400"></i>
+                                Penilaian IPK
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#courses"
+                                class="hover:text-white transition-colors flex items-center gap-2 group">
+                                <i class="fas fa-arrow-right text-[10px] opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 text-blue-400"></i>
+                                LMS Terintegrasi
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ $dashboardOrLoginUrl }}"
+                                class="hover:text-white transition-colors flex items-center gap-2 group">
+                                <i class="fas fa-arrow-right text-[10px] opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 text-blue-400"></i>
+                                Pelaporan &amp; Arsip
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
                 <!-- Tautan Publik -->
                 <div>
                     <h3 class="font-bold text-white mb-6 uppercase tracking-widest text-xs border-b border-white/10 pb-4 inline-block">

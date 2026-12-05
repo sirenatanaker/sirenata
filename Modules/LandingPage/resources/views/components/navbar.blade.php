@@ -11,7 +11,7 @@
         <!-- Menu Desktop -->
         <div class="hidden md:flex items-center gap-2">
             <a href="#features"
-                class="text-slate-600 font-medium px-4 py-2 rounded-full hover:text-[#13416B] hover:bg-[#13416B]/10 transition-colors">Fitur</a>
+                class="text-slate-600 font-medium px-4 py-2 rounded-full hover:text-[#13416B] hover:bg-[#13416B]/10 transition-colors">Layanan</a>
             <a href="#courses"
                 class="text-slate-600 font-medium px-4 py-2 rounded-full hover:text-[#13416B] hover:bg-[#13416B]/10 transition-colors">LMS</a>
             <a href="#berita"
@@ -51,7 +51,7 @@
         class="md:hidden bg-white border-t border-slate-100 shadow-xl absolute w-full">
         <div class="p-4 space-y-2">
             <a href="#features" @click="mobileMenuOpen = false"
-                class="block px-4 py-3 rounded-xl font-bold text-slate-700 hover:bg-slate-50 hover:text-[#13416B]">Fitur</a>
+                class="block px-4 py-3 rounded-xl font-bold text-slate-700 hover:bg-slate-50 hover:text-[#13416B]">Layanan</a>
             <a href="#courses" @click="mobileMenuOpen = false"
                 class="block px-4 py-3 rounded-xl font-bold text-slate-700 hover:bg-slate-50 hover:text-[#13416B]">LMS</a>
             <a href="#berita" @click="mobileMenuOpen = false"

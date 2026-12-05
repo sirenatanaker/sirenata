@@ -31,6 +31,22 @@
         galleryFilter: 'Semua',
         lightboxPhoto: null,
 
+        playVideo() {
+            this.isVideoPlaying = true;
+            this.$nextTick(() => {
+                const v = this.$refs.galleryVideo;
+                if (v) {
+                    if (v.currentTime < 0.5) v.currentTime = 0;
+                    v.play().catch(() => {});
+                }
+            });
+        },
+        stopVideo() {
+            const v = this.$refs.galleryVideo;
+            if (v) v.pause();
+            this.isVideoPlaying = false;
+        },
+
         openGallery(cat = 'Semua') {
             this.galleryFilter = cat;
             this.showGalleryModal = true;
@@ -60,7 +76,7 @@
         {{-- Header Section (Selaras dengan Section Lain di Landing Page) --}}
         <div class="mb-8 md:mb-10 reveal-up">
             <h2 class="section-title !text-3xl sm:!text-4xl lg:!text-[44px] text-white mb-3 tracking-wide">
-                Video Profil &amp; <span class="text-amber-400">Galeri</span>
+                Galeri <span class="text-amber-400">Kegiatan</span>
             </h2>
             <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
                 Kenali lebih dekat ekosistem SIRENATA, pelaksanaan bimbingan teknis ketenagakerjaan,
@@ -71,15 +87,23 @@
         {{-- 3-Column Grid (2 Kolom Video Profil + 1 Kolom 2x2 Galeri Foto) --}}
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 items-stretch">
 
-            {{-- Kolom Kiri (2/3): Video Profil Interaktif --}}
+            {{-- Kolom Kiri (2/3): Video Interaktif (Thumbnail Bawaan Video) --}}
             <div class="lg:col-span-2 relative group rounded-2xl overflow-hidden shadow-lg h-[280px] sm:h-[400px] md:h-[450px] w-full bg-slate-950 border border-white/10 reveal-left">
                 @if (!empty($videoProfile?->video_url))
-                    {{-- Poster Sebelum Diputar --}}
-                    <div x-show="!isVideoPlaying" @click="isVideoPlaying = true"
-                        class="absolute inset-0 cursor-pointer">
-                        <img src="{{ $videoProfile->poster_url }}" alt="{{ $videoProfile->title }}" loading="lazy"
-                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                        <div class="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors"></div>
+                    {{-- Elemen Video Langsung (Menampilkan Frame Bawaan Video Sebagai Thumbnail) --}}
+                    <video x-ref="galleryVideo"
+                        src="{{ $videoProfile->video_url }}#t=0.1"
+                        preload="metadata"
+                        playsinline
+                        :controls="isVideoPlaying"
+                        @ended="isVideoPlaying = false"
+                        class="absolute inset-0 w-full h-full transition-transform duration-700"
+                        :class="isVideoPlaying ? 'object-contain bg-black' : 'object-cover group-hover:scale-105'"></video>
+
+                    {{-- Overlay Play & Judul Sebelum Diputar --}}
+                    <div x-show="!isVideoPlaying" @click="playVideo()"
+                        class="absolute inset-0 cursor-pointer z-10">
+                        <div class="absolute inset-0 bg-black/35 group-hover:bg-black/25 transition-colors"></div>
 
                         {{-- Tombol Play Tengah --}}
                         <div class="absolute inset-0 flex items-center justify-center z-20">
@@ -88,7 +112,7 @@
                             </div>
                         </div>
 
-                        {{-- Teks Bawah Poster --}}
+                        {{-- Teks Bawah Video --}}
                         <div class="absolute bottom-0 left-0 p-5 md:p-8 w-full bg-gradient-to-t from-slate-950/95 via-slate-900/55 to-transparent z-10">
                             <h3 class="text-xl md:text-3xl font-semibold text-white mb-1.5 tracking-wide"
                                 style="font-family: 'Oswald', sans-serif;">
@@ -100,24 +124,17 @@
                         </div>
                     </div>
 
-                    {{-- Pemutar Video Internal Aktif --}}
-                    <template x-if="isVideoPlaying">
-                        <div class="absolute inset-0 bg-black">
-                            <video src="{{ $videoProfile->video_url }}"
-                                controls autoplay playsinline
-                                class="w-full h-full object-contain bg-black"></video>
-                            <button type="button" @click="isVideoPlaying = false"
-                                class="absolute top-3 right-3 z-30 w-9 h-9 rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center border border-white/20 transition-colors cursor-pointer"
-                                title="Tutup pemutar video"
-                                aria-label="Tutup pemutar video">
-                                <i class="fas fa-times text-sm"></i>
-                            </button>
-                        </div>
-                    </template>
+                    {{-- Tombol Tutup Saat Video Sedang Diputar --}}
+                    <button type="button" x-show="isVideoPlaying" x-cloak @click="stopVideo()"
+                        class="absolute top-3 right-3 z-30 w-9 h-9 rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center border border-white/20 transition-colors cursor-pointer"
+                        title="Tutup pemutar video"
+                        aria-label="Tutup pemutar video">
+                        <i class="fas fa-times text-sm"></i>
+                    </button>
                 @else
                     <div class="absolute inset-0 flex flex-col items-center justify-center bg-[#13416B]/30 text-slate-300/60">
                         <i class="fas fa-play-circle text-5xl mb-3 opacity-60"></i>
-                        <span class="text-base font-semibold">Video Profil Belum Tersedia</span>
+                        <span class="text-base font-semibold">Video Belum Tersedia</span>
                     </div>
                 @endif
             </div>
@@ -126,14 +143,30 @@
             <div class="lg:col-span-1 grid grid-cols-2 gap-4 h-[320px] sm:h-[400px] md:h-[450px] reveal-right">
                 @foreach ($galleryCategories as $gal)
                     <button type="button" @click="openGallery('{{ $gal->category }}')"
-                        class="group relative rounded-2xl overflow-hidden shadow-md h-full block text-left border border-white/10 cursor-pointer">
-                        <img src="{{ $gal->image }}" alt="{{ $gal->category }}" loading="lazy"
-                            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-900/25 to-transparent"></div>
-                        <div class="absolute bottom-0 left-0 p-3.5 md:p-4 w-full z-20">
-                            <h4 class="text-white font-semibold text-sm md:text-base leading-tight group-hover:text-amber-300 transition-colors line-clamp-2">
-                                {{ $gal->category }}
-                            </h4>
+                        class="group relative h-full pt-2.5 block text-left cursor-pointer">
+                        {{-- Efek Lapisan Tumpukan Foto di Balik Kartu (Stacked Album) --}}
+                        <span class="pointer-events-none absolute top-0 inset-x-5 h-6 rounded-t-2xl bg-white/10 border border-white/15 transition-transform duration-300 group-hover:-translate-y-1"
+                            aria-hidden="true"></span>
+                        <span class="pointer-events-none absolute top-1 inset-x-2.5 h-6 rounded-t-2xl bg-white/18 border border-white/20 transition-transform duration-300 group-hover:-translate-y-0.5"
+                            aria-hidden="true"></span>
+
+                        {{-- Kartu Utama Album Foto --}}
+                        <div class="relative z-10 h-full w-full rounded-2xl overflow-hidden shadow-lg border border-white/15 bg-slate-900">
+                            <img src="{{ $gal->image }}" alt="{{ $gal->category }}" loading="lazy"
+                                class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-900/25 to-transparent"></div>
+
+                            {{-- Badge Jumlah Foto di Pojok Kanan Atas --}}
+                            <span class="absolute top-2.5 right-2.5 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-md border border-white/20 text-white text-[10px] sm:text-[11px] font-semibold shadow-sm">
+                                <i class="far fa-images text-[10px] text-amber-300"></i>
+                                <span>{{ $gal->count ?? 0 }} Foto</span>
+                            </span>
+
+                            <div class="absolute bottom-0 left-0 p-3.5 md:p-4 w-full z-20">
+                                <h4 class="text-white font-semibold text-sm md:text-base leading-tight group-hover:text-amber-300 transition-colors line-clamp-2">
+                                    {{ $gal->category }}
+                                </h4>
+                            </div>
                         </div>
                     </button>
                 @endforeach

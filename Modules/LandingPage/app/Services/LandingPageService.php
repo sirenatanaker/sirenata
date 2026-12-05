@@ -523,8 +523,8 @@ class LandingPageService
         $videoProfile = (object) [
             'title'       => 'Mengenal Ekosistem SIRENATA Kemnaker RI',
             'description' => 'Saksikan pengenalan singkat layanan perencanaan tenaga kerja nasional, bimbingan teknis berbasis gelombang, dan integrasi data ketenagakerjaan daerah.',
-            'video_url'   => asset('storage/course-videos/FAEDDLbhamrtTS1uaYH2J8ZynMym5IvfcE3KBps3.mp4'),
-            'poster_url'  => asset('storage/course-images/ilustrasi-perencana-tenaga-kerja.jpg'),
+            'video_url'   => asset('images/contoh_video.mp4'),
+            'poster_url'  => null,
             'bg_url'      => asset('images/onboarding_instansi_bg.jpg'),
         ];
 
