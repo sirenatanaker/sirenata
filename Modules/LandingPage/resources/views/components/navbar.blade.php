@@ -28,12 +28,10 @@
         <div class="hidden md:flex items-center gap-3">
             @guest
                 <a href="{{ route('login') }}"
-                    class="px-5 py-2 font-bold text-slate-700 hover:bg-slate-100 rounded-full transition-colors">Masuk</a>
-                @unless (session('logged_out'))
-                    <a href="{{ config('services.siapkerja.register_url') }}"
-                        class="px-6 py-2.5 font-bold text-white rounded-full shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all"
-                        style="background-color: #13416B;">Daftar Gratis</a>
-                @endunless
+                    class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-slate-700 bg-white border border-[#00998A]/35 hover:border-[#00998A] hover:bg-teal-50/40 rounded-full shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+                    <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" class="w-5 h-5 object-contain shrink-0">
+                    <span>Masuk <span class="text-slate-800"><strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span></span></span>
+                </a>
             @else
                 <a href="{{ route(auth()->user()->getRedirectRoute()) }}"
                     class="px-6 py-2.5 font-bold text-white rounded-full shadow-md hover:shadow-lg transition-all"
@@ -65,13 +63,12 @@
             <a href="#cta" @click="mobileMenuOpen = false"
                 class="block px-4 py-3 rounded-xl font-bold text-slate-700 hover:bg-slate-50 hover:text-[#13416B]">CTA</a>
             @guest
-                <div class="pt-4 mt-2 border-t border-slate-100 flex gap-3">
+                <div class="pt-4 mt-2 border-t border-slate-100">
                     <a href="{{ route('login') }}"
-                        class="flex-1 text-center py-3 rounded-xl font-bold bg-slate-100 text-slate-700">Masuk</a>
-                    @unless (session('logged_out'))
-                        <a href="{{ config('services.siapkerja.register_url') }}" class="flex-1 text-center py-3 rounded-xl font-bold text-white"
-                            style="background-color: #13416B;">Daftar</a>
-                    @endunless
+                        class="w-full inline-flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl font-medium text-slate-700 bg-white border border-[#00998A]/40 hover:border-[#00998A] hover:bg-teal-50/40 shadow-sm transition-colors">
+                        <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" class="w-5 h-5 object-contain shrink-0">
+                        <span>Masuk dengan <span class="text-slate-800"><strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span></span></span>
+                    </a>
                 </div>
             @else
                 <a href="{{ route(auth()->user()->getRedirectRoute()) }}"

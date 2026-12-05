@@ -52,7 +52,7 @@
                         <div x-show="activeAccordion === 2" x-collapse x-cloak>
                             <div class="px-4 pb-4 md:px-3 md:pb-3 lg:px-6 lg:pb-6 text-slate-600 leading-relaxed border-t border-slate-100 pt-3 lg:pt-4 text-xs lg:text-base">
                                 SIRENATA terintegrasi dengan sistem <strong>Single Sign-On (SSO)</strong> Kemnaker.
-                                Anda dapat langsung masuk menggunakan akun <strong>SIAPKerja ID</strong> yang telah
+                                Anda dapat langsung masuk menggunakan akun <strong class="font-bold">SIAP</strong>kerja ID yang telah
                                 terdaftar. Jika Anda mewakili instansi daerah, hubungi Admin Pusat untuk penyesuaian
                                 hak akses.
                             </div>

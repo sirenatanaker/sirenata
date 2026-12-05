@@ -15,19 +15,11 @@
 
             <div class="flex flex-col sm:flex-row gap-3 mb-6 lg:mb-10">
                 @guest
-                    @unless (session('logged_out'))
-                        <a href="{{ config('services.siapkerja.register_url') }}"
-                            class="inline-flex justify-center items-center px-8 py-3.5 rounded-full text-white font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all"
-                            style="background-color: #13416B;">
-                            Daftar Sekarang
-                        </a>
-                    @else
-                        <a href="{{ route('login') }}"
-                            class="inline-flex justify-center items-center px-8 py-3.5 rounded-full text-white font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all"
-                            style="background-color: #13416B;">
-                            Masuk
-                        </a>
-                    @endunless
+                    <a href="{{ route('login') }}"
+                        class="inline-flex justify-center items-center gap-2.5 px-7 py-3.5 rounded-full bg-white text-slate-700 font-medium border border-[#00998A]/40 hover:border-[#00998A] hover:bg-teal-50/40 shadow-md shadow-slate-900/5 hover:shadow-lg hover:-translate-y-0.5 transition-all">
+                        <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" class="w-6 h-6 object-contain shrink-0">
+                        <span>Masuk dengan <span class="text-slate-800"><strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span></span></span>
+                    </a>
                 @else
                     <a href="{{ route(auth()->user()->getRedirectRoute()) }}"
                         class="inline-flex justify-center items-center px-8 py-3.5 rounded-full text-white font-bold shadow-md hover:shadow-lg transition-all"
@@ -37,17 +29,30 @@
                 @endguest
                 <a href="#features"
                     class="inline-flex justify-center items-center px-8 py-3.5 rounded-full border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 transition-colors">
-                    Pelajari Fitur
+                    Lihat Layanan
                 </a>
             </div>
 
-            <!-- Integrasi SIAPKerja -->
-            <div class="pt-5 sm:pt-6 border-t border-slate-200/80 flex items-center gap-3">
-                <img src="{{ asset('images/siapkerja.webp') }}" alt="SIAPKerja" class="h-7 sm:h-8 w-auto shrink-0">
-                <div class="leading-tight">
-                    <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">Single Sign-On</span>
-                    <span class="text-xs sm:text-sm font-bold text-slate-800">Terintegrasi SIAPKerja</span>
+            <!-- Integrasi SIAPkerja -->
+            <div class="pt-5 sm:pt-6 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3 max-w-lg">
+                <div class="flex items-center gap-3">
+                    <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="SIAPkerja" class="h-7 sm:h-8 w-auto shrink-0">
+                    <div class="leading-tight">
+                        <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">Single Sign-On</span>
+                        <span class="text-xs sm:text-sm font-medium text-slate-700">Terintegrasi <span class="text-slate-800"><strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span></span></span>
+                    </div>
                 </div>
+                @guest
+                    @unless (session('logged_out'))
+                        <p class="text-xs text-slate-500">
+                            Belum punya akun?
+                            <a href="{{ config('services.siapkerja.register_url') }}"
+                                class="font-medium text-[#008F80] hover:text-[#007568] underline underline-offset-2 transition-colors">
+                                Daftar <strong class="font-bold">SIAP</strong><span class="font-normal">kerja</span>
+                            </a>
+                        </p>
+                    @endunless
+                @endguest
             </div>
         </div>
 
@@ -67,7 +72,7 @@
             <div
                 class="absolute bottom-0 left-1/2 transform -translate-x-1/2 z-20 w-full max-w-[270px] pointer-events-none drop-shadow-2xl sm:max-w-[300px] md:max-w-[350px] lg:max-w-[430px]">
                 <div class="relative">
-                    <img src="{{ asset('images/Header.webp') }}" alt="Ilustrasi Perencana"
+                    <img src="{{ asset('images/Header.webp') }}?v=2" alt="Ilustrasi Perencana"
                         class="relative z-10 w-full h-auto object-contain"
                         style="-webkit-mask-image: linear-gradient(to bottom, black 86%, transparent 100%); mask-image: linear-gradient(to bottom, black 86%, transparent 100%);">
                     <div
