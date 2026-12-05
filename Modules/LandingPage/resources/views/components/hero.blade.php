@@ -34,25 +34,11 @@
             </div>
 
             <!-- Integrasi SIAPkerja -->
-            <div class="pt-5 sm:pt-6 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3 max-w-lg">
-                <div class="flex items-center gap-3">
-                    <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="SIAPkerja" class="h-7 sm:h-8 w-auto shrink-0">
-                    <div class="leading-tight">
-                        <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">Single Sign-On</span>
-                        <span class="text-xs sm:text-sm font-medium text-slate-700">Terintegrasi <span class="text-slate-800"><strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span></span></span>
-                    </div>
-                </div>
-                @guest
-                    @unless (session('logged_out'))
-                        <p class="text-xs text-slate-500">
-                            Belum punya akun?
-                            <a href="{{ config('services.siapkerja.register_url') }}"
-                                class="font-medium text-[#008F80] hover:text-[#007568] underline underline-offset-2 transition-colors">
-                                Daftar <strong class="font-bold">SIAP</strong><span class="font-normal">kerja</span>
-                            </a>
-                        </p>
-                    @endunless
-                @endguest
+            <div class="flex flex-row items-center gap-2 sm:gap-3">
+                <p class="min-w-0 text-sm font-medium leading-relaxed text-slate-600 sm:text-base flex items-center gap-2.5">
+                    <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="SIAPkerja" class="h-6 sm:h-8 w-auto shrink-0">
+                    <span>Terintegrasi dengan <span class="text-slate-800"><strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span></span></span>
+                </p>
             </div>
         </div>
 

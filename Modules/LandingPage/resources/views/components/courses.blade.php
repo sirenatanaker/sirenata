@@ -49,49 +49,49 @@
                                         {{-- Badge Status --}}
                                         <div class="flex items-center gap-2 mb-2">
                                             @if ($ev->is_open)
-                                                <span class="font-kalam inline-flex items-center text-xs sm:text-[13px] font-bold px-3 py-0.5 rounded-full tracking-wide bg-blue-600 text-white shrink-0">
+                                                <span class="font-kalam inline-flex items-center text-xs sm:text-[13px] lg:text-sm font-bold px-3 py-0.5 rounded-full tracking-wide bg-blue-600 text-white shrink-0">
                                                     {{ $ev->status_label }}
                                                 </span>
                                             @elseif (!empty($ev->is_quota_full) && $ev->status === 'open_registration')
-                                                <span class="font-kalam inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-bold px-3 py-0.5 rounded-full tracking-wide bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
+                                                <span class="font-kalam inline-flex items-center gap-1.5 text-xs sm:text-[13px] lg:text-sm font-bold px-3 py-0.5 rounded-full tracking-wide bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
                                                     <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
                                                     {{ $ev->status_label }}
                                                 </span>
                                             @else
-                                                <span class="font-kalam inline-flex items-center text-xs sm:text-[13px] font-bold px-3 py-0.5 rounded-full tracking-wide bg-amber-500 text-white shrink-0">
+                                                <span class="font-kalam inline-flex items-center text-xs sm:text-[13px] lg:text-sm font-bold px-3 py-0.5 rounded-full tracking-wide bg-amber-500 text-white shrink-0">
                                                     {{ $ev->status_label }}
                                                 </span>
                                             @endif
                                         </div>
 
                                         {{-- Judul Event Pelatihan (Nama Event Bebas, maks 3 baris) --}}
-                                        <h4 class="font-bold text-sm sm:text-base lg:text-[17px] text-slate-900 leading-snug mb-3 group-hover:text-[#13416B] transition-colors line-clamp-3"
+                                        <h4 class="font-bold text-sm sm:text-base lg:text-xl text-slate-900 leading-snug mb-3 group-hover:text-[#13416B] transition-colors line-clamp-3"
                                             title="{{ $ev->event_name ?? $ev->course_name }}">
                                             {{ $ev->event_name ?? $ev->course_name }}
                                         </h4>
 
                                         {{-- Metadata Jadwal & Media (Tanpa Sisa Kuota) --}}
-                                        <div class="flex flex-col gap-1.5 text-xs sm:text-sm text-slate-500 font-medium">
-                                            <div class="flex items-center gap-2">
+                                        <div class="flex flex-col gap-2 sm:gap-2.5 text-xs sm:text-sm lg:text-base text-slate-500 font-medium">
+                                            <div class="flex items-center gap-2.5">
                                                 <i class="far fa-calendar-check w-4 text-center text-slate-400 shrink-0"></i>
                                                 <span class="truncate">Pendaftaran: <strong class="font-semibold text-slate-700">{{ $ev->registration_range }}</strong></span>
                                             </div>
-                                            <div class="flex items-center gap-2">
+                                            <div class="flex items-center gap-2.5">
                                                 <i class="far fa-clock w-4 text-center text-slate-400 shrink-0"></i>
                                                 <span class="truncate">Pelaksanaan: <strong class="font-semibold text-slate-700">{{ $ev->execution_range }}</strong></span>
                                             </div>
-                                            <div class="flex items-center gap-2">
-                                                <i class="fas fa-video w-4 text-center text-slate-400 shrink-0 text-xs"></i>
+                                            <div class="flex items-center gap-2.5">
+                                                <i class="fas fa-video w-4 text-center text-slate-400 shrink-0 text-xs lg:text-sm"></i>
                                                 <span>{{ $ev->execution_label }}</span>
                                             </div>
                                         </div>
 
                                         {{-- Footer Kartu: Audiens (Kiri) & Gelombang (Pojok Kanan) --}}
                                         <div class="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                                            <span class="text-xs sm:text-[13px] font-medium text-slate-400 truncate">
+                                            <span class="text-xs sm:text-[13px] lg:text-sm font-medium text-slate-400 truncate">
                                                 {{ $ev->audience_label }}
                                             </span>
-                                            <span class="text-xs sm:text-[13px] font-medium text-slate-400 shrink-0 text-right" title="{{ $ev->wave_subtitle }}">
+                                            <span class="text-xs sm:text-[13px] lg:text-sm font-medium text-slate-400 shrink-0 text-right" title="{{ $ev->wave_subtitle }}">
                                                 {{ $ev->wave_subtitle }}
                                             </span>
                                         </div>
@@ -121,8 +121,8 @@
             @endif
         </div>
 
-        <!-- Kanan: Ilustrasi LMS (Layout Tetap Sama Seperti Sebelumnya) -->
-        <div class="order-1 min-w-0 sm:order-2 sm:sticky sm:top-24 sm:pt-4 md:pt-6 lg:pt-8">
+        <!-- Kanan: Ilustrasi LMS (Sejajar dengan Bagian Bawah Kolom Kiri) -->
+        <div class="order-1 min-w-0 sm:order-2 sm:flex sm:flex-col sm:justify-between sm:pt-4 md:pt-6 lg:pt-8">
             <div class="mb-4 max-w-xl text-left reveal-right sm:mb-5 lg:mb-0">
                 <h2 class="section-title text-slate-900">
                     Tingkatkan Kapasitas <span class="text-[#13416B]">Aparatur Daerah</span>
@@ -133,25 +133,25 @@
                 </p>
             </div>
 
-            <div class="relative hidden h-[320px] items-center justify-center sm:flex sm:h-[380px] lg:h-[520px] reveal-right">
-                <div class="absolute left-1/2 top-1/2 h-[190px] w-[190px] -translate-x-1/2 -translate-y-[52%] bg-gradient-to-tr from-amber-400 via-amber-300 to-amber-200 opacity-65 lg:h-[340px] lg:w-[340px]"
+            <div class="relative hidden h-[360px] items-end justify-center sm:flex sm:flex-1 sm:min-h-[400px] lg:min-h-[540px] reveal-right">
+                <div class="absolute left-1/2 top-[54%] h-[200px] w-[200px] -translate-x-1/2 -translate-y-1/2 bg-gradient-to-tr from-amber-400 via-amber-300 to-amber-200 opacity-65 lg:h-[370px] lg:w-[370px]"
                     style="border-radius: 42% 58% 63% 37% / 48% 40% 60% 52%;">
                 </div>
 
                 <div
-                    class="absolute left-1/2 top-1/2 h-[220px] w-[220px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#13416B]/15 border-dashed animate-[spin_45s_linear_infinite] lg:h-[390px] lg:w-[390px]">
+                    class="absolute left-1/2 top-[54%] h-[230px] w-[230px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#13416B]/15 border-dashed animate-[spin_45s_linear_infinite] lg:h-[420px] lg:w-[420px]">
                 </div>
 
                 <svg class="absolute inset-0 h-full w-full opacity-50" viewBox="0 0 560 620" fill="none"
                     aria-hidden="true">
-                    <path d="M72 430C128 205 267 111 469 188" stroke="#13416B" stroke-width="1.5"
+                    <path d="M72 470C128 245 267 151 469 228" stroke="#13416B" stroke-width="1.5"
                         stroke-dasharray="5 8" />
-                    <circle cx="72" cy="430" r="5" fill="#F59E0B" />
-                    <circle cx="469" cy="188" r="5" fill="#13416B" />
+                    <circle cx="72" cy="470" r="5" fill="#F59E0B" />
+                    <circle cx="469" cy="228" r="5" fill="#13416B" />
                 </svg>
 
                 <div
-                    class="absolute bottom-2 left-3 z-20 w-32 rounded-lg border border-white/80 bg-white/95 p-2.5 shadow-xl transition-all duration-300 hover:scale-105 md:w-32 md:p-2.5 lg:bottom-8 lg:left-6 lg:w-44 lg:rounded-2xl lg:p-4">
+                    class="absolute bottom-4 left-2 z-20 w-32 rounded-lg border border-white/80 bg-white/95 p-2.5 shadow-xl transition-all duration-300 hover:scale-105 md:w-32 md:p-2.5 lg:bottom-8 lg:left-4 lg:w-44 lg:rounded-2xl lg:p-4">
                     <div class="mb-2 flex items-center justify-between lg:mb-3">
                         <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 lg:text-[10px]">Progres
                             Kursus</span>
@@ -168,7 +168,7 @@
 
                 <!-- CHAT MESSAGE CARD: Sertifikat Diperoleh (Bentuk message) -->
                 <div
-                    class="absolute bottom-18 right-2 sm:bottom-24 sm:right-3 lg:bottom-30 lg:right-4 z-20 flex items-center gap-2 rounded-xl border border-white/80 bg-[#13416B] px-2.5 py-2 text-white shadow-xl transition-all duration-300 hover:scale-105 md:gap-2.5 md:px-3 md:py-2.5 lg:gap-3.5 lg:px-4 lg:py-3"
+                    class="absolute bottom-8 right-2 sm:bottom-10 sm:right-3 lg:bottom-14 lg:right-2 z-20 flex items-center gap-2 rounded-xl border border-white/80 bg-[#13416B] px-2.5 py-2 text-white shadow-xl transition-all duration-300 hover:scale-105 md:gap-2.5 md:px-3 md:py-2.5 lg:gap-3.5 lg:px-4 lg:py-3"
                     style="border-radius: 18px 18px 18px 3px;">
                     <span
                         class="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-400 text-[#13416B] shrink-0 md:h-8 md:w-8 lg:h-10 lg:w-10">
@@ -180,14 +180,14 @@
                     </div>
                 </div>
 
-                <div class="relative z-10 w-full max-w-[430px] lg:max-w-[485px] drop-shadow-2xl">
+                <div class="relative z-10 w-[106%] max-w-[470px] lg:w-[114%] lg:max-w-[565px]">
                     <div class="relative">
                         <img src="{{ asset('images/LMS.webp') }}"
                             alt="Aparatur sedang belajar menggunakan laptop"
-                            class="relative z-10 w-full object-contain"
-                            style="-webkit-mask-image: linear-gradient(to bottom, black 86%, transparent 100%); mask-image: linear-gradient(to bottom, black 86%, transparent 100%);">
+                            class="relative z-10 w-full object-contain drop-shadow-[0_14px_20px_rgba(15,23,42,0.14)]"
+                            style="-webkit-mask-image: linear-gradient(to bottom, black 82%, transparent 100%); mask-image: linear-gradient(to bottom, black 82%, transparent 100%);">
                         <div
-                            class="pointer-events-none absolute inset-x-[-8%] bottom-0 h-16 bg-gradient-to-t from-slate-50/90 via-slate-50/45 to-transparent blur-md">
+                            class="pointer-events-none absolute inset-x-[-6%] -bottom-2 z-10 h-16 bg-gradient-to-t from-slate-50 via-slate-50/70 to-transparent blur-md">
                         </div>
                     </div>
                 </div>
