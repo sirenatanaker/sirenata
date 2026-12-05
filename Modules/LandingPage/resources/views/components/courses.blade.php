@@ -70,19 +70,19 @@
                                             {{ $ev->event_name ?? $ev->course_name }}
                                         </h4>
 
-                                        {{-- Metadata Jadwal & Media (Tanpa Sisa Kuota) --}}
-                                        <div class="flex flex-col gap-2 sm:gap-2.5 text-xs sm:text-sm lg:text-base text-slate-500 font-medium">
+                                        {{-- Metadata Jadwal & Metode Belajar --}}
+                                        <div class="flex flex-col gap-2 sm:gap-2.5 text-xs sm:text-sm lg:text-base text-slate-500 font-normal">
                                             <div class="flex items-center gap-2.5">
                                                 <i class="far fa-calendar-check w-4 text-center text-slate-400 shrink-0"></i>
-                                                <span class="truncate">Pendaftaran: <strong class="font-semibold text-slate-700">{{ $ev->registration_range }}</strong></span>
+                                                <span class="truncate">Pendaftaran {{ $ev->registration_range }}</span>
                                             </div>
                                             <div class="flex items-center gap-2.5">
                                                 <i class="far fa-clock w-4 text-center text-slate-400 shrink-0"></i>
-                                                <span class="truncate">Pelaksanaan: <strong class="font-semibold text-slate-700">{{ $ev->execution_range }}</strong></span>
+                                                <span class="truncate">Pelaksanaan {{ $ev->execution_range }}</span>
                                             </div>
                                             <div class="flex items-center gap-2.5">
-                                                <i class="fas fa-video w-4 text-center text-slate-400 shrink-0 text-xs lg:text-sm"></i>
-                                                <span>{{ $ev->execution_label }}</span>
+                                                <i class="fas fa-chalkboard-user w-4 text-center text-slate-400 shrink-0 text-xs lg:text-sm"></i>
+                                                <span class="truncate">{{ $ev->execution_label }}</span>
                                             </div>
                                         </div>
 

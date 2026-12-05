@@ -83,7 +83,7 @@
                         </p>
                         <a href="{{ $ipkPortalUrl }}" target="_blank" rel="noopener noreferrer"
                             class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
-                            <span>Kunjungi Portal IPK</span>
+                            <span>Kunjungi Portal</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
                                 <path d="M7 17L17 7M17 7H9M17 7V15" />
                             </svg>

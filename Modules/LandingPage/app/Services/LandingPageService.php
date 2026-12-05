@@ -95,28 +95,13 @@ class LandingPageService
                 $regStart = $ev->registration_start_at;
                 $regEnd = $ev->registration_end_at;
 
-                $monthLabel = $start
-                    ? (($shortMonths[(int) $start->format('n')] ?? strtoupper($start->format('M'))) . ' ' . $start->format('Y'))
-                    : now()->format('M Y');
-
                 if ($start && $end) {
-                    if ($start->isSameDay($end)) {
-                        $dateBlock = $start->format('d');
-                    } elseif ($start->month === $end->month && $start->year === $end->year) {
-                        $dateBlock = $start->format('d') . '–' . $end->format('d');
-                    } else {
-                        $dateBlock = $start->format('d') . '–' . $end->format('d');
-                        $monthLabel = ($shortMonths[(int) $start->format('n')] ?? '') . '–' . ($shortMonths[(int) $end->format('n')] ?? '');
-                    }
-
                     $execRange = $start->month === $end->month && $start->year === $end->year
                         ? $start->format('d') . ' – ' . $end->locale('id')->translatedFormat('d M Y')
                         : $start->locale('id')->translatedFormat('d M') . ' – ' . $end->locale('id')->translatedFormat('d M Y');
                 } elseif ($start) {
-                    $dateBlock = $start->format('d');
                     $execRange = $start->locale('id')->translatedFormat('d M Y');
                 } else {
-                    $dateBlock = '--';
                     $execRange = 'Jadwal menyusul';
                 }
 
@@ -126,6 +111,32 @@ class LandingPageService
                         : $regStart->locale('id')->translatedFormat('d M') . ' – ' . $regEnd->locale('id')->translatedFormat('d M Y'))
                     : ($regEnd ? 's/d ' . $regEnd->locale('id')->translatedFormat('d M Y') : 'Sesuai jadwal');
 
+                // Sesuaikan blok tanggal kiri dengan status saat ini:
+                // - Jika fase pendaftaran (open_registration): highlight tanggal pendaftaran
+                // - Jika sedang berlangsung: highlight tanggal pelaksanaan
+                $isRegistrationPhase = ($ev->status === 'open_registration') && ($regStart || $regEnd);
+                $hlStart = $isRegistrationPhase ? ($regStart ?? $regEnd) : $start;
+                $hlEnd = $isRegistrationPhase ? ($regEnd ?? $regStart) : $end;
+
+                $monthLabel = $hlStart
+                    ? (($shortMonths[(int) $hlStart->format('n')] ?? strtoupper($hlStart->format('M'))) . ' ' . $hlStart->format('Y'))
+                    : now()->format('M Y');
+
+                if ($hlStart && $hlEnd) {
+                    if ($hlStart->isSameDay($hlEnd)) {
+                        $dateBlock = $hlStart->format('d');
+                    } elseif ($hlStart->month === $hlEnd->month && $hlStart->year === $hlEnd->year) {
+                        $dateBlock = $hlStart->format('d') . '–' . $hlEnd->format('d');
+                    } else {
+                        $dateBlock = $hlStart->format('d') . '–' . $hlEnd->format('d');
+                        $monthLabel = ($shortMonths[(int) $hlStart->format('n')] ?? '') . '–' . ($shortMonths[(int) $hlEnd->format('n')] ?? '');
+                    }
+                } elseif ($hlStart) {
+                    $dateBlock = $hlStart->format('d');
+                } else {
+                    $dateBlock = '--';
+                }
+
                 $enrolled = (int) ($participantCounts[$ev->id] ?? 0);
                 $quota = (int) ($ev->quota ?? 0);
                 $quotaText = $quota > 0
@@ -134,9 +145,9 @@ class LandingPageService
 
                 $execType = strtolower((string) ($ev->execution_type ?? 'online'));
                 $executionLabel = match ($execType) {
-                    'offline' => $ev->location_name ? "Tatap Muka ({$ev->location_name})" : 'Tatap Muka',
-                    'hybrid'  => 'Hybrid (Zoom & Tatap Muka)',
-                    default   => 'Daring (Zoom Meeting)',
+                    'offline' => 'Belajar Mandiri & Tatap Muka',
+                    'hybrid'  => 'Belajar Mandiri & Tatap Muka Hybrid',
+                    default   => 'Belajar Mandiri & Tatap Muka Daring',
                 };
 
                 $target = strtolower((string) ($ev->course?->audience ?? 'instansi'));
