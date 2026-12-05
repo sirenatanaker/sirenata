@@ -33,13 +33,16 @@
                 </a>
             </div>
 
-            <!-- Integrasi SIAPkerja -->
-            <div class="flex flex-row items-center gap-2 sm:gap-3">
-                <p class="min-w-0 text-sm font-medium leading-relaxed text-slate-600 sm:text-base flex items-center gap-2.5">
-                    <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="SIAPkerja" class="h-6 sm:h-8 w-auto shrink-0">
-                    <span>Terintegrasi dengan <span class="text-slate-800"><strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span></span></span>
+            <!-- Tautan Daftar SIAPkerja -->
+            @guest
+                <p class="text-sm font-medium leading-relaxed text-slate-600 sm:text-base">
+                    Belum punya akun?
+                    <a href="{{ config('services.siapkerja.register_url') }}"
+                        class="text-slate-800 hover:text-[#13416B] underline underline-offset-4 decoration-slate-300 hover:decoration-[#13416B] transition-colors">
+                        <span class="font-semibold">Daftar</span> <strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span>
+                    </a>
                 </p>
-            </div>
+            @endguest
         </div>
 
         <!-- Kanan: Floating Cards & Orang (Dinaikkan sedikit lg:translate-y-3) -->
