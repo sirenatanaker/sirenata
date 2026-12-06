@@ -2,6 +2,7 @@
 
 namespace Modules\LandingPage\Services;
 
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -190,12 +191,48 @@ class LandingPageService
     }
 
     /**
-     * Data berita & agenda kegiatan Pusrenaker untuk landing page SIRENATA.
-     * Kategori berita menggunakan divisi Pusrenaker: Tim Makro, Tim Mikro, dan Analisis Ketenagakerjaan.
+     * Daftar resmi divisi Pusrenaker untuk kategori berita SIRENATA.
      */
-    private function getNewsAndAnnouncementsData(): array
+    public function getNewsCategories(): array
     {
-        $news = collect([
+        return [
+            'Tim Makro',
+            'Analisis Ketenagakerjaan',
+            'Tim Mikro',
+        ];
+    }
+
+    /**
+     * Hitung jumlah berita untuk masing-masing kategori divisi Pusrenaker.
+     */
+    public function getNewsCategoryCounts(): array
+    {
+        $grouped = $this->getAllNews()->groupBy('category');
+        $counts = [];
+        foreach ($this->getNewsCategories() as $cat) {
+            $counts[$cat] = $grouped->get($cat, collect())->count();
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Ambil daftar berita terpopuler berdasarkan jumlah dibaca (views) tertinggi.
+     */
+    public function getPopularNews(int $limit = 5): Collection
+    {
+        return $this->getAllNews()
+            ->sortByDesc(fn ($item) => (int) ($item->views ?? 0))
+            ->take($limit)
+            ->values();
+    }
+
+    /**
+     * Seluruh koleksi berita Pusrenaker / SIRENATA.
+     */
+    public function getAllNews(): Collection
+    {
+        return collect([
             (object) [
                 'id'         => 1,
                 'slug'       => 'kemnaker-perkuat-sinergi-penyusunan-rtk-makro-daerah-2026',
@@ -227,6 +264,7 @@ class LandingPageService
                 'content'    => [
                     'Pelaksanaan Bimbingan Teknis Nasional Pengukuran Indeks Pembangunan Ketenagakerjaan (IPK) resmi dibuka melalui platform LMS SIRENATA dengan diikuti oleh perwakilan dinas ketenagakerjaan dari berbagai provinsi dan kabupaten/kota.',
                     'Materi pelatihan mencakup pemetaan sembilan indikator utama pembangunan ketenagakerjaan, validasi data sektoral, serta studi kasus penyusunan rekomendasi kebijakan peningkatan produktivitas tenaga kerja daerah.',
+                    'Dengan pembekalan yang terstruktur, setiap daerah diharapkan mampu membaca capaian pembangunan ketenagakerjaan secara objektif dan merumuskan intervensi program yang tepat sasaran.',
                 ],
             ],
             (object) [
@@ -243,6 +281,7 @@ class LandingPageService
                 'content'    => [
                     'Penerapan Perencanaan Tenaga Kerja Mikro (RTK Mikro) menjadi langkah strategis bagi perusahaan dan instansi dalam memproyeksikan kebutuhan SDM secara terukur di tengah perubahan struktur industri dan adopsi teknologi.',
                     'Melalui kelas daring SIRENATA, peserta dari unsur perusahaan swasta dan BUMN memperoleh panduan praktis penyusunan neraca kompetensi internal serta akses ke Perpustakaan Digital Kemnaker.',
+                    'Hasil pemetaan RTK Mikro yang dilaporkan secara berkala turut membantu pemerintah memetakan kebutuhan pelatihan vokasi yang relevan dengan permintaan nyata dunia usaha.',
                 ],
             ],
             (object) [
@@ -259,9 +298,171 @@ class LandingPageService
                 'content'    => [
                     'Pusat Perencanaan Ketenagakerjaan (Pusrenaker) memperbarui kerangka proyeksi kebutuhan tenaga kerja sektoral nasional untuk membantu pemerintah daerah dalam menyusun dokumen Rencana Tenaga Kerja Daerah (RTKD) secara lebih presisi.',
                     'Data proyeksi tersebut juga terhubung dengan katalog pembelajaran dan Perpustakaan Digital SIRENATA agar aparatur daerah dapat langsung mengakses pedoman metodologi terbaru.',
+                    'Langkah ini menjadi bagian dari upaya jangka panjang menyelaraskan RPJMD, RTKD, serta kebijakan perluasan kesempatan kerja antarwilayah.',
+                ],
+            ],
+            (object) [
+                'id'         => 5,
+                'slug'       => 'kajian-dinamika-pasar-kerja-dan-transformasi-ekonomi-hijau-2026',
+                'title'      => 'Kajian Dinamika Pasar Kerja dan Kebutuhan Talenta Ekonomi Hijau Indonesia 2026',
+                'category'   => 'Analisis Ketenagakerjaan',
+                'item_type'  => 'news',
+                'author'     => 'Analisis Ketenagakerjaan · Pusrenaker',
+                'image'      => asset('images/gedung_kemnaker_bg.webp'),
+                'views'      => 612,
+                'created_at' => now()->subDays(18),
+                'excerpt'    => 'Divisi Analisis Ketenagakerjaan memetakan sektor pertumbuhan baru yang mendorong permintaan tenaga kerja berketerampilan hijau dan digital.',
+                'content'    => [
+                    'Transisi menuju ekonomi rendah karbon dan percepatan digitalisasi industri menciptakan kebutuhan jabatan baru di bidang energi terbarukan, efisiensi manufaktur, serta layanan berbasis data.',
+                    'Kajian yang disusun Divisi Analisis Ketenagakerjaan Pusrenaker merangkum tren penyerapan tenaga kerja per sektor sekaligus rekomendasi penyesuaian kurikulum pelatihan kerja nasional.',
+                    'Ringkasan eksekutif dan bahan paparan kajian kini tersedia bagi seluruh pengguna terdaftar di Perpustakaan Digital SIRENATA.',
+                ],
+            ],
+            (object) [
+                'id'         => 6,
+                'slug'       => 'pendampingan-penyusunan-rtk-mikro-perusahaan-sektor-logistik',
+                'title'      => 'Pendampingan Teknis Penyusunan RTK Mikro bagi Perusahaan Sektor Logistik dan Jasa',
+                'category'   => 'Tim Mikro',
+                'item_type'  => 'news',
+                'author'     => 'Tim Mikro · Pusrenaker',
+                'image'      => asset('images/onboarding_swasta_bg.jpg'),
+                'views'      => 488,
+                'created_at' => now()->subDays(22),
+                'excerpt'    => 'Tim Mikro Pusrenaker memfasilitasi penyusunan analisis beban kerja dan formasi jabatan bagi pelaku industri logistik dan layanan modern.',
+                'content'    => [
+                    'Pertumbuhan sektor logistik, pergudangan, dan layanan digital menuntut perusahaan memiliki perencanaan kebutuhan pegawai yang adaptif terhadap fluktuasi permintaan.',
+                    'Dalam sesi pendampingan teknis, Tim Mikro memaparkan langkah praktis penyusunan profil kompetensi jabatan, analisis rasio produktivitas, serta mekanisme pelaporan dokumen RTK Mikro.',
+                    'Perusahaan peserta juga dibekali akses simulasi template lembar kerja yang dapat langsung diterapkan pada unit SDM masing-masing.',
+                ],
+            ],
+            (object) [
+                'id'         => 7,
+                'slug'       => 'sinkronisasi-data-rtkd-provinsi-dan-kabupaten-kota-wilayah-timur',
+                'title'      => 'Sinkronisasi Data RTKD Provinsi dan Kabupaten/Kota Wilayah Tengah dan Timur',
+                'category'   => 'Tim Makro',
+                'item_type'  => 'news',
+                'author'     => 'Tim Makro · Pusrenaker',
+                'image'      => asset('storage/course-images/ilustrasi-perencana-tenaga-kerja.jpg'),
+                'views'      => 431,
+                'created_at' => now()->subDays(27),
+                'excerpt'    => 'Forum koordinasi lintas daerah memperkuat konsistensi indikator demografi, angkatan kerja, dan target penyerapan tenaga kerja daerah.',
+                'content'    => [
+                    'Tim Makro Pusrenaker menggelar forum sinkronisasi bersama perwakilan dinas ketenagakerjaan provinsi dan kabupaten/kota wilayah tengah dan timur Indonesia.',
+                    'Kegiatan berfokus pada penyelarasan sumber data kependudukan, proyeksi PDRB sektoral, serta standardisasi format dokumen RTKD yang diunggah melalui portal SIRENATA.',
+                    'Melalui konsolidasi data yang konsisten, pemantauan capaian perencanaan ketenagakerjaan nasional dapat dilakukan lebih cepat dan transparan.',
+                ],
+            ],
+            (object) [
+                'id'         => 8,
+                'slug'       => 'evaluasi-sembilan-indikator-utama-ipk-semester-berjalan',
+                'title'      => 'Evaluasi Sembilan Indikator Utama Indeks Pembangunan Ketenagakerjaan Semester Berjalan',
+                'category'   => 'Analisis Ketenagakerjaan',
+                'item_type'  => 'news',
+                'author'     => 'Analisis Ketenagakerjaan · Pusrenaker',
+                'image'      => asset('storage/course-images/ilustrasi-pekerja-industri.jpg'),
+                'views'      => 546,
+                'created_at' => now()->subDays(33),
+                'excerpt'    => 'Pemantauan berkala indikator IPK membantu daerah mengidentifikasi dimensi prioritas peningkatan kualitas dan perlindungan tenaga kerja.',
+                'content'    => [
+                    'Indeks Pembangunan Ketenagakerjaan (IPK) menjadi tolok ukur komprehensif untuk menilai keberhasilan pembangunan ketenagakerjaan di tingkat nasional maupun provinsi.',
+                    'Divisi Analisis Ketenagakerjaan memfasilitasi telaah sembilan dimensi utama mulai dari perencanaan tenaga kerja, penduduk dan tenaga kerja, kesempatan kerja, hingga jaminan sosial tenaga kerja.',
+                    'Hasil evaluasi digunakan sebagai masukan strategis bagi penyusunan rencana kerja pemerintah daerah pada periode berikutnya.',
+                ],
+            ],
+            (object) [
+                'id'         => 9,
+                'slug'       => 'panduan-pemetaan-kompetensi-sdm-industri-manufaktur-berbasis-rtk-mikro',
+                'title'      => 'Panduan Pemetaan Kompetensi SDM Industri Manufaktur Berbasis Instrumen RTK Mikro',
+                'category'   => 'Tim Mikro',
+                'item_type'  => 'news',
+                'author'     => 'Tim Mikro · Pusrenaker',
+                'image'      => asset('storage/course-images/ilustrasi-tenaga-kerja-terampil.jpg'),
+                'views'      => 394,
+                'created_at' => now()->subDays(40),
+                'excerpt'    => 'Instrumen RTK Mikro membantu perusahaan menyelaraskan rencana rekrutmen, pelatihan internal, dan pengembangan karier tenaga kerja.',
+                'content'    => [
+                    'Perubahan teknologi produksi di sektor manufaktur memerlukan pemetaan ulang kesenjangan kompetensi tenaga kerja secara berkala agar produktivitas perusahaan tetap terjaga.',
+                    'Tim Mikro Pusrenaker menerbitkan panduan operasional yang memadukan standar kompetensi kerja nasional dengan proyeksi formasi jabatan lima tahunan di tingkat perusahaan.',
+                    'Panduan lengkap beserta contoh studi kasus dapat dipelajari melalui kursus daring RTK Mikro pada LMS SIRENATA.',
                 ],
             ],
         ]);
+    }
+
+    /**
+     * Ambil daftar berita terpaginasi dengan dukungan filter divisi Pusrenaker & pencarian.
+     */
+    public function getPaginatedNews(?string $category = null, ?string $search = null, int $perPage = 6, int $page = 1): LengthAwarePaginator
+    {
+        $items = $this->getAllNews();
+
+        $category = trim((string) $category);
+        if ($category !== '' && in_array($category, $this->getNewsCategories(), true)) {
+            $items = $items->filter(fn ($item) => $item->category === $category);
+        }
+
+        $search = trim((string) $search);
+        if ($search !== '') {
+            $q = mb_strtolower($search);
+            $items = $items->filter(function ($item) use ($q) {
+                $haystack = mb_strtolower(
+                    ($item->title ?? '') . ' ' . ($item->excerpt ?? '') . ' ' . ($item->category ?? '') . ' ' . ($item->author ?? '')
+                );
+                return str_contains($haystack, $q);
+            });
+        }
+
+        $items = $items->values();
+        $total = $items->count();
+        $page = max(1, $page);
+        $slice = $items->forPage($page, $perPage)->values();
+
+        return new LengthAwarePaginator(
+            $slice,
+            $total,
+            $perPage,
+            $page,
+            [
+                'path'  => request()->url(),
+                'query' => request()->query(),
+            ]
+        );
+    }
+
+    /**
+     * Ambil detail 1 berita berdasarkan slug beserta berita terkait & terbaru.
+     */
+    public function getNewsDetail(string $slug): ?array
+    {
+        $all = $this->getAllNews();
+        $article = $all->firstWhere('slug', $slug);
+
+        if (! $article) {
+            return null;
+        }
+
+        $sameDivision = $all
+            ->filter(fn ($item) => $item->slug !== $slug && $item->category === $article->category);
+
+        $others = $all
+            ->filter(fn ($item) => $item->slug !== $slug && $item->category !== $article->category);
+
+        $related = $sameDivision->concat($others)->take(4)->values();
+
+        return [
+            'article'    => $article,
+            'related'    => $related,
+            'categories' => $this->getNewsCategories(),
+        ];
+    }
+
+    /**
+     * Data berita & agenda kegiatan Pusrenaker untuk landing page SIRENATA.
+     * Kategori berita menggunakan divisi Pusrenaker: Tim Makro, Tim Mikro, dan Analisis Ketenagakerjaan.
+     */
+    private function getNewsAndAnnouncementsData(): array
+    {
+        $news = $this->getAllNews()->take(4)->values();
 
         // Ambil jadwal gelombang bimtek aktif mulai bulan berjalan ke depan (tanpa bulan sebelumnya)
         $monthStart = now()->startOfMonth()->startOfDay();

@@ -15,23 +15,17 @@
         9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
     ];
 
-    $serializeArticle = static function ($item, string $defaultType = 'news') use ($monthMap) {
+    $agendaPayload = $agendaCollection->map(static function ($item) use ($monthMap) {
         $rawDate = $item->event_date ?? $item->created_at ?? now();
         $dateObj = $rawDate instanceof \Carbon\CarbonInterface
             ? $rawDate
             : \Carbon\Carbon::parse($rawDate);
 
-        $itemType = (string) ($item->item_type ?? $defaultType);
-
         return [
             'id'         => (string) ($item->id ?? ''),
-            'slug'       => (string) ($item->slug ?? ''),
             'title'      => (string) ($item->title ?? ''),
             'category'   => (string) ($item->category ?? 'Tim Makro'),
-            'item_type'  => $itemType,
             'author'     => (string) ($item->author ?? 'Pusrenaker · SIRENATA'),
-            'image'      => $item->image ?? null,
-            'views'      => (int) ($item->views ?? 0),
             'date'       => $dateObj->locale('id')->translatedFormat('d F Y'),
             'event_date' => $dateObj->format('Y-m-d'),
             'day_num'    => $dateObj->format('d'),
@@ -42,26 +36,17 @@
             'excerpt'    => (string) ($item->excerpt ?? ''),
             'paragraphs' => is_array($item->content ?? null) ? $item->content : array_filter([(string) ($item->excerpt ?? '')]),
         ];
-    };
-
-    $newsPayload = $newsCollection->map(fn ($item) => $serializeArticle($item, 'news'))->values();
-    $agendaPayload = $agendaCollection->map(fn ($item) => $serializeArticle($item, 'agenda'))->values();
-    $allArticlesPayload = $newsPayload->concat($agendaPayload)->values();
-
-    $divisionCategories = collect(['Tim Makro', 'Tim Mikro', 'Analisis Ketenagakerjaan']);
+    })->values();
 @endphp
 
 <section id="berita"
     class="relative py-14 sm:py-18 lg:py-20 px-4 sm:px-6 lg:px-8 bg-white border-t border-slate-200 overflow-hidden"
     x-data="{
-        allArticles: @js($allArticlesPayload),
         agendaItems: @js($agendaPayload),
         agendaPageSize: 10,
         agendaVisibleCount: 10,
         agendaLoadingMore: false,
-        activeArticle: null,
-        showArchiveModal: false,
-        archiveFilter: 'Semua',
+        activeAgenda: null,
 
         get visibleAgendas() {
             return this.agendaItems.slice(0, this.agendaVisibleCount);
@@ -79,24 +64,14 @@
                 }, 220);
             }
         },
-        openArticle(id) {
-            const found = this.allArticles.find(a => a.id === String(id));
+        openAgenda(id) {
+            const found = this.agendaItems.find(a => a.id === String(id));
             if (found) {
-                this.activeArticle = found;
+                this.activeAgenda = found;
             }
-        },
-        openArchive(filter = 'Semua') {
-            this.archiveFilter = filter;
-            this.showArchiveModal = true;
-        },
-        get filteredArchive() {
-            if (this.archiveFilter === 'Semua') return this.allArticles;
-            if (this.archiveFilter === 'Berita') return this.allArticles.filter(a => a.item_type === 'news');
-            if (this.archiveFilter === 'Agenda') return this.allArticles.filter(a => a.item_type === 'agenda');
-            return this.allArticles.filter(a => a.category === this.archiveFilter);
         }
     }"
-    @keydown.escape.window="activeArticle = null; showArchiveModal = false">
+    @keydown.escape.window="activeAgenda = null">
 
     <div class="max-w-7xl mx-auto">
         {{-- Header Section (Selaras dengan Section Lain di Landing Page) --}}
@@ -111,18 +86,18 @@
                         ketenagakerjaan, bimbingan teknis, serta jadwal agenda kegiatan SIRENATA.
                     </p>
                 </div>
-                <button type="button" @click="openArchive('Berita')"
-                    class="group/btn hidden md:inline-flex items-center gap-1.5 text-sm font-bold text-[#13416B] hover:text-blue-700 transition-colors shrink-0 cursor-pointer">
+                <a href="{{ route('landingpage.news.index') }}"
+                    class="group/btn hidden md:inline-flex items-center gap-1.5 text-sm font-bold text-[#13416B] hover:text-blue-700 transition-colors shrink-0">
                     <span>Lihat Berita Lainnya</span>
                     <i class="fas fa-chevron-right text-[11px] transition-transform duration-200 group-hover/btn:translate-x-0.5"></i>
-                </button>
+                </a>
             </div>
         </div>
 
-        {{-- Main 3-Column Grid (2 Kolom Berita + 1 Kolom Kalender Agenda) --}}
+        {{-- Main 3-Column Grid (2 Kolom Berita + 1 Kolom Daftar Agenda) --}}
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
 
-            {{-- Kolom Kiri (2/3): 1 Berita Utama + 3 Sub-Berita --}}
+            {{-- Kolom Kiri (2/3): 1 Berita Utama + 3 Sub-Berita (Navigasi ke Halaman Khusus /berita/{slug}) --}}
             <div class="lg:col-span-2 flex flex-col gap-6 reveal-left">
                 @if ($mainNews)
                     @php
@@ -130,8 +105,8 @@
                             ? $mainNews->created_at
                             : \Carbon\Carbon::parse($mainNews->created_at ?? now());
                     @endphp
-                    <button type="button" @click="openArticle('{{ $mainNews->id }}')"
-                        class="group relative rounded-2xl overflow-hidden shadow-md border border-slate-200/80 h-[280px] sm:h-[350px] md:h-[400px] w-full block text-left transition-all duration-500 cursor-pointer">
+                    <a href="{{ route('landingpage.news.show', $mainNews->slug) }}"
+                        class="group relative rounded-2xl overflow-hidden shadow-md border border-slate-200/80 h-[280px] sm:h-[350px] md:h-[400px] w-full block text-left transition-all duration-500">
                         @if (!empty($mainNews->image))
                             <img src="{{ $mainNews->image }}" alt="{{ $mainNews->title }}" loading="lazy"
                                 class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -159,7 +134,7 @@
                                 </span>
                             </div>
                         </div>
-                    </button>
+                    </a>
                 @else
                     <div class="h-[280px] sm:h-[350px] md:h-[400px] w-full bg-slate-100 rounded-2xl flex items-center justify-center border border-dashed border-slate-300">
                         <span class="text-slate-400 text-sm font-medium">Berita Belum Tersedia</span>
@@ -175,8 +150,8 @@
                                     ? $item->created_at
                                     : \Carbon\Carbon::parse($item->created_at ?? now());
                             @endphp
-                            <button type="button" @click="openArticle('{{ $item->id }}')"
-                                class="group bg-white rounded-2xl overflow-hidden shadow-xs hover:shadow-md hover:border-[#13416B]/30 border border-slate-200/80 flex flex-row sm:flex-col h-full text-left transition-all duration-300 cursor-pointer {{ $index === 2 ? 'sm:hidden xl:flex' : '' }}">
+                            <a href="{{ route('landingpage.news.show', $item->slug) }}"
+                                class="group bg-white rounded-2xl overflow-hidden shadow-xs hover:shadow-md hover:border-[#13416B]/30 border border-slate-200/80 flex flex-row sm:flex-col h-full text-left transition-all duration-300 {{ $index === 2 ? 'sm:hidden xl:flex' : '' }}">
                                 <div class="w-2/5 sm:w-full min-h-[120px] sm:h-40 overflow-hidden relative shrink-0 bg-slate-100">
                                     @if (!empty($item->image))
                                         <img src="{{ $item->image }}" alt="{{ $item->title }}" loading="lazy"
@@ -205,18 +180,18 @@
                                         </span>
                                     </div>
                                 </div>
-                            </button>
+                            </a>
                         @endforeach
                     </div>
                 @endif
 
                 {{-- Mobile CTA Berita Lainnya --}}
                 <div class="md:hidden text-center">
-                    <button type="button" @click="openArchive('Berita')"
-                        class="inline-flex items-center gap-1.5 text-xs font-bold text-[#13416B] hover:text-blue-700 transition-colors cursor-pointer">
+                    <a href="{{ route('landingpage.news.index') }}"
+                        class="inline-flex items-center gap-1.5 text-xs font-bold text-[#13416B] hover:text-blue-700 transition-colors">
                         <span>Lihat Berita Lainnya</span>
                         <i class="fas fa-chevron-right text-[10px]"></i>
-                    </button>
+                    </a>
                 </div>
             </div>
 
@@ -236,7 +211,7 @@
                         <template x-if="visibleAgendas.length > 0">
                             <div>
                                 <template x-for="ag in visibleAgendas" :key="ag.id">
-                                    <button type="button" @click="openArticle(ag.id)"
+                                    <button type="button" @click="openAgenda(ag.id)"
                                         class="w-full text-left py-5 px-2 hover:bg-slate-50/90 transition-colors flex items-stretch gap-5 cursor-pointer group/ag border-b border-slate-200/80 last:border-b-0">
                                         {{-- Blok Tanggal Kiri ala Event Kota Semarang --}}
                                         <div class="w-16 shrink-0 flex flex-col items-center justify-center text-center">
@@ -290,23 +265,24 @@
         </div>
     </div>
 
-    {{-- MODAL DETAIL BERITA / AGENDA --}}
-    <div x-show="activeArticle !== null" x-cloak style="display: none;"
+    {{-- MODAL DETAIL AGENDA (Ringkas di Beranda) --}}
+    <div x-show="activeAgenda !== null" x-cloak style="display: none;"
         class="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
         role="dialog" aria-modal="true">
-        <div @click="activeArticle = null" class="absolute inset-0"></div>
-        <div x-show="activeArticle !== null"
+        <div @click="activeAgenda = null" class="absolute inset-0"></div>
+        <div x-show="activeAgenda !== null"
             x-transition:enter="transition ease-out duration-200"
             x-transition:enter-start="opacity-0 scale-95 translate-y-2"
             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
             class="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
 
-            <template x-if="activeArticle">
+            <template x-if="activeAgenda">
                 <div class="flex flex-col overflow-hidden max-h-[88vh]">
                     <div class="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between gap-3 shrink-0">
-                        <span class="font-kalam inline-block px-3.5 py-0.5 text-xs sm:text-[13px] font-bold tracking-wide text-white bg-[#13416B] rounded-full"
-                            x-text="activeArticle.category"></span>
-                        <button type="button" @click="activeArticle = null"
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#13416B]">
+                            Detail Agenda
+                        </span>
+                        <button type="button" @click="activeAgenda = null"
                             class="w-8 h-8 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center transition-colors cursor-pointer"
                             aria-label="Tutup">
                             <i class="fas fa-times"></i>
@@ -314,129 +290,49 @@
                     </div>
 
                     <div class="overflow-y-auto custom-scrollbar p-6 space-y-4">
-                        <template x-if="activeArticle.image">
-                            <div class="rounded-xl overflow-hidden border border-slate-200/70 aspect-[16/9] bg-slate-100">
-                                <img :src="activeArticle.image" :alt="activeArticle.title" class="w-full h-full object-cover">
-                            </div>
-                        </template>
-
                         <div>
                             <h3 class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug"
                                 style="font-family: 'Oswald', sans-serif;"
-                                x-text="activeArticle.title"></h3>
+                                x-text="activeAgenda.title"></h3>
                             <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 mt-2.5 pb-3 border-b border-slate-100">
                                 <span class="inline-flex items-center gap-1.5">
                                     <i class="far fa-calendar-alt text-[#13416B]"></i>
-                                    <span x-text="activeArticle.date"></span>
+                                    <span x-text="activeAgenda.date"></span>
                                 </span>
-                                <template x-if="activeArticle.time_label">
+                                <template x-if="activeAgenda.time_label">
                                     <span class="inline-flex items-center gap-1.5">
                                         <i class="far fa-clock text-[#13416B]"></i>
-                                        <span x-text="activeArticle.time_label"></span>
+                                        <span x-text="activeAgenda.time_label"></span>
                                     </span>
                                 </template>
-                                <template x-if="activeArticle.location">
+                                <template x-if="activeAgenda.location">
                                     <span class="inline-flex items-center gap-1.5">
                                         <i class="fas fa-map-marker-alt text-[#13416B]"></i>
-                                        <span x-text="activeArticle.location"></span>
+                                        <span x-text="activeAgenda.location"></span>
                                     </span>
                                 </template>
                                 <span class="inline-flex items-center gap-1.5">
                                     <i class="far fa-user text-[#13416B]"></i>
-                                    <span x-text="activeArticle.author"></span>
+                                    <span x-text="activeAgenda.author"></span>
                                 </span>
-                                <template x-if="activeArticle.views > 0">
-                                    <span class="inline-flex items-center gap-1.5">
-                                        <i class="far fa-eye text-[#13416B]"></i>
-                                        <span x-text="activeArticle.views.toLocaleString('id-ID') + ' dibaca'"></span>
-                                    </span>
-                                </template>
                             </div>
                         </div>
 
                         <div class="space-y-3 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
-                            <template x-for="(p, idx) in activeArticle.paragraphs" :key="idx">
+                            <template x-for="(p, idx) in activeAgenda.paragraphs" :key="idx">
                                 <p x-text="p"></p>
                             </template>
                         </div>
                     </div>
 
                     <div class="px-6 py-3.5 border-t border-slate-100 bg-slate-50 flex justify-end shrink-0">
-                        <button type="button" @click="activeArticle = null"
+                        <button type="button" @click="activeAgenda = null"
                             class="px-5 py-2 text-xs sm:text-sm font-bold text-white bg-[#13416B] hover:bg-[#0f3354] rounded-xl transition-colors cursor-pointer">
                             Tutup
                         </button>
                     </div>
                 </div>
             </template>
-        </div>
-    </div>
-
-    {{-- MODAL ARSIP BERITA & AGENDA --}}
-    <div x-show="showArchiveModal" x-cloak style="display: none;"
-        class="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
-        role="dialog" aria-modal="true">
-        <div @click="showArchiveModal = false" class="absolute inset-0"></div>
-        <div x-show="showArchiveModal"
-            x-transition:enter="transition ease-out duration-200"
-            x-transition:enter-start="opacity-0 scale-95 translate-y-2"
-            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-            class="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden">
-
-            <div class="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between gap-3 shrink-0">
-                <div>
-                    <h3 class="text-lg sm:text-xl font-bold text-slate-800" style="font-family: 'Oswald', sans-serif;">
-                        Arsip Berita &amp; Agenda SIRENATA
-                    </h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Pilih divisi Pusrenaker atau jenis informasi untuk menelusuri berita dan agenda kegiatan.</p>
-                </div>
-                <button type="button" @click="showArchiveModal = false"
-                    class="w-8 h-8 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center transition-colors cursor-pointer"
-                    aria-label="Tutup">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-
-            <div class="px-6 py-3 border-b border-slate-100 flex items-center gap-2 overflow-x-auto shrink-0">
-                <button type="button" @click="archiveFilter = 'Semua'"
-                    class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors shrink-0 cursor-pointer"
-                    :class="archiveFilter === 'Semua' ? 'bg-[#13416B] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
-                    Semua
-                </button>
-                <button type="button" @click="archiveFilter = 'Berita'"
-                    class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors shrink-0 cursor-pointer"
-                    :class="archiveFilter === 'Berita' ? 'bg-[#13416B] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
-                    Berita
-                </button>
-                <button type="button" @click="archiveFilter = 'Agenda'"
-                    class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors shrink-0 cursor-pointer"
-                    :class="archiveFilter === 'Agenda' ? 'bg-[#13416B] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
-                    Agenda
-                </button>
-                @foreach ($divisionCategories as $cat)
-                    <button type="button" @click="archiveFilter = '{{ $cat }}'"
-                        class="font-kalam px-3.5 py-1 rounded-full text-xs sm:text-[13px] font-bold tracking-wide transition-colors shrink-0 cursor-pointer"
-                        :class="archiveFilter === '{{ $cat }}' ? 'bg-[#13416B] text-white' : 'bg-slate-100 text-[#13416B] hover:bg-slate-200'">
-                        {{ $cat }}
-                    </button>
-                @endforeach
-            </div>
-
-            <div class="p-6 overflow-y-auto custom-scrollbar grid grid-cols-1 md:grid-cols-2 gap-4">
-                <template x-for="item in filteredArchive" :key="item.id">
-                    <button type="button" @click="showArchiveModal = false; openArticle(item.id)"
-                        class="group text-left p-4 rounded-xl border border-slate-200 hover:border-[#13416B]/40 hover:shadow-md bg-white transition-all flex flex-col cursor-pointer">
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="font-kalam text-xs sm:text-[13px] font-bold tracking-wide text-[#13416B]"
-                                x-text="item.category"></span>
-                            <span class="text-[11px] text-slate-400" x-text="item.date"></span>
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-sm sm:text-base group-hover:text-[#13416B] transition-colors line-clamp-2 leading-snug mb-1.5"
-                            x-text="item.title"></h4>
-                        <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed" x-text="item.excerpt"></p>
-                    </button>
-                </template>
-            </div>
         </div>
     </div>
 </section>

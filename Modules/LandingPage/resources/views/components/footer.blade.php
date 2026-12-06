@@ -69,7 +69,7 @@
                             </a>
                         </li>
                         <li>
-                            <a href="#courses"
+                            <a href="{{ request()->routeIs('landingpage.index') ? '#courses' : route('landingpage.index') . '#courses' }}"
                                 class="hover:text-white transition-colors flex items-center gap-2 group">
                                 <i class="fas fa-arrow-right text-[10px] opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 text-blue-400"></i>
                                 LMS Terintegrasi

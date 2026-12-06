@@ -1,3 +1,9 @@
+@php
+    $isHome = request()->routeIs('landingpage.index');
+    $sectionPrefix = $isHome ? '' : route('landingpage.index');
+    $isNewsPage = request()->routeIs('landingpage.news.*');
+@endphp
+
 <nav x-data="{ isScrolled: false, mobileMenuOpen: false }" @scroll.window="isScrolled = (window.pageYOffset > 20)"
     :class="isScrolled ? 'bg-white/95 shadow-sm backdrop-blur-md' : 'bg-white/80 backdrop-blur-sm'"
     class="fixed top-0 left-0 right-0 z-[100] transition-all duration-300 border-b border-slate-200/70">
@@ -10,17 +16,17 @@
 
         <!-- Menu Desktop -->
         <div class="hidden md:flex items-center gap-2">
-            <a href="#features"
+            <a href="{{ $sectionPrefix }}#features"
                 class="text-slate-600 font-medium px-4 py-2 rounded-full hover:text-[#13416B] hover:bg-[#13416B]/10 transition-colors">Layanan</a>
-            <a href="#courses"
+            <a href="{{ $sectionPrefix }}#courses"
                 class="text-slate-600 font-medium px-4 py-2 rounded-full hover:text-[#13416B] hover:bg-[#13416B]/10 transition-colors">LMS</a>
-            <a href="#berita"
-                class="text-slate-600 font-medium px-4 py-2 rounded-full hover:text-[#13416B] hover:bg-[#13416B]/10 transition-colors">Berita</a>
-            <a href="#galeri"
+            <a href="{{ $isHome ? '#berita' : route('landingpage.news.index') }}"
+                class="font-medium px-4 py-2 rounded-full transition-colors {{ $isNewsPage ? 'text-[#13416B] bg-[#13416B]/10 font-bold' : 'text-slate-600 hover:text-[#13416B] hover:bg-[#13416B]/10' }}">Berita</a>
+            <a href="{{ $sectionPrefix }}#galeri"
                 class="text-slate-600 font-medium px-4 py-2 rounded-full hover:text-[#13416B] hover:bg-[#13416B]/10 transition-colors">Galeri</a>
-            <a href="#faq"
+            <a href="{{ $sectionPrefix }}#faq"
                 class="text-slate-600 font-medium px-4 py-2 rounded-full hover:text-[#13416B] hover:bg-[#13416B]/10 transition-colors">FAQ</a>
-            <a href="#cta"
+            <a href="{{ $sectionPrefix }}#cta"
                 class="text-slate-600 font-medium px-4 py-2 rounded-full hover:text-[#13416B] hover:bg-[#13416B]/10 transition-colors">CTA</a>
         </div>
 
@@ -50,17 +56,17 @@
     <div x-show="mobileMenuOpen" x-collapse
         class="md:hidden bg-white border-t border-slate-100 shadow-xl absolute w-full">
         <div class="p-4 space-y-2">
-            <a href="#features" @click="mobileMenuOpen = false"
+            <a href="{{ $sectionPrefix }}#features" @click="mobileMenuOpen = false"
                 class="block px-4 py-3 rounded-xl font-bold text-slate-700 hover:bg-slate-50 hover:text-[#13416B]">Layanan</a>
-            <a href="#courses" @click="mobileMenuOpen = false"
+            <a href="{{ $sectionPrefix }}#courses" @click="mobileMenuOpen = false"
                 class="block px-4 py-3 rounded-xl font-bold text-slate-700 hover:bg-slate-50 hover:text-[#13416B]">LMS</a>
-            <a href="#berita" @click="mobileMenuOpen = false"
-                class="block px-4 py-3 rounded-xl font-bold text-slate-700 hover:bg-slate-50 hover:text-[#13416B]">Berita</a>
-            <a href="#galeri" @click="mobileMenuOpen = false"
+            <a href="{{ $isHome ? '#berita' : route('landingpage.news.index') }}" @click="mobileMenuOpen = false"
+                class="block px-4 py-3 rounded-xl font-bold {{ $isNewsPage ? 'bg-[#13416B]/10 text-[#13416B]' : 'text-slate-700 hover:bg-slate-50 hover:text-[#13416B]' }}">Berita</a>
+            <a href="{{ $sectionPrefix }}#galeri" @click="mobileMenuOpen = false"
                 class="block px-4 py-3 rounded-xl font-bold text-slate-700 hover:bg-slate-50 hover:text-[#13416B]">Galeri</a>
-            <a href="#faq" @click="mobileMenuOpen = false"
+            <a href="{{ $sectionPrefix }}#faq" @click="mobileMenuOpen = false"
                 class="block px-4 py-3 rounded-xl font-bold text-slate-700 hover:bg-slate-50 hover:text-[#13416B]">FAQ</a>
-            <a href="#cta" @click="mobileMenuOpen = false"
+            <a href="{{ $sectionPrefix }}#cta" @click="mobileMenuOpen = false"
                 class="block px-4 py-3 rounded-xl font-bold text-slate-700 hover:bg-slate-50 hover:text-[#13416B]">CTA</a>
             @guest
                 <div class="pt-4 mt-2 border-t border-slate-100">
