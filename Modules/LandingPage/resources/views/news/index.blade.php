@@ -9,12 +9,12 @@
         </style>
     @endpush
 
-    {{-- Header Halaman Berita --}}
-    <section class="relative pt-28 pb-10 sm:pt-32 sm:pb-12 bg-slate-900 overflow-hidden bg-center bg-cover"
+    {{-- Header Halaman Berita (Tinggi Lebih Lega + Searchbar di Dalam Header) --}}
+    <section class="relative min-h-[340px] sm:min-h-[390px] lg:min-h-[440px] pt-28 pb-14 sm:pt-32 sm:pb-16 lg:pt-36 lg:pb-20 flex items-center bg-slate-900 overflow-hidden bg-center bg-cover md:bg-fixed"
         style="background-image: url('{{ asset('images/gedung_kemnaker_bg.webp') }}');">
         <div class="absolute inset-0 bg-gradient-to-r from-[#0B1E36]/92 via-[#13416B]/88 to-slate-900/92"></div>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
             {{-- Breadcrumb --}}
             <nav class="flex items-center gap-2 text-xs sm:text-sm text-slate-300 mb-4" aria-label="Breadcrumb">
                 <a href="{{ route('landingpage.index') }}" class="hover:text-white transition-colors">Beranda</a>
@@ -23,49 +23,94 @@
             </nav>
 
             <div class="max-w-2xl">
-                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-wide mb-3"
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-wide mb-3.5"
                     style="font-family: 'Oswald', sans-serif;">
                     Berita &amp; <span class="text-amber-400">Informasi</span>
                 </h1>
-                <p class="text-slate-200/90 text-sm sm:text-base leading-relaxed">
-                    Kumpulan informasi terkini dari divisi Pusrenaker seputar kebijakan perencanaan
-                    ketenagakerjaan, pelaksanaan bimbingan teknis, dan pengembangan ekosistem SIRENATA.
+                <p class="text-slate-200/90 text-sm sm:text-base leading-relaxed mb-7">
+                    Kumpulan informasi terkini seputar perencanaan ketenagakerjaan,
+                    pelaksanaan bimbingan teknis, dan pengembangan ekosistem SIRENATA.
                 </p>
+
+                {{-- Searchbar Berita di Dalam Header (Live Search Debounced Tanpa Perlu Tekan Enter) --}}
+                <form action="{{ route('landingpage.news.index') }}" method="GET"
+                    class="max-w-xl"
+                    x-data="{
+                        query: @js($search),
+                        activeCategory: @js($activeCategory),
+                        baseUrl: @js(route('landingpage.news.index')),
+                        loading: false,
+                        timer: null,
+                        abortCtrl: null,
+                        scheduleSearch() {
+                            clearTimeout(this.timer);
+                            this.timer = setTimeout(() => this.runSearch(), 300);
+                        },
+                        clearSearch() {
+                            this.query = '';
+                            clearTimeout(this.timer);
+                            this.runSearch();
+                        },
+                        async runSearch() {
+                            const url = new URL(this.baseUrl, window.location.origin);
+                            if (this.activeCategory) url.searchParams.set('kategori', this.activeCategory);
+                            const trimmed = this.query.trim();
+                            if (trimmed) url.searchParams.set('q', trimmed);
+
+                            if (this.abortCtrl) this.abortCtrl.abort();
+                            this.abortCtrl = new AbortController();
+                            this.loading = true;
+
+                            try {
+                                const res = await fetch(url.toString(), {
+                                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                                    signal: this.abortCtrl.signal,
+                                });
+                                if (!res.ok) return;
+                                const html = await res.text();
+                                const doc = new DOMParser().parseFromString(html, 'text/html');
+                                const nextWrapper = doc.getElementById('news-list-wrapper');
+                                const currentWrapper = document.getElementById('news-list-wrapper');
+                                if (nextWrapper && currentWrapper) {
+                                    currentWrapper.innerHTML = nextWrapper.innerHTML;
+                                }
+                                window.history.replaceState({}, '', url.toString());
+                            } catch (e) {
+                                if (e.name !== 'AbortError') console.error(e);
+                            } finally {
+                                this.loading = false;
+                            }
+                        }
+                    }"
+                    @submit.prevent="clearTimeout(timer); runSearch()">
+                    @if ($activeCategory !== '')
+                        <input type="hidden" name="kategori" value="{{ $activeCategory }}">
+                    @endif
+                    <div class="relative flex items-center">
+                        <i class="fas fa-search absolute left-4 text-slate-400 text-sm pointer-events-none" x-show="!loading"></i>
+                        <i class="fas fa-circle-notch fa-spin absolute left-4 text-[#13416B] text-sm pointer-events-none" x-show="loading" x-cloak></i>
+                        <input type="text" name="q" x-model="query" @input="scheduleSearch()"
+                            placeholder="Cari judul berita..."
+                            autocomplete="off"
+                            class="w-full pl-11 pr-12 py-3.5 rounded-2xl bg-white/95 text-slate-800 placeholder-slate-400 text-sm border border-white/25 shadow-lg focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all">
+                        <button type="button" x-show="query.length > 0" x-cloak @click="clearSearch()"
+                            class="absolute right-3.5 w-7 h-7 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
+                            title="Hapus pencarian" aria-label="Hapus pencarian">
+                            <i class="fas fa-times text-xs"></i>
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </section>
 
-    {{-- Konten Utama 2 Kolom: Kiri (Search + Filter Kategori + Daftar Berita) & Kanan (Kategori + Terpopuler) --}}
+    {{-- Konten Utama 2 Kolom: Kiri (Grid Berita) & Kanan (Kategori + Terpopuler) --}}
     <section class="py-10 sm:py-14 bg-slate-50 min-h-[60vh]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
 
-                {{-- KOLOM KIRI (8/12): Searchbar di Atas, Filter Kategori di Bawahnya, lalu Grid Berita --}}
-                <div class="lg:col-span-8 min-w-0">
-
-                    {{-- Searchbar Berita (Bagian Kiri Atas) --}}
-                    <form action="{{ route('landingpage.news.index') }}" method="GET" class="mb-6">
-                        @if ($activeCategory !== '')
-                            <input type="hidden" name="kategori" value="{{ $activeCategory }}">
-                        @endif
-                        <div class="relative flex items-center">
-                            <i class="fas fa-search absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
-                            <input type="text" name="q" value="{{ $search }}"
-                                placeholder="Cari judul, topik, atau divisi berita..."
-                                class="w-full pl-11 pr-28 py-3.5 rounded-2xl bg-white text-slate-800 placeholder-slate-400 text-sm border border-slate-200/90 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#13416B]/25 focus:border-[#13416B] transition-all">
-                            @if ($search !== '')
-                                <a href="{{ route('landingpage.news.index', $activeCategory !== '' ? ['kategori' => $activeCategory] : []) }}"
-                                    class="absolute right-20 w-7 h-7 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center transition-colors"
-                                    title="Hapus pencarian" aria-label="Hapus pencarian">
-                                    <i class="fas fa-times text-xs"></i>
-                                </a>
-                            @endif
-                            <button type="submit"
-                                class="absolute right-2 px-4 py-2 rounded-xl bg-[#13416B] hover:bg-blue-700 text-white text-xs font-bold transition-colors cursor-pointer">
-                                Cari
-                            </button>
-                        </div>
-                    </form>
+                {{-- KOLOM KIRI (8/12): Grid Berita --}}
+                <div id="news-list-wrapper" class="lg:col-span-8 min-w-0">
 
                     {{-- Grid Kartu Berita (2 Kolom di Area Kiri) --}}
                     @if ($news->count() > 0)
@@ -115,38 +160,44 @@
                             @endforeach
                         </div>
 
-                        {{-- Pagination --}}
+                        {{-- Pagination Backend (Sebelumnya di Kiri, Nomor Halaman di Tengah, Berikutnya di Kanan) --}}
                         @if ($news->hasPages())
-                            <div class="mt-10 flex items-center justify-center gap-2">
+                            <nav class="mt-10 pt-5 border-t border-slate-200/80 flex items-center justify-between gap-3" aria-label="Navigasi halaman berita">
                                 @if ($news->onFirstPage())
-                                    <span class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 bg-white border border-slate-200 cursor-not-allowed">
-                                        <i class="fas fa-chevron-left text-[10px] mr-1"></i> Sebelumnya
+                                    <span class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 bg-white border border-slate-200 cursor-not-allowed inline-flex items-center gap-1.5">
+                                        <i class="fas fa-chevron-left text-[10px]"></i>
+                                        <span>Sebelumnya</span>
                                     </span>
                                 @else
                                     <a href="{{ $news->previousPageUrl() }}"
-                                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:border-[#13416B] hover:text-[#13416B] transition-colors">
-                                        <i class="fas fa-chevron-left text-[10px] mr-1"></i> Sebelumnya
+                                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:border-[#13416B] hover:text-[#13416B] transition-colors inline-flex items-center gap-1.5">
+                                        <i class="fas fa-chevron-left text-[10px]"></i>
+                                        <span>Sebelumnya</span>
                                     </a>
                                 @endif
 
-                                @for ($p = 1; $p <= $news->lastPage(); $p++)
-                                    <a href="{{ $news->url($p) }}"
-                                        class="w-9 h-9 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center transition-colors {{ $p === $news->currentPage() ? 'bg-[#13416B] text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:border-[#13416B] hover:text-[#13416B]' }}">
-                                        {{ $p }}
-                                    </a>
-                                @endfor
+                                <div class="flex items-center gap-1.5">
+                                    @for ($p = 1; $p <= $news->lastPage(); $p++)
+                                        <a href="{{ $news->url($p) }}"
+                                            class="w-9 h-9 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center transition-colors {{ $p === $news->currentPage() ? 'bg-[#13416B] text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:border-[#13416B] hover:text-[#13416B]' }}">
+                                            {{ $p }}
+                                        </a>
+                                    @endfor
+                                </div>
 
                                 @if ($news->hasMorePages())
                                     <a href="{{ $news->nextPageUrl() }}"
-                                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:border-[#13416B] hover:text-[#13416B] transition-colors">
-                                        Berikutnya <i class="fas fa-chevron-right text-[10px] ml-1"></i>
+                                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:border-[#13416B] hover:text-[#13416B] transition-colors inline-flex items-center gap-1.5">
+                                        <span>Berikutnya</span>
+                                        <i class="fas fa-chevron-right text-[10px]"></i>
                                     </a>
                                 @else
-                                    <span class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 bg-white border border-slate-200 cursor-not-allowed">
-                                        Berikutnya <i class="fas fa-chevron-right text-[10px] ml-1"></i>
+                                    <span class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 bg-white border border-slate-200 cursor-not-allowed inline-flex items-center gap-1.5">
+                                        <span>Berikutnya</span>
+                                        <i class="fas fa-chevron-right text-[10px]"></i>
                                     </span>
                                 @endif
-                            </div>
+                            </nav>
                         @endif
                     @else
                         {{-- Empty State --}}
@@ -170,18 +221,18 @@
                 {{-- KOLOM KANAN / SIDEBAR (4/12): Kategori Divisi Pusrenaker + Berita Terpopuler --}}
                 <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
 
-                    {{-- Panel 1: Kategori Divisi Pusrenaker (Desain Pill Berlayout Grid) --}}
+                    {{-- Panel 1: Kategori Divisi Pusrenaker (Judul Oswald, Pill Plus Jakarta Sans Gaya Pinterest) --}}
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6">
                         <h2 class="text-lg font-bold text-slate-900 tracking-wide pb-3.5 mb-4 border-b border-slate-100"
                             style="font-family: 'Oswald', sans-serif;">
                             Kategori <span class="text-[#13416B]">Berita</span>
                         </h2>
 
-                        <div class="grid grid-cols-2 gap-2.5">
+                        <div class="flex flex-wrap gap-2.5">
                             <a href="{{ route('landingpage.news.index', $search !== '' ? ['q' => $search] : []) }}"
-                                class="inline-flex items-center justify-between gap-2 px-3.5 py-2 rounded-full border text-xs transition-all {{ $activeCategory === '' ? 'bg-[#13416B] text-white border-[#13416B] font-bold shadow-xs' : 'bg-slate-50/80 text-slate-700 border-slate-200 hover:border-[#13416B]/40 hover:text-[#13416B] font-semibold' }}">
-                                <span class="truncate">Semua</span>
-                                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 {{ $activeCategory === '' ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200/80' }}">
+                                class="inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs transition-all {{ $activeCategory === '' ? 'bg-[#13416B] text-white border-[#13416B] font-bold shadow-xs' : 'bg-slate-50/80 text-slate-700 border-slate-200 hover:border-[#13416B]/40 hover:text-[#13416B] font-semibold' }}">
+                                <span>Semua</span>
+                                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold {{ $activeCategory === '' ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200/80' }}">
                                     {{ $totalAllNews }}
                                 </span>
                             </a>
@@ -191,12 +242,9 @@
                                     $isCatActive = $activeCategory === $cat;
                                 @endphp
                                 <a href="{{ route('landingpage.news.index', $catParams) }}"
-                                    class="inline-flex items-center justify-between gap-1.5 px-3.5 py-2 rounded-full border transition-all {{ $isCatActive ? 'bg-[#13416B] text-white border-[#13416B] shadow-xs' : 'bg-slate-50/80 text-[#13416B] border-slate-200 hover:border-[#13416B]/40 hover:bg-[#13416B]/5' }}">
-                                    <span class="font-kalam text-[13px] font-bold tracking-wide leading-tight truncate {{ $isCatActive ? 'text-white' : 'text-[#13416B]' }}"
-                                        title="{{ $cat }}">
-                                        {{ $cat }}
-                                    </span>
-                                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 {{ $isCatActive ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200/80' }}">
+                                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs transition-all {{ $isCatActive ? 'bg-[#13416B] text-white border-[#13416B] font-bold shadow-xs' : 'bg-slate-50/80 text-slate-700 border-slate-200 hover:border-[#13416B]/40 hover:text-[#13416B] font-semibold' }}">
+                                    <span>{{ $cat }}</span>
+                                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold {{ $isCatActive ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200/80' }}">
                                         {{ $categoryCounts[$cat] ?? 0 }}
                                     </span>
                                 </a>

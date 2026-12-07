@@ -404,12 +404,7 @@ class LandingPageService
         $search = trim((string) $search);
         if ($search !== '') {
             $q = mb_strtolower($search);
-            $items = $items->filter(function ($item) use ($q) {
-                $haystack = mb_strtolower(
-                    ($item->title ?? '') . ' ' . ($item->excerpt ?? '') . ' ' . ($item->category ?? '') . ' ' . ($item->author ?? '')
-                );
-                return str_contains($haystack, $q);
-            });
+            $items = $items->filter(fn ($item) => str_contains(mb_strtolower((string) ($item->title ?? '')), $q));
         }
 
         $items = $items->values();
