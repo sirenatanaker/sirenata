@@ -6,6 +6,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Modules\LMS\Models\BimtekEvent;
 use Modules\LMS\Models\Course;
 use Modules\MasterData\Models\Province;
@@ -712,7 +713,33 @@ class LandingPageService
     }
 
     /**
-     * Data video profil & galeri kegiatan untuk landing page SIRENATA.
+     * Ambil data lengkap untuk halaman khusus Galeri (/galeri).
+     */
+    public function getGalleryPageData(string $categorySlug = 'semua', string $sort = 'terbaru'): array
+    {
+        $galleryData = $this->getVideoAndGalleryData();
+        $allPhotos = collect($galleryData['galleries']['all'] ?? [])->values();
+        $categories = collect($galleryData['galleries']['categories'] ?? [])->values();
+
+        $normalizedSlug = Str::slug($categorySlug);
+        $validSlugs = $categories->pluck('slug')->all();
+        if ($normalizedSlug === '' || $normalizedSlug === 'semua' || ! in_array($normalizedSlug, $validSlugs, true)) {
+            $normalizedSlug = 'semua';
+        }
+
+        return [
+            'videoProfile'   => $galleryData['videoProfile'],
+            'categories'     => $categories,
+            'allPhotos'      => $allPhotos,
+            'activeCategory' => $normalizedSlug,
+            'activeSort'     => in_array($sort, ['terbaru', 'terpopuler'], true) ? $sort : 'terbaru',
+            'totalPhotos'    => $allPhotos->count(),
+            'coverAllImage'  => $allPhotos->first()?->image ?? asset('images/gedung_kemnaker_bg.webp'),
+        ];
+    }
+
+    /**
+     * Data video & galeri kegiatan untuk landing page dan halaman khusus Galeri SIRENATA.
      */
     private function getVideoAndGalleryData(): array
     {
@@ -724,62 +751,152 @@ class LandingPageService
             'bg_url'      => asset('images/onboarding_instansi_bg.jpg'),
         ];
 
-        $allPhotos = collect([
-            (object) [
+        $rawPhotos = [
+            [
                 'id'          => 1,
                 'title'       => 'Koordinasi Tim Perencana Ketenagakerjaan Daerah',
                 'category'    => 'Perencanaan RTK',
                 'description' => 'Sesi telaah data proyeksi angkatan kerja dan penyusunan dokumen RTK Makro bersama analis ketenagakerjaan.',
                 'image'       => asset('storage/course-images/ilustrasi-perencana-tenaga-kerja.jpg'),
-                'date'        => now()->subDays(3)->translatedFormat('d F Y'),
+                'days_ago'    => 2,
+                'likes'       => 84,
+                'aspect'      => 'aspect-[4/3]',
             ],
-            (object) [
+            [
                 'id'          => 2,
                 'title'       => 'Kolaborasi Tenaga Kerja Industri & Manufaktur',
                 'category'    => 'Tenaga Kerja',
                 'description' => 'Dokumentasi pendayagunaan tenaga kerja teknis dan pemantauan produktivitas di sektor industri modern.',
                 'image'       => asset('storage/course-images/ilustrasi-pekerja-industri.jpg'),
-                'date'        => now()->subDays(6)->translatedFormat('d F Y'),
+                'days_ago'    => 4,
+                'likes'       => 112,
+                'aspect'      => 'aspect-[4/5]',
             ],
-            (object) [
+            [
                 'id'          => 3,
                 'title'       => 'Penguatan Kompetensi Tenaga Kerja Terampil',
                 'category'    => 'Bimtek & Vokasi',
                 'description' => 'Keselarasan standar kompetensi vokasi dan kebutuhan industri pada sektor manufaktur serta logistik.',
                 'image'       => asset('storage/course-images/ilustrasi-tenaga-kerja-terampil.jpg'),
-                'date'        => now()->subDays(10)->translatedFormat('d F Y'),
+                'days_ago'    => 6,
+                'likes'       => 96,
+                'aspect'      => 'aspect-square',
             ],
-            (object) [
+            [
                 'id'          => 4,
                 'title'       => 'Sinergi Instansi Pemerintah Pusat & Daerah',
                 'category'    => 'Perencanaan RTK',
                 'description' => 'Penguatan tata kelola data ketenagakerjaan lintas instansi pemerintah melalui sistem terintegrasi.',
                 'image'       => asset('images/onboarding_instansi_bg.jpg'),
-                'date'        => now()->subDays(14)->translatedFormat('d F Y'),
+                'days_ago'    => 9,
+                'likes'       => 73,
+                'aspect'      => 'aspect-[4/5]',
             ],
-            (object) [
+            [
                 'id'          => 5,
                 'title'       => 'Kemitraan Sektor Swasta & Perencanaan Mikro',
                 'category'    => 'Tenaga Kerja',
                 'description' => 'Pemetaan kebutuhan tenaga kerja perusahaan dan sektor korporasi untuk mendukung pertumbuhan ekonomi.',
                 'image'       => asset('images/onboarding_swasta_bg.jpg'),
-                'date'        => now()->subDays(18)->translatedFormat('d F Y'),
+                'days_ago'    => 12,
+                'likes'       => 65,
+                'aspect'      => 'aspect-[4/3]',
             ],
-            (object) [
+            [
                 'id'          => 6,
                 'title'       => 'Pembelajaran Daring & Bimbingan Teknis SIRENATA',
                 'category'    => 'Bimtek & Vokasi',
                 'description' => 'Pelaksanaan pelatihan daring terstruktur dengan evaluasi komprehensif dan penerbitan e-Sertifikat.',
                 'image'       => asset('images/login.jpg'),
-                'date'        => now()->subDays(22)->translatedFormat('d F Y'),
+                'days_ago'    => 15,
+                'likes'       => 128,
+                'aspect'      => 'aspect-[4/5]',
             ],
-        ]);
+            [
+                'id'          => 7,
+                'title'       => 'Gedung Kementerian Ketenagakerjaan Republik Indonesia',
+                'category'    => 'Perencanaan RTK',
+                'description' => 'Pusat koordinasi kebijakan ketenagakerjaan nasional dan pengembangan platform SIRENATA Kemnaker RI.',
+                'image'       => asset('images/gedung_kemnaker_bg.webp'),
+                'days_ago'    => 18,
+                'likes'       => 145,
+                'aspect'      => 'aspect-[16/10]',
+            ],
+            [
+                'id'          => 8,
+                'title'       => 'Sesi Tatap Muka Daring Bimbingan Teknis Gelombang I',
+                'category'    => 'Bimtek & Vokasi',
+                'description' => 'Diskusi interaktif antara narasumber Pusrenaker dan aparatur dinas ketenagakerjaan seluruh Indonesia.',
+                'image'       => asset('storage/zoom-proofs/demo_zoom_bimtek_screenshot.jpg'),
+                'days_ago'    => 21,
+                'likes'       => 91,
+                'aspect'      => 'aspect-[4/3]',
+            ],
+            [
+                'id'          => 9,
+                'title'       => 'Asistensi Keselamatan & Produktivitas Tenaga Kerja',
+                'category'    => 'Tenaga Kerja',
+                'description' => 'Pemetaan kebutuhan SDM terampil dan standar operasional di lingkungan manufaktur berteknologi tinggi.',
+                'image'       => asset('images/cta_pekerja_bg.webp'),
+                'days_ago'    => 25,
+                'likes'       => 78,
+                'aspect'      => 'aspect-square',
+            ],
+            [
+                'id'          => 10,
+                'title'       => 'Forum Sinkronisasi Data Proyeksi RTK Daerah',
+                'category'    => 'Perencanaan RTK',
+                'description' => 'Rekonsiliasi indikator pasar kerja dan proyeksi kesempatan kerja lintas provinsi dan kabupaten/kota.',
+                'image'       => asset('storage/course-images/ilustrasi-perencana-tenaga-kerja.jpg'),
+                'days_ago'    => 29,
+                'likes'       => 59,
+                'aspect'      => 'aspect-[4/5]',
+            ],
+            [
+                'id'          => 11,
+                'title'       => 'Pendampingan Teknis Penyusunan RTK Mikro Industri',
+                'category'    => 'Tenaga Kerja',
+                'description' => 'Kolaborasi praktisi SDM perusahaan dalam menyusun proyeksi formasi jabatan lima tahunan.',
+                'image'       => asset('storage/course-images/ilustrasi-tenaga-kerja-terampil.jpg'),
+                'days_ago'    => 33,
+                'likes'       => 67,
+                'aspect'      => 'aspect-[4/3]',
+            ],
+            [
+                'id'          => 12,
+                'title'       => 'Evaluasi & Sertifikasi Kompetensi Peserta Bimtek',
+                'category'    => 'Bimtek & Vokasi',
+                'description' => 'Rangkaian evaluasi akhir dan penilaian capaian pembelajaran peserta pelatihan daring SIRENATA.',
+                'image'       => asset('images/onboarding_instansi_bg.jpg'),
+                'days_ago'    => 38,
+                'likes'       => 82,
+                'aspect'      => 'aspect-square',
+            ],
+        ];
+
+        $allPhotos = collect($rawPhotos)->map(function (array $p) {
+            $dateObj = now()->subDays($p['days_ago']);
+
+            return (object) [
+                'id'            => $p['id'],
+                'title'         => $p['title'],
+                'category'      => $p['category'],
+                'category_slug' => Str::slug($p['category']),
+                'description'   => $p['description'],
+                'image'         => $p['image'],
+                'date'          => $dateObj->locale('id')->translatedFormat('d F Y'),
+                'timestamp'     => $dateObj->timestamp,
+                'likes'         => $p['likes'],
+                'aspect'        => $p['aspect'],
+            ];
+        })->values();
 
         // Ambil 3 kategori unik pertama (persis pola 3 kartu kategori + 1 kartu "Lihat Galeri" pada referensi)
         $categories = $allPhotos->groupBy('category')->map(function ($items, $catName) {
             $first = $items->first();
             return (object) [
                 'category'    => $catName,
+                'slug'        => Str::slug($catName),
                 'image'       => $first->image,
                 'count'       => $items->count(),
                 'description' => 'Dokumentasi kegiatan ' . strtolower($catName) . ' pada ekosistem SIRENATA.',

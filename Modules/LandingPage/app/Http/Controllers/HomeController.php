@@ -68,4 +68,23 @@ class HomeController extends Controller
 
         return view('landingpage::news.show', $detail);
     }
+
+    /**
+     * Display dedicated gallery page (inspired by website-sekolah reference).
+     */
+    public function galleryIndex(Request $request): View
+    {
+        $category = trim((string) $request->query('kategori', 'semua'));
+        $sort = trim((string) $request->query('urut', 'terbaru'));
+        if (! in_array($sort, ['terbaru', 'terpopuler'], true)) {
+            $sort = 'terbaru';
+        }
+
+        $data = $this->landingPageService->getGalleryPageData(
+            categorySlug: $category !== '' ? $category : 'semua',
+            sort: $sort
+        );
+
+        return view('landingpage::gallery.index', $data);
+    }
 }

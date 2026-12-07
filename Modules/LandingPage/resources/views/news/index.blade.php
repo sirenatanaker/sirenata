@@ -9,25 +9,25 @@
         </style>
     @endpush
 
-    {{-- Header Halaman Berita (Tinggi Lebih Lega + Searchbar di Dalam Header) --}}
-    <section class="relative min-h-[340px] sm:min-h-[390px] lg:min-h-[440px] pt-28 pb-14 sm:pt-32 sm:pb-16 lg:pt-36 lg:pb-20 flex items-center bg-slate-900 overflow-hidden bg-center bg-cover md:bg-fixed"
+    {{-- Header Halaman Berita (Responsif Mobile + Searchbar di Dalam Header) --}}
+    <section class="relative min-h-[280px] sm:min-h-[380px] lg:min-h-[440px] pt-24 pb-10 sm:pt-32 sm:pb-16 lg:pt-36 lg:pb-20 flex items-center bg-slate-900 overflow-hidden bg-center bg-cover md:bg-fixed"
         style="background-image: url('{{ asset('images/gedung_kemnaker_bg.webp') }}');">
         <div class="absolute inset-0 bg-gradient-to-r from-[#0B1E36]/92 via-[#13416B]/88 to-slate-900/92"></div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
             {{-- Breadcrumb --}}
-            <nav class="flex items-center gap-2 text-xs sm:text-sm text-slate-300 mb-4" aria-label="Breadcrumb">
+            <nav class="flex items-center gap-2 text-xs sm:text-sm text-slate-300 mb-3 sm:mb-4" aria-label="Breadcrumb">
                 <a href="{{ route('landingpage.index') }}" class="hover:text-white transition-colors">Beranda</a>
                 <i class="fas fa-chevron-right text-[9px] text-slate-400"></i>
                 <span class="text-amber-300 font-semibold">Berita</span>
             </nav>
 
             <div class="max-w-2xl">
-                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-wide mb-3.5"
+                <h1 class="text-2xl sm:text-4xl lg:text-5xl font-bold text-white tracking-wide leading-tight mb-2.5 sm:mb-3.5"
                     style="font-family: 'Oswald', sans-serif;">
                     Berita &amp; <span class="text-amber-400">Informasi</span>
                 </h1>
-                <p class="text-slate-200/90 text-sm sm:text-base leading-relaxed mb-7">
+                <p class="text-slate-200/90 text-xs sm:text-base leading-relaxed mb-5 sm:mb-7">
                     Kumpulan informasi terkini seputar perencanaan ketenagakerjaan,
                     pelaksanaan bimbingan teknis, dan pengembangan ekosistem SIRENATA.
                 </p>
