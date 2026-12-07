@@ -339,9 +339,11 @@ class AdminPusatDashboardService
             $schedule = $fmtRange($execStart, $execEnd);
 
             $eventItems[] = [
-                'id'           => $ev->id,
-                'batch_name'   => $ev->batch_name,
-                'course_name'  => $ev->course?->name ?? '-',
+                'id'            => $ev->id,
+                'wave_subtitle' => $ev->formatted_wave_subtitle,
+                'event_name'    => $ev->display_event_name,
+                'batch_name'    => preg_replace('/\bbatch\b/i', 'Gelombang', (string) $ev->batch_name),
+                'course_name'   => $ev->course?->name ?? '-',
                 'schedule'     => $schedule,
                 'status_key'   => $statusKey,
                 'status_label' => $statusLabel,
@@ -368,8 +370,9 @@ class AdminPusatDashboardService
             ];
         }
 
-        // Urutkan kronologis berdasarkan tanggal mulai pelaksanaan agar Gantt Chart membentuk tangga rapi
+        // Tampilkan hanya gelombang Pendaftaran Buka dan Sedang Berlangsung, urut kronologis agar membentuk tangga rapi
         $ganttEvents = collect($eventItems)
+            ->filter(fn (array $item) => in_array($item['status_key'], ['open_registration', 'ongoing'], true))
             ->sortBy('sort_date')
             ->values()
             ->all();
