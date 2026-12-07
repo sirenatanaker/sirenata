@@ -7,6 +7,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Modules\LandingPage\Models\LandingGalleryItem;
+use Modules\LandingPage\Models\LandingGalleryVideo;
+use Modules\LandingPage\Models\LandingNews;
 use Modules\LMS\Models\BimtekEvent;
 use Modules\LMS\Models\Course;
 use Modules\MasterData\Models\Province;
@@ -192,19 +195,32 @@ class LandingPageService
     }
 
     /**
-     * Daftar resmi divisi Pusrenaker untuk kategori berita SIRENATA.
+     * Daftar kategori berita SIRENATA (divisi resmi Pusrenaker + kategori dinamis dari DB).
      */
     public function getNewsCategories(): array
     {
-        return [
-            'Tim Makro',
-            'Analisis Ketenagakerjaan',
-            'Tim Mikro',
-        ];
+        $defaults = LandingNews::DEFAULT_CATEGORIES;
+
+        try {
+            if (Schema::hasTable('landing_news')) {
+                $dbCats = LandingNews::published()
+                    ->select('category')
+                    ->distinct()
+                    ->pluck('category')
+                    ->filter()
+                    ->all();
+
+                return array_values(array_unique(array_merge($defaults, $dbCats)));
+            }
+        } catch (\Throwable) {
+            // Fallback ke default
+        }
+
+        return $defaults;
     }
 
     /**
-     * Hitung jumlah berita untuk masing-masing kategori divisi Pusrenaker.
+     * Hitung jumlah berita terpublikasi untuk masing-masing kategori.
      */
     public function getNewsCategoryCounts(): array
     {
@@ -229,172 +245,79 @@ class LandingPageService
     }
 
     /**
-     * Seluruh koleksi berita Pusrenaker / SIRENATA.
+     * Seluruh koleksi berita SIRENATA yang berstatus Dipublikasikan (dari database).
      */
     public function getAllNews(): Collection
     {
-        return collect([
-            (object) [
-                'id'         => 1,
-                'slug'       => 'kemnaker-perkuat-sinergi-penyusunan-rtk-makro-daerah-2026',
-                'title'      => 'Kemnaker Perkuat Sinergi Penyusunan Rencana Tenaga Kerja Makro Daerah Tahun 2026',
-                'category'   => 'Tim Makro',
-                'item_type'  => 'news',
-                'author'     => 'Tim Makro · Pusrenaker',
-                'image'      => asset('storage/course-images/ilustrasi-perencana-tenaga-kerja.jpg'),
-                'views'      => 1284,
-                'created_at' => now()->subDays(2),
-                'excerpt'    => 'Kementerian Ketenagakerjaan RI mendorong percepatan penyusunan RTK Makro Provinsi dan Kabupaten/Kota berbasis data terintegrasi melalui platform SIRENATA.',
-                'content'    => [
-                    'Kementerian Ketenagakerjaan Republik Indonesia melalui Pusat Perencanaan Ketenagakerjaan terus memperkuat kolaborasi bersama pemerintah daerah provinsi dan kabupaten/kota dalam menyusun dokumen Rencana Tenaga Kerja Makro (RTK Makro) lima tahunan yang akurat dan berbasis bukti.',
-                    'Melalui ekosistem digital SIRENATA, aparatur perencana di daerah kini dapat memetakan proyeksi persediaan tenaga kerja, kebutuhan kesempatan kerja sektoral, hingga neraca tenaga kerja secara terstandar dan terintegrasi langsung dengan data nasional.',
-                    'Selain modul pelaporan perencanaan, SIRENATA juga menyediakan layanan Bimbingan Teknis daring berbasis gelombang (LMS by Event) untuk memastikan setiap perencana daerah menguasai metodologi penghitungan indikator ketenagakerjaan terkini.',
-                ],
-            ],
-            (object) [
-                'id'         => 2,
-                'slug'       => 'bimtek-nasional-pengukuran-ipk-untuk-aparatur-provinsi',
-                'title'      => 'Bimbingan Teknis Nasional Pengukuran Indeks Pembangunan Ketenagakerjaan (IPK)',
-                'category'   => 'Analisis Ketenagakerjaan',
-                'item_type'  => 'news',
-                'author'     => 'Analisis Ketenagakerjaan · Pusrenaker',
-                'image'      => asset('storage/course-images/ilustrasi-pekerja-industri.jpg'),
-                'views'      => 842,
-                'created_at' => now()->subDays(5),
-                'excerpt'    => 'Ratusan peserta dari dinas ketenagakerjaan seluruh Indonesia mengikuti sesi tatap muka daring dan simulasi penghitungan indikator utama IPK.',
-                'content'    => [
-                    'Pelaksanaan Bimbingan Teknis Nasional Pengukuran Indeks Pembangunan Ketenagakerjaan (IPK) resmi dibuka melalui platform LMS SIRENATA dengan diikuti oleh perwakilan dinas ketenagakerjaan dari berbagai provinsi dan kabupaten/kota.',
-                    'Materi pelatihan mencakup pemetaan sembilan indikator utama pembangunan ketenagakerjaan, validasi data sektoral, serta studi kasus penyusunan rekomendasi kebijakan peningkatan produktivitas tenaga kerja daerah.',
-                    'Dengan pembekalan yang terstruktur, setiap daerah diharapkan mampu membaca capaian pembangunan ketenagakerjaan secara objektif dan merumuskan intervensi program yang tepat sasaran.',
-                ],
-            ],
-            (object) [
-                'id'         => 3,
-                'slug'       => 'transformasi-digital-pelatihan-perencanaan-tenaga-kerja-mikro',
-                'title'      => 'Transformasi Digital Pelatihan Perencanaan Tenaga Kerja Mikro bagi Sektor Industri',
-                'category'   => 'Tim Mikro',
-                'item_type'  => 'news',
-                'author'     => 'Tim Mikro · Pusrenaker',
-                'image'      => asset('storage/course-images/ilustrasi-tenaga-kerja-terampil.jpg'),
-                'views'      => 675,
-                'created_at' => now()->subDays(9),
-                'excerpt'    => 'Kolaborasi antara instansi pemerintah dan praktisi SDM perusahaan mempercepat pemetaan kebutuhan kompetensi tenaga kerja terampil di sektor manufaktur.',
-                'content'    => [
-                    'Penerapan Perencanaan Tenaga Kerja Mikro (RTK Mikro) menjadi langkah strategis bagi perusahaan dan instansi dalam memproyeksikan kebutuhan SDM secara terukur di tengah perubahan struktur industri dan adopsi teknologi.',
-                    'Melalui kelas daring SIRENATA, peserta dari unsur perusahaan swasta dan BUMN memperoleh panduan praktis penyusunan neraca kompetensi internal serta akses ke Perpustakaan Digital Kemnaker.',
-                    'Hasil pemetaan RTK Mikro yang dilaporkan secara berkala turut membantu pemerintah memetakan kebutuhan pelatihan vokasi yang relevan dengan permintaan nyata dunia usaha.',
-                ],
-            ],
-            (object) [
-                'id'         => 4,
-                'slug'       => 'pemutakhiran-proyeksi-kebutuhan-tenaga-kerja-sektoral-nasional',
-                'title'      => 'Pemutakhiran Proyeksi Kebutuhan Tenaga Kerja Sektoral Nasional pada Platform SIRENATA',
-                'category'   => 'Tim Makro',
-                'item_type'  => 'news',
-                'author'     => 'Tim Makro · Pusrenaker',
-                'image'      => asset('images/onboarding_instansi_bg.jpg'),
-                'views'      => 519,
-                'created_at' => now()->subDays(14),
-                'excerpt'    => 'Pemutakhiran proyeksi kebutuhan tenaga kerja lintas sektor mendukung keselarasan perencanaan ketenagakerjaan pusat dan daerah.',
-                'content'    => [
-                    'Pusat Perencanaan Ketenagakerjaan (Pusrenaker) memperbarui kerangka proyeksi kebutuhan tenaga kerja sektoral nasional untuk membantu pemerintah daerah dalam menyusun dokumen Rencana Tenaga Kerja Daerah (RTKD) secara lebih presisi.',
-                    'Data proyeksi tersebut juga terhubung dengan katalog pembelajaran dan Perpustakaan Digital SIRENATA agar aparatur daerah dapat langsung mengakses pedoman metodologi terbaru.',
-                    'Langkah ini menjadi bagian dari upaya jangka panjang menyelaraskan RPJMD, RTKD, serta kebijakan perluasan kesempatan kerja antarwilayah.',
-                ],
-            ],
-            (object) [
-                'id'         => 5,
-                'slug'       => 'kajian-dinamika-pasar-kerja-dan-transformasi-ekonomi-hijau-2026',
-                'title'      => 'Kajian Dinamika Pasar Kerja dan Kebutuhan Talenta Ekonomi Hijau Indonesia 2026',
-                'category'   => 'Analisis Ketenagakerjaan',
-                'item_type'  => 'news',
-                'author'     => 'Analisis Ketenagakerjaan · Pusrenaker',
-                'image'      => asset('images/gedung_kemnaker_bg.webp'),
-                'views'      => 612,
-                'created_at' => now()->subDays(18),
-                'excerpt'    => 'Divisi Analisis Ketenagakerjaan memetakan sektor pertumbuhan baru yang mendorong permintaan tenaga kerja berketerampilan hijau dan digital.',
-                'content'    => [
-                    'Transisi menuju ekonomi rendah karbon dan percepatan digitalisasi industri menciptakan kebutuhan jabatan baru di bidang energi terbarukan, efisiensi manufaktur, serta layanan berbasis data.',
-                    'Kajian yang disusun Divisi Analisis Ketenagakerjaan Pusrenaker merangkum tren penyerapan tenaga kerja per sektor sekaligus rekomendasi penyesuaian kurikulum pelatihan kerja nasional.',
-                    'Ringkasan eksekutif dan bahan paparan kajian kini tersedia bagi seluruh pengguna terdaftar di Perpustakaan Digital SIRENATA.',
-                ],
-            ],
-            (object) [
-                'id'         => 6,
-                'slug'       => 'pendampingan-penyusunan-rtk-mikro-perusahaan-sektor-logistik',
-                'title'      => 'Pendampingan Teknis Penyusunan RTK Mikro bagi Perusahaan Sektor Logistik dan Jasa',
-                'category'   => 'Tim Mikro',
-                'item_type'  => 'news',
-                'author'     => 'Tim Mikro · Pusrenaker',
-                'image'      => asset('images/onboarding_swasta_bg.jpg'),
-                'views'      => 488,
-                'created_at' => now()->subDays(22),
-                'excerpt'    => 'Tim Mikro Pusrenaker memfasilitasi penyusunan analisis beban kerja dan formasi jabatan bagi pelaku industri logistik dan layanan modern.',
-                'content'    => [
-                    'Pertumbuhan sektor logistik, pergudangan, dan layanan digital menuntut perusahaan memiliki perencanaan kebutuhan pegawai yang adaptif terhadap fluktuasi permintaan.',
-                    'Dalam sesi pendampingan teknis, Tim Mikro memaparkan langkah praktis penyusunan profil kompetensi jabatan, analisis rasio produktivitas, serta mekanisme pelaporan dokumen RTK Mikro.',
-                    'Perusahaan peserta juga dibekali akses simulasi template lembar kerja yang dapat langsung diterapkan pada unit SDM masing-masing.',
-                ],
-            ],
-            (object) [
-                'id'         => 7,
-                'slug'       => 'sinkronisasi-data-rtkd-provinsi-dan-kabupaten-kota-wilayah-timur',
-                'title'      => 'Sinkronisasi Data RTKD Provinsi dan Kabupaten/Kota Wilayah Tengah dan Timur',
-                'category'   => 'Tim Makro',
-                'item_type'  => 'news',
-                'author'     => 'Tim Makro · Pusrenaker',
-                'image'      => asset('storage/course-images/ilustrasi-perencana-tenaga-kerja.jpg'),
-                'views'      => 431,
-                'created_at' => now()->subDays(27),
-                'excerpt'    => 'Forum koordinasi lintas daerah memperkuat konsistensi indikator demografi, angkatan kerja, dan target penyerapan tenaga kerja daerah.',
-                'content'    => [
-                    'Tim Makro Pusrenaker menggelar forum sinkronisasi bersama perwakilan dinas ketenagakerjaan provinsi dan kabupaten/kota wilayah tengah dan timur Indonesia.',
-                    'Kegiatan berfokus pada penyelarasan sumber data kependudukan, proyeksi PDRB sektoral, serta standardisasi format dokumen RTKD yang diunggah melalui portal SIRENATA.',
-                    'Melalui konsolidasi data yang konsisten, pemantauan capaian perencanaan ketenagakerjaan nasional dapat dilakukan lebih cepat dan transparan.',
-                ],
-            ],
-            (object) [
-                'id'         => 8,
-                'slug'       => 'evaluasi-sembilan-indikator-utama-ipk-semester-berjalan',
-                'title'      => 'Evaluasi Sembilan Indikator Utama Indeks Pembangunan Ketenagakerjaan Semester Berjalan',
-                'category'   => 'Analisis Ketenagakerjaan',
-                'item_type'  => 'news',
-                'author'     => 'Analisis Ketenagakerjaan · Pusrenaker',
-                'image'      => asset('storage/course-images/ilustrasi-pekerja-industri.jpg'),
-                'views'      => 546,
-                'created_at' => now()->subDays(33),
-                'excerpt'    => 'Pemantauan berkala indikator IPK membantu daerah mengidentifikasi dimensi prioritas peningkatan kualitas dan perlindungan tenaga kerja.',
-                'content'    => [
-                    'Indeks Pembangunan Ketenagakerjaan (IPK) menjadi tolok ukur komprehensif untuk menilai keberhasilan pembangunan ketenagakerjaan di tingkat nasional maupun provinsi.',
-                    'Divisi Analisis Ketenagakerjaan memfasilitasi telaah sembilan dimensi utama mulai dari perencanaan tenaga kerja, penduduk dan tenaga kerja, kesempatan kerja, hingga jaminan sosial tenaga kerja.',
-                    'Hasil evaluasi digunakan sebagai masukan strategis bagi penyusunan rencana kerja pemerintah daerah pada periode berikutnya.',
-                ],
-            ],
-            (object) [
-                'id'         => 9,
-                'slug'       => 'panduan-pemetaan-kompetensi-sdm-industri-manufaktur-berbasis-rtk-mikro',
-                'title'      => 'Panduan Pemetaan Kompetensi SDM Industri Manufaktur Berbasis Instrumen RTK Mikro',
-                'category'   => 'Tim Mikro',
-                'item_type'  => 'news',
-                'author'     => 'Tim Mikro · Pusrenaker',
-                'image'      => asset('storage/course-images/ilustrasi-tenaga-kerja-terampil.jpg'),
-                'views'      => 394,
-                'created_at' => now()->subDays(40),
-                'excerpt'    => 'Instrumen RTK Mikro membantu perusahaan menyelaraskan rencana rekrutmen, pelatihan internal, dan pengembangan karier tenaga kerja.',
-                'content'    => [
-                    'Perubahan teknologi produksi di sektor manufaktur memerlukan pemetaan ulang kesenjangan kompetensi tenaga kerja secara berkala agar produktivitas perusahaan tetap terjaga.',
-                    'Tim Mikro Pusrenaker menerbitkan panduan operasional yang memadukan standar kompetensi kerja nasional dengan proyeksi formasi jabatan lima tahunan di tingkat perusahaan.',
-                    'Panduan lengkap beserta contoh studi kasus dapat dipelajari melalui kursus daring RTK Mikro pada LMS SIRENATA.',
-                ],
-            ],
-        ]);
+        try {
+            if (Schema::hasTable('landing_news')) {
+                return LandingNews::published()
+                    ->orderByDesc('published_at')
+                    ->orderByDesc('id')
+                    ->get()
+                    ->map(fn (LandingNews $item) => $this->transformNewsModel($item))
+                    ->values();
+            }
+        } catch (\Throwable) {
+            // Fallback bila tabel belum tersedia
+        }
+
+        return collect();
     }
 
     /**
-     * Ambil daftar berita terpaginasi dengan dukungan filter divisi Pusrenaker & pencarian.
+     * Normalisasi model LandingNews ke objek tampilan publik.
      */
-    public function getPaginatedNews(?string $category = null, ?string $search = null, int $perPage = 6, int $page = 1): LengthAwarePaginator
+    private function transformNewsModel(LandingNews $item): object
     {
+        $authorName = filled($item->author_name) ? (string) $item->author_name : 'Pusrenaker · SIRENATA';
+        $words = preg_split('/\s+/', trim($authorName)) ?: [];
+        $initials = count($words) >= 2
+            ? mb_strtoupper(mb_substr($words[0], 0, 1) . mb_substr($words[1], 0, 1))
+            : mb_strtoupper(mb_substr($authorName, 0, 2));
+
+        $plainText = trim(preg_replace('/\s+/', ' ', strip_tags((string) $item->content)) ?? '');
+        $wordCount = $plainText === '' ? 0 : str_word_count($plainText);
+        $readMinutes = max(1, (int) ceil($wordCount / 200));
+
+        $tagsList = collect(explode(',', (string) ($item->tags ?? '')))
+            ->map(fn ($t) => trim($t))
+            ->filter()
+            ->values()
+            ->all();
+
+        return (object) [
+            'id'              => $item->id,
+            'slug'            => $item->slug,
+            'title'           => $item->title,
+            'category'        => $item->category,
+            'item_type'       => 'news',
+            'author'          => $authorName,
+            'author_initials' => $initials ?: 'SR',
+            'image'           => $item->image_url,
+            'views'           => (int) $item->views,
+            'tags'            => $item->tags,
+            'tags_list'       => $tagsList,
+            'status'          => $item->status,
+            'is_draft'        => ! $item->isPublished(),
+            'created_at'      => $item->display_date,
+            'excerpt'         => $item->display_excerpt,
+            'content_html'    => (string) $item->content,
+            'read_minutes'    => $readMinutes,
+        ];
+    }
+
+    /**
+     * Ambil daftar berita terpaginasi dengan dukungan filter kategori, pencarian, penulis, & tag.
+     */
+    public function getPaginatedNews(
+        ?string $category = null,
+        ?string $search = null,
+        int $perPage = 6,
+        int $page = 1,
+        ?string $author = null,
+        ?string $tag = null
+    ): LengthAwarePaginator {
         $items = $this->getAllNews();
 
         $category = trim((string) $category);
@@ -406,6 +329,25 @@ class LandingPageService
         if ($search !== '') {
             $q = mb_strtolower($search);
             $items = $items->filter(fn ($item) => str_contains(mb_strtolower((string) ($item->title ?? '')), $q));
+        }
+
+        $author = trim((string) $author);
+        if ($author !== '') {
+            $a = mb_strtolower($author);
+            $items = $items->filter(fn ($item) => mb_strtolower((string) ($item->author ?? '')) === $a);
+        }
+
+        $tag = trim((string) $tag);
+        if ($tag !== '') {
+            $t = mb_strtolower($tag);
+            $items = $items->filter(function ($item) use ($t) {
+                foreach ($item->tags_list ?? [] as $itemTag) {
+                    if (mb_strtolower((string) $itemTag) === $t) {
+                        return true;
+                    }
+                }
+                return false;
+            });
         }
 
         $items = $items->values();
@@ -426,29 +368,66 @@ class LandingPageService
     }
 
     /**
-     * Ambil detail 1 berita berdasarkan slug beserta berita terkait & terbaru.
+     * Ambil detail 1 berita berdasarkan slug beserta berita terkait, terpopuler, & penulis lainnya.
      */
-    public function getNewsDetail(string $slug): ?array
+    public function getNewsDetail(string $slug, bool $allowDraftPreview = false): ?array
     {
-        $all = $this->getAllNews();
-        $article = $all->firstWhere('slug', $slug);
-
-        if (! $article) {
+        if (! Schema::hasTable('landing_news')) {
             return null;
         }
 
-        $sameDivision = $all
-            ->filter(fn ($item) => $item->slug !== $slug && $item->category === $article->category);
+        $model = LandingNews::query()
+            ->where('slug', $slug)
+            ->when(! $allowDraftPreview, fn ($q) => $q->published())
+            ->first();
 
-        $others = $all
-            ->filter(fn ($item) => $item->slug !== $slug && $item->category !== $article->category);
+        if (! $model) {
+            return null;
+        }
 
-        $related = $sameDivision->concat($others)->take(4)->values();
+        // Tambah hitungan tayangan sekali per sesi untuk artikel terpublikasi
+        if ($model->isPublished()) {
+            $sessionKey = 'viewed_landing_news_' . $model->id;
+            if (! session()->has($sessionKey)) {
+                $model->increment('views');
+                $model->refresh();
+                session()->put($sessionKey, true);
+            }
+        }
+
+        $article = $this->transformNewsModel($model);
+        $all = $this->getAllNews();
+        $otherNews = $all->filter(fn ($item) => $item->slug !== $slug)->values();
+
+        // Artikel terkait: prioritaskan kategori sama, lalu berita lain (maks 3)
+        $sameDivision = $otherNews->filter(fn ($item) => $item->category === $article->category);
+        $differentDivision = $otherNews->filter(fn ($item) => $item->category !== $article->category);
+        $related = $sameDivision->concat($differentDivision)->take(3)->values();
+
+        // Berita terpopuler selain artikel aktif (maks 3)
+        $popular = $otherNews
+            ->sortByDesc(fn ($item) => (int) ($item->views ?? 0))
+            ->take(3)
+            ->values();
+
+        // Penulis / Tim lainnya (maks 4)
+        $otherAuthors = $all
+            ->groupBy('author')
+            ->map(fn ($group, $name) => (object) [
+                'name'  => $name,
+                'count' => $group->count(),
+            ])
+            ->filter(fn ($a) => $a->name !== $article->author)
+            ->sortByDesc('count')
+            ->take(4)
+            ->values();
 
         return [
-            'article'    => $article,
-            'related'    => $related,
-            'categories' => $this->getNewsCategories(),
+            'article'      => $article,
+            'related'      => $related,
+            'popular'      => $popular,
+            'otherAuthors' => $otherAuthors,
+            'categories'   => $this->getNewsCategories(),
         ];
     }
 
@@ -719,7 +698,7 @@ class LandingPageService
     {
         $galleryData = $this->getVideoAndGalleryData();
         $allPhotos = collect($galleryData['galleries']['all'] ?? [])->values();
-        $categories = collect($galleryData['galleries']['categories'] ?? [])->values();
+        $categories = collect($galleryData['galleries']['allCategories'] ?? $galleryData['galleries']['categories'] ?? [])->values();
 
         $normalizedSlug = Str::slug($categorySlug);
         $validSlugs = $categories->pluck('slug')->all();
@@ -739,7 +718,7 @@ class LandingPageService
     }
 
     /**
-     * Data video & galeri kegiatan untuk landing page dan halaman khusus Galeri SIRENATA.
+     * Data video utama & galeri kegiatan dari database untuk landing page dan /galeri.
      */
     private function getVideoAndGalleryData(): array
     {
@@ -751,149 +730,59 @@ class LandingPageService
             'bg_url'      => asset('images/onboarding_instansi_bg.jpg'),
         ];
 
-        $rawPhotos = [
-            [
-                'id'          => 1,
-                'title'       => 'Koordinasi Tim Perencana Ketenagakerjaan Daerah',
-                'category'    => 'Perencanaan RTK',
-                'description' => 'Sesi telaah data proyeksi angkatan kerja dan penyusunan dokumen RTK Makro bersama analis ketenagakerjaan.',
-                'image'       => asset('storage/course-images/ilustrasi-perencana-tenaga-kerja.jpg'),
-                'days_ago'    => 2,
-                'likes'       => 84,
-                'aspect'      => 'aspect-[4/3]',
-            ],
-            [
-                'id'          => 2,
-                'title'       => 'Kolaborasi Tenaga Kerja Industri & Manufaktur',
-                'category'    => 'Tenaga Kerja',
-                'description' => 'Dokumentasi pendayagunaan tenaga kerja teknis dan pemantauan produktivitas di sektor industri modern.',
-                'image'       => asset('storage/course-images/ilustrasi-pekerja-industri.jpg'),
-                'days_ago'    => 4,
-                'likes'       => 112,
-                'aspect'      => 'aspect-[4/5]',
-            ],
-            [
-                'id'          => 3,
-                'title'       => 'Penguatan Kompetensi Tenaga Kerja Terampil',
-                'category'    => 'Bimtek & Vokasi',
-                'description' => 'Keselarasan standar kompetensi vokasi dan kebutuhan industri pada sektor manufaktur serta logistik.',
-                'image'       => asset('storage/course-images/ilustrasi-tenaga-kerja-terampil.jpg'),
-                'days_ago'    => 6,
-                'likes'       => 96,
-                'aspect'      => 'aspect-square',
-            ],
-            [
-                'id'          => 4,
-                'title'       => 'Sinergi Instansi Pemerintah Pusat & Daerah',
-                'category'    => 'Perencanaan RTK',
-                'description' => 'Penguatan tata kelola data ketenagakerjaan lintas instansi pemerintah melalui sistem terintegrasi.',
-                'image'       => asset('images/onboarding_instansi_bg.jpg'),
-                'days_ago'    => 9,
-                'likes'       => 73,
-                'aspect'      => 'aspect-[4/5]',
-            ],
-            [
-                'id'          => 5,
-                'title'       => 'Kemitraan Sektor Swasta & Perencanaan Mikro',
-                'category'    => 'Tenaga Kerja',
-                'description' => 'Pemetaan kebutuhan tenaga kerja perusahaan dan sektor korporasi untuk mendukung pertumbuhan ekonomi.',
-                'image'       => asset('images/onboarding_swasta_bg.jpg'),
-                'days_ago'    => 12,
-                'likes'       => 65,
-                'aspect'      => 'aspect-[4/3]',
-            ],
-            [
-                'id'          => 6,
-                'title'       => 'Pembelajaran Daring & Bimbingan Teknis SIRENATA',
-                'category'    => 'Bimtek & Vokasi',
-                'description' => 'Pelaksanaan pelatihan daring terstruktur dengan evaluasi komprehensif dan penerbitan e-Sertifikat.',
-                'image'       => asset('images/login.jpg'),
-                'days_ago'    => 15,
-                'likes'       => 128,
-                'aspect'      => 'aspect-[4/5]',
-            ],
-            [
-                'id'          => 7,
-                'title'       => 'Gedung Kementerian Ketenagakerjaan Republik Indonesia',
-                'category'    => 'Perencanaan RTK',
-                'description' => 'Pusat koordinasi kebijakan ketenagakerjaan nasional dan pengembangan platform SIRENATA Kemnaker RI.',
-                'image'       => asset('images/gedung_kemnaker_bg.webp'),
-                'days_ago'    => 18,
-                'likes'       => 145,
-                'aspect'      => 'aspect-[16/10]',
-            ],
-            [
-                'id'          => 8,
-                'title'       => 'Sesi Tatap Muka Daring Bimbingan Teknis Gelombang I',
-                'category'    => 'Bimtek & Vokasi',
-                'description' => 'Diskusi interaktif antara narasumber Pusrenaker dan aparatur dinas ketenagakerjaan seluruh Indonesia.',
-                'image'       => asset('storage/zoom-proofs/demo_zoom_bimtek_screenshot.jpg'),
-                'days_ago'    => 21,
-                'likes'       => 91,
-                'aspect'      => 'aspect-[4/3]',
-            ],
-            [
-                'id'          => 9,
-                'title'       => 'Asistensi Keselamatan & Produktivitas Tenaga Kerja',
-                'category'    => 'Tenaga Kerja',
-                'description' => 'Pemetaan kebutuhan SDM terampil dan standar operasional di lingkungan manufaktur berteknologi tinggi.',
-                'image'       => asset('images/cta_pekerja_bg.webp'),
-                'days_ago'    => 25,
-                'likes'       => 78,
-                'aspect'      => 'aspect-square',
-            ],
-            [
-                'id'          => 10,
-                'title'       => 'Forum Sinkronisasi Data Proyeksi RTK Daerah',
-                'category'    => 'Perencanaan RTK',
-                'description' => 'Rekonsiliasi indikator pasar kerja dan proyeksi kesempatan kerja lintas provinsi dan kabupaten/kota.',
-                'image'       => asset('storage/course-images/ilustrasi-perencana-tenaga-kerja.jpg'),
-                'days_ago'    => 29,
-                'likes'       => 59,
-                'aspect'      => 'aspect-[4/5]',
-            ],
-            [
-                'id'          => 11,
-                'title'       => 'Pendampingan Teknis Penyusunan RTK Mikro Industri',
-                'category'    => 'Tenaga Kerja',
-                'description' => 'Kolaborasi praktisi SDM perusahaan dalam menyusun proyeksi formasi jabatan lima tahunan.',
-                'image'       => asset('storage/course-images/ilustrasi-tenaga-kerja-terampil.jpg'),
-                'days_ago'    => 33,
-                'likes'       => 67,
-                'aspect'      => 'aspect-[4/3]',
-            ],
-            [
-                'id'          => 12,
-                'title'       => 'Evaluasi & Sertifikasi Kompetensi Peserta Bimtek',
-                'category'    => 'Bimtek & Vokasi',
-                'description' => 'Rangkaian evaluasi akhir dan penilaian capaian pembelajaran peserta pelatihan daring SIRENATA.',
-                'image'       => asset('images/onboarding_instansi_bg.jpg'),
-                'days_ago'    => 38,
-                'likes'       => 82,
-                'aspect'      => 'aspect-square',
-            ],
-        ];
+        try {
+            if (Schema::hasTable('landing_gallery_videos')) {
+                $dbVideo = LandingGalleryVideo::query()
+                    ->where('is_active', true)
+                    ->latest('id')
+                    ->first();
 
-        $allPhotos = collect($rawPhotos)->map(function (array $p) {
-            $dateObj = now()->subDays($p['days_ago']);
+                if ($dbVideo) {
+                    $videoProfile = (object) [
+                        'title'       => $dbVideo->title,
+                        'description' => $dbVideo->description ?? '',
+                        'video_url'   => $dbVideo->video_url,
+                        'poster_url'  => null,
+                        'bg_url'      => asset('images/onboarding_instansi_bg.jpg'),
+                    ];
+                }
+            }
+        } catch (\Throwable) {
+            // Fallback ke default video
+        }
 
-            return (object) [
-                'id'            => $p['id'],
-                'title'         => $p['title'],
-                'category'      => $p['category'],
-                'category_slug' => Str::slug($p['category']),
-                'description'   => $p['description'],
-                'image'         => $p['image'],
-                'date'          => $dateObj->locale('id')->translatedFormat('d F Y'),
-                'timestamp'     => $dateObj->timestamp,
-                'likes'         => $p['likes'],
-                'aspect'        => $p['aspect'],
-            ];
-        })->values();
+        $allPhotos = collect();
+        try {
+            if (Schema::hasTable('landing_gallery_items')) {
+                $allPhotos = LandingGalleryItem::published()
+                    ->orderByDesc('taken_at')
+                    ->orderByDesc('id')
+                    ->get()
+                    ->map(function (LandingGalleryItem $item) {
+                        $dateObj = $item->taken_at ?? $item->created_at ?? now();
 
-        // Ambil 3 kategori unik pertama (persis pola 3 kartu kategori + 1 kartu "Lihat Galeri" pada referensi)
+                        return (object) [
+                            'id'            => $item->id,
+                            'title'         => $item->category,
+                            'category'      => $item->category,
+                            'category_slug' => $item->category_slug ?: Str::slug($item->category),
+                            'description'   => '',
+                            'image'         => $item->image_url,
+                            'date'          => $dateObj->locale('id')->translatedFormat('d F Y'),
+                            'timestamp'     => $dateObj->timestamp,
+                            'likes'         => (int) $item->likes,
+                            'aspect'        => $item->aspect ?: 'aspect-[4/3]',
+                        ];
+                    })
+                    ->values();
+            }
+        } catch (\Throwable) {
+            $allPhotos = collect();
+        }
+
         $categories = $allPhotos->groupBy('category')->map(function ($items, $catName) {
             $first = $items->first();
+
             return (object) [
                 'category'    => $catName,
                 'slug'        => Str::slug($catName),
@@ -906,9 +795,10 @@ class LandingPageService
         return [
             'videoProfile' => $videoProfile,
             'galleries'    => [
-                'categories'  => $categories->take(3),
-                'fourthImage' => $allPhotos->get(3)?->image ?? $allPhotos->first()?->image,
-                'all'         => $allPhotos,
+                'categories'    => $categories->take(3),
+                'allCategories' => $categories,
+                'fourthImage'   => $allPhotos->get(3)?->image ?? $allPhotos->first()?->image,
+                'all'           => $allPhotos,
             ],
         ];
     }

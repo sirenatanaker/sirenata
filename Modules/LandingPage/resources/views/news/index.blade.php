@@ -114,6 +114,27 @@
                 {{-- KOLOM KIRI (8/12): Grid Berita --}}
                 <div id="news-list-wrapper" class="lg:col-span-8 min-w-0">
 
+                    @if (!empty($activeAuthor) || !empty($activeTag))
+                        <div class="mb-5 flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-xl bg-white border border-slate-200/80 shadow-2xs text-xs sm:text-sm">
+                            <div class="flex flex-wrap items-center gap-2 text-slate-600">
+                                <span>Menampilkan berita untuk:</span>
+                                @if (!empty($activeAuthor))
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#13416B]/10 text-[#13416B] font-semibold">
+                                        <i class="far fa-user text-[11px]"></i> {{ $activeAuthor }}
+                                    </span>
+                                @endif
+                                @if (!empty($activeTag))
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">
+                                        #{{ $activeTag }}
+                                    </span>
+                                @endif
+                            </div>
+                            <a href="{{ route('landingpage.news.index') }}" class="text-xs font-bold text-[#13416B] hover:underline">
+                                Reset Filter
+                            </a>
+                        </div>
+                    @endif
+
                     {{-- Grid Kartu Berita (2 Kolom di Area Kiri) --}}
                     @if ($news->count() > 0)
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
