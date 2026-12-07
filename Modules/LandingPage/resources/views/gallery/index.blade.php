@@ -47,9 +47,11 @@
     @endpush
 
     {{-- Header Halaman Galeri (Responsif Mobile & Selaras dengan Halaman Berita) --}}
-    <section class="relative min-h-[260px] sm:min-h-[380px] lg:min-h-[440px] pt-24 pb-10 sm:pt-32 sm:pb-16 lg:pt-36 lg:pb-20 flex items-center bg-slate-900 overflow-hidden bg-center bg-cover md:bg-fixed"
-        style="background-image: url('{{ asset('images/gedung_kemnaker_bg.webp') }}');">
-        <div class="absolute inset-0 bg-gradient-to-r from-[#0B1E36]/92 via-[#13416B]/88 to-slate-900/92"></div>
+    <section class="relative min-h-[260px] sm:min-h-[380px] lg:min-h-[440px] pt-24 pb-10 sm:pt-32 sm:pb-16 lg:pt-36 lg:pb-20 flex items-center bg-slate-900 overflow-hidden">
+        {{-- Background Gedung Kemnaker (Di mobile diturunkan di bawah navbar agar logo KEMNAKER RI terlihat) --}}
+        <div class="absolute inset-x-0 top-16 bottom-0 sm:top-20 md:top-0 bg-cover bg-right-top md:bg-center md:bg-fixed pointer-events-none"
+            style="background-image: url('{{ asset('images/gedung_kemnaker_bg.webp') }}');"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#0B1E36]/90 via-[#13416B]/80 to-slate-900/72 md:from-[#0B1E36]/92 md:via-[#13416B]/88 md:to-slate-900/92"></div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
             {{-- Breadcrumb --}}

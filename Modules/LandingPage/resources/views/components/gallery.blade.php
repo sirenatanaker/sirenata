@@ -121,7 +121,7 @@
 
                             {{-- Badge Jumlah Foto di Pojok Kanan Atas --}}
                             <span class="absolute top-2.5 right-2.5 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-md border border-white/20 text-white text-[10px] sm:text-[11px] font-semibold shadow-sm">
-                                <i class="far fa-images text-[10px] text-amber-300"></i>
+                                <i class="far fa-images text-[10px] text-white"></i>
                                 <span>{{ $gal->count ?? 0 }} Foto</span>
                             </span>
 
