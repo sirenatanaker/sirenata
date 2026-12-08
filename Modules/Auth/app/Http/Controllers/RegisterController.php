@@ -22,10 +22,14 @@ class RegisterController extends Controller
     public function register()
     {
         if (config('app.env') === 'local') {
-            return view('auth::auth.register');
+            return response()
+                ->view('auth::auth.register')
+                ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
         }
 
-        return redirect()->route('siapkerja.redirect');
+        return redirect()
+            ->route('siapkerja.redirect')
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
     public function store(RegisterRequest $request)

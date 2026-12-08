@@ -122,3 +122,54 @@ test('non-local login and registration continue to use SIAPKerja', function () {
     $this->get(route('register'))
         ->assertRedirect(route('siapkerja.redirect'));
 });
+
+test('authenticated users visiting login or SSO redirect go straight to their role dashboard instead of landing page', function () {
+    Role::firstOrCreate([
+        'name' => 'user',
+        'guard_name' => 'web',
+    ]);
+
+    $user = User::factory()->create();
+    $user->assignRole('user');
+
+    $this->actingAs($user)
+        ->get(route('login'))
+        ->assertRedirect(route('user.dashboard'));
+
+    $this->actingAs($user)
+        ->post(route('authenticate'), [
+            'email' => $user->email,
+            'password' => 'anything',
+        ])
+        ->assertRedirect(route('user.dashboard'));
+
+    $this->actingAs($user)
+        ->get(route('siapkerja.redirect'))
+        ->assertRedirect(route('user.dashboard'));
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertRedirect(route('user.dashboard'));
+});
+
+test('failed local login returns to login page instead of falling back to landing page', function () {
+    config(['app.env' => 'local']);
+
+    $user = User::factory()->create([
+        'password' => Hash::make('correct-password'),
+    ]);
+
+    $this->post(route('authenticate'), [
+        'email' => $user->email,
+        'password' => 'wrong-password',
+    ])
+        ->assertRedirect(route('login'))
+        ->assertSessionHasErrors('email');
+
+    $this->post(route('authenticate'), [
+        'email' => '',
+        'password' => '',
+    ])
+        ->assertRedirect(route('login'))
+        ->assertSessionHasErrors(['email', 'password']);
+});

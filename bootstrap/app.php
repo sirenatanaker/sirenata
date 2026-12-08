@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\RTK\Console\ExpireRTKCommand;
 
@@ -17,6 +18,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // Trust semua reverse proxy (Nginx/Apache di server) agar X-Forwarded-Proto, 
         // X-Forwarded-For, dll terbaca dengan benar — mencegah InvalidStateException SSO
         $middleware->trustProxies(at: '*');
+
+        // Pastikan pengguna yang sudah terautentikasi tidak pernah dipantulkan kembali
+        // ke landing page ('/') oleh middleware guest (RedirectIfAuthenticated).
+        $middleware->redirectUsersTo(function (Request $request): string {
+            $user = $request->user();
+
+            return $user ? route($user->getRedirectRoute()) : route('landingpage.index');
+        });
 
         $middleware->web(append: [
             \App\Http\Middleware\AutoInvalidateSmartCache::class,

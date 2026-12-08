@@ -31,7 +31,7 @@
                         </h1>
                     </div>
 
-                    <form method="POST" action="{{ route('authenticate') }}" class="space-y-5">
+                    <form id="login-form" method="POST" action="{{ route('authenticate') }}" class="space-y-5">
                         @csrf
                         <div>
                             <label for="email" class="block mb-2 text-sm font-semibold text-gray-700">
@@ -82,8 +82,8 @@
                             </a>
                         </div>
 
-                        <button type="submit"
-                            class="w-full text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.99] focus:ring-4 focus:outline-none focus:ring-blue-100 font-semibold rounded-xl text-sm px-5 py-3 text-center transition-all duration-150 shadow-md shadow-blue-100 cursor-pointer">
+                        <button id="login-submit-btn" type="submit"
+                            class="w-full text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.99] focus:ring-4 focus:outline-none focus:ring-blue-100 font-semibold rounded-xl text-sm px-5 py-3 text-center transition-all duration-150 shadow-md shadow-blue-100 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
                             Masuk
                         </button>
                     </form>
@@ -111,6 +111,15 @@
                 input.type = 'password';
                 icon.className = 'fas fa-eye text-sm';
             }
+        }
+
+        const loginForm = document.getElementById('login-form');
+        const loginSubmitBtn = document.getElementById('login-submit-btn');
+        if (loginForm && loginSubmitBtn) {
+            loginForm.addEventListener('submit', function () {
+                loginSubmitBtn.disabled = true;
+                loginSubmitBtn.textContent = 'Memproses...';
+            });
         }
     </script>
 </x-layouts.app>

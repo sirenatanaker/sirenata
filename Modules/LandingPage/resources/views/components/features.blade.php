@@ -1,5 +1,5 @@
 @php
-    $dashboardOrLoginUrl = auth()->check() ? url('/dashboard') : route('login');
+    $dashboardOrLoginUrl = auth()->check() ? route(auth()->user()->getRedirectRoute()) : route('login');
     $ipkPortalUrl = config('services.ipk.url', 'https://ipk.kemnaker.go.id');
 @endphp
 

@@ -13,7 +13,17 @@ class SiapKerjaController extends Controller
     // Step 1: Redirect ke halaman login Kemnaker
     public function redirect()
     {
-        return Socialite::driver('siapkerja')->redirect();
+        if (Auth::check()) {
+            /** @var User $user */
+            $user = Auth::user();
+
+            return redirect()->route($user->getRedirectRoute());
+        }
+
+        $response = Socialite::driver('siapkerja')->redirect();
+        $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+
+        return $response;
     }
 
 

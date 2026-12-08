@@ -5,8 +5,10 @@
 
 @php
     $eventList = collect($events)->values();
-    $catalogUrl = auth()->check() && auth()->user()->hasRole('user')
-        ? route('user.catalog.index')
+    $catalogUrl = auth()->check()
+        ? (auth()->user()->hasRole('user')
+            ? route('user.catalog.index')
+            : route(auth()->user()->getRedirectRoute()))
         : route('login');
 @endphp
 

@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Modules\Dashboard\Http\Controllers\NotificationController;
 use Modules\Dashboard\Http\Controllers\PortalDashboardController;
@@ -10,6 +11,10 @@ use Modules\Dashboard\Http\Controllers\AdminProvinsi\DashboardController as Admi
 use Modules\Dashboard\Http\Controllers\AdminKabKota\DashboardController as AdminKabKotaDashboardController;
 
 use Modules\Dashboard\Http\Controllers\UserDashboardController;
+
+Route::get('/dashboard', function (Request $request) {
+    return redirect()->route($request->user()->getRedirectRoute());
+})->middleware(['auth'])->name('dashboard');
 
 Route::get('/portal-dashboard', [PortalDashboardController::class, 'index'])->middleware(['auth'])->name('portal-dashboard');
 

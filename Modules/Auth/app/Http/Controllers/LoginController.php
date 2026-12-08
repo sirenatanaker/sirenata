@@ -22,10 +22,14 @@ class LoginController extends Controller
     public function login()
     {
         if (config('app.env') === 'local') {
-            return view('auth::auth.login');
+            return response()
+                ->view('auth::auth.login')
+                ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
         }
 
-        return redirect()->route('siapkerja.redirect');
+        return redirect()
+            ->route('siapkerja.redirect')
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
     public function authenticate(LoginRequest $request): RedirectResponse
@@ -44,7 +48,7 @@ class LoginController extends Controller
             return redirect()->route($user->getRedirectRoute());
         }
 
-        return back()->withErrors([
+        return redirect()->route('login')->withErrors([
             'email' => 'Email atau password yang Anda masukkan salah.',
         ])->onlyInput('email');
     }
