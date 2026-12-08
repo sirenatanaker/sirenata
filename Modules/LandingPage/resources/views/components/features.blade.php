@@ -37,14 +37,14 @@
                 {{-- Item 1: Penghitungan RTK --}}
                 <div class="group flex items-center justify-between gap-5 sm:gap-6 p-6 sm:p-8 lg:p-9 md:border-r md:border-b border-slate-200/80 hover:bg-slate-50/75 transition-colors duration-200">
                     <div class="flex-1 min-w-0 flex flex-col items-start">
-                        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
+                        <h3 class="text-base sm:text-lg lg:text-xl font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
                             Penghitungan RTK
                         </h3>
-                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                        <p class="text-xs sm:text-sm lg:text-base text-slate-500 leading-relaxed">
                             Otomasi perhitungan 9 indikator makro dari data Excel menjadi draf dokumen RTKD siap telaah.
                         </p>
                         <a href="{{ $dashboardOrLoginUrl }}"
-                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
+                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] lg:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
                             <span>Buka Layanan</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
                                 <path d="M7 17L17 7M17 7H9M17 7V15" />
@@ -75,14 +75,14 @@
                 {{-- Item 2: Penilaian IPK (External Portal Link) --}}
                 <div class="group flex items-center justify-between gap-5 sm:gap-6 p-6 sm:p-8 lg:p-9 md:border-b border-slate-200/80 hover:bg-slate-50/75 transition-colors duration-200">
                     <div class="flex-1 min-w-0 flex flex-col items-start">
-                        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
+                        <h3 class="text-base sm:text-lg lg:text-xl font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
                             Penilaian IPK
                         </h3>
-                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                        <p class="text-xs sm:text-sm lg:text-base text-slate-500 leading-relaxed">
                             Pengukuran, pemantauan, dan analisis capaian Indeks Pembangunan Ketenagakerjaan daerah.
                         </p>
                         <a href="{{ $ipkPortalUrl }}" target="_blank" rel="noopener noreferrer"
-                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
+                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] lg:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
                             <span>Kunjungi Portal</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
                                 <path d="M7 17L17 7M17 7H9M17 7V15" />
@@ -111,14 +111,14 @@
                 {{-- Item 3: LMS Terintegrasi --}}
                 <div class="group flex items-center justify-between gap-5 sm:gap-6 p-6 sm:p-8 lg:p-9 md:border-r border-slate-200/80 hover:bg-slate-50/75 transition-colors duration-200">
                     <div class="flex-1 min-w-0 flex flex-col items-start">
-                        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
+                        <h3 class="text-base sm:text-lg lg:text-xl font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
                             LMS Terintegrasi
                         </h3>
-                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                        <p class="text-xs sm:text-sm lg:text-base text-slate-500 leading-relaxed">
                             Pembelajaran daring terjadwal dengan materi mandiri, sesi Zoom, evaluasi, dan sertifikat.
                         </p>
                         <a href="#courses"
-                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
+                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] lg:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
                             <span>Lihat Agenda</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
                                 <path d="M7 17L17 7M17 7H9M17 7V15" />
@@ -146,14 +146,14 @@
                 {{-- Item 4: Pelaporan & Arsip --}}
                 <div class="group flex items-center justify-between gap-5 sm:gap-6 p-6 sm:p-8 lg:p-9 hover:bg-slate-50/75 transition-colors duration-200">
                     <div class="flex-1 min-w-0 flex flex-col items-start">
-                        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
+                        <h3 class="text-base sm:text-lg lg:text-xl font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
                             Pelaporan &amp; Arsip
                         </h3>
-                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                        <p class="text-xs sm:text-sm lg:text-base text-slate-500 leading-relaxed">
                             Pemantauan dokumen RTKD, verifikasi berjenjang, dan arsip digital aman daerah ke pusat.
                         </p>
                         <a href="{{ $dashboardOrLoginUrl }}"
-                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
+                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] lg:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
                             <span>Buka Layanan</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
                                 <path d="M7 17L17 7M17 7H9M17 7V15" />
