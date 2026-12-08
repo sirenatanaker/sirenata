@@ -24,13 +24,11 @@ class HomeController extends Controller
     }
 
     /**
-     * Display dedicated news listing page with division, author, tag filter & search.
+     * Display dedicated news listing page with division filter & search.
      */
     public function newsIndex(Request $request): View
     {
         $activeCategory = trim((string) $request->query('kategori', ''));
-        $activeAuthor = trim((string) $request->query('author', ''));
-        $activeTag = trim((string) $request->query('tag', ''));
         $search = trim((string) $request->query('q', ''));
         $page = max(1, (int) $request->query('page', 1));
 
@@ -43,9 +41,7 @@ class HomeController extends Controller
             category: $activeCategory !== '' ? $activeCategory : null,
             search: $search !== '' ? $search : null,
             perPage: 6,
-            page: $page,
-            author: $activeAuthor !== '' ? $activeAuthor : null,
-            tag: $activeTag !== '' ? $activeTag : null
+            page: $page
         );
 
         return view('landingpage::news.index', [
@@ -54,8 +50,6 @@ class HomeController extends Controller
             'categoryCounts' => $this->landingPageService->getNewsCategoryCounts(),
             'popularNews'    => $this->landingPageService->getPopularNews(5),
             'activeCategory' => $activeCategory,
-            'activeAuthor'   => $activeAuthor,
-            'activeTag'      => $activeTag,
             'search'         => $search,
             'totalAllNews'   => $this->landingPageService->getAllNews()->count(),
         ]);

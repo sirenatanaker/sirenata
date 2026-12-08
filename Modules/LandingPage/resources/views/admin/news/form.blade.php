@@ -173,7 +173,7 @@
                     </div>
                 </div>
 
-                {{-- Kolom Kanan (4): Publikasi, Tanggal Manual, Kategori, Penulis, Sampul --}}
+                {{-- Kolom Kanan (4): Publikasi, Tanggal Manual, Kategori, Sampul --}}
                 <div class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
 
                     {{-- Kartu Pengaturan Publikasi & Sistem Draft --}}
@@ -216,28 +216,6 @@
                                     <option value="{{ $cat }}"></option>
                                 @endforeach
                             </datalist>
-                        </div>
-
-                        {{-- Penulis --}}
-                        <div>
-                            <label for="news-author" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                Nama Penulis / Tim
-                            </label>
-                            <input type="text" id="news-author" name="author_name"
-                                value="{{ old('author_name', $news->author_name) }}"
-                                placeholder="Contoh: Tim Makro · Pusrenaker"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 focus:ring-2 focus:ring-[#13416B]/25 focus:border-[#13416B]">
-                        </div>
-
-                        {{-- Tags --}}
-                        <div>
-                            <label for="news-tags" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                Tag Artikel <span class="text-xs font-normal text-slate-400">(pisahkan dengan koma)</span>
-                            </label>
-                            <input type="text" id="news-tags" name="tags"
-                                value="{{ old('tags', $news->tags) }}"
-                                placeholder="RTK Makro, Pusrenaker, SIRENATA"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 focus:ring-2 focus:ring-[#13416B]/25 focus:border-[#13416B]">
                         </div>
 
                         {{-- Tombol Aksi Simpan Draft / Publikasikan --}}

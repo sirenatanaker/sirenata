@@ -270,53 +270,35 @@ class LandingPageService
      */
     private function transformNewsModel(LandingNews $item): object
     {
-        $authorName = filled($item->author_name) ? (string) $item->author_name : 'Pusrenaker · SIRENATA';
-        $words = preg_split('/\s+/', trim($authorName)) ?: [];
-        $initials = count($words) >= 2
-            ? mb_strtoupper(mb_substr($words[0], 0, 1) . mb_substr($words[1], 0, 1))
-            : mb_strtoupper(mb_substr($authorName, 0, 2));
-
         $plainText = trim(preg_replace('/\s+/', ' ', strip_tags((string) $item->content)) ?? '');
         $wordCount = $plainText === '' ? 0 : str_word_count($plainText);
         $readMinutes = max(1, (int) ceil($wordCount / 200));
 
-        $tagsList = collect(explode(',', (string) ($item->tags ?? '')))
-            ->map(fn ($t) => trim($t))
-            ->filter()
-            ->values()
-            ->all();
-
         return (object) [
-            'id'              => $item->id,
-            'slug'            => $item->slug,
-            'title'           => $item->title,
-            'category'        => $item->category,
-            'item_type'       => 'news',
-            'author'          => $authorName,
-            'author_initials' => $initials ?: 'SR',
-            'image'           => $item->image_url,
-            'views'           => (int) $item->views,
-            'tags'            => $item->tags,
-            'tags_list'       => $tagsList,
-            'status'          => $item->status,
-            'is_draft'        => ! $item->isPublished(),
-            'created_at'      => $item->display_date,
-            'excerpt'         => $item->display_excerpt,
-            'content_html'    => (string) $item->content,
-            'read_minutes'    => $readMinutes,
+            'id'           => $item->id,
+            'slug'         => $item->slug,
+            'title'        => $item->title,
+            'category'     => $item->category,
+            'item_type'    => 'news',
+            'image'        => $item->image_url,
+            'views'        => (int) $item->views,
+            'status'       => $item->status,
+            'is_draft'     => ! $item->isPublished(),
+            'created_at'   => $item->display_date,
+            'excerpt'      => $item->display_excerpt,
+            'content_html' => (string) $item->content,
+            'read_minutes' => $readMinutes,
         ];
     }
 
     /**
-     * Ambil daftar berita terpaginasi dengan dukungan filter kategori, pencarian, penulis, & tag.
+     * Ambil daftar berita terpaginasi dengan dukungan filter kategori & pencarian.
      */
     public function getPaginatedNews(
         ?string $category = null,
         ?string $search = null,
         int $perPage = 6,
-        int $page = 1,
-        ?string $author = null,
-        ?string $tag = null
+        int $page = 1
     ): LengthAwarePaginator {
         $items = $this->getAllNews();
 
@@ -329,25 +311,6 @@ class LandingPageService
         if ($search !== '') {
             $q = mb_strtolower($search);
             $items = $items->filter(fn ($item) => str_contains(mb_strtolower((string) ($item->title ?? '')), $q));
-        }
-
-        $author = trim((string) $author);
-        if ($author !== '') {
-            $a = mb_strtolower($author);
-            $items = $items->filter(fn ($item) => mb_strtolower((string) ($item->author ?? '')) === $a);
-        }
-
-        $tag = trim((string) $tag);
-        if ($tag !== '') {
-            $t = mb_strtolower($tag);
-            $items = $items->filter(function ($item) use ($t) {
-                foreach ($item->tags_list ?? [] as $itemTag) {
-                    if (mb_strtolower((string) $itemTag) === $t) {
-                        return true;
-                    }
-                }
-                return false;
-            });
         }
 
         $items = $items->values();
@@ -404,30 +367,19 @@ class LandingPageService
         $differentDivision = $otherNews->filter(fn ($item) => $item->category !== $article->category);
         $related = $sameDivision->concat($differentDivision)->take(3)->values();
 
-        // Berita terpopuler selain artikel aktif (maks 3)
+        // Berita terpopuler selain artikel aktif (maks 5)
         $popular = $otherNews
             ->sortByDesc(fn ($item) => (int) ($item->views ?? 0))
-            ->take(3)
-            ->values();
-
-        // Penulis / Tim lainnya (maks 4)
-        $otherAuthors = $all
-            ->groupBy('author')
-            ->map(fn ($group, $name) => (object) [
-                'name'  => $name,
-                'count' => $group->count(),
-            ])
-            ->filter(fn ($a) => $a->name !== $article->author)
-            ->sortByDesc('count')
-            ->take(4)
+            ->take(5)
             ->values();
 
         return [
-            'article'      => $article,
-            'related'      => $related,
-            'popular'      => $popular,
-            'otherAuthors' => $otherAuthors,
-            'categories'   => $this->getNewsCategories(),
+            'article'        => $article,
+            'related'        => $related,
+            'popular'        => $popular,
+            'categories'     => $this->getNewsCategories(),
+            'categoryCounts' => $this->getNewsCategoryCounts(),
+            'totalAllNews'   => $all->count(),
         ];
     }
 

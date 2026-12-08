@@ -6,15 +6,16 @@
     $readMinutes = (int) ($article->read_minutes ?? 1);
     $shareUrl = url()->current();
     $breadcrumbTitle = \Illuminate\Support\Str::limit($article->title ?? 'Artikel', 45);
-    $tagsList = $article->tags_list ?? [];
-    $authorName = $article->author ?? 'Pusrenaker · SIRENATA';
-    $authorInitials = $article->author_initials ?? 'SR';
 @endphp
 
 <x-landingpage::layouts.master :title="($article->title ?? 'Detail Berita') . ' - SIRENATA'">
     @push('styles')
         <style>
-            @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&display=swap');
+            @import url('https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Oswald:wght@400;600;700&display=swap');
+
+            .font-kalam {
+                font-family: 'Kalam', cursive;
+            }
 
             .article-content p {
                 margin-bottom: 1.1rem;
@@ -80,7 +81,7 @@
         </style>
     @endpush
 
-    <section class="pt-24 sm:pt-28 pb-0 lg:pb-16 bg-slate-50 min-h-screen"
+    <section class="pt-24 sm:pt-28 pb-6 lg:pb-16 bg-slate-50 min-h-screen"
         x-data="{
             isShareModalOpen: false,
             showToast: false,
@@ -125,14 +126,9 @@
                 </div>
             @endif
 
-            {{-- Breadcrumb (Mengikuti Pola Referensi) --}}
+            {{-- Breadcrumb --}}
             <div class="mb-5 md:mb-7 px-4 lg:px-0">
                 <nav class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-500" aria-label="Breadcrumb">
-                    <a href="{{ route('landingpage.index') }}" class="inline-flex items-center gap-1.5 hover:text-[#13416B] transition-colors">
-                        <i class="fas fa-home text-[11px]"></i>
-                        <span>Beranda</span>
-                    </a>
-                    <i class="fas fa-chevron-right text-[9px] text-slate-400"></i>
                     <a href="{{ route('landingpage.news.index') }}" class="hover:text-[#13416B] transition-colors">Berita</a>
                     <i class="fas fa-chevron-right text-[9px] text-slate-400"></i>
                     <span class="text-slate-800 font-semibold truncate max-w-[220px] sm:max-w-md">{{ $breadcrumbTitle }}</span>
@@ -143,7 +139,7 @@
             <div class="flex flex-col lg:flex-row gap-0 lg:gap-8 items-start">
 
                 {{-- KIRI: Konten Utama Artikel --}}
-                <main class="w-full lg:w-2/3 bg-white rounded-none lg:rounded-xl shadow-xs border border-slate-200/80 overflow-hidden relative z-10">
+                <main class="w-full lg:w-2/3 bg-white rounded-none lg:rounded-xl shadow-xs border-y border-x-0 lg:border-x border-slate-200/80 overflow-hidden relative z-10">
 
                     {{-- Header Artikel --}}
                     <div class="p-6 md:p-10 border-b border-slate-100">
@@ -171,20 +167,18 @@
                             {{ $article->title }}
                         </h1>
 
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            {{-- Profil Penulis --}}
-                            <div class="flex items-center gap-3">
-                                <div class="w-12 h-12 rounded-full bg-[#13416B] text-white flex items-center justify-center font-bold text-lg shrink-0 uppercase shadow-xs">
-                                    {{ $authorInitials }}
-                                </div>
-                                <div>
-                                    <div class="font-bold text-slate-900 text-sm">
-                                        {{ $authorName }}
-                                    </div>
-                                    <div class="text-xs text-slate-500 mt-0.5">
-                                        {{ $articleDate->locale('id')->translatedFormat('d F Y') }} &bull; {{ number_format((int) ($article->views ?? 0), 0, ',', '.') }} Tayangan
-                                    </div>
-                                </div>
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            {{-- Tanggal & Tayangan --}}
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm text-slate-500">
+                                <span class="inline-flex items-center gap-1.5">
+                                    <i class="far fa-calendar-alt text-xs text-[#13416B]"></i>
+                                    <span>{{ $articleDate->locale('id')->translatedFormat('d F Y') }}</span>
+                                </span>
+                                <span class="text-slate-300">&bull;</span>
+                                <span class="inline-flex items-center gap-1.5">
+                                    <i class="far fa-eye text-xs text-[#13416B]"></i>
+                                    <span>{{ number_format((int) ($article->views ?? 0), 0, ',', '.') }} Tayangan</span>
+                                </span>
                             </div>
 
                             {{-- Tombol Bagikan (Desktop) --}}
@@ -211,164 +205,144 @@
                     <article class="p-6 md:p-10 text-slate-700 text-base md:text-[17px] text-justify article-content">
                         {!! $article->content_html ?? '' !!}
                     </article>
-
-                    {{-- Tags --}}
-                    @if (count($tagsList) > 0)
-                        <div class="px-6 md:px-10 pb-8 pt-2 flex flex-wrap gap-2 border-t border-slate-100">
-                            @foreach ($tagsList as $tag)
-                                <a href="{{ route('landingpage.news.index', ['tag' => $tag]) }}"
-                                    class="px-3 py-1 bg-slate-100 text-slate-600 text-xs font-semibold rounded-md hover:bg-[#13416B]/10 hover:text-[#13416B] transition-colors">
-                                    #{{ $tag }}
-                                </a>
-                            @endforeach
-                        </div>
-                    @endif
                 </main>
 
-                {{-- KANAN: Sidebar Menyatu (Persis Desain Artikel.vue Referensi) --}}
-                <aside class="w-full lg:w-1/3 flex flex-col -mt-px lg:mt-0 relative z-0">
-                    <div class="bg-white rounded-none lg:rounded-xl shadow-xs border border-slate-200/80 overflow-hidden">
+                {{-- KANAN: Sidebar Sticky (Berita Terpopuler Bernomor 01-05 Tanpa Thumbnail + Kategori Berita) --}}
+                <aside class="w-full lg:w-1/3 flex flex-col gap-0 lg:gap-6 -mt-px lg:mt-0 px-0 lg:sticky lg:top-24">
 
-                        {{-- 1. Author Profile Widget --}}
-                        <div class="py-8 px-6 text-center border-b border-slate-100">
-                            <div class="w-20 h-20 mx-auto rounded-full bg-[#13416B]/10 text-[#13416B] flex items-center justify-center font-bold text-2xl mb-4 border-4 border-white shadow-sm uppercase">
-                                {{ $authorInitials }}
+                    {{-- Panel 1: Berita Terpopuler (Poin 1: Daftar Bernomor Tanpa Thumbnail, Konsisten dengan /berita) --}}
+                    @if (isset($popular) && $popular->count() > 0)
+                        <div class="bg-white rounded-none lg:rounded-2xl border-y border-x-0 lg:border-x border-slate-200/80 shadow-none lg:shadow-xs p-5 sm:p-6">
+                            <h2 class="text-lg font-bold text-slate-900 tracking-wide pb-3.5 mb-4 border-b border-slate-100"
+                                style="font-family: 'Oswald', sans-serif;">
+                                Berita <span class="text-[#13416B]">Terpopuler</span>
+                            </h2>
+                            <div class="divide-y divide-slate-100">
+                                @foreach ($popular as $idx => $pop)
+                                    @php
+                                        $popDate = $pop->created_at instanceof \Carbon\CarbonInterface
+                                            ? $pop->created_at
+                                            : \Carbon\Carbon::parse($pop->created_at ?? now());
+                                    @endphp
+                                    <a href="{{ route('landingpage.news.show', $pop->slug) }}"
+                                        class="group flex items-start gap-3.5 py-3.5 first:pt-0 last:pb-0">
+                                        <span class="text-2xl font-bold leading-none text-slate-300 group-hover:text-[#13416B] transition-colors w-7 shrink-0 pt-0.5"
+                                            style="font-family: 'Oswald', sans-serif;">
+                                            {{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}
+                                        </span>
+                                        <div class="min-w-0 flex-1">
+                                            <span class="font-kalam text-[11px] font-bold tracking-wide text-[#13416B] block mb-0.5">
+                                                {{ $pop->category }}
+                                            </span>
+                                            <h3 class="text-xs sm:text-[13px] font-semibold text-slate-900 group-hover:text-[#13416B] transition-colors line-clamp-2 leading-snug">
+                                                {{ $pop->title }}
+                                            </h3>
+                                            <div class="mt-1.5 flex items-center gap-3 text-[11px] text-slate-400">
+                                                <span>{{ $popDate->locale('id')->translatedFormat('d M Y') }}</span>
+                                                <span class="inline-flex items-center gap-1 font-medium text-slate-500">
+                                                    <i class="far fa-eye text-[#13416B]/70 text-[10px]"></i>
+                                                    <span>{{ number_format((int) ($pop->views ?? 0), 0, ',', '.') }}</span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                @endforeach
                             </div>
-                            <h3 class="text-lg font-bold text-slate-900 mb-1">
-                                {{ $authorName }}
-                            </h3>
-                            <p class="text-sm text-slate-500 mb-4">
-                                Kontributor Berita &amp; Informasi SIRENATA Kemnaker RI.
-                            </p>
-                            <a href="{{ route('landingpage.news.index', ['author' => $authorName]) }}"
-                                class="block w-full py-2.5 bg-[#13416B]/10 text-[#13416B] rounded-lg text-sm font-semibold hover:bg-[#13416B] hover:text-white transition-colors">
-                                Lihat Artikel Lainnya
-                            </a>
                         </div>
+                    @endif
 
-                        {{-- 2. Penulis Lainnya Widget --}}
-                        @if (isset($otherAuthors) && $otherAuthors->count() > 0)
-                            <div class="py-7 px-6 border-b border-slate-100">
-                                <h3 class="text-base font-bold text-slate-900 mb-4 border-b border-slate-100 pb-3 flex items-center gap-2">
-                                    <i class="fas fa-users text-[#13416B]"></i>
-                                    <span>Penulis Lainnya</span>
-                                </h3>
-                                <div class="flex flex-wrap gap-2">
-                                    @foreach ($otherAuthors as $otherAuthor)
-                                        <a href="{{ route('landingpage.news.index', ['author' => $otherAuthor->name]) }}"
-                                            class="flex items-center gap-2 px-3 py-1.5 bg-slate-50 hover:bg-[#13416B]/8 border border-slate-200 hover:border-[#13416B]/30 rounded-2xl transition-all group">
-                                            <span class="text-xs font-semibold text-slate-700 group-hover:text-[#13416B]">
-                                                {{ $otherAuthor->name }}
-                                            </span>
-                                            <span class="flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[10px] font-bold rounded-lg bg-white text-slate-500 group-hover:bg-[#13416B] group-hover:text-white border border-slate-200/80 transition-colors">
-                                                {{ $otherAuthor->count }}
-                                            </span>
-                                        </a>
-                                    @endforeach
-                                </div>
+                    {{-- Panel 2: Kategori Berita --}}
+                    @if (isset($categories) && count($categories) > 0)
+                        <div class="bg-white rounded-none lg:rounded-2xl border-y border-x-0 lg:border-x border-slate-200/80 shadow-none lg:shadow-xs -mt-px lg:mt-0 p-5 sm:p-6">
+                            <h2 class="text-lg font-bold text-slate-900 tracking-wide pb-3.5 mb-4 border-b border-slate-100"
+                                style="font-family: 'Oswald', sans-serif;">
+                                Kategori <span class="text-[#13416B]">Berita</span>
+                            </h2>
+                            <div class="flex flex-wrap gap-2.5">
+                                <a href="{{ route('landingpage.news.index') }}"
+                                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs transition-all bg-slate-50/80 text-slate-700 border-slate-200 hover:border-[#13416B]/40 hover:text-[#13416B] font-semibold">
+                                    <span>Semua</span>
+                                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-slate-500 border border-slate-200/80">
+                                        {{ $totalAllNews ?? 0 }}
+                                    </span>
+                                </a>
+                                @foreach ($categories as $cat)
+                                    @php
+                                        $isCurrentCat = ($article->category ?? '') === $cat;
+                                    @endphp
+                                    <a href="{{ route('landingpage.news.index', ['kategori' => $cat]) }}"
+                                        class="inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs transition-all {{ $isCurrentCat ? 'bg-[#13416B] text-white border-[#13416B] font-bold shadow-xs' : 'bg-slate-50/80 text-slate-700 border-slate-200 hover:border-[#13416B]/40 hover:text-[#13416B] font-semibold' }}">
+                                        <span>{{ $cat }}</span>
+                                        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold {{ $isCurrentCat ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200/80' }}">
+                                            {{ $categoryCounts[$cat] ?? 0 }}
+                                        </span>
+                                    </a>
+                                @endforeach
                             </div>
-                        @endif
-
-                        {{-- 3. Artikel Terkait Widget --}}
-                        @if (isset($related) && $related->count() > 0)
-                            <div class="py-7 px-6 border-b border-slate-100">
-                                <h3 class="text-base font-bold text-slate-900 mb-5 border-b border-slate-100 pb-3 flex items-center gap-2">
-                                    <i class="fas fa-link text-[#13416B]"></i>
-                                    <span>Artikel Terkait</span>
-                                </h3>
-                                <div class="space-y-5">
-                                    @foreach ($related as $item)
-                                        @php
-                                            $itemDate = $item->created_at instanceof \Carbon\CarbonInterface
-                                                ? $item->created_at
-                                                : \Carbon\Carbon::parse($item->created_at ?? now());
-                                        @endphp
-                                        <a href="{{ route('landingpage.news.show', $item->slug) }}"
-                                            class="flex items-start gap-4 group">
-                                            <div class="w-20 h-20 shrink-0 rounded-lg overflow-hidden shadow-2xs relative bg-slate-100">
-                                                @if (!empty($item->image))
-                                                    <img src="{{ $item->image }}" alt="{{ $item->title }}" loading="lazy"
-                                                        class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-                                                @endif
-                                                <div class="absolute top-0 left-0 px-1.5 py-0.5 text-[9px] font-bold rounded-br-lg shadow-xs z-10 bg-[#13416B] text-white max-w-full truncate">
-                                                    {{ $item->category }}
-                                                </div>
-                                            </div>
-                                            <div class="flex flex-col justify-start flex-1 min-w-0 py-0.5">
-                                                <h4 class="text-sm font-bold text-slate-800 leading-snug line-clamp-2 group-hover:text-[#13416B] transition-colors mb-1">
-                                                    {{ $item->title }}
-                                                </h4>
-                                                <p class="text-xs text-slate-500 line-clamp-2 mb-2 leading-relaxed">
-                                                    {{ $item->excerpt }}
-                                                </p>
-                                                <div class="flex items-center justify-between text-[11px] font-medium text-slate-400 mt-auto">
-                                                    <span class="inline-flex items-center gap-1">
-                                                        <i class="far fa-calendar-alt text-[10px]"></i>
-                                                        {{ $itemDate->locale('id')->translatedFormat('d M Y') }}
-                                                    </span>
-                                                    <span class="inline-flex items-center gap-1">
-                                                        <i class="far fa-eye text-[10px]"></i>
-                                                        {{ number_format((int) ($item->views ?? 0), 0, ',', '.') }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </a>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endif
-
-                        {{-- 4. Berita Populer Widget --}}
-                        @if (isset($popular) && $popular->count() > 0)
-                            <div class="py-7 px-6">
-                                <h3 class="text-base font-bold text-slate-900 mb-5 border-b border-slate-100 pb-3 flex items-center gap-2">
-                                    <i class="fas fa-arrow-trend-up text-[#13416B]"></i>
-                                    <span>Terpopuler</span>
-                                </h3>
-                                <div class="space-y-5">
-                                    @foreach ($popular as $pop)
-                                        @php
-                                            $popDate = $pop->created_at instanceof \Carbon\CarbonInterface
-                                                ? $pop->created_at
-                                                : \Carbon\Carbon::parse($pop->created_at ?? now());
-                                        @endphp
-                                        <a href="{{ route('landingpage.news.show', $pop->slug) }}"
-                                            class="flex items-start gap-4 group">
-                                            <div class="w-20 h-20 shrink-0 rounded-lg overflow-hidden shadow-2xs relative bg-slate-100">
-                                                @if (!empty($pop->image))
-                                                    <img src="{{ $pop->image }}" alt="{{ $pop->title }}" loading="lazy"
-                                                        class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-                                                @endif
-                                                <div class="absolute top-0 left-0 px-1.5 py-0.5 text-[9px] font-bold rounded-br-lg shadow-xs z-10 bg-[#13416B] text-white max-w-full truncate">
-                                                    {{ $pop->category }}
-                                                </div>
-                                            </div>
-                                            <div class="flex flex-col justify-start flex-1 min-w-0 py-0.5">
-                                                <h4 class="text-sm font-bold text-slate-800 leading-snug line-clamp-2 group-hover:text-[#13416B] transition-colors mb-1">
-                                                    {{ $pop->title }}
-                                                </h4>
-                                                <p class="text-xs text-slate-500 line-clamp-2 mb-2 leading-relaxed">
-                                                    {{ $pop->excerpt }}
-                                                </p>
-                                                <div class="flex items-center justify-between text-[11px] font-medium text-slate-400 mt-auto">
-                                                    <span class="inline-flex items-center gap-1">
-                                                        <i class="far fa-calendar-alt text-[10px]"></i>
-                                                        {{ $popDate->locale('id')->translatedFormat('d M Y') }}
-                                                    </span>
-                                                    <span class="inline-flex items-center gap-1">
-                                                        <i class="far fa-eye text-[10px]"></i>
-                                                        {{ number_format((int) ($pop->views ?? 0), 0, ',', '.') }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </a>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endif
-                    </div>
+                        </div>
+                    @endif
                 </aside>
             </div>
+
+            {{-- BAWAH ARTIKEL (Pola A): Berita Terkait dalam Grid 3 Kartu dengan Thumbnail 16:10 --}}
+            @if (isset($related) && $related->count() > 0)
+                <div class="-mt-px lg:mt-14 pt-0 lg:pt-10 lg:border-t lg:border-slate-200/80 px-0">
+                    <div class="flex items-center justify-between gap-4 bg-white lg:bg-transparent border-y border-slate-200/80 lg:border-y-0 px-5 sm:px-6 lg:px-0 py-4 lg:py-0 mb-0 lg:mb-6">
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-wide"
+                            style="font-family: 'Oswald', sans-serif;">
+                            Berita <span class="text-[#13416B]">Terkait</span>
+                        </h2>
+                        <a href="{{ route('landingpage.news.index') }}"
+                            class="group/btn inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#13416B] hover:text-blue-700 transition-colors shrink-0">
+                            <span>Lihat Semua Berita</span>
+                            <i class="fas fa-chevron-right text-[10px] transition-transform duration-200 group-hover/btn:translate-x-0.5"></i>
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-0 lg:gap-6 -mt-px lg:mt-0">
+                        @foreach ($related as $item)
+                            @php
+                                $itemDate = $item->created_at instanceof \Carbon\CarbonInterface
+                                    ? $item->created_at
+                                    : \Carbon\Carbon::parse($item->created_at ?? now());
+                            @endphp
+                            <a href="{{ route('landingpage.news.show', $item->slug) }}"
+                                class="group bg-white rounded-none lg:rounded-2xl overflow-hidden border-y border-x-0 sm:border-r lg:border-x border-slate-200/80 shadow-none lg:shadow-xs lg:hover:shadow-lg hover:border-[#13416B]/30 lg:hover:-translate-y-0.5 flex flex-col transition-all duration-300 -mt-px lg:mt-0">
+                                <div class="relative aspect-[16/10] w-full overflow-hidden bg-slate-100 shrink-0">
+                                    @if (!empty($item->image))
+                                        <img src="{{ $item->image }}" alt="{{ $item->title }}" loading="lazy"
+                                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                                    @else
+                                        <div class="w-full h-full flex items-center justify-center">
+                                            <i class="fas fa-newspaper text-3xl text-slate-300"></i>
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <div class="p-5 flex flex-col flex-1">
+                                    <span class="font-kalam text-xs sm:text-[13px] font-bold tracking-wide text-[#13416B] mb-1.5">
+                                        {{ $item->category ?? 'Tim Makro' }}
+                                    </span>
+                                    <h3 class="font-semibold text-slate-900 text-base leading-snug mb-4 group-hover:text-[#13416B] transition-colors line-clamp-2">
+                                        {{ $item->title }}
+                                    </h3>
+
+                                    <div class="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <i class="far fa-calendar-alt text-[11px]"></i>
+                                            <span>{{ $itemDate->locale('id')->translatedFormat('d F Y') }}</span>
+                                        </span>
+                                        <span class="inline-flex items-center gap-1.5 font-medium text-slate-500">
+                                            <i class="far fa-eye text-[#13416B]/70 text-[11px]"></i>
+                                            <span>{{ number_format((int) ($item->views ?? 0), 0, ',', '.') }}</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         </div>
 
         {{-- Share Modal (Adaptasi ShareModal.vue Referensi) --}}

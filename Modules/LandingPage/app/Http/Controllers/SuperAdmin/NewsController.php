@@ -35,9 +35,7 @@ class NewsController extends Controller
             $term = '%' . trim((string) $request->search) . '%';
             $query->where(function ($q) use ($term) {
                 $q->where('title', 'like', $term)
-                    ->orWhere('author_name', 'like', $term)
-                    ->orWhere('category', 'like', $term)
-                    ->orWhere('tags', 'like', $term);
+                    ->orWhere('category', 'like', $term);
             });
         }
 
@@ -58,7 +56,6 @@ class NewsController extends Controller
         $news = new LandingNews([
             'status'       => LandingNews::STATUS_DRAFT,
             'published_at' => now()->toDateString(),
-            'author_name'  => Auth::user()?->name ?? 'Pusrenaker · SIRENATA',
         ]);
         $categories = $this->availableCategories();
         $isEdit = false;
@@ -85,10 +82,10 @@ class NewsController extends Controller
             'title'        => $validated['title'],
             'slug'         => LandingNews::generateUniqueSlug($validated['slug'] ?: $validated['title']),
             'category'     => trim($validated['category']),
-            'author_name'  => trim((string) ($validated['author_name'] ?? '')) ?: (Auth::user()?->name ?? 'Pusrenaker · SIRENATA'),
+            'author_name'  => null,
             'excerpt'      => filled($validated['excerpt'] ?? null) ? trim((string) $validated['excerpt']) : null,
             'content'      => $cleanContent,
-            'tags'         => filled($validated['tags'] ?? null) ? trim((string) $validated['tags']) : null,
+            'tags'         => null,
             'image_path'   => $imagePath,
             'status'       => $status,
             'published_at' => $validated['published_at'],
@@ -139,10 +136,10 @@ class NewsController extends Controller
             'title'        => $validated['title'],
             'slug'         => LandingNews::generateUniqueSlug($slugSource, $news->id),
             'category'     => trim($validated['category']),
-            'author_name'  => trim((string) ($validated['author_name'] ?? '')) ?: (Auth::user()?->name ?? 'Pusrenaker · SIRENATA'),
+            'author_name'  => null,
             'excerpt'      => filled($validated['excerpt'] ?? null) ? trim((string) $validated['excerpt']) : null,
             'content'      => $this->sanitizeHtml($validated['content']),
-            'tags'         => filled($validated['tags'] ?? null) ? trim((string) $validated['tags']) : null,
+            'tags'         => null,
             'image_path'   => $imagePath,
             'status'       => $status,
             'published_at' => $validated['published_at'],
@@ -211,10 +208,8 @@ class NewsController extends Controller
             'title'        => 'required|string|max:255',
             'slug'         => ['nullable', 'string', 'max:255', Rule::unique('landing_news', 'slug')->ignore($ignoreId)],
             'category'     => 'required|string|max:100',
-            'author_name'  => 'nullable|string|max:120',
             'excerpt'      => 'nullable|string|max:600',
             'content'      => 'required|string',
-            'tags'         => 'nullable|string|max:255',
             'image'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
             'status'       => ['nullable', Rule::in([LandingNews::STATUS_DRAFT, LandingNews::STATUS_PUBLISHED])],
             'published_at' => 'required|date',

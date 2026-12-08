@@ -92,7 +92,7 @@
                     <label class="block text-xs font-medium text-slate-500 mb-1">Pencarian</label>
                     <div class="relative">
                         <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul, penulis, atau tag..."
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul atau kategori..."
                             class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                     </div>
                 </div>
@@ -126,14 +126,11 @@
                                             <i class="far fa-newspaper text-slate-400 text-base"></i>
                                         @endif
                                     </div>
-                                    <div class="min-w-0">
+                                    <div class="min-w-0 flex items-center">
                                         <a href="{{ route('super-admin.news.edit', $item) }}"
                                             class="font-semibold text-slate-800 hover:text-[#13416B] line-clamp-2 leading-snug block">
                                             {{ $item->title }}
                                         </a>
-                                        <span class="text-xs text-slate-400 mt-0.5 block truncate">
-                                            {{ $item->author_name ?? ($item->creator?->name ?? 'Pusrenaker') }}
-                                        </span>
                                     </div>
                                 </div>
                             </x-table.td>
