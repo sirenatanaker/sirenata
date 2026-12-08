@@ -30,11 +30,13 @@ test('logout clears the authenticated session and returns to the landing page', 
     $this->get(route('landingpage.index'))
         ->assertOk()
         ->assertSee('Masuk')
-        ->assertDontSee('Daftar Gratis')
-        ->assertDontSee('Daftar Gratis Sekarang');
+        ->assertDontSee('Daftar di sini')
+        ->assertDontSee('Belum punya akun?');
 
     $this->get(route('landingpage.index'))
-        ->assertSee('Daftar Gratis');
+        ->assertOk()
+        ->assertSee('Daftar di sini')
+        ->assertSee('Belum punya akun?');
 });
 
 test('the legacy SIAPKerja logout route also clears the authenticated session', function () {

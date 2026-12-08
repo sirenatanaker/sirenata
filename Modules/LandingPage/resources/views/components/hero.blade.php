@@ -35,13 +35,15 @@
 
             <!-- Tautan Daftar SIAPkerja -->
             @guest
-                <p class="text-sm font-medium leading-relaxed text-slate-600 sm:text-base">
-                    Belum punya akun?
-                    <a href="{{ config('services.siapkerja.register_url') }}"
-                        class="text-slate-800 hover:text-[#13416B] underline underline-offset-4 decoration-slate-300 hover:decoration-[#13416B] transition-colors">
-                        <span class="font-semibold">Daftar</span> <strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span>
-                    </a>
-                </p>
+                @unless (session('logged_out'))
+                    <p class="text-sm font-medium leading-relaxed text-slate-600 sm:text-base">
+                        Belum punya akun?
+                        <a href="{{ config('services.siapkerja.register_url') }}"
+                            class="text-slate-800 hover:text-[#13416B] underline underline-offset-4 decoration-slate-300 hover:decoration-[#13416B] transition-colors">
+                            <span class="font-semibold">Daftar</span> <strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span>
+                        </a>
+                    </p>
+                @endunless
             @endguest
         </div>
 

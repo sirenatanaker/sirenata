@@ -11,7 +11,9 @@ test('authenticated users see dashboard actions instead of registration actions 
         ->assertDontSee('>Dashboard</a>', false)
         ->assertDontSee('Daftar Gratis')
         ->assertDontSee('Daftar Sekarang')
-        ->assertDontSee('Daftar Gratis Sekarang');
+        ->assertDontSee('Daftar Gratis Sekarang')
+        ->assertDontSee('Daftar di sini')
+        ->assertDontSee('Belum punya akun?');
 });
 
 test('landing page can be rendered repeatedly in one process', function () {

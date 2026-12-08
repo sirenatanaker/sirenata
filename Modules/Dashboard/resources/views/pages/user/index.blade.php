@@ -73,11 +73,9 @@
                                         <i class="fas fa-sliders-h text-sm text-[#13416B]"></i>
                                     </span>
                                     <span class="hidden sm:block min-w-0 flex-1">
-                                        <span id="calFilterEventName" class="block text-[11px] font-semibold text-[#547996] leading-tight truncate">
-                                            {{ $firstCalCourse['batch_name'] ?: 'Pelatihan Terdaftar' }}
-                                        </span>
-                                        <span id="calFilterCourseName" class="block text-xs font-bold text-slate-800 leading-snug truncate mt-0.5">
-                                            {{ $firstCalCourse['course_name'] }}
+                                        <span id="calFilterCourseName" class="block text-xs font-semibold text-slate-800 leading-snug line-clamp-2"
+                                            title="{{ $firstCalCourse['event_name'] ?? $firstCalCourse['course_name'] }}">
+                                            {{ $firstCalCourse['event_name'] ?? $firstCalCourse['course_name'] }}
                                         </span>
                                     </span>
                                     <span class="hidden sm:inline-flex items-center shrink-0">
@@ -90,11 +88,9 @@
                                     @foreach ($calCourses as $cIdx => $cOpt)
                                         <button type="button" role="option" data-cal-course-id="{{ $cOpt['id'] }}"
                                             class="w-full px-3.5 py-2.5 text-left hover:bg-slate-50 transition-colors block cursor-pointer {{ $cIdx === 0 ? 'bg-[#F4F8FE]' : '' }}">
-                                            <span class="block text-[11px] font-semibold text-[#547996] leading-tight truncate">
-                                                {{ $cOpt['batch_name'] ?: 'Pelatihan Terdaftar' }}
-                                            </span>
-                                            <span class="block text-xs font-bold text-slate-800 leading-snug truncate mt-0.5">
-                                                {{ $cOpt['course_name'] }}
+                                            <span class="block text-xs font-semibold text-slate-800 leading-snug line-clamp-2"
+                                                title="{{ $cOpt['event_name'] ?? $cOpt['course_name'] }}">
+                                                {{ $cOpt['event_name'] ?? $cOpt['course_name'] }}
                                             </span>
                                         </button>
                                     @endforeach
@@ -109,10 +105,10 @@
                                 {{-- Panel Kiri: Grid Kalender Bulanan --}}
                                 <div class="md:col-span-7 min-w-0">
                                     <div class="flex items-center justify-between gap-2 mb-4">
-                                        <h3 id="calMonthTitle" class="text-sm sm:text-base font-extrabold text-slate-800 capitalize"></h3>
+                                        <h3 id="calMonthTitle" class="text-sm sm:text-base font-bold text-slate-800 capitalize"></h3>
                                         <div class="flex items-center gap-1.5">
                                             <button type="button" id="calTodayBtn"
-                                                class="px-2.5 py-1 rounded-md text-xs font-semibold text-[#13416B] bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+                                                class="px-2.5 py-1 rounded-md text-xs font-medium text-[#13416B] bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
                                                 Hari Ini
                                             </button>
                                             <button type="button" id="calPrevBtn" aria-label="Bulan sebelumnya"
@@ -127,7 +123,7 @@
                                     </div>
 
                                     {{-- Header Hari (Sen - Min) --}}
-                                    <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                                    <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                                         <div class="py-1">Sen</div>
                                         <div class="py-1">Sel</div>
                                         <div class="py-1">Rab</div>
@@ -145,11 +141,11 @@
                                 <div class="md:col-span-5 md:border-l md:border-slate-100 md:pl-6 min-w-0 flex flex-col">
                                     <div class="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-slate-100">
                                         <div class="min-w-0">
-                                            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Detail Kegiatan</p>
-                                            <h4 id="calSelectedDateLabel" class="text-sm font-extrabold text-slate-800 truncate mt-0.5"></h4>
+                                            <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Detail Kegiatan</p>
+                                            <h4 id="calSelectedDateLabel" class="text-sm font-semibold text-slate-800 truncate mt-0.5"></h4>
                                         </div>
                                         <a id="calCourseDetailLink" href="#"
-                                           class="text-xs font-bold text-[#0B5CFF] hover:underline shrink-0">
+                                           class="text-xs font-semibold text-[#0B5CFF] hover:underline shrink-0">
                                             Buka Kelas
                                         </a>
                                     </div>
@@ -213,7 +209,7 @@
                             </div>
 
                             @if ($ganttHasEvents)
-                                <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold tabular-nums">
+                                <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium tabular-nums">
                                     {{ count($ganttEvents) }} Gelombang Dibuka
                                 </span>
                             @endif
@@ -266,34 +262,23 @@
                                     <div class="flex items-start gap-3.5">
                                         {{-- Kotak Tanggal Kalender --}}
                                         <div class="w-16 shrink-0 rounded-md overflow-hidden border border-slate-200 bg-white shadow-2xs text-center flex flex-col">
-                                            <div class="{{ $nsCalHeaderBg }} text-white text-[10px] font-extrabold uppercase tracking-wider py-1.5">
+                                            <div class="{{ $nsCalHeaderBg }} text-white text-[10px] font-bold uppercase tracking-wider py-1.5">
                                                 {{ $nearestSession['month_short'] ?? strtoupper(now()->locale('id')->translatedFormat('M')) }}
                                             </div>
-                                            <div class="py-3.5 flex items-center justify-center text-xl font-extrabold text-slate-800 leading-none tabular-nums">
+                                            <div class="py-3.5 flex items-center justify-center text-xl font-bold text-slate-800 leading-none tabular-nums">
                                                 {{ $nearestSession['day_number'] ?? now()->format('d') }}
                                             </div>
                                         </div>
 
                                         <div class="min-w-0 flex-1">
-                                            @php
-                                                $nsSubtitle = $nearestSession['subtitle'] ?? $nearestSession['course_name'];
-                                            @endphp
-                                            <p class="text-xs font-semibold text-[#547996] truncate" title="{{ $nsSubtitle }}">
-                                                {{ $nsSubtitle }}
-                                            </p>
-                                            <h3 class="text-sm font-bold text-slate-800 leading-snug line-clamp-2 mt-0.5" title="{{ $nearestSession['title'] }}">
+                                            <h3 class="text-base font-semibold text-slate-800 leading-snug line-clamp-3" title="{{ $nearestSession['title'] }}">
                                                 {{ $nearestSession['title'] }}
                                             </h3>
-                                            <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-                                                <span class="inline-flex items-center gap-1">
-                                                    <i class="far fa-calendar-alt text-slate-400 text-[11px]"></i>
-                                                    {{ $nearestSession['date_label'] }}
-                                                </span>
+                                            <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                                                <span>{{ $nearestSession['date_label'] }}</span>
                                                 @if (!empty($nearestSession['time_label']))
-                                                    <span class="inline-flex items-center gap-1 font-semibold text-slate-700">
-                                                        <i class="far fa-clock text-slate-400 text-[11px]"></i>
-                                                        {{ $nearestSession['time_label'] }}
-                                                    </span>
+                                                    <span class="text-slate-300" aria-hidden="true">&bull;</span>
+                                                    <span class="font-medium text-slate-700">{{ $nearestSession['time_label'] }}</span>
                                                 @endif
                                             </div>
                                         </div>
@@ -309,7 +294,7 @@
                                     @endphp
                                     <div class="flex justify-end">
                                         <a href="{{ $nearestSession['url'] }}"
-                                            class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md font-bold transition-colors shadow-2xs text-xs sm:text-sm {{ $nsBtnCls }}">
+                                            class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md font-semibold transition-colors shadow-2xs text-xs sm:text-sm {{ $nsBtnCls }}">
                                             <i class="{{ $nsBtnIcon }} text-xs"></i>
                                             <span>{{ $nearestSession['action_label'] }}</span>
                                         </a>
@@ -352,7 +337,7 @@
 
                                 <div class="flex-1 min-w-0 flex flex-col justify-between">
                                     <div>
-                                        <h3 class="text-sm font-bold text-slate-800 leading-snug line-clamp-2 group-hover:text-[#13416B] transition-colors">
+                                        <h3 class="text-sm font-semibold text-slate-800 leading-snug line-clamp-2 group-hover:text-[#13416B] transition-colors">
                                             {{ $lastLibrary->title }}
                                         </h3>
                                         <p class="line-clamp-2 text-xs text-slate-500 leading-relaxed mt-1">
@@ -740,8 +725,8 @@
 
                         tooltipEl.innerHTML = `
                             <div class="border-b border-white/10 pb-2.5">
-                                <p class="text-[11px] font-semibold text-sky-300 leading-tight">${escapeHtml(ev.batch_name)}</p>
-                                <p class="font-bold text-white leading-snug mt-0.5 text-[13px]">${escapeHtml(ev.course_name)}</p>
+                                <p class="text-[11px] font-semibold text-sky-300 leading-tight">${escapeHtml(ev.wave_subtitle || ev.batch_name)}</p>
+                                <p class="font-bold text-white leading-snug mt-0.5 text-[13px]">${escapeHtml(ev.event_name || ev.course_name)}</p>
                             </div>
                             <div class="space-y-1.5 text-[11px]">
                                 <div class="flex items-center justify-between gap-2">
@@ -811,7 +796,7 @@
                         const todayPct = todayInRange ? ((todayMs - minMs) / spanMs) * 100 : null;
 
                         const monthBandsHtml = months.map((m, mIdx) => `
-                            <div class="absolute top-0 bottom-0 flex items-center px-3 border-r border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-[#13416B] truncate ${mIdx % 2 === 1 ? 'bg-slate-100/50' : ''}"
+                            <div class="absolute top-0 bottom-0 flex items-center px-3 border-r border-slate-200/70 text-[11px] font-semibold uppercase tracking-wider text-[#13416B] truncate ${mIdx % 2 === 1 ? 'bg-slate-100/50' : ''}"
                                  style="left:${m.leftPct}%;width:${m.widthPct}%">
                                 ${escapeHtml(m.label)}
                             </div>`).join('');
@@ -825,7 +810,7 @@
                         const tickLabelsHtml = ticks.map((t) => {
                             const pct = ((t.ms - minMs) / spanMs) * 100;
                             return `
-                                <span class="absolute top-1.5 text-[11px] font-medium text-slate-400 -translate-x-1/2 whitespace-nowrap tabular-nums"
+                                <span class="absolute top-1.5 text-[11px] font-normal text-slate-400 -translate-x-1/2 whitespace-nowrap tabular-nums"
                                       style="left:${pct}%">
                                     ${escapeHtml(t.label)}
                                 </span>`;
@@ -833,7 +818,7 @@
 
                         const todayHeadBadge = todayInRange
                             ? `<div class="absolute top-0 bottom-0 border-l-2 border-dashed border-rose-500/80 z-20 pointer-events-none" style="left:${todayPct}%">
-                                   <span class="absolute top-1 left-1.5 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold whitespace-nowrap shadow-xs">Hari Ini</span>
+                                   <span class="absolute top-1 left-1.5 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-semibold whitespace-nowrap shadow-xs">Hari Ini</span>
                                    <span class="absolute -bottom-1 -left-[5px] w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
                                </div>`
                             : '';
@@ -841,7 +826,7 @@
                         headerEl.innerHTML = `
                             <div class="grid grid-cols-[220px_1fr] sm:grid-cols-[260px_1fr] lg:grid-cols-[290px_1fr]">
                                 <div class="sticky left-0 z-30 px-4 sm:px-5 py-3 border-r border-slate-200/80 flex items-center bg-slate-50/95 backdrop-blur-xs shadow-[4px_0_12px_-6px_rgba(15,23,42,0.08)]">
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Gelombang Pelatihan</span>
+                                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Gelombang Pelatihan</span>
                                 </div>
                                 <div class="relative bg-slate-50/95">
                                     <div class="relative h-8 border-b border-slate-200/70 overflow-hidden">${monthBandsHtml}</div>
@@ -867,7 +852,7 @@
 
                             const regBar = regSeg
                                 ? `<a href="${escapeHtml(ev.url)}" class="absolute top-1/2 -translate-y-1/2 h-7 rounded-full bg-gradient-to-r from-[#13416B] to-[#1D5386] hover:brightness-110 ring-2 ring-white shadow-xs transition-all z-15 flex items-center px-3 overflow-hidden" style="left:${regSeg.left}%;width:${regSeg.width}%">
-                                       <span class="text-[11px] font-semibold text-white truncate tabular-nums">${regSeg.width >= 11 ? escapeHtml(ev.reg_label) : ''}</span>
+                                       <span class="text-[11px] font-medium text-white truncate tabular-nums">${regSeg.width >= 11 ? escapeHtml(ev.reg_label) : ''}</span>
                                    </a>`
                                 : '';
                             const evalBar = evalSeg
@@ -881,15 +866,15 @@
                                 <div class="user-gantt-row group grid grid-cols-[220px_1fr] sm:grid-cols-[260px_1fr] lg:grid-cols-[290px_1fr] hover:bg-[#F7FAFF] transition-colors" data-idx="${idx}">
                                     <div class="sticky left-0 z-20 bg-white group-hover:bg-[#F7FAFF] transition-colors px-4 sm:px-5 py-3.5 border-r border-slate-200/80 shadow-[4px_0_12px_-6px_rgba(15,23,42,0.08)] min-w-0 flex flex-col justify-center gap-1">
                                         <div class="flex items-center justify-between gap-2">
-                                            <p class="text-[11px] font-semibold text-[#547996] truncate" title="${escapeHtml(ev.batch_name)}">
-                                                ${escapeHtml(ev.batch_name)}
+                                            <p class="text-[11px] font-medium text-[#547996] truncate" title="${escapeHtml(ev.wave_subtitle || ev.batch_name)}">
+                                                ${escapeHtml(ev.wave_subtitle || ev.batch_name)}
                                             </p>
-                                            ${urgency ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${urgency.cls}">${escapeHtml(urgency.label)}</span>` : ''}
+                                            ${urgency ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium border shrink-0 ${urgency.cls}">${escapeHtml(urgency.label)}</span>` : ''}
                                         </div>
                                         <a href="${escapeHtml(ev.url)}"
-                                           class="text-[13px] sm:text-sm font-bold text-slate-800 group-hover:text-[#13416B] line-clamp-2 leading-snug transition-colors"
-                                           title="${escapeHtml(ev.course_name)}">
-                                            ${escapeHtml(ev.course_name)}
+                                           class="text-[13px] sm:text-sm font-semibold text-slate-800 group-hover:text-[#13416B] line-clamp-3 leading-snug transition-colors"
+                                           title="${escapeHtml(ev.event_name || ev.course_name)}">
+                                            ${escapeHtml(ev.event_name || ev.course_name)}
                                         </a>
                                     </div>
                                     <div class="relative min-h-[76px] overflow-hidden">
@@ -1010,12 +995,12 @@
                                     <span class="w-1 rounded-full shrink-0 my-0.5 ${dotStyleByType(item.type)}"></span>
                                     <span class="min-w-0 flex-1">
                                         <span class="flex items-center justify-between gap-2">
-                                            <span class="text-[11px] font-bold ${badgeStyleByType(item.type)}">
+                                            <span class="text-[11px] font-semibold ${badgeStyleByType(item.type)}">
                                                 ${escapeHtml(item.badge)}
                                             </span>
-                                            ${item.time ? `<span class="text-[11px] font-semibold text-slate-400 tabular-nums shrink-0">${escapeHtml(item.time)}</span>` : ''}
+                                            ${item.time ? `<span class="text-[11px] font-medium text-slate-400 tabular-nums shrink-0">${escapeHtml(item.time)}</span>` : ''}
                                         </span>
-                                        <span class="block text-xs sm:text-[13px] font-bold text-slate-800 group-hover:text-[#0B5CFF] transition-colors leading-snug mt-0.5">
+                                        <span class="block text-xs sm:text-[13px] font-semibold text-slate-800 group-hover:text-[#0B5CFF] transition-colors leading-snug mt-0.5">
                                             ${escapeHtml(item.title)}
                                         </span>
                                     </span>
@@ -1057,13 +1042,13 @@
                                 ? 'rounded-lg bg-slate-50'
                                 : 'rounded-lg hover:bg-slate-50';
 
-                            let numCircleCls = 'text-slate-500 font-medium';
+                            let numCircleCls = 'text-slate-500 font-normal';
                             if (isSelected) {
-                                numCircleCls = 'bg-[#13416B] text-white font-bold shadow-2xs';
+                                numCircleCls = 'bg-[#13416B] text-white font-semibold shadow-2xs';
                             } else if (isToday) {
-                                numCircleCls = 'bg-[#EEF5FF] text-[#0B5CFF] font-extrabold ring-1 ring-[#0B5CFF]/30';
+                                numCircleCls = 'bg-[#EEF5FF] text-[#0B5CFF] font-bold ring-1 ring-[#0B5CFF]/30';
                             } else if (hasItems) {
-                                numCircleCls = 'text-slate-900 font-bold';
+                                numCircleCls = 'text-slate-900 font-semibold';
                             }
 
                             const markerWidthCls = uniqueTypes.length === 1 ? 'w-3.5' : 'w-2';
@@ -1107,11 +1092,10 @@
                     }
 
                     function updateDropdownSelection() {
-                        if (filterEventNameEl) {
-                            filterEventNameEl.textContent = selectedCourse.batch_name || 'Pelatihan Terdaftar';
-                        }
                         if (filterCourseNameEl) {
-                            filterCourseNameEl.textContent = selectedCourse.course_name || '';
+                            const label = selectedCourse.event_name || selectedCourse.course_name || '';
+                            filterCourseNameEl.textContent = label;
+                            filterCourseNameEl.setAttribute('title', label);
                         }
                         if (dropdownMenu) {
                             dropdownMenu.querySelectorAll('[data-cal-course-id]').forEach((optBtn) => {

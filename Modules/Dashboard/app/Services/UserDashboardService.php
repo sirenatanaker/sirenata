@@ -295,6 +295,8 @@ class UserDashboardService
 
                     $ganttEvents[] = [
                         'id'              => $ev->id,
+                        'wave_subtitle'   => $ev->formatted_wave_subtitle,
+                        'event_name'      => $ev->display_event_name,
                         'batch_name'      => preg_replace('/\bbatch\b/i', 'Gelombang', (string) $ev->batch_name),
                         'course_name'     => $course->name,
                         'status_key'      => $meta['status_key'],
@@ -481,6 +483,8 @@ class UserDashboardService
                     $batchLabel = $meta['batch_name']
                         ? preg_replace('/\bbatch\b/i', 'Gelombang', (string) $meta['batch_name'])
                         : null;
+                    $waveSubtitle = $ev?->formatted_wave_subtitle ?: 'Pelatihan Terdaftar';
+                    $eventName = $ev?->display_event_name ?: $course->name;
                     $courseUrl = route('user.course.my-course.detail', $course->slug);
                     $naraUrl = route('user.course.my-course.evaluasi-narasumber', $course->slug);
 
@@ -609,7 +613,7 @@ class UserDashboardService
                             'date'  => $zAt->format('Y-m-d'),
                             'type'  => 'zoom',
                             'badge' => 'Live Zoom',
-                            'title' => 'Sesi Live Zoom: ' . $course->name,
+                            'title' => 'Sesi Live Zoom: ' . $eventName,
                             'time'  => $zAt->format('H:i') . ' WIB',
                             'url'   => $courseUrl,
                         ];
@@ -650,7 +654,7 @@ class UserDashboardService
                                 'type'       => 'evaluation',
                                 'is_range'   => true,
                                 'badge'      => 'Evaluasi Akhir',
-                                'title'      => 'Evaluasi Akhir: ' . $course->name,
+                                'title'      => 'Evaluasi Akhir: ' . $eventName,
                                 'time'       => $rangeLabel,
                                 'url'        => $courseUrl,
                             ];
@@ -659,7 +663,7 @@ class UserDashboardService
                                 'type'       => 'evaluation',
                                 'is_range'   => true,
                                 'badge'      => 'Evaluasi Narasumber',
-                                'title'      => 'Evaluasi Narasumber: ' . $course->name,
+                                'title'      => 'Evaluasi Narasumber: ' . $eventName,
                                 'time'       => $rangeLabel,
                                 'url'        => $naraUrl,
                             ];
@@ -696,7 +700,6 @@ class UserDashboardService
 
                     // Hitung Sesi Terdekat untuk pelatihan ini langsung dari data kalender & status aktual (100% konsisten dengan kalender)
                     $courseNearestSession = null;
-                    $eventDisplayName = $batchLabel ?: ($ev?->batch_name ?: $course->name);
                     $inFinalEvalPeriod = ($evalStart && $now->gte($evalStart->copy()->startOfDay()))
                         || ($execEnd && $now->gt($execEnd->copy()->endOfDay()));
 
@@ -731,23 +734,25 @@ class UserDashboardService
                             $zNum = 1;
                         }
                         $courseNearestSession = [
-                            'kind'         => 'zoom',
-                            'priority'     => 1,
-                            'sort_ts'      => $nextZoomSess->start_time->timestamp,
-                            'is_today'     => $isToday,
-                            'status_label' => $isToday ? 'Hari Ini' : 'Live Zoom',
-                            'subtitle'     => $eventDisplayName,
-                            'title'        => 'Sesi Live Zoom: ' . $course->name,
-                            'course_name'  => $course->name,
-                            'batch_name'   => $batchLabel,
-                            'date_iso'     => $nextZoomSess->start_time->format('Y-m-d'),
-                            'day_number'   => $sessStartId->format('d'),
-                            'month_short'  => strtoupper($sessStartId->translatedFormat('M')),
-                            'date_label'   => $sessStartId->translatedFormat('l, d M Y'),
-                            'time_label'   => $nextZoomSess->start_time->format('H:i')
+                            'kind'          => 'zoom',
+                            'priority'      => 1,
+                            'sort_ts'       => $nextZoomSess->start_time->timestamp,
+                            'is_today'      => $isToday,
+                            'status_label'  => $isToday ? 'Hari Ini' : 'Live Zoom',
+                            'wave_subtitle' => $waveSubtitle,
+                            'subtitle'      => $waveSubtitle,
+                            'title'         => 'Sesi Live Zoom: ' . $course->name,
+                            'event_name'    => $eventName,
+                            'course_name'   => $course->name,
+                            'batch_name'    => $batchLabel,
+                            'date_iso'      => $nextZoomSess->start_time->format('Y-m-d'),
+                            'day_number'    => $sessStartId->format('d'),
+                            'month_short'   => strtoupper($sessStartId->translatedFormat('M')),
+                            'date_label'    => $sessStartId->translatedFormat('l, d M Y'),
+                            'time_label'    => $nextZoomSess->start_time->format('H:i')
                                 . ($nextZoomSess->end_time ? ' – ' . $nextZoomSess->end_time->format('H:i') : '') . ' WIB',
-                            'action_label' => ($isToday || $meta['status_key'] === 'ongoing') ? 'Masuk Sesi' : 'Lihat Detail',
-                            'url'          => $courseUrl,
+                            'action_label'  => ($isToday || $meta['status_key'] === 'ongoing') ? 'Masuk Sesi' : 'Lihat Detail',
+                            'url'           => $courseUrl,
                         ];
                     }
 
@@ -766,22 +771,24 @@ class UserDashboardService
                             $dRef = Carbon::parse($chosenDailyCal['date'])->locale('id');
                             $isToday = $dRef->isToday();
                             $courseNearestSession = [
-                                'kind'         => 'evaluation',
-                                'priority'     => 2,
-                                'sort_ts'      => $dRef->copy()->setTime(23, 59)->timestamp,
-                                'is_today'     => $isToday,
-                                'status_label' => $isToday ? 'Hari Ini' : 'Evaluasi Harian',
-                                'subtitle'     => $eventDisplayName,
-                                'title'        => 'Evaluasi Harian: ' . $course->name,
-                                'course_name'  => $course->name,
-                                'batch_name'   => $batchLabel,
-                                'date_iso'     => $dRef->format('Y-m-d'),
-                                'day_number'   => $dRef->format('d'),
-                                'month_short'  => strtoupper($dRef->translatedFormat('M')),
-                                'date_label'   => $dRef->translatedFormat('l, d M Y'),
-                                'time_label'   => null,
-                                'action_label' => 'Kerjakan Evaluasi',
-                                'url'          => $courseUrl,
+                                'kind'          => 'evaluation',
+                                'priority'      => 2,
+                                'sort_ts'       => $dRef->copy()->setTime(23, 59)->timestamp,
+                                'is_today'      => $isToday,
+                                'status_label'  => $isToday ? 'Hari Ini' : 'Evaluasi Harian',
+                                'wave_subtitle' => $waveSubtitle,
+                                'subtitle'      => $waveSubtitle,
+                                'title'         => 'Evaluasi Harian: ' . $course->name,
+                                'event_name'    => $eventName,
+                                'course_name'   => $course->name,
+                                'batch_name'    => $batchLabel,
+                                'date_iso'      => $dRef->format('Y-m-d'),
+                                'day_number'    => $dRef->format('d'),
+                                'month_short'   => strtoupper($dRef->translatedFormat('M')),
+                                'date_label'    => $dRef->translatedFormat('l, d M Y'),
+                                'time_label'    => null,
+                                'action_label'  => 'Kerjakan Evaluasi',
+                                'url'           => $courseUrl,
                             ];
                         }
                     }
@@ -796,22 +803,24 @@ class UserDashboardService
                             $evalEndId = $evalEnd->copy()->locale('id');
                             $isToday = $evalEnd->isToday();
                             $courseNearestSession = [
-                                'kind'         => 'evaluation',
-                                'priority'     => 3,
-                                'sort_ts'      => $evalEnd->copy()->endOfDay()->timestamp,
-                                'is_today'     => $isToday,
-                                'status_label' => $isToday ? 'Batas Hari Ini' : 'Evaluasi Akhir',
-                                'subtitle'     => $eventDisplayName,
-                                'title'        => 'Evaluasi Akhir: ' . $course->name,
-                                'course_name'  => $course->name,
-                                'batch_name'   => $batchLabel,
-                                'date_iso'     => $evalEnd->format('Y-m-d'),
-                                'day_number'   => $evalEndId->format('d'),
-                                'month_short'  => strtoupper($evalEndId->translatedFormat('M')),
-                                'date_label'   => 'Berakhir s/d ' . $evalEndId->translatedFormat('d M Y'),
-                                'time_label'   => null,
-                                'action_label' => 'Kerjakan Evaluasi',
-                                'url'          => $courseUrl,
+                                'kind'          => 'evaluation',
+                                'priority'      => 3,
+                                'sort_ts'       => $evalEnd->copy()->endOfDay()->timestamp,
+                                'is_today'      => $isToday,
+                                'status_label'  => $isToday ? 'Batas Hari Ini' : 'Evaluasi Akhir',
+                                'wave_subtitle' => $waveSubtitle,
+                                'subtitle'      => $waveSubtitle,
+                                'title'         => 'Evaluasi Akhir: ' . $course->name,
+                                'event_name'    => $eventName,
+                                'course_name'   => $course->name,
+                                'batch_name'    => $batchLabel,
+                                'date_iso'      => $evalEnd->format('Y-m-d'),
+                                'day_number'    => $evalEndId->format('d'),
+                                'month_short'   => strtoupper($evalEndId->translatedFormat('M')),
+                                'date_label'    => 'Berakhir s/d ' . $evalEndId->translatedFormat('d M Y'),
+                                'time_label'    => null,
+                                'action_label'  => 'Kerjakan Evaluasi',
+                                'url'           => $courseUrl,
                             ];
                         }
                     }
@@ -821,22 +830,24 @@ class UserDashboardService
                         $evalEndId = $evalEnd->copy()->locale('id');
                         $isToday = $evalEnd->isToday();
                         $courseNearestSession = [
-                            'kind'         => 'narasumber',
-                            'priority'     => 4,
-                            'sort_ts'      => $evalEnd->copy()->endOfDay()->timestamp,
-                            'is_today'     => $isToday,
-                            'status_label' => $isToday ? 'Batas Hari Ini' : 'Evaluasi Narasumber',
-                            'subtitle'     => $eventDisplayName,
-                            'title'        => 'Evaluasi Narasumber: ' . $course->name,
-                            'course_name'  => $course->name,
-                            'batch_name'   => $batchLabel,
-                            'date_iso'     => $evalEnd->format('Y-m-d'),
-                            'day_number'   => $evalEndId->format('d'),
-                            'month_short'  => strtoupper($evalEndId->translatedFormat('M')),
-                            'date_label'   => 'Berakhir s/d ' . $evalEndId->translatedFormat('d M Y'),
-                            'time_label'   => null,
-                            'action_label' => 'Isi Evaluasi',
-                            'url'          => $naraUrl,
+                            'kind'          => 'narasumber',
+                            'priority'      => 4,
+                            'sort_ts'       => $evalEnd->copy()->endOfDay()->timestamp,
+                            'is_today'      => $isToday,
+                            'status_label'  => $isToday ? 'Batas Hari Ini' : 'Evaluasi Narasumber',
+                            'wave_subtitle' => $waveSubtitle,
+                            'subtitle'      => $waveSubtitle,
+                            'title'         => 'Evaluasi Narasumber: ' . $course->name,
+                            'event_name'    => $eventName,
+                            'course_name'   => $course->name,
+                            'batch_name'    => $batchLabel,
+                            'date_iso'      => $evalEnd->format('Y-m-d'),
+                            'day_number'    => $evalEndId->format('d'),
+                            'month_short'   => strtoupper($evalEndId->translatedFormat('M')),
+                            'date_label'    => 'Berakhir s/d ' . $evalEndId->translatedFormat('d M Y'),
+                            'time_label'    => null,
+                            'action_label'  => 'Isi Evaluasi',
+                            'url'           => $naraUrl,
                         ];
                     }
 
@@ -845,30 +856,34 @@ class UserDashboardService
                         $startId = $execStart->copy()->locale('id');
                         $isToday = $execStart->isToday();
                         $courseNearestSession = [
-                            'kind'         => 'start',
-                            'priority'     => 5,
-                            'sort_ts'      => $execStart->timestamp,
-                            'is_today'     => $isToday,
-                            'status_label' => $isToday ? 'Dimulai Hari Ini' : 'Pembukaan Kelas',
-                            'subtitle'     => $eventDisplayName,
-                            'title'        => 'Pembukaan Kelas: ' . $course->name,
-                            'course_name'  => $course->name,
-                            'batch_name'   => $batchLabel,
-                            'date_iso'     => $execStart->format('Y-m-d'),
-                            'day_number'   => $startId->format('d'),
-                            'month_short'  => strtoupper($startId->translatedFormat('M')),
-                            'date_label'   => $startId->translatedFormat('l, d M Y'),
-                            'time_label'   => null,
-                            'action_label' => 'Lihat Jadwal Kelas',
-                            'url'          => $courseUrl,
+                            'kind'          => 'start',
+                            'priority'      => 5,
+                            'sort_ts'       => $execStart->timestamp,
+                            'is_today'      => $isToday,
+                            'status_label'  => $isToday ? 'Dimulai Hari Ini' : 'Pembukaan Kelas',
+                            'wave_subtitle' => $waveSubtitle,
+                            'subtitle'      => $waveSubtitle,
+                            'title'         => 'Pembukaan Kelas: ' . $course->name,
+                            'event_name'    => $eventName,
+                            'course_name'   => $course->name,
+                            'batch_name'    => $batchLabel,
+                            'date_iso'      => $execStart->format('Y-m-d'),
+                            'day_number'    => $startId->format('d'),
+                            'month_short'   => strtoupper($startId->translatedFormat('M')),
+                            'date_label'    => $startId->translatedFormat('l, d M Y'),
+                            'time_label'    => null,
+                            'action_label'  => 'Lihat Jadwal Kelas',
+                            'url'           => $courseUrl,
                         ];
                     }
 
                     $enrolledCalendarCourses[] = [
                         'id'              => (string) $course->id,
+                        'wave_subtitle'   => $ev?->formatted_wave_subtitle ?: 'Pelatihan Terdaftar',
+                        'event_name'      => $ev?->display_event_name ?: $course->name,
                         'course_name'     => $course->name,
                         'batch_name'      => $batchLabel,
-                        'label'           => $batchLabel ? "{$course->name} ({$batchLabel})" : $course->name,
+                        'label'           => $ev?->display_event_name ?: $course->name,
                         'status_key'      => $meta['status_key'],
                         'status_label'    => $meta['status_label'],
                         'focus_date'      => $focusDate,
@@ -980,6 +995,8 @@ class UserDashboardService
                     $batchLabel = $meta['batch_name']
                         ? preg_replace('/\bbatch\b/i', 'Gelombang', (string) $meta['batch_name'])
                         : null;
+                    $waveSubtitle = $ev?->formatted_wave_subtitle ?: 'Pelatihan Terdaftar';
+                    $eventName = $ev?->display_event_name ?: $course->name;
                     $courseUrl = route('user.course.my-course.detail', $course->slug);
 
                     // 5a. Sesi Live Zoom Terdekat / Mendatang pada pelatihan aktif

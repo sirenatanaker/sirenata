@@ -9,5 +9,5 @@ test('the application returns a successful response', function () {
 test('the landing page shows the LMS section even with an empty catalog', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('Katalog kursus segera hadir', false);
+        ->assertSee('Agenda gelombang pelatihan segera dibuka', false);
 });

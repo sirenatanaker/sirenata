@@ -12,10 +12,11 @@ class KalkulatorController extends Controller
 {
     public function sandbox()
     {
-        return view('project::kalkulator.index', [
-            'mode' => 'sandbox',
-            'projectId' => null,
-        ]);
+        if (Auth::user()?->isSwastaUser()) {
+            abort(403, 'Layanan Penghitung RTK tidak tersedia untuk sektor Swasta.');
+        }
+
+        return redirect()->away('https://pusren.kemnaker.go.id/demo/mesin-rtk-makro/');
     }
 
     public function project($projectId)

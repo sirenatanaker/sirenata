@@ -4,6 +4,7 @@
     $isKursus     = request()->routeIs('user.course.my-course*');
     $isLibrary    = request()->routeIs('user.library.index');
     $isKalkulator = request()->routeIs('user.kalkulator.sandbox');
+    $isSwastaUser = auth()->user()?->isSwastaUser() ?? false;
     $userProjects = \Modules\Project\Models\Project::where('team_leader', auth()->id())
         ->orWhereJsonContains('team_members', auth()->id())
         ->exists();
@@ -158,15 +159,18 @@
 
     {{-- Pemisah & Label Grup 2 (Hanya Desktop) --}}
     <li class="hidden px-3 pt-4 pb-1.5 select-none" :class="sidebarOpen ? 'md:block' : 'md:hidden'">
-        <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Alat &amp; Akun</span>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400">
+            {{ ($isSwastaUser && ! $userProjects) ? 'Akun' : 'Alat & Akun' }}
+        </span>
     </li>
     <li class="hidden my-2" :class="!sidebarOpen ? 'md:flex md:justify-center' : 'md:hidden'">
         <span class="w-6 h-px bg-slate-200 dark:bg-slate-700"></span>
     </li>
 
-    <!-- Penghitung RTK -->
+    @if (! $isSwastaUser)
+    <!-- Penghitung RTK (Khusus Non-Swasta / Instansi) -->
     <li class="flex-1 flex items-center justify-center md:flex-none md:w-full md:block">
-        <a href="{{ route('user.kalkulator.sandbox') }}" target="_blank"
+        <a href="https://pusren.kemnaker.go.id/demo/mesin-rtk-makro/" target="_blank" rel="noopener noreferrer"
             title="Penghitung RTK"
             class="relative flex items-center justify-center transition-colors duration-150 group active:scale-95
                    w-10 h-10 sm:w-11 sm:h-11 rounded-xl md:active:scale-100
@@ -205,6 +209,7 @@
             </span>
         </a>
     </li>
+    @endif
 
     <!-- Tim Kerja (Conditional) -->
     @if ($userProjects)
