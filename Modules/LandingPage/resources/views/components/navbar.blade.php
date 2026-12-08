@@ -33,17 +33,11 @@
 
         <!-- Auth Buttons (Normal Landing Page) -->
         <div class="hidden md:flex items-center gap-3">
-            @guest
-                <a href="{{ route('login') }}"
-                    class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-slate-700 bg-white border border-[#00998A]/35 hover:border-[#00998A] hover:bg-teal-50/40 rounded-full shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-                    <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" class="w-5 h-5 object-contain shrink-0">
-                    <span>Masuk <span class="text-slate-800"><strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span></span></span>
-                </a>
-            @else
-                <a href="{{ route(auth()->user()->getRedirectRoute()) }}"
-                    class="px-6 py-2.5 font-bold text-white rounded-full shadow-md hover:shadow-lg transition-all"
-                    style="background-color: #13416B;">Masuk</a>
-            @endguest
+            <a href="{{ auth()->check() ? route(auth()->user()->getRedirectRoute()) : route('login') }}"
+                class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-slate-700 bg-white border border-[#00998A]/35 hover:border-[#00998A] hover:bg-teal-50/40 rounded-full shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+                <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" class="w-5 h-5 object-contain shrink-0">
+                <span>Masuk <span class="text-slate-800"><strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span></span></span>
+            </a>
         </div>
 
         <!-- Mobile Toggle -->
@@ -69,19 +63,13 @@
                 class="block px-4 py-3 rounded-xl font-bold text-slate-700 hover:bg-slate-50 hover:text-[#13416B]">FAQ</a>
             <a href="{{ $sectionPrefix }}#cta" @click="mobileMenuOpen = false"
                 class="block px-4 py-3 rounded-xl font-bold text-slate-700 hover:bg-slate-50 hover:text-[#13416B]">CTA</a>
-            @guest
-                <div class="pt-4 mt-2 border-t border-slate-100">
-                    <a href="{{ route('login') }}"
-                        class="w-full inline-flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl font-medium text-slate-700 bg-white border border-[#00998A]/40 hover:border-[#00998A] hover:bg-teal-50/40 shadow-sm transition-colors">
-                        <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" class="w-5 h-5 object-contain shrink-0">
-                        <span>Masuk dengan <span class="text-slate-800"><strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span></span></span>
-                    </a>
-                </div>
-            @else
-                <a href="{{ route(auth()->user()->getRedirectRoute()) }}"
-                    class="block border-t border-slate-100 pt-4 mt-2 text-center py-3 rounded-xl font-bold text-white"
-                    style="background-color: #13416B;">Masuk</a>
-            @endguest
+            <div class="pt-4 mt-2 border-t border-slate-100">
+                <a href="{{ auth()->check() ? route(auth()->user()->getRedirectRoute()) : route('login') }}"
+                    class="w-full inline-flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl font-medium text-slate-700 bg-white border border-[#00998A]/40 hover:border-[#00998A] hover:bg-teal-50/40 shadow-sm transition-colors">
+                    <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" class="w-5 h-5 object-contain shrink-0">
+                    <span>Masuk dengan <span class="text-slate-800"><strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span></span></span>
+                </a>
+            </div>
         </div>
     </div>
 </nav>

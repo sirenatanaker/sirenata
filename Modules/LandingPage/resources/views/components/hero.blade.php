@@ -14,19 +14,11 @@
             </p>
 
             <div class="flex flex-col sm:flex-row gap-3 mb-6 lg:mb-10">
-                @guest
-                    <a href="{{ route('login') }}"
-                        class="inline-flex justify-center items-center gap-2.5 px-7 py-3.5 rounded-full bg-white text-slate-700 font-medium border border-[#00998A]/40 hover:border-[#00998A] hover:bg-teal-50/40 shadow-md shadow-slate-900/5 hover:shadow-lg hover:-translate-y-0.5 transition-all">
-                        <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" class="w-6 h-6 object-contain shrink-0">
-                        <span>Masuk dengan <span class="text-slate-800"><strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span></span></span>
-                    </a>
-                @else
-                    <a href="{{ route(auth()->user()->getRedirectRoute()) }}"
-                        class="inline-flex justify-center items-center px-8 py-3.5 rounded-full text-white font-bold shadow-md hover:shadow-lg transition-all"
-                        style="background-color: #13416B;">
-                        Masuk
-                    </a>
-                @endguest
+                <a href="{{ auth()->check() ? route(auth()->user()->getRedirectRoute()) : route('login') }}"
+                    class="inline-flex justify-center items-center gap-2.5 px-7 py-3.5 rounded-full bg-white text-slate-700 font-medium border border-[#00998A]/40 hover:border-[#00998A] hover:bg-teal-50/40 shadow-md shadow-slate-900/5 hover:shadow-lg hover:-translate-y-0.5 transition-all">
+                    <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" class="w-6 h-6 object-contain shrink-0">
+                    <span>Masuk dengan <span class="text-slate-800"><strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span></span></span>
+                </a>
                 <a href="#features"
                     class="inline-flex justify-center items-center px-8 py-3.5 rounded-full border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 transition-colors">
                     Lihat Layanan

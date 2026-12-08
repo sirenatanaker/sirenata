@@ -4,6 +4,7 @@ namespace Modules\Auth\Services;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Modules\Permission\Enums\StackHolder;
@@ -68,6 +69,9 @@ class AuthService
         session()->forget(['api_token', 'access_token', 'refresh_token']);
 
         $guard->logout();
+        if (method_exists($guard, 'getRecallerName')) {
+            Cookie::queue(Cookie::forget($guard->getRecallerName()));
+        }
         session()->invalidate();
         session()->regenerateToken();
     }

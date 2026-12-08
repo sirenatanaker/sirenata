@@ -36,12 +36,12 @@
 
                 <div class="flex flex-col items-start gap-4 reveal-up"
                     style="transition-delay: 0.2s;">
+                    <a href="{{ auth()->check() ? route(auth()->user()->getRedirectRoute()) : route('login') }}"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-7 py-3.5 lg:px-8 lg:py-4 bg-white hover:bg-teal-50 text-slate-700 font-medium rounded-full shadow-xl shadow-slate-950/30 hover:shadow-2xl hover:-translate-y-0.5 transition-all text-sm lg:text-lg">
+                        <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" class="w-6 h-6 lg:w-7 lg:h-7 object-contain shrink-0">
+                        <span>Masuk dengan <span class="text-slate-800"><strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span></span></span>
+                    </a>
                     @guest
-                        <a href="{{ route('login') }}"
-                            class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-7 py-3.5 lg:px-8 lg:py-4 bg-white hover:bg-teal-50 text-slate-700 font-medium rounded-full shadow-xl shadow-slate-950/30 hover:shadow-2xl hover:-translate-y-0.5 transition-all text-sm lg:text-lg">
-                            <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" class="w-6 h-6 lg:w-7 lg:h-7 object-contain shrink-0">
-                            <span>Masuk dengan <span class="text-slate-800"><strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span></span></span>
-                        </a>
                         @unless (session('logged_out'))
                             <p class="text-sm text-slate-300">
                                 Belum punya akun <strong class="font-bold text-white">SIAP</strong><span class="font-normal text-white">kerja</span>?
@@ -51,12 +51,6 @@
                                 </a>
                             </p>
                         @endunless
-                    @else
-                        <a href="{{ route(auth()->user()->getRedirectRoute()) }}"
-                            class="w-full sm:w-auto px-6 py-3 lg:px-8 lg:py-4 bg-white font-bold rounded-full shadow-lg text-sm lg:text-lg text-center"
-                            style="color: #13416B;">
-                            Masuk
-                        </a>
                     @endguest
                 </div>
             </div>

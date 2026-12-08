@@ -59,6 +59,7 @@ class LoginController extends Controller
 
         return redirect()->route('landingpage.index')
             ->with('success', 'Anda telah keluar.')
-            ->with('logged_out', true);
+            ->with('logged_out', true)
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 }

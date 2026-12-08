@@ -204,15 +204,8 @@
                                 </span>
                             </div>
 
-                            {{-- Tombol Bagikan & Salin Tautan (Desktop) --}}
+                            {{-- Tombol Bagikan (Desktop) --}}
                             <div class="hidden sm:flex items-center gap-2">
-                                <button type="button" @click="copyLink()"
-                                    :class="copied ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-slate-200/90 bg-white text-slate-600 hover:border-blue-600/40 hover:text-blue-600 hover:bg-blue-50/50'"
-                                    class="inline-flex items-center justify-center w-9 h-9 rounded-full border shadow-2xs transition-all active:scale-95 cursor-pointer"
-                                    :title="copied ? 'Tautan tersalin' : 'Salin tautan'" aria-label="Salin tautan">
-                                    <i class="fas fa-check text-xs" x-show="copied" x-cloak></i>
-                                    <i class="fas fa-link text-xs" x-show="!copied"></i>
-                                </button>
                                 <button type="button" @click="openShareModal()"
                                     class="group/share inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200/90 text-slate-700 hover:border-blue-600 hover:bg-blue-600 hover:text-white text-xs font-semibold shadow-2xs hover:shadow-md transition-all duration-200 active:scale-95 cursor-pointer"
                                     title="Bagikan berita">
