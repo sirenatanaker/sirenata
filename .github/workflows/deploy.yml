@@ -15,6 +15,7 @@ jobs:
   deploy:
     name: Deploy to VPS
     runs-on: self-hosted
+    timeout-minutes: 15
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
 
     steps:
@@ -23,14 +24,23 @@ jobs:
           set -euo pipefail
           cd "${{ secrets.DEPLOY_PATH }}"
 
+          # 0. Pastikan Git mengizinkan direktori deploy & container (mencegah error dubious ownership)
+          git config --global --add safe.directory "${{ secrets.DEPLOY_PATH }}" || true
+          docker exec elearning_app git config --global --add safe.directory /var/www || true
+
+          # 1. Sinkronkan kode ke origin/main secara bersih
+          # Menggunakan reset --hard agar perubahan lokal pada file tracked (mis. package-lock.json)
+          # tidak pernah menggagalkan deploy. File .env, storage/, vendor/, node_modules/ tetap aman (.gitignore).
           OLD_HEAD=$(git rev-parse HEAD)
           git fetch origin main
-          git pull --ff-only origin main
+          git checkout -B main origin/main
+          git reset --hard origin/main
           NEW_HEAD=$(git rev-parse HEAD)
+          echo ">> Deployed commit: ${OLD_HEAD:0:7} -> ${NEW_HEAD:0:7}"
 
           CHANGED_FILES=$(git diff --name-only "$OLD_HEAD" "$NEW_HEAD" || true)
 
-          # 1. Composer install hanya saat composer.json/lock berubah atau vendor belum ada
+          # 2. Composer install hanya saat composer.json/lock berubah atau vendor belum ada
           if [ ! -d vendor ] || echo "$CHANGED_FILES" | grep -Eq '^(composer\.json|composer\.lock)$'; then
             echo ">> Installing Composer dependencies..."
             docker exec elearning_app composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
@@ -39,7 +49,7 @@ jobs:
             docker exec elearning_app composer dump-autoload --no-dev --optimize
           fi
 
-          # 2. npm ci hanya saat package.json/lock berubah atau node_modules belum ada
+          # 3. npm ci hanya saat package.json/lock berubah atau node_modules belum ada
           if [ ! -d node_modules ] || echo "$CHANGED_FILES" | grep -Eq '^(package\.json|package-lock\.json)$'; then
             echo ">> Installing npm dependencies..."
             docker exec elearning_app npm ci --no-audit --no-fund
@@ -47,23 +57,26 @@ jobs:
             echo ">> Skipping npm ci (no package lockfile change)"
           fi
 
-          # 3. Selalu build Vite agar class Tailwind/aset baru tidak pernah tertinggal (termasuk setelah manual git pull atau perubahan class di PHP)
+          # 4. Selalu build Vite agar class Tailwind/aset baru tidak pernah tertinggal
           echo ">> Building Vite assets..."
           docker exec elearning_app npm run build
 
-          # 4. Pastikan permission storage & bootstrap/cache aman untuk php-fpm (www-data)
+          # 5. Pastikan permission storage & bootstrap/cache aman untuk php-fpm (www-data) + storage symlink
           docker exec elearning_app chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
+          docker exec -u www-data elearning_app php artisan storage:link || true
 
-          # 5. Migrasi database
+          # 6. Migrasi database & seeder idempoten konten Landing Page (aman, hanya mengisi jika tabel masih kosong)
           docker exec -u www-data elearning_app php artisan migrate --force
+          docker exec -u www-data elearning_app php artisan db:seed --class='Modules\LandingPage\Database\Seeders\LandingPageDatabaseSeeder' --force || true
 
-          # 6. Clear cache lama terlebih dulu agar route/view/config baru tidak memicu 500
+          # 7. Bersihkan seluruh cache lama (termasuk Redis/SmartCache) lalu bangun ulang cache produksi
           docker exec -u www-data elearning_app php artisan optimize:clear
+          docker exec -u www-data elearning_app php artisan cache:clear
           docker exec -u www-data elearning_app php artisan config:cache
           docker exec -u www-data elearning_app php artisan route:cache
           docker exec -u www-data elearning_app php artisan view:cache
           docker exec -u www-data elearning_app php artisan event:cache
 
-          # 7. Pastikan container queue worker menyala di latar belakang & reload dengan kode terbaru
+          # 8. Pastikan container queue worker menyala & reload dengan kode terbaru
           docker compose up -d queue_grading || true
           docker exec -u www-data elearning_app php artisan queue:restart

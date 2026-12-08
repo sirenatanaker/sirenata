@@ -236,9 +236,9 @@
             </header>
 
             <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden flex flex-col min-w-0">
-                {{-- Legenda Fase Modern (Single Card, Selaras dengan Halaman User) --}}
-                <div class="px-4 sm:px-6 py-3.5 border-b border-slate-100 bg-white flex flex-wrap items-center justify-between gap-3 shrink-0">
-                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600 font-medium">
+                {{-- Legenda Fase Modern (Desktop: Legenda + Jumlah; Mobile: Hari Ini + Jumlah) --}}
+                <div class="px-4 sm:px-6 py-3 sm:py-3.5 border-b border-slate-100 bg-white flex flex-wrap items-center justify-between gap-3 shrink-0">
+                    <div class="hidden sm:flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600 font-medium">
                         <span class="inline-flex items-center gap-1.5">
                             <span class="w-2.5 h-2.5 rounded-full bg-[#13416B]"></span>Pendaftaran
                         </span>
@@ -253,8 +253,12 @@
                         </span>
                     </div>
 
+                    <span class="sm:hidden text-[11px] font-medium text-slate-500">
+                        Hari Ini: <span class="font-semibold text-rose-600">{{ $todayFormatted }}</span>
+                    </span>
+
                     <span id="ganttActiveCountBadge"
-                        class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold tabular-nums {{ $lmsHasEvents ? '' : '!hidden' }}">
+                        class="inline-flex items-center px-2.5 py-0.5 sm:py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold tabular-nums {{ $lmsHasEvents ? '' : '!hidden' }}">
                         {{ $lmsActiveEvents->count() }} Gelombang Aktif
                     </span>
                 </div>
@@ -263,9 +267,13 @@
                     Gagal memuat data periode event LMS. Coba pilih ulang tahun atau muat ulang halaman.
                 </p>
 
-                {{-- Kontainer Gantt Chart Modern (Single Card, Sticky Kolom Kiri) --}}
+                {{-- Kontainer Gantt Chart Modern (Opsi 1: Mobile Daftar Kartu Timeline Ringkas, Desktop Gantt Chart) --}}
                 <div id="ganttWrapper" class="bg-white {{ $lmsHasEvents ? '' : 'hidden' }}">
-                    <div id="ganttScrollArea" class="overflow-x-auto overflow-y-auto max-h-[480px] sm:max-h-[540px] custom-scrollbar relative">
+                    {{-- Mobile (< sm): Daftar Kartu Timeline Vertikal Tanpa Scroll Samping --}}
+                    <div id="ganttMobileList" class="sm:hidden divide-y divide-slate-100 max-h-[560px] overflow-y-auto custom-scrollbar"></div>
+
+                    {{-- Tablet & Desktop (sm+): Gantt Chart Penuh --}}
+                    <div id="ganttScrollArea" class="hidden sm:block overflow-x-auto overflow-y-auto max-h-[540px] custom-scrollbar relative">
                         <div id="ganttInner" class="min-w-[820px] relative">
                             {{-- Header Bulan & Tanggal (Sticky Top) --}}
                             <div id="ganttHeader" class="sticky top-0 z-30 bg-slate-50/95 backdrop-blur-xs border-b border-slate-200/90"></div>
@@ -898,13 +906,18 @@
                         tooltipEl.style.top = `${Math.max(8, y)}px`;
                     }
 
-                    function showTooltip(ev, clientX, clientY) {
+                    let pinnedMobileTooltip = false;
+
+                    function showTooltip(ev, clientX, clientY, isTouchPin = false) {
                         if (!tooltipEl) return;
                         const quotaText = ev.quota ? `${formatNumber(ev.registered)} / ${formatNumber(ev.quota)}` : formatNumber(ev.registered);
                         tooltipEl.innerHTML = `
-                            <div class="border-b border-white/10 pb-2.5">
-                                <p class="text-[11px] font-semibold text-sky-300 leading-tight">${escapeHtml(ev.wave_subtitle || ev.batch_name)}</p>
-                                <p class="font-bold text-white leading-snug mt-0.5 text-[13px]">${escapeHtml(ev.event_name || ev.course_name)}</p>
+                            <div class="border-b border-white/10 pb-2.5 flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="text-[11px] font-semibold text-sky-300 leading-tight">${escapeHtml(ev.wave_subtitle || ev.batch_name)}</p>
+                                    <p class="font-bold text-white leading-snug mt-0.5 text-[13px]">${escapeHtml(ev.event_name || ev.course_name)}</p>
+                                </div>
+                                ${isTouchPin ? `<button type="button" data-close-gantt-tip class="shrink-0 w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer" aria-label="Tutup"><i class="fas fa-times text-[10px]"></i></button>` : ''}
                             </div>
                             <div class="space-y-1.5 text-[11px]">
                                 <div class="flex items-center justify-between gap-2">
@@ -924,14 +937,37 @@
                                 <span>Peserta: <strong class="text-white">${quotaText}</strong></span>
                                 <span>Tuntas: <strong class="text-emerald-300">${formatNumber(ev.completed)}</strong></span>
                                 <span>Terbit: <strong class="text-amber-300">${formatNumber(ev.certified)}</strong></span>
-                            </div>`;
+                            </div>
+                            ${isTouchPin ? `<div class="pt-2 border-t border-white/10 flex justify-end"><a href="${escapeHtml(ev.url)}" class="px-2.5 py-1 rounded bg-[#0B5CFF] text-white text-[11px] font-semibold hover:bg-[#094EE0]">Buka Detail Event &rarr;</a></div>` : ''}`;
+                        pinnedMobileTooltip = isTouchPin;
+                        tooltipEl.classList.toggle('pointer-events-none', !isTouchPin);
+                        tooltipEl.classList.toggle('pointer-events-auto', isTouchPin);
                         tooltipEl.classList.remove('hidden');
-                        positionTooltip(clientX, clientY);
+
+                        if (isTouchPin) {
+                            const rect = tooltipEl.getBoundingClientRect();
+                            tooltipEl.style.left = `${Math.max(12, Math.round((window.innerWidth - rect.width) / 2))}px`;
+                            tooltipEl.style.top = `${Math.max(76, Math.min(window.innerHeight - rect.height - 24, clientY - rect.height / 2))}px`;
+                            const closeBtn = tooltipEl.querySelector('[data-close-gantt-tip]');
+                            if (closeBtn) closeBtn.addEventListener('click', (e) => { e.stopPropagation(); hideTooltip(); });
+                        } else {
+                            positionTooltip(clientX, clientY);
+                        }
                     }
 
                     function hideTooltip() {
-                        if (tooltipEl) tooltipEl.classList.add('hidden');
+                        pinnedMobileTooltip = false;
+                        if (tooltipEl) {
+                            tooltipEl.classList.add('hidden', 'pointer-events-none');
+                            tooltipEl.classList.remove('pointer-events-auto');
+                        }
                     }
+
+                    document.addEventListener('click', (e) => {
+                        if (pinnedMobileTooltip && tooltipEl && !tooltipEl.contains(e.target)) {
+                            hideTooltip();
+                        }
+                    });
 
                     function render(overview) {
                         currentOverview = overview || {};
@@ -997,9 +1033,86 @@
                                </div>`
                             : '';
 
+                        // Pill status solid selaras dengan halaman user (Pendaftaran Buka: biru primary #0B5CFF, Berlangsung: amber-500)
+                        const STATUS_PILL = {
+                            open_registration: { label: 'Pendaftaran Buka', cls: 'bg-[#0B5CFF] text-white border-transparent' },
+                            ongoing: { label: 'Berlangsung', cls: 'bg-amber-500 text-white border-transparent' },
+                        };
+
+                        // Render Daftar Kartu Timeline Ringkas khusus Mobile (< sm)
+                        const mobileListEl = $('ganttMobileList');
+                        if (mobileListEl) {
+                            const phaseDays = (sIso, eIso) => {
+                                const s = parseIsoDate(sIso);
+                                const e = parseIsoDate(eIso);
+                                if (s === null || e === null) return 0;
+                                return Math.max(1, Math.round((e - s) / DAY_MS) + 1);
+                            };
+
+                            mobileListEl.innerHTML = filtered.map((ev) => {
+                                const statusPill = STATUS_PILL[ev.status_key] || STATUS_PILL.open_registration;
+                                const dReg = phaseDays(ev.reg_start, ev.reg_end);
+                                const dExec = phaseDays(ev.exec_start, ev.exec_end);
+                                const dEval = phaseDays(ev.eval_start, ev.eval_end);
+                                const totalD = Math.max(1, dReg + dExec + dEval);
+
+                                const pReg = dReg > 0 ? Math.max(12, Math.round((dReg / totalD) * 100)) : 0;
+                                const pExec = dExec > 0 ? Math.max(12, Math.round((dExec / totalD) * 100)) : 0;
+                                const pEval = dEval > 0 ? Math.max(10, 100 - pReg - pExec) : 0;
+
+                                const hasPendingEval = Number(ev.pending_eval || 0) > 0;
+                                const hasReadyPpsdm = Number(ev.ready_ppsdm || 0) > 0;
+
+                                return `
+                                    <div class="px-4 py-3.5 hover:bg-[#F7FAFF] transition-colors">
+                                        <div class="flex items-center justify-between gap-2 mb-1">
+                                            <span class="text-[11px] font-medium text-[#547996] truncate">${escapeHtml(ev.wave_subtitle || '')}</span>
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${statusPill.cls}">
+                                                ${escapeHtml(statusPill.label)}
+                                            </span>
+                                        </div>
+                                        <a href="${escapeHtml(ev.url)}" class="block text-[13px] font-semibold text-slate-800 hover:text-[#13416B] leading-snug line-clamp-2">
+                                            ${escapeHtml(ev.event_name || ev.batch_name)}
+                                        </a>
+                                        <div class="flex flex-wrap items-center gap-1.5 text-[11px] mt-1">
+                                            <span class="text-slate-500 font-medium tabular-nums">${formatNumber(ev.registered)} Peserta</span>
+                                            ${hasPendingEval ? `<a href="${escapeHtml(ev.eval_url)}" class="px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold tabular-nums">${formatNumber(ev.pending_eval)} Dinilai</a>` : ''}
+                                            ${hasReadyPpsdm ? `<a href="${escapeHtml(ev.ppsdm_url)}" class="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold tabular-nums">${formatNumber(ev.ready_ppsdm)} PPSDM</a>` : ''}
+                                        </div>
+
+                                        <div class="mt-2.5 h-2 w-full rounded-full bg-slate-100 overflow-hidden flex gap-0.5">
+                                            ${pReg > 0 ? `<span class="h-full bg-[#13416B] rounded-l-full" style="width:${pReg}%"></span>` : ''}
+                                            ${pExec > 0 ? `<span class="h-full bg-[#5B9BD5]" style="width:${pExec}%"></span>` : ''}
+                                            ${pEval > 0 ? `<span class="h-full bg-slate-300 rounded-r-full" style="width:${pEval}%"></span>` : ''}
+                                        </div>
+
+                                        <div class="mt-2.5 space-y-1 text-[11px]">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="inline-flex items-center gap-1.5 text-slate-500">
+                                                    <span class="w-2 h-2 rounded-full bg-[#13416B] shrink-0"></span>Pendaftaran
+                                                </span>
+                                                <span class="font-medium text-slate-700 tabular-nums">${escapeHtml(ev.reg_label)}</span>
+                                            </div>
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="inline-flex items-center gap-1.5 text-slate-500">
+                                                    <span class="w-2 h-2 rounded-full bg-[#5B9BD5] shrink-0"></span>Pelaksanaan
+                                                </span>
+                                                <span class="font-medium text-slate-700 tabular-nums">${escapeHtml(ev.exec_label)}</span>
+                                            </div>
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="inline-flex items-center gap-1.5 text-slate-500">
+                                                    <span class="w-2 h-2 rounded-full bg-slate-300 shrink-0"></span>Evaluasi
+                                                </span>
+                                                <span class="font-medium text-slate-700 tabular-nums">${escapeHtml(ev.eval_label)}</span>
+                                            </div>
+                                        </div>
+                                    </div>`;
+                            }).join('');
+                        }
+
                         headerEl.innerHTML = `
-                            <div class="grid grid-cols-[240px_1fr] sm:grid-cols-[280px_1fr] lg:grid-cols-[310px_1fr]">
-                                <div class="sticky left-0 z-30 px-4 sm:px-5 py-3 border-r border-slate-200/80 flex items-center bg-slate-50/95 backdrop-blur-xs shadow-[4px_0_12px_-6px_rgba(15,23,42,0.08)]">
+                            <div class="grid grid-cols-[280px_1fr] lg:grid-cols-[310px_1fr]">
+                                <div class="sticky left-0 z-30 px-5 py-3 border-r border-slate-200/80 flex items-center bg-slate-50/95 backdrop-blur-xs shadow-[4px_0_12px_-6px_rgba(15,23,42,0.08)]">
                                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Gelombang Pelatihan</span>
                                 </div>
                                 <div class="relative bg-slate-50/95">
@@ -1019,13 +1132,7 @@
                             ? `<div class="absolute top-0 bottom-0 border-l-2 border-dashed border-rose-500/70 z-20 pointer-events-none" style="left:${todayPct}%"></div>`
                             : '';
 
-                        // Pill status solid selaras dengan halaman user (Pendaftaran Buka: biru primary #0B5CFF, Berlangsung: amber-500)
-                        const STATUS_PILL = {
-                            open_registration: { label: 'Pendaftaran Buka', cls: 'bg-[#0B5CFF] text-white border-transparent' },
-                            ongoing: { label: 'Berlangsung', cls: 'bg-amber-500 text-white border-transparent' },
-                        };
-
-                        // Render Baris Gantt Modern (pill rounded-full, sticky kiri, palet #13416B / #5B9BD5 / slate-200)
+                        // Render Baris Gantt Modern (Desktop)
                         rowsEl.innerHTML = filtered.map((ev, idx) => {
                             const regSeg = calcSegment(ev.reg_start, ev.reg_end, minMs, spanMs);
                             const execSeg = calcSegment(ev.exec_start, ev.exec_end, minMs, spanMs);
@@ -1051,8 +1158,8 @@
                             const hasReadyPpsdm = Number(ev.ready_ppsdm || 0) > 0;
 
                             return `
-                                <div class="gantt-row group grid grid-cols-[240px_1fr] sm:grid-cols-[280px_1fr] lg:grid-cols-[310px_1fr] hover:bg-[#F7FAFF] transition-colors" data-idx="${idx}">
-                                    <div class="sticky left-0 z-20 bg-white group-hover:bg-[#F7FAFF] transition-colors px-4 sm:px-5 py-3.5 border-r border-slate-200/80 shadow-[4px_0_12px_-6px_rgba(15,23,42,0.08)] min-w-0 flex flex-col justify-center gap-1">
+                                <div class="gantt-row group grid grid-cols-[280px_1fr] lg:grid-cols-[310px_1fr] hover:bg-[#F7FAFF] transition-colors" data-idx="${idx}">
+                                    <div class="sticky left-0 z-20 bg-white group-hover:bg-[#F7FAFF] transition-colors px-5 py-3.5 border-r border-slate-200/80 shadow-[4px_0_12px_-6px_rgba(15,23,42,0.08)] min-w-0 flex flex-col justify-center gap-1">
                                         <div class="flex items-center justify-between gap-2">
                                             <p class="text-[11px] font-semibold text-[#547996] truncate" title="${escapeHtml(ev.wave_subtitle || '')}">
                                                 ${escapeHtml(ev.wave_subtitle || '')}
@@ -1062,7 +1169,7 @@
                                             </span>
                                         </div>
                                         <a href="${escapeHtml(ev.url)}"
-                                           class="text-[13px] sm:text-sm font-bold text-slate-800 group-hover:text-[#13416B] line-clamp-3 leading-snug transition-colors"
+                                           class="text-sm font-bold text-slate-800 group-hover:text-[#13416B] line-clamp-3 leading-snug transition-colors"
                                            title="${escapeHtml(ev.event_name || ev.batch_name)}">
                                             ${escapeHtml(ev.event_name || ev.batch_name)}
                                         </a>
@@ -1082,16 +1189,16 @@
                                 </div>`;
                         }).join('');
 
-                        // Bind hover tooltip untuk setiap baris Gantt
+                        // Bind hover tooltip (desktop) untuk setiap baris Gantt
                         rowsEl.querySelectorAll('.gantt-row').forEach((rowEl) => {
                             const ev = filtered[Number(rowEl.dataset.idx)];
                             if (!ev) return;
-                            rowEl.addEventListener('mouseenter', (e) => showTooltip(ev, e.clientX, e.clientY));
+                            rowEl.addEventListener('mouseenter', (e) => showTooltip(ev, e.clientX, e.clientY, false));
                             rowEl.addEventListener('mousemove', (e) => positionTooltip(e.clientX, e.clientY));
                             rowEl.addEventListener('mouseleave', hideTooltip);
                         });
 
-                        // Auto-scroll horizontal mendekati garis Hari Ini (seperti di halaman user)
+                        // Auto-scroll horizontal mendekati garis Hari Ini (desktop)
                         const scrollArea = $('ganttScrollArea');
                         if (scrollArea && todayInRange && scrollArea.scrollWidth > scrollArea.clientWidth) {
                             const timelineWidth = scrollArea.scrollWidth - 280;

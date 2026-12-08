@@ -65,26 +65,24 @@
                         </div>
 
                         @if ($hasCalCourses)
-                            <div id="calCourseDropdown" class="relative shrink-0 w-auto sm:w-[270px] md:col-span-5 md:w-full">
-                                <button type="button" id="calCourseDropdownBtn" aria-haspopup="listbox" aria-expanded="false"
+                            {{-- Filter Pelatihan Desktop (di Header Kanan) --}}
+                            <div id="calCourseDropdown" data-cal-dropdown class="hidden sm:block relative shrink-0 sm:w-[270px] md:col-span-5 md:w-full">
+                                <button type="button" data-cal-dropdown-btn aria-haspopup="listbox" aria-expanded="false"
                                     aria-label="Filter pelatihan" title="Filter pelatihan"
-                                    class="w-10 h-10 sm:w-full sm:h-auto sm:px-3 sm:py-2 rounded-md border border-slate-200 bg-white shadow-2xs hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#13416B]/20 focus:border-[#13416B] transition-colors flex items-center justify-center sm:justify-between gap-2.5 text-left cursor-pointer">
-                                    <span class="inline-flex items-center justify-center sm:hidden" aria-hidden="true">
-                                        <i class="fas fa-sliders-h text-sm text-[#13416B]"></i>
-                                    </span>
-                                    <span class="hidden sm:block min-w-0 flex-1">
-                                        <span id="calFilterCourseName" class="block text-xs font-semibold text-slate-800 leading-snug line-clamp-2"
+                                    class="w-full px-3 py-2 rounded-md border border-slate-200 bg-white shadow-2xs hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#13416B]/20 focus:border-[#13416B] transition-colors flex items-center justify-between gap-2.5 text-left cursor-pointer">
+                                    <span class="block min-w-0 flex-1">
+                                        <span data-cal-filter-label class="block text-xs font-semibold text-slate-800 leading-snug line-clamp-2"
                                             title="{{ $firstCalCourse['event_name'] ?? $firstCalCourse['course_name'] }}">
                                             {{ $firstCalCourse['event_name'] ?? $firstCalCourse['course_name'] }}
                                         </span>
                                     </span>
-                                    <span class="hidden sm:inline-flex items-center shrink-0">
-                                        <i id="calFilterChevron" class="fas fa-chevron-down text-[11px] text-slate-400 transition-transform duration-150"></i>
+                                    <span class="inline-flex items-center shrink-0">
+                                        <i data-cal-filter-chevron class="fas fa-chevron-down text-[11px] text-slate-400 transition-transform duration-150"></i>
                                     </span>
                                 </button>
 
-                                <div id="calCourseDropdownMenu" role="listbox"
-                                    class="hidden absolute right-0 mt-1.5 w-[min(calc(100vw-2rem),300px)] sm:w-[300px] md:w-full bg-white rounded-md border border-slate-200 shadow-lg z-40 py-1 max-h-64 overflow-y-auto custom-scrollbar">
+                                <div data-cal-dropdown-menu role="listbox"
+                                    class="hidden absolute right-0 mt-1.5 w-[300px] md:w-full bg-white rounded-md border border-slate-200 shadow-lg z-40 py-1 max-h-64 overflow-y-auto custom-scrollbar">
                                     @foreach ($calCourses as $cIdx => $cOpt)
                                         <button type="button" role="option" data-cal-course-id="{{ $cOpt['id'] }}"
                                             class="w-full px-3.5 py-2.5 text-left hover:bg-slate-50 transition-colors block cursor-pointer {{ $cIdx === 0 ? 'bg-[#F4F8FE]' : '' }}">
@@ -101,6 +99,38 @@
 
                     <div class="bg-white rounded-lg border border-slate-200 shadow-sm min-w-0">
                         @if ($hasCalCourses)
+                            {{-- Filter Pelatihan Mobile (Gaya Desktop, di Bagian Atas Dalam Card Kalender) --}}
+                            <div class="sm:hidden px-4 pt-4 pb-3.5 border-b border-slate-100">
+                                <div data-cal-dropdown class="relative w-full">
+                                    <button type="button" data-cal-dropdown-btn aria-haspopup="listbox" aria-expanded="false"
+                                        aria-label="Filter pelatihan" title="Filter pelatihan"
+                                        class="w-full px-3 py-2 rounded-md border border-slate-200 bg-white shadow-2xs hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#13416B]/20 focus:border-[#13416B] transition-colors flex items-center justify-between gap-2.5 text-left cursor-pointer">
+                                        <span class="block min-w-0 flex-1">
+                                            <span data-cal-filter-label class="block text-xs font-semibold text-slate-800 leading-snug line-clamp-2"
+                                                title="{{ $firstCalCourse['event_name'] ?? $firstCalCourse['course_name'] }}">
+                                                {{ $firstCalCourse['event_name'] ?? $firstCalCourse['course_name'] }}
+                                            </span>
+                                        </span>
+                                        <span class="inline-flex items-center shrink-0">
+                                            <i data-cal-filter-chevron class="fas fa-chevron-down text-[11px] text-slate-400 transition-transform duration-150"></i>
+                                        </span>
+                                    </button>
+
+                                    <div data-cal-dropdown-menu role="listbox"
+                                        class="hidden absolute left-0 right-0 mt-1.5 w-full bg-white rounded-md border border-slate-200 shadow-lg z-40 py-1 max-h-64 overflow-y-auto custom-scrollbar">
+                                        @foreach ($calCourses as $cIdx => $cOpt)
+                                            <button type="button" role="option" data-cal-course-id="{{ $cOpt['id'] }}"
+                                                class="w-full px-3.5 py-2.5 text-left hover:bg-slate-50 transition-colors block cursor-pointer {{ $cIdx === 0 ? 'bg-[#F4F8FE]' : '' }}">
+                                                <span class="block text-xs font-semibold text-slate-800 leading-snug line-clamp-2"
+                                                    title="{{ $cOpt['event_name'] ?? $cOpt['course_name'] }}">
+                                                    {{ $cOpt['event_name'] ?? $cOpt['course_name'] }}
+                                                </span>
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-7 items-start">
                                 {{-- Panel Kiri: Grid Kalender Bulanan --}}
                                 <div class="md:col-span-7 min-w-0">
@@ -191,9 +221,9 @@
                     </header>
 
                     <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden flex flex-col min-w-0">
-                        {{-- Legenda Fase Modern (Single Card, Tanpa Nested Box) --}}
-                        <div class="px-4 sm:px-6 py-3.5 border-b border-slate-100 bg-white flex flex-wrap items-center justify-between gap-3 shrink-0">
-                            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600 font-medium">
+                        {{-- Legenda Fase Modern (Desktop: Legenda + Jumlah; Mobile: Jumlah Gelombang Ringkas) --}}
+                        <div class="px-4 sm:px-6 py-3 sm:py-3.5 border-b border-slate-100 bg-white flex flex-wrap items-center justify-between gap-3 shrink-0">
+                            <div class="hidden sm:flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600 font-medium">
                                 <span class="inline-flex items-center gap-1.5">
                                     <span class="w-2.5 h-2.5 rounded-full bg-[#13416B]"></span>Pendaftaran
                                 </span>
@@ -208,17 +238,25 @@
                                 </span>
                             </div>
 
+                            <span class="sm:hidden text-[11px] font-medium text-slate-500">
+                                Hari Ini: <span class="font-semibold text-rose-600">{{ $ganttTodayLabel }}</span>
+                            </span>
+
                             @if ($ganttHasEvents)
-                                <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium tabular-nums">
+                                <span class="inline-flex items-center px-2.5 py-0.5 sm:py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium tabular-nums">
                                     {{ count($ganttEvents) }} Gelombang Dibuka
                                 </span>
                             @endif
                         </div>
 
-                        {{-- Kontainer Gantt Chart Modern (Single Card, Sticky Kolom Kiri) --}}
+                        {{-- Kontainer Gantt Chart Modern (Opsi 1: Mobile Daftar Kartu Timeline Ringkas, Desktop Gantt Chart) --}}
                         <div id="userGanttWrapper"
                              class="bg-white {{ $ganttHasEvents ? '' : 'hidden' }}">
-                            <div id="userGanttScrollArea" class="overflow-x-auto overflow-y-auto max-h-[480px] sm:max-h-[520px] custom-scrollbar relative">
+                            {{-- Mobile (< sm): Daftar Kartu Timeline Vertikal Tanpa Scroll Samping --}}
+                            <div id="userGanttMobileList" class="sm:hidden divide-y divide-slate-100 max-h-[540px] overflow-y-auto custom-scrollbar"></div>
+
+                            {{-- Tablet & Desktop (sm+): Gantt Chart Penuh --}}
+                            <div id="userGanttScrollArea" class="hidden sm:block overflow-x-auto overflow-y-auto max-h-[520px] custom-scrollbar relative">
                                 <div id="userGanttInner" class="min-w-[800px] relative">
                                     <div id="userGanttHeader" class="sticky top-0 z-30 bg-slate-50/95 backdrop-blur-xs border-b border-slate-200/90"></div>
                                     <div id="userGanttRows" class="divide-y divide-slate-100 relative"></div>
@@ -259,22 +297,22 @@
                                     $nsBtnCls = 'bg-[#0B5CFF] hover:bg-[#094EE0] text-white';
                                 @endphp
                                 <div class="space-y-4">
-                                    <div class="flex items-start gap-3.5">
+                                    <div class="flex items-start gap-3 sm:gap-3.5">
                                         {{-- Kotak Tanggal Kalender --}}
-                                        <div class="w-16 shrink-0 rounded-md overflow-hidden border border-slate-200 bg-white shadow-2xs text-center flex flex-col">
-                                            <div class="{{ $nsCalHeaderBg }} text-white text-[10px] font-bold uppercase tracking-wider py-1.5">
+                                        <div class="w-14 sm:w-16 shrink-0 rounded-md overflow-hidden border border-slate-200 bg-white shadow-2xs text-center flex flex-col">
+                                            <div class="{{ $nsCalHeaderBg }} text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider py-1 sm:py-1.5">
                                                 {{ $nearestSession['month_short'] ?? strtoupper(now()->locale('id')->translatedFormat('M')) }}
                                             </div>
-                                            <div class="py-3.5 flex items-center justify-center text-xl font-bold text-slate-800 leading-none tabular-nums">
+                                            <div class="py-2.5 sm:py-3.5 flex items-center justify-center text-lg sm:text-xl font-bold text-slate-800 leading-none tabular-nums">
                                                 {{ $nearestSession['day_number'] ?? now()->format('d') }}
                                             </div>
                                         </div>
 
                                         <div class="min-w-0 flex-1">
-                                            <h3 class="text-base font-semibold text-slate-800 leading-snug line-clamp-3" title="{{ $nearestSession['title'] }}">
+                                            <h3 class="text-sm sm:text-base font-semibold text-slate-800 leading-snug line-clamp-3" title="{{ $nearestSession['title'] }}">
                                                 {{ $nearestSession['title'] }}
                                             </h3>
-                                            <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                                            <div class="mt-1 sm:mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-slate-500">
                                                 <span>{{ $nearestSession['date_label'] }}</span>
                                                 @if (!empty($nearestSession['time_label']))
                                                     <span class="text-slate-300" aria-hidden="true">&bull;</span>
@@ -715,7 +753,9 @@
                         return { label: `Sisa ${daysLeft} hari`, cls: 'bg-[#EEF5FF] text-[#0B5CFF] border-[#D5E6FF]' };
                     }
 
-                    function showTooltip(ev, clientX, clientY, todayMs) {
+                    let pinnedMobileTooltip = false;
+
+                    function showTooltip(ev, clientX, clientY, todayMs, isTouchPin = false) {
                         if (!tooltipEl) return;
 
                         const daysLeft = calcDaysLeft(ev, todayMs);
@@ -724,9 +764,12 @@
                             : (daysLeft !== null && daysLeft > 0 ? `Pendaftaran tutup ${daysLeft} hari lagi` : 'Klik untuk lihat di Katalog');
 
                         tooltipEl.innerHTML = `
-                            <div class="border-b border-white/10 pb-2.5">
-                                <p class="text-[11px] font-semibold text-sky-300 leading-tight">${escapeHtml(ev.wave_subtitle || ev.batch_name)}</p>
-                                <p class="font-bold text-white leading-snug mt-0.5 text-[13px]">${escapeHtml(ev.event_name || ev.course_name)}</p>
+                            <div class="border-b border-white/10 pb-2.5 flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="text-[11px] font-semibold text-sky-300 leading-tight">${escapeHtml(ev.wave_subtitle || ev.batch_name)}</p>
+                                    <p class="font-bold text-white leading-snug mt-0.5 text-[13px]">${escapeHtml(ev.event_name || ev.course_name)}</p>
+                                </div>
+                                ${isTouchPin ? `<button type="button" data-close-gantt-tip class="shrink-0 w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer" aria-label="Tutup"><i class="fas fa-times text-[10px]"></i></button>` : ''}
                             </div>
                             <div class="space-y-1.5 text-[11px]">
                                 <div class="flex items-center justify-between gap-2">
@@ -744,15 +787,39 @@
                             </div>
                             <div class="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] text-sky-200/90 font-medium">
                                 <span>${escapeHtml(footerText)}</span>
-                                <span>Klik &rarr;</span>
+                                ${isTouchPin
+                                    ? `<a href="${escapeHtml(ev.url)}" class="px-2.5 py-1 rounded bg-[#0B5CFF] text-white font-semibold hover:bg-[#094EE0]">Lihat Katalog &rarr;</a>`
+                                    : '<span>Klik &rarr;</span>'}
                             </div>`;
+                        pinnedMobileTooltip = isTouchPin;
+                        tooltipEl.classList.toggle('pointer-events-none', !isTouchPin);
+                        tooltipEl.classList.toggle('pointer-events-auto', isTouchPin);
                         tooltipEl.classList.remove('hidden');
-                        positionTooltip(clientX, clientY);
+
+                        if (isTouchPin) {
+                            const rect = tooltipEl.getBoundingClientRect();
+                            tooltipEl.style.left = `${Math.max(12, Math.round((window.innerWidth - rect.width) / 2))}px`;
+                            tooltipEl.style.top = `${Math.max(76, Math.min(window.innerHeight - rect.height - 24, clientY - rect.height / 2))}px`;
+                            const closeBtn = tooltipEl.querySelector('[data-close-gantt-tip]');
+                            if (closeBtn) closeBtn.addEventListener('click', (e) => { e.stopPropagation(); hideTooltip(); });
+                        } else {
+                            positionTooltip(clientX, clientY);
+                        }
                     }
 
                     function hideTooltip() {
-                        if (tooltipEl) tooltipEl.classList.add('hidden');
+                        pinnedMobileTooltip = false;
+                        if (tooltipEl) {
+                            tooltipEl.classList.add('hidden', 'pointer-events-none');
+                            tooltipEl.classList.remove('pointer-events-auto');
+                        }
                     }
+
+                    document.addEventListener('click', (e) => {
+                        if (pinnedMobileTooltip && tooltipEl && !tooltipEl.contains(e.target)) {
+                            hideTooltip();
+                        }
+                    });
 
                     function resolveDisplayStatus(ev, todayMs) {
                         const progress = Number(ev.user_progress || 0);
@@ -823,9 +890,72 @@
                                </div>`
                             : '';
 
+                        // Render Daftar Kartu Timeline Ringkas khusus Mobile (< sm)
+                        const mobileListEl = document.getElementById('userGanttMobileList');
+                        if (mobileListEl) {
+                            const phaseDays = (sIso, eIso) => {
+                                const s = parseIsoDate(sIso);
+                                const e = parseIsoDate(eIso);
+                                if (s === null || e === null) return 0;
+                                return Math.max(1, Math.round((e - s) / DAY_MS) + 1);
+                            };
+
+                            mobileListEl.innerHTML = filtered.map((ev) => {
+                                const urgency = getUrgencyBadge(ev, todayMs);
+                                const dReg = phaseDays(ev.reg_start, ev.reg_end);
+                                const dExec = phaseDays(ev.exec_start, ev.exec_end);
+                                const dEval = phaseDays(ev.eval_start, ev.eval_end);
+                                const totalD = Math.max(1, dReg + dExec + dEval);
+
+                                const pReg = dReg > 0 ? Math.max(12, Math.round((dReg / totalD) * 100)) : 0;
+                                const pExec = dExec > 0 ? Math.max(12, Math.round((dExec / totalD) * 100)) : 0;
+                                const pEval = dEval > 0 ? Math.max(10, 100 - pReg - pExec) : 0;
+
+                                return `
+                                    <a href="${escapeHtml(ev.url)}" class="block px-4 py-3.5 hover:bg-[#F7FAFF] active:bg-[#F7FAFF] transition-colors">
+                                        <div class="flex items-center justify-between gap-2 mb-1">
+                                            <span class="text-[11px] font-medium text-[#547996] truncate">${escapeHtml(ev.wave_subtitle || ev.batch_name)}</span>
+                                            ${urgency ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border shrink-0 ${urgency.cls}">${escapeHtml(urgency.label)}</span>` : ''}
+                                        </div>
+                                        <p class="text-[13px] font-semibold text-slate-800 leading-snug line-clamp-2">
+                                            ${escapeHtml(ev.event_name || ev.course_name)}
+                                        </p>
+
+                                        {{-- Mini Timeline Bar 3 Segmen --}}
+                                        <div class="mt-2.5 h-2 w-full rounded-full bg-slate-100 overflow-hidden flex gap-0.5">
+                                            ${pReg > 0 ? `<span class="h-full bg-[#13416B] rounded-l-full" style="width:${pReg}%"></span>` : ''}
+                                            ${pExec > 0 ? `<span class="h-full bg-[#5B9BD5]" style="width:${pExec}%"></span>` : ''}
+                                            ${pEval > 0 ? `<span class="h-full bg-slate-300 rounded-r-full" style="width:${pEval}%"></span>` : ''}
+                                        </div>
+
+                                        {{-- Detail Tanggal 3 Fase --}}
+                                        <div class="mt-2.5 space-y-1 text-[11px]">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="inline-flex items-center gap-1.5 text-slate-500">
+                                                    <span class="w-2 h-2 rounded-full bg-[#13416B] shrink-0"></span>Pendaftaran
+                                                </span>
+                                                <span class="font-medium text-slate-700 tabular-nums">${escapeHtml(ev.reg_label)}</span>
+                                            </div>
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="inline-flex items-center gap-1.5 text-slate-500">
+                                                    <span class="w-2 h-2 rounded-full bg-[#5B9BD5] shrink-0"></span>Pelaksanaan
+                                                </span>
+                                                <span class="font-medium text-slate-700 tabular-nums">${escapeHtml(ev.exec_label)}</span>
+                                            </div>
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="inline-flex items-center gap-1.5 text-slate-500">
+                                                    <span class="w-2 h-2 rounded-full bg-slate-300 shrink-0"></span>Evaluasi
+                                                </span>
+                                                <span class="font-medium text-slate-700 tabular-nums">${escapeHtml(ev.eval_label)}</span>
+                                            </div>
+                                        </div>
+                                    </a>`;
+                            }).join('');
+                        }
+
                         headerEl.innerHTML = `
-                            <div class="grid grid-cols-[220px_1fr] sm:grid-cols-[260px_1fr] lg:grid-cols-[290px_1fr]">
-                                <div class="sticky left-0 z-30 px-4 sm:px-5 py-3 border-r border-slate-200/80 flex items-center bg-slate-50/95 backdrop-blur-xs shadow-[4px_0_12px_-6px_rgba(15,23,42,0.08)]">
+                            <div class="grid grid-cols-[260px_1fr] lg:grid-cols-[290px_1fr]">
+                                <div class="sticky left-0 z-30 px-5 py-3 border-r border-slate-200/80 flex items-center bg-slate-50/95 backdrop-blur-xs shadow-[4px_0_12px_-6px_rgba(15,23,42,0.08)]">
                                     <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Gelombang Pelatihan</span>
                                 </div>
                                 <div class="relative bg-slate-50/95">
@@ -863,8 +993,8 @@
                                 : '';
 
                             return `
-                                <div class="user-gantt-row group grid grid-cols-[220px_1fr] sm:grid-cols-[260px_1fr] lg:grid-cols-[290px_1fr] hover:bg-[#F7FAFF] transition-colors" data-idx="${idx}">
-                                    <div class="sticky left-0 z-20 bg-white group-hover:bg-[#F7FAFF] transition-colors px-4 sm:px-5 py-3.5 border-r border-slate-200/80 shadow-[4px_0_12px_-6px_rgba(15,23,42,0.08)] min-w-0 flex flex-col justify-center gap-1">
+                                <div class="user-gantt-row group grid grid-cols-[260px_1fr] lg:grid-cols-[290px_1fr] hover:bg-[#F7FAFF] transition-colors" data-idx="${idx}">
+                                    <div class="sticky left-0 z-20 bg-white group-hover:bg-[#F7FAFF] transition-colors px-5 py-3.5 border-r border-slate-200/80 shadow-[4px_0_12px_-6px_rgba(15,23,42,0.08)] min-w-0 flex flex-col justify-center gap-1">
                                         <div class="flex items-center justify-between gap-2">
                                             <p class="text-[11px] font-medium text-[#547996] truncate" title="${escapeHtml(ev.wave_subtitle || ev.batch_name)}">
                                                 ${escapeHtml(ev.wave_subtitle || ev.batch_name)}
@@ -872,7 +1002,7 @@
                                             ${urgency ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium border shrink-0 ${urgency.cls}">${escapeHtml(urgency.label)}</span>` : ''}
                                         </div>
                                         <a href="${escapeHtml(ev.url)}"
-                                           class="text-[13px] sm:text-sm font-semibold text-slate-800 group-hover:text-[#13416B] line-clamp-3 leading-snug transition-colors"
+                                           class="text-sm font-semibold text-slate-800 group-hover:text-[#13416B] line-clamp-3 leading-snug transition-colors"
                                            title="${escapeHtml(ev.event_name || ev.course_name)}">
                                             ${escapeHtml(ev.event_name || ev.course_name)}
                                         </a>
@@ -891,7 +1021,7 @@
                         rowsEl.querySelectorAll('.user-gantt-row').forEach((rowEl) => {
                             const ev = filtered[Number(rowEl.dataset.idx)];
                             if (!ev) return;
-                            rowEl.addEventListener('mouseenter', (e) => showTooltip(ev, e.clientX, e.clientY, todayMs));
+                            rowEl.addEventListener('mouseenter', (e) => showTooltip(ev, e.clientX, e.clientY, todayMs, false));
                             rowEl.addEventListener('mousemove', (e) => positionTooltip(e.clientX, e.clientY));
                             rowEl.addEventListener('mouseleave', hideTooltip);
                         });
@@ -915,12 +1045,7 @@
                     const monthTitleEl = document.getElementById('calMonthTitle');
                     const selectedLabelEl = document.getElementById('calSelectedDateLabel');
                     const eventsListEl = document.getElementById('calSelectedEventsList');
-                    const dropdownWrap = document.getElementById('calCourseDropdown');
-                    const dropdownBtn = document.getElementById('calCourseDropdownBtn');
-                    const dropdownMenu = document.getElementById('calCourseDropdownMenu');
-                    const filterEventNameEl = document.getElementById('calFilterEventName');
-                    const filterCourseNameEl = document.getElementById('calFilterCourseName');
-                    const filterChevronEl = document.getElementById('calFilterChevron');
+                    const dropdownWraps = Array.from(document.querySelectorAll('[data-cal-dropdown]'));
                     const detailLinkEl = document.getElementById('calCourseDetailLink');
                     const prevBtn = document.getElementById('calPrevBtn');
                     const nextBtn = document.getElementById('calNextBtn');
@@ -1082,58 +1207,69 @@
                         renderEventsPanel(itemsByDate);
                     }
 
-                    function setDropdownOpen(isOpen) {
-                        if (!dropdownMenu || !dropdownBtn) return;
-                        dropdownMenu.classList.toggle('hidden', !isOpen);
-                        dropdownBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-                        if (filterChevronEl) {
-                            filterChevronEl.classList.toggle('rotate-180', isOpen);
-                        }
+                    function setDropdownOpen(targetWrap, isOpen) {
+                        dropdownWraps.forEach((wrap) => {
+                            const menu = wrap.querySelector('[data-cal-dropdown-menu]');
+                            const btn = wrap.querySelector('[data-cal-dropdown-btn]');
+                            const chev = wrap.querySelector('[data-cal-filter-chevron]');
+                            const shouldOpen = wrap === targetWrap && isOpen;
+                            if (menu) menu.classList.toggle('hidden', !shouldOpen);
+                            if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+                            if (chev) chev.classList.toggle('rotate-180', shouldOpen);
+                        });
                     }
 
                     function updateDropdownSelection() {
-                        if (filterCourseNameEl) {
-                            const label = selectedCourse.event_name || selectedCourse.course_name || '';
-                            filterCourseNameEl.textContent = label;
-                            filterCourseNameEl.setAttribute('title', label);
-                        }
-                        if (dropdownMenu) {
-                            dropdownMenu.querySelectorAll('[data-cal-course-id]').forEach((optBtn) => {
+                        const label = selectedCourse.event_name || selectedCourse.course_name || '';
+                        dropdownWraps.forEach((wrap) => {
+                            const labelEl = wrap.querySelector('[data-cal-filter-label]');
+                            if (labelEl) {
+                                labelEl.textContent = label;
+                                labelEl.setAttribute('title', label);
+                            }
+                            wrap.querySelectorAll('[data-cal-course-id]').forEach((optBtn) => {
                                 const isActive = String(optBtn.getAttribute('data-cal-course-id')) === String(selectedCourse.id);
                                 optBtn.classList.toggle('bg-[#F4F8FE]', isActive);
                             });
-                        }
+                        });
                     }
 
-                    if (dropdownBtn && dropdownMenu) {
-                        dropdownBtn.addEventListener('click', (e) => {
-                            e.stopPropagation();
-                            setDropdownOpen(dropdownMenu.classList.contains('hidden'));
-                        });
+                    if (dropdownWraps.length > 0) {
+                        dropdownWraps.forEach((wrap) => {
+                            const btn = wrap.querySelector('[data-cal-dropdown-btn]');
+                            const menu = wrap.querySelector('[data-cal-dropdown-menu]');
+                            if (!btn || !menu) return;
 
-                        dropdownMenu.querySelectorAll('[data-cal-course-id]').forEach((optBtn) => {
-                            optBtn.addEventListener('click', () => {
-                                const found = courses.find((c) => String(c.id) === String(optBtn.getAttribute('data-cal-course-id')));
-                                if (!found) return;
-                                selectedCourse = found;
-                                selectedDate = selectedCourse.focus_date || todayIso;
-                                const p = parseIso(selectedDate);
-                                viewYear = p.y;
-                                viewMonth = p.m;
-                                updateDropdownSelection();
-                                setDropdownOpen(false);
-                                renderCalendar();
+                            btn.addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                setDropdownOpen(wrap, menu.classList.contains('hidden'));
+                            });
+
+                            menu.querySelectorAll('[data-cal-course-id]').forEach((optBtn) => {
+                                optBtn.addEventListener('click', () => {
+                                    const found = courses.find((c) => String(c.id) === String(optBtn.getAttribute('data-cal-course-id')));
+                                    if (!found) return;
+                                    selectedCourse = found;
+                                    selectedDate = selectedCourse.focus_date || todayIso;
+                                    const p = parseIso(selectedDate);
+                                    viewYear = p.y;
+                                    viewMonth = p.m;
+                                    updateDropdownSelection();
+                                    setDropdownOpen(null, false);
+                                    renderCalendar();
+                                });
                             });
                         });
 
                         document.addEventListener('click', (e) => {
-                            if (dropdownWrap && !dropdownWrap.contains(e.target)) {
-                                setDropdownOpen(false);
+                            const clickedInside = dropdownWraps.some((wrap) => wrap.contains(e.target));
+                            if (!clickedInside) {
+                                setDropdownOpen(null, false);
                             }
                         });
 
                         document.addEventListener('keydown', (e) => {
-                            if (e.key === 'Escape') setDropdownOpen(false);
+                            if (e.key === 'Escape') setDropdownOpen(null, false);
                         });
                     }
 
