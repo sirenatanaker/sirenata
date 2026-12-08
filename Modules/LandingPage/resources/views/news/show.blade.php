@@ -5,6 +5,7 @@
 
     $readMinutes = (int) ($article->read_minutes ?? 1);
     $shareUrl = url()->current();
+    $shareHost = parse_url($shareUrl, PHP_URL_HOST) ?: 'sirenata.kemnaker.go.id';
     $breadcrumbTitle = \Illuminate\Support\Str::limit($article->title ?? 'Artikel', 45);
 @endphp
 
@@ -85,7 +86,10 @@
         x-data="{
             isShareModalOpen: false,
             showToast: false,
+            copied: false,
             toastTimer: null,
+            copiedTimer: null,
+            canNativeShare: typeof navigator !== 'undefined' && !!navigator.share,
             shareUrl: @js($shareUrl),
             shareTitle: @js($article->title ?? ''),
             openShareModal() {
@@ -96,13 +100,33 @@
                 this.isShareModalOpen = false;
                 document.body.style.overflow = '';
             },
+            async triggerNativeShare() {
+                if (!this.canNativeShare) return;
+                try {
+                    await navigator.share({ title: this.shareTitle, url: this.shareUrl });
+                    this.closeShareModal();
+                } catch (e) {}
+            },
             copyLink() {
-                if (navigator.clipboard) {
-                    navigator.clipboard.writeText(this.shareUrl).then(() => {
-                        this.showToast = true;
-                        clearTimeout(this.toastTimer);
-                        this.toastTimer = setTimeout(() => { this.showToast = false; }, 3800);
-                    });
+                const onCopied = () => {
+                    this.copied = true;
+                    this.showToast = true;
+                    clearTimeout(this.copiedTimer);
+                    clearTimeout(this.toastTimer);
+                    this.copiedTimer = setTimeout(() => { this.copied = false; }, 2400);
+                    this.toastTimer = setTimeout(() => { this.showToast = false; }, 3500);
+                };
+
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(this.shareUrl).then(onCopied);
+                } else {
+                    const input = document.createElement('input');
+                    input.value = this.shareUrl;
+                    document.body.appendChild(input);
+                    input.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(input);
+                    onCopied();
                 }
             }
         }"
@@ -143,23 +167,22 @@
 
                     {{-- Header Artikel --}}
                     <div class="p-6 md:p-10 border-b border-slate-100">
-                        <div class="flex items-center justify-between gap-2 mb-4">
-                            <div class="flex flex-wrap items-center gap-3">
-                                <a href="{{ route('landingpage.news.index', ['kategori' => $article->category]) }}"
-                                    class="px-3 py-1 bg-[#13416B] hover:bg-[#0f3457] text-white text-xs font-bold rounded-md uppercase tracking-wider shadow-xs transition-colors">
-                                    {{ $article->category }}
-                                </a>
-                                <span class="text-xs sm:text-sm text-slate-500 inline-flex items-center gap-1.5">
-                                    <i class="far fa-clock text-xs"></i>
-                                    <span>{{ $readMinutes }} menit baca</span>
-                                </span>
-                            </div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-xs sm:text-sm text-slate-500 inline-flex items-center gap-1.5">
+                                <i class="far fa-clock text-xs"></i>
+                                <span>{{ $readMinutes }} menit baca</span>
+                            </span>
 
                             {{-- Tombol Bagikan (Mobile) --}}
                             <button type="button" @click="openShareModal()"
-                                class="sm:hidden shrink-0 w-9 h-9 rounded-full bg-slate-100 text-slate-600 hover:bg-[#13416B]/10 hover:text-[#13416B] flex items-center justify-center transition-colors cursor-pointer"
+                                class="sm:hidden shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200/90 text-slate-700 hover:border-blue-600/40 hover:text-blue-600 hover:bg-blue-50/50 shadow-2xs text-xs font-semibold transition-all active:scale-95 cursor-pointer"
                                 title="Bagikan berita" aria-label="Bagikan berita">
-                                <i class="fas fa-share-nodes text-sm"></i>
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                                    <polyline points="16 6 12 2 8 6"/>
+                                    <line x1="12" y1="2" x2="12" y2="15"/>
+                                </svg>
+                                <span>Bagikan</span>
                             </button>
                         </div>
 
@@ -181,12 +204,23 @@
                                 </span>
                             </div>
 
-                            {{-- Tombol Bagikan (Desktop) --}}
+                            {{-- Tombol Bagikan & Salin Tautan (Desktop) --}}
                             <div class="hidden sm:flex items-center gap-2">
+                                <button type="button" @click="copyLink()"
+                                    :class="copied ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-slate-200/90 bg-white text-slate-600 hover:border-blue-600/40 hover:text-blue-600 hover:bg-blue-50/50'"
+                                    class="inline-flex items-center justify-center w-9 h-9 rounded-full border shadow-2xs transition-all active:scale-95 cursor-pointer"
+                                    :title="copied ? 'Tautan tersalin' : 'Salin tautan'" aria-label="Salin tautan">
+                                    <i class="fas fa-check text-xs" x-show="copied" x-cloak></i>
+                                    <i class="fas fa-link text-xs" x-show="!copied"></i>
+                                </button>
                                 <button type="button" @click="openShareModal()"
-                                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-100 text-slate-600 hover:bg-[#13416B]/10 hover:text-[#13416B] text-xs font-semibold transition-colors cursor-pointer"
+                                    class="group/share inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200/90 text-slate-700 hover:border-blue-600 hover:bg-blue-600 hover:text-white text-xs font-semibold shadow-2xs hover:shadow-md transition-all duration-200 active:scale-95 cursor-pointer"
                                     title="Bagikan berita">
-                                    <i class="fas fa-share-nodes text-sm"></i>
+                                    <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover/share:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                                        <polyline points="16 6 12 2 8 6"/>
+                                        <line x1="12" y1="2" x2="12" y2="15"/>
+                                    </svg>
                                     <span>Bagikan</span>
                                 </button>
                             </div>
@@ -293,7 +327,7 @@
                             Berita <span class="text-[#13416B]">Terkait</span>
                         </h2>
                         <a href="{{ route('landingpage.news.index') }}"
-                            class="group/btn inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#13416B] hover:text-blue-700 transition-colors shrink-0">
+                            class="group/btn inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-700 transition-colors shrink-0">
                             <span>Lihat Semua Berita</span>
                             <i class="fas fa-chevron-right text-[10px] transition-transform duration-200 group-hover/btn:translate-x-0.5"></i>
                         </a>
@@ -345,50 +379,149 @@
             @endif
         </div>
 
-        {{-- Share Modal (Adaptasi ShareModal.vue Referensi) --}}
+        {{-- Share Modal Premium (Bottom-sheet di Mobile, Dialog Elegan di Desktop) --}}
         <div x-show="isShareModalOpen" x-cloak style="display: none;"
-            x-transition:enter="transition-opacity duration-250" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-            x-transition:leave="transition-opacity duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
-            class="fixed inset-0 z-[1050] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-            @click="closeShareModal()">
-            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden" @click.stop>
-                <div class="p-5 border-b border-slate-100 flex justify-between items-center">
-                    <h3 class="text-lg font-bold text-slate-800">Bagikan Berita</h3>
-                    <button type="button" @click="closeShareModal()"
-                        class="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer" aria-label="Tutup">
-                        <i class="fas fa-times text-base"></i>
-                    </button>
+            x-transition:enter="transition-opacity ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+            x-transition:leave="transition-opacity ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+            class="fixed inset-0 z-[1050] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4"
+            @click="closeShareModal()" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+
+            <div x-show="isShareModalOpen"
+                x-transition:enter="transition ease-out duration-250 transform"
+                x-transition:enter-start="opacity-0 translate-y-6 sm:translate-y-2 sm:scale-95"
+                x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+                x-transition:leave="transition ease-in duration-150 transform"
+                x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+                x-transition:leave-end="opacity-0 translate-y-6 sm:translate-y-2 sm:scale-95"
+                class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl ring-1 ring-slate-900/10 w-full sm:max-w-lg overflow-hidden"
+                @click.stop>
+
+                {{-- Handle Mobile --}}
+                <div class="sm:hidden flex justify-center pt-3 pb-1">
+                    <span class="w-10 h-1 rounded-full bg-slate-200"></span>
                 </div>
-                <div class="p-6">
-                    <p class="text-sm text-slate-600 mb-5 font-medium line-clamp-2">"{{ $article->title }}"</p>
-                    <div class="flex gap-4 justify-center mb-6">
-                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($shareUrl) }}"
-                            target="_blank" rel="noopener noreferrer"
-                            class="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center hover:bg-blue-200 transition-colors"
-                            title="Bagikan ke Facebook">
-                            <i class="fab fa-facebook-f text-base"></i>
-                        </a>
-                        <a href="https://twitter.com/intent/tweet?text={{ urlencode($article->title) }}&url={{ urlencode($shareUrl) }}"
-                            target="_blank" rel="noopener noreferrer"
-                            class="w-12 h-12 rounded-full bg-slate-100 text-slate-800 flex items-center justify-center hover:bg-slate-200 transition-colors"
-                            title="Bagikan ke X">
-                            <i class="fab fa-x-twitter text-base"></i>
-                        </a>
-                        <a href="https://wa.me/?text={{ urlencode($article->title . ' - ' . $shareUrl) }}"
-                            target="_blank" rel="noopener noreferrer"
-                            class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center hover:bg-emerald-200 transition-colors"
-                            title="Bagikan ke WhatsApp">
-                            <i class="fab fa-whatsapp text-lg"></i>
-                        </a>
-                        <button type="button" @click="copyLink()"
-                            class="w-12 h-12 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center hover:bg-slate-200 transition-colors cursor-pointer"
-                            title="Salin Tautan">
-                            <i class="fas fa-link text-base"></i>
-                        </button>
+
+                {{-- Header Modal --}}
+                <div class="px-6 pt-4 sm:pt-6 pb-4 flex items-start justify-between gap-4">
+                    <div>
+                        <h3 id="share-modal-title" class="text-lg font-bold text-slate-900 tracking-tight">
+                            Bagikan Berita
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Sebarkan informasi ini ke rekan atau media sosial Anda.
+                        </p>
                     </div>
                     <button type="button" @click="closeShareModal()"
-                        class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200 transition-colors cursor-pointer">
-                        Tutup
+                        class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                        aria-label="Tutup">
+                        <i class="fas fa-times text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="px-6 pb-6 space-y-5">
+                    {{-- Pratinjau Mini Artikel --}}
+                    <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/75">
+                        @if (!empty($article->image))
+                            <div class="w-20 h-14 rounded-xl overflow-hidden bg-slate-200 shrink-0 shadow-2xs">
+                                <img src="{{ $article->image }}" alt="{{ $article->title }}" class="w-full h-full object-cover" />
+                            </div>
+                        @else
+                            <div class="w-14 h-14 rounded-xl bg-[#13416B]/10 text-[#13416B] flex items-center justify-center shrink-0">
+                                <i class="far fa-newspaper text-lg"></i>
+                            </div>
+                        @endif
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[11px] font-semibold text-[#13416B] truncate">{{ $shareHost }}</p>
+                            <p class="text-xs sm:text-[13px] font-bold text-slate-800 leading-snug line-clamp-2 mt-0.5">
+                                {{ $article->title }}
+                            </p>
+                        </div>
+                    </div>
+
+                    {{-- Daftar Platform Media Sosial --}}
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">
+                            Bagikan ke Platform
+                        </p>
+                        <div class="grid grid-cols-5 gap-2">
+                            {{-- WhatsApp --}}
+                            <a href="https://wa.me/?text={{ urlencode($article->title . ' - ' . $shareUrl) }}"
+                                target="_blank" rel="noopener noreferrer"
+                                class="group flex flex-col items-center gap-2 py-2.5 px-1 rounded-2xl hover:bg-emerald-50/80 transition-colors">
+                                <span class="w-12 h-12 rounded-2xl bg-emerald-500 text-white shadow-sm shadow-emerald-500/25 flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md">
+                                    <i class="fab fa-whatsapp text-xl"></i>
+                                </span>
+                                <span class="text-[11px] font-semibold text-slate-600 group-hover:text-emerald-700">WhatsApp</span>
+                            </a>
+
+                            {{-- Facebook --}}
+                            <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($shareUrl) }}"
+                                target="_blank" rel="noopener noreferrer"
+                                class="group flex flex-col items-center gap-2 py-2.5 px-1 rounded-2xl hover:bg-blue-50/80 transition-colors">
+                                <span class="w-12 h-12 rounded-2xl bg-[#1877F2] text-white shadow-sm shadow-blue-500/25 flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md">
+                                    <i class="fab fa-facebook-f text-lg"></i>
+                                </span>
+                                <span class="text-[11px] font-semibold text-slate-600 group-hover:text-[#1877F2]">Facebook</span>
+                            </a>
+
+                            {{-- X / Twitter (SVG tajam) --}}
+                            <a href="https://twitter.com/intent/tweet?text={{ urlencode($article->title) }}&url={{ urlencode($shareUrl) }}"
+                                target="_blank" rel="noopener noreferrer"
+                                class="group flex flex-col items-center gap-2 py-2.5 px-1 rounded-2xl hover:bg-slate-100/90 transition-colors">
+                                <span class="w-12 h-12 rounded-2xl bg-slate-900 text-white shadow-sm shadow-slate-900/20 flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md">
+                                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                                    </svg>
+                                </span>
+                                <span class="text-[11px] font-semibold text-slate-600 group-hover:text-slate-900">X</span>
+                            </a>
+
+                            {{-- LinkedIn --}}
+                            <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ urlencode($shareUrl) }}"
+                                target="_blank" rel="noopener noreferrer"
+                                class="group flex flex-col items-center gap-2 py-2.5 px-1 rounded-2xl hover:bg-sky-50/80 transition-colors">
+                                <span class="w-12 h-12 rounded-2xl bg-[#0A66C2] text-white shadow-sm shadow-sky-600/25 flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md">
+                                    <i class="fab fa-linkedin-in text-lg"></i>
+                                </span>
+                                <span class="text-[11px] font-semibold text-slate-600 group-hover:text-[#0A66C2]">LinkedIn</span>
+                            </a>
+
+                            {{-- Email --}}
+                            <a href="mailto:?subject={{ rawurlencode($article->title) }}&body={{ rawurlencode($article->title . "\n\n" . $shareUrl) }}"
+                                class="group flex flex-col items-center gap-2 py-2.5 px-1 rounded-2xl hover:bg-blue-50/80 transition-colors">
+                                <span class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 border border-slate-200/80 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 flex items-center justify-center transition-all duration-200 group-hover:-translate-y-0.5">
+                                    <i class="far fa-envelope text-lg"></i>
+                                </span>
+                                <span class="text-[11px] font-semibold text-slate-600 group-hover:text-blue-600">Email</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    {{-- Kolom Salin Tautan --}}
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                            Atau Salin Tautan
+                        </p>
+                        <div class="flex items-center gap-2 p-1.5 pl-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 focus-within:border-blue-600 focus-within:bg-white transition-colors">
+                            <i class="fas fa-link text-xs text-slate-400 shrink-0"></i>
+                            <input type="text" readonly :value="shareUrl" @click="$event.target.select()"
+                                class="w-full bg-transparent border-0 text-xs sm:text-sm text-slate-600 focus:ring-0 p-0 truncate select-all"
+                                aria-label="Tautan berita" />
+                            <button type="button" @click="copyLink()"
+                                :class="copied ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'"
+                                class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer">
+                                <i class="fas fa-check text-[11px]" x-show="copied" x-cloak></i>
+                                <i class="far fa-copy text-[11px]" x-show="!copied"></i>
+                                <span x-text="copied ? 'Tersalin' : 'Salin'"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- Tombol Bagikan Bawaan Perangkat (Tampil di Mobile/Browser yang Mendukung Web Share API) --}}
+                    <button type="button" x-show="canNativeShare" x-cloak @click="triggerNativeShare()"
+                        class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+                        <i class="fas fa-ellipsis-h text-xs text-slate-400"></i>
+                        <span>Bagikan lewat aplikasi lain di perangkat ini</span>
                     </button>
                 </div>
             </div>
@@ -396,21 +529,14 @@
 
         {{-- Toast Notification saat Tautan Disalin --}}
         <div x-show="showToast" x-cloak style="display: none;"
-            x-transition:enter="transition duration-300 ease-out transform" x-transition:enter-start="opacity-0 -translate-y-4" x-transition:enter-end="opacity-100 translate-y-0"
-            x-transition:leave="transition duration-200 ease-in transform" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-4"
-            class="fixed top-24 right-4 sm:right-8 z-[1100] flex items-center p-4 w-full max-w-xs bg-white rounded-xl shadow-2xl border-l-4 border-[#13416B]"
+            x-transition:enter="transition duration-300 ease-out transform" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0"
+            x-transition:leave="transition duration-200 ease-in transform" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 translate-y-3"
+            class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[1100] inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-slate-900 text-white shadow-xl border border-white/10 text-xs sm:text-sm font-medium whitespace-nowrap"
             role="alert">
-            <div class="inline-flex items-center justify-center shrink-0 w-9 h-9 text-[#13416B] bg-[#13416B]/10 rounded-lg">
-                <i class="fas fa-check-circle text-lg"></i>
-            </div>
-            <div class="ml-3">
-                <span class="text-sm font-bold text-slate-900 block">Tautan Disalin!</span>
-                <div class="text-xs text-slate-500">Tautan berita berhasil disalin ke clipboard.</div>
-            </div>
-            <button type="button" @click="showToast = false"
-                class="ml-auto text-slate-400 hover:text-slate-700 p-1 cursor-pointer" aria-label="Tutup notifikasi">
-                <i class="fas fa-times text-xs"></i>
-            </button>
+            <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                <i class="fas fa-check text-[10px]"></i>
+            </span>
+            <span>Tautan berita berhasil disalin</span>
         </div>
     </section>
 </x-landingpage::layouts.master>

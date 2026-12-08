@@ -212,7 +212,7 @@
                                 Tidak ada berita yang cocok dengan kata kunci atau kategori yang dipilih.
                             </p>
                             <a href="{{ route('landingpage.news.index') }}"
-                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#13416B] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition-colors">
+                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition-colors">
                                 <i class="fas fa-rotate-left text-xs"></i>
                                 <span>Tampilkan Semua Berita</span>
                             </a>

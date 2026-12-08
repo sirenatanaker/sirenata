@@ -87,7 +87,7 @@
                     </p>
                 </div>
                 <a href="{{ route('landingpage.news.index') }}"
-                    class="group/btn hidden md:inline-flex items-center gap-1.5 text-sm font-bold text-[#13416B] hover:text-blue-700 transition-colors shrink-0">
+                    class="group/btn hidden md:inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700 transition-colors shrink-0">
                     <span>Lihat Berita Lainnya</span>
                     <i class="fas fa-chevron-right text-[11px] transition-transform duration-200 group-hover/btn:translate-x-0.5"></i>
                 </a>
@@ -188,7 +188,7 @@
                 {{-- Mobile CTA Berita Lainnya --}}
                 <div class="md:hidden text-center">
                     <a href="{{ route('landingpage.news.index') }}"
-                        class="inline-flex items-center gap-1.5 text-xs font-bold text-[#13416B] hover:text-blue-700 transition-colors">
+                        class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors">
                         <span>Lihat Berita Lainnya</span>
                         <i class="fas fa-chevron-right text-[10px]"></i>
                     </a>
