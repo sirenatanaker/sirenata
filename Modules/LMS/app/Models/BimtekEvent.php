@@ -161,14 +161,14 @@ class BimtekEvent extends Model
 
     /**
      * Label ringkas gelombang & tahun di atas judul event:
-     * "Gelombang [nomor] - [tahun]" atau "[tahun]" jika event non-gelombang.
+     * "Gelombang [nomor] [tahun]" atau "[tahun]" jika event non-gelombang.
      */
     public function getFormattedWaveSubtitleAttribute(): string
     {
         $year = $this->wave_year_label;
         $wave = $this->wave_number_label;
 
-        return $wave ? "{$wave} - {$year}" : $year;
+        return $wave ? "{$wave} {$year}" : $year;
     }
 
     public function course(): BelongsTo

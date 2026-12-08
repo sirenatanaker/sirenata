@@ -851,32 +851,6 @@ class UserDashboardService
                         ];
                     }
 
-                    // Fallback: Pembukaan Kelas (jika masih menunggu pelaksanaan & belum ada jadwal Zoom)
-                    if ($courseNearestSession === null && $meta['status_key'] === 'open_registration' && $execStart && $execStart->copy()->endOfDay()->gte($now)) {
-                        $startId = $execStart->copy()->locale('id');
-                        $isToday = $execStart->isToday();
-                        $courseNearestSession = [
-                            'kind'          => 'start',
-                            'priority'      => 5,
-                            'sort_ts'       => $execStart->timestamp,
-                            'is_today'      => $isToday,
-                            'status_label'  => $isToday ? 'Dimulai Hari Ini' : 'Pembukaan Kelas',
-                            'wave_subtitle' => $waveSubtitle,
-                            'subtitle'      => $waveSubtitle,
-                            'title'         => 'Pembukaan Kelas: ' . $course->name,
-                            'event_name'    => $eventName,
-                            'course_name'   => $course->name,
-                            'batch_name'    => $batchLabel,
-                            'date_iso'      => $execStart->format('Y-m-d'),
-                            'day_number'    => $startId->format('d'),
-                            'month_short'   => strtoupper($startId->translatedFormat('M')),
-                            'date_label'    => $startId->translatedFormat('l, d M Y'),
-                            'time_label'    => null,
-                            'action_label'  => 'Lihat Jadwal Kelas',
-                            'url'           => $courseUrl,
-                        ];
-                    }
-
                     $enrolledCalendarCourses[] = [
                         'id'              => (string) $course->id,
                         'wave_subtitle'   => $ev?->formatted_wave_subtitle ?: 'Pelatihan Terdaftar',
