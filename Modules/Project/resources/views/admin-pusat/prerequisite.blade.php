@@ -137,12 +137,12 @@
                                     <div id="courseOptions" class="max-h-56 overflow-y-auto space-y-1">
                                         @foreach ($courses as $course)
                                             <label data-course-option data-course-name="{{ strtolower($course->name) }}"
-                                                class="flex items-center gap-3 p-3 rounded-lg cursor-pointer hover:bg-indigo-50 transition">
+                                                class="flex items-start gap-3 p-3 rounded-lg cursor-pointer hover:bg-indigo-50 transition">
                                                 <input type="checkbox" name="prerequisite_course_ids[]"
                                                     value="{{ $course->id }}" data-course-label="{{ $course->name }}"
-                                                    class="course-option w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
+                                                    class="course-option mt-0.5 shrink-0 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
                                                     @checked($selectedCourseIds->contains((string) $course->id))>
-                                                <span class="text-sm text-slate-700">{{ $course->name }}</span>
+                                                <span class="text-sm text-slate-700 line-clamp-2 leading-snug" title="{{ $course->name }}">{{ $course->name }}</span>
                                             </label>
                                         @endforeach
                                         <p id="noCourseResults" class="hidden p-3 text-sm text-center text-slate-400">

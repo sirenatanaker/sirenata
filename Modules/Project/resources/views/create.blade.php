@@ -89,11 +89,11 @@
                                 class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-2 bg-white rounded-lg border border-slate-200">
                                 <template x-for="course in filteredCourses" :key="course.id">
                                     <label
-                                        class="flex items-center gap-2.5 p-2 rounded-md hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200 transition text-xs font-medium text-slate-700">
+                                        class="flex items-start gap-2.5 p-2 rounded-md hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200 transition text-xs font-medium text-slate-700">
                                         <input type="checkbox" name="prerequisite_course_ids[]"
                                             :value="String(course.id)" x-model="selectedCourses"
-                                            class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer">
-                                        <span class="line-clamp-1" x-text="course.name"></span>
+                                            class="mt-0.5 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer">
+                                        <span class="line-clamp-2 leading-snug" :title="course.name" x-text="course.name"></span>
                                     </label>
                                 </template>
                                 <div x-show="filteredCourses.length === 0"
