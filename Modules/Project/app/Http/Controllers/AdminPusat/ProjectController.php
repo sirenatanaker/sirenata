@@ -63,15 +63,17 @@ class ProjectController extends Controller
         // 1. Ambil daftar Master Kursus dari LMS (prasyarat berbasis course_id, lintas semua event/gelombang)
         $courses = \Modules\LMS\Models\Course::select('id', 'name')->orderBy('name')->get();
 
-        // 2. Ambil user pusat (non-Swasta) dan daftar UUID kursus yang sudah 100% selesai (lintas event)
+        // 2. Ambil user pusat (non-Swasta) beserta profil (instansi & unit kerja) dan daftar UUID kursus yang sudah 100% selesai (lintas event)
         $rawUsers = User::role('user')
             ->nonSwasta()
+            ->with('profile')
             ->where(function ($query) {
                 $query->doesntHave('scopeArea')
                     ->orWhereHas('scopeArea', function ($q) {
                         $q->whereNull('province_code')->whereNull('regency_code');
                     });
             })
+            ->orderBy('name')
             ->get();
 
         $completedMap = ProjectService::getCompletedCourseIdsByUser($rawUsers->pluck('id')->all());
@@ -79,8 +81,11 @@ class ProjectController extends Controller
         $users = $rawUsers->map(fn (User $user) => [
             'id'                => (string) $user->id,
             'name'              => $user->name,
+            'email'             => $user->email,
+            'instansi'          => $user->profile?->instansi,
+            'unit_kerja'        => $user->profile?->unit_kerja,
             'completed_courses' => $completedMap[(string) $user->id] ?? [],
-        ]);
+        ])->values();
 
         $routePrefix = $this->routePrefix;
 
@@ -173,7 +178,7 @@ class ProjectController extends Controller
         }
 
         // Jika ini Proyek Nasional (milik Pusat sendiri), buka form edit normal
-        $usersQuery = User::role('user')->nonSwasta()->where(function ($query) {
+        $usersQuery = User::role('user')->nonSwasta()->with('profile')->where(function ($query) {
             $query->doesntHave('scopeArea')
                 ->orWhereHas('scopeArea', function ($q) {
                     $q->whereNull('province_code')->whereNull('regency_code');
@@ -184,7 +189,7 @@ class ProjectController extends Controller
             ProjectService::applyCoursePrerequisites($usersQuery, $project->prerequisiteCourseIds());
         }
 
-        $users = $usersQuery->get();
+        $users = $usersQuery->orderBy('name')->get();
 
         $routePrefix = $this->routePrefix;
         return view('project::edit', compact('project', 'users', 'routePrefix'));

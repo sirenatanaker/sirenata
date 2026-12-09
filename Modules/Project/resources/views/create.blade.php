@@ -114,7 +114,12 @@
                                     class="w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm p-2.5">
                                     <option value="">-- Pilih Ketua Tim --</option>
                                     <template x-for="user in filteredUsers" :key="user.id">
-                                        <option :value="user.id" x-text="user.name"></option>
+                                        <option :value="user.id"
+                                            :data-name="user.name"
+                                            :data-instansi="user.instansi || ''"
+                                            :data-unit-kerja="user.unit_kerja || ''"
+                                            :data-email="user.email || ''"
+                                            x-text="formatUserOption(user)"></option>
                                     </template>
                                 </select>
                                 <p x-show="filteredUsers.length === 0" class="text-xs text-amber-600 mt-1">
@@ -136,11 +141,15 @@
                                 <div class="flex flex-wrap gap-2 my-2.5" x-show="selectedMembers.length > 0">
                                     <template x-for="user in selectedMemberObjects" :key="user.id">
                                         <span
-                                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                            <span x-text="user.name"></span>
+                                            :title="formatUserOption(user)"
+                                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm bg-indigo-50 text-indigo-800 border border-indigo-200 max-w-full">
+                                            <span class="font-semibold truncate" x-text="user.name"></span>
+                                            <template x-if="user.instansi">
+                                                <span class="text-xs text-indigo-500/90 border-l border-indigo-200 pl-2 truncate max-w-[180px]" x-text="user.instansi"></span>
+                                            </template>
                                             <button type="button" @click="removeMember(user.id)"
-                                                class="text-indigo-400 hover:text-indigo-700 focus:outline-none">
-                                                <i class="fas fa-times text-sm"></i>
+                                                class="text-indigo-400 hover:text-indigo-700 focus:outline-none shrink-0">
+                                                <i class="fas fa-times text-xs"></i>
                                             </button>
                                         </span>
                                     </template>
@@ -169,20 +178,45 @@
                                     <!-- Searchbar di Dalam Dropdown -->
                                     <div class="relative">
                                         <input type="text" x-model.debounce.300ms="searchMember"
-                                            placeholder="Cari nama anggota tim..."
+                                            placeholder="Cari nama, instansi, unit kerja, atau email..."
                                             class="w-full text-sm rounded-md border-slate-300 focus:ring-indigo-500 focus:border-indigo-500 p-2.5 pr-9">
                                         <i class="fas fa-search absolute right-3 top-3 text-slate-400 text-sm"></i>
                                     </div>
 
                                     <!-- List Checkbox Anggota Tim -->
-                                    <div class="max-h-56 overflow-y-auto space-y-1 p-1">
+                                    <div class="max-h-72 overflow-y-auto space-y-1.5 p-1">
                                         <template x-for="user in filteredMembersList" :key="user.id">
                                             <label
-                                                class="flex items-center gap-3 p-2.5 rounded-md hover:bg-slate-50 cursor-pointer text-sm font-medium text-slate-700 transition">
+                                                :class="selectedMembers.includes(String(user.id))
+                                                    ? 'bg-indigo-50/70 border-indigo-200'
+                                                    : 'border-transparent hover:bg-slate-50 hover:border-slate-200/80'"
+                                                class="flex items-start gap-3 p-2.5 rounded-lg border cursor-pointer transition">
                                                 <input type="checkbox" name="teamMembers[]" :value="String(user.id)"
                                                     x-model="selectedMembers"
-                                                    class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4.5 h-4.5 cursor-pointer">
-                                                <span class="line-clamp-1" x-text="user.name"></span>
+                                                    class="mt-1.5 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer">
+                                                <div
+                                                    :class="selectedMembers.includes(String(user.id))
+                                                        ? 'bg-indigo-600 text-white'
+                                                        : 'bg-indigo-50 text-indigo-700'"
+                                                    class="w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 transition"
+                                                    x-text="getInitials(user.name)"></div>
+                                                <div class="min-w-0 flex-1">
+                                                    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                                                        <span class="text-sm font-semibold text-slate-800 truncate" x-text="user.name"></span>
+                                                        <span x-show="user.email" class="text-xs text-slate-400 truncate" x-text="user.email"></span>
+                                                    </div>
+                                                    <div x-show="user.instansi || user.unit_kerja"
+                                                        class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                                                        <span x-show="user.instansi"
+                                                            class="inline-flex items-center gap-1.5 text-slate-600 min-w-0">
+                                                            <i class="fas fa-building text-[10px] text-slate-400 shrink-0"></i>
+                                                            <span class="truncate" x-text="user.instansi"></span>
+                                                        </span>
+                                                        <span x-show="user.unit_kerja"
+                                                            class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-medium max-w-full truncate"
+                                                            x-text="user.unit_kerja"></span>
+                                                    </div>
+                                                </div>
                                             </label>
                                         </template>
                                         <div x-show="filteredMembersList.length === 0"
@@ -242,10 +276,29 @@
                         });
                     },
 
+                    getInitials(name) {
+                        const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+                        if (parts.length === 0) return '?';
+                        if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+                        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+                    },
+
+                    formatUserMeta(user) {
+                        return [user.instansi, user.unit_kerja, user.email].filter(Boolean).join(' • ');
+                    },
+
+                    formatUserOption(user) {
+                        const meta = this.formatUserMeta(user);
+                        return meta ? `${user.name} — ${meta}` : user.name;
+                    },
+
                     get filteredMembersList() {
-                        if (!this.searchMember.trim()) return this.filteredUsers;
+                        const q = this.searchMember.trim().toLowerCase();
+                        if (!q) return this.filteredUsers;
                         return this.filteredUsers.filter(u =>
-                            u.name.toLowerCase().includes(this.searchMember.toLowerCase())
+                            [u.name, u.instansi, u.unit_kerja, u.email]
+                                .filter(Boolean)
+                                .some(val => String(val).toLowerCase().includes(q))
                         );
                     },
 
@@ -267,6 +320,9 @@
                             const teamLeaderSelect = document.getElementById('teamLeader');
                             if (teamLeaderSelect && !validIds.has(String(teamLeaderSelect.value))) {
                                 teamLeaderSelect.value = '';
+                                if (window.jQuery) {
+                                    window.jQuery(teamLeaderSelect).trigger('change.select2');
+                                }
                             }
                         });
                     }

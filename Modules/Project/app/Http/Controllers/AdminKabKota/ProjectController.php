@@ -105,7 +105,7 @@ class ProjectController extends Controller
             $user = Auth::user();
             $adminScope = $user->scopeArea;
 
-            $usersQuery = User::role('user')->nonSwasta();
+            $usersQuery = User::role('user')->nonSwasta()->with('profile');
 
             // Filter 1: Area Wilayah (Kabupaten/Kota)
             if ($adminScope && $adminScope->regency_code) {
@@ -121,7 +121,7 @@ class ProjectController extends Controller
                 ProjectService::applyCoursePrerequisites($usersQuery, $project->prerequisiteCourseIds());
             }
 
-            $users = $usersQuery->get();
+            $users = $usersQuery->orderBy('name')->get();
         }
 
         return view('project::edit', compact('project', 'users', 'routePrefix', 'projectScope'));

@@ -382,3 +382,55 @@ test('course prerequisite filter matches 100 percent course completion across di
         ])
         ->assertSessionHasErrors('teamMembers.0');
 });
+
+test('project create and edit forms include instansi, unit kerja, and email for team selection', function () {
+    $adminPusat = User::factory()->create(['email_verified_at' => now()]);
+    $adminPusat->assignRole('admin-pusat');
+
+    $candidate = User::factory()->create([
+        'name'  => 'Rina Kusuma',
+        'email' => 'rina.kusuma@kemnaker.go.id',
+    ]);
+    $candidate->assignRole('user');
+    UserProfile::create([
+        'user_id'          => $candidate->id,
+        'full_name'        => 'Rina Kusuma',
+        'institution_type' => InstitutionType::PUSAT,
+        'instansi'         => 'Kementerian Ketenagakerjaan',
+        'unit_kerja'       => 'Pusat Perencanaan Ketenagakerjaan',
+    ]);
+
+    $createResponse = $this->actingAs($adminPusat)
+        ->get(route('admin-pusat.project.create'))
+        ->assertOk()
+        ->assertViewHas('users', function ($users) use ($candidate) {
+            $match = collect($users)->firstWhere('id', (string) $candidate->id);
+
+            return $match !== null
+                && $match['email'] === 'rina.kusuma@kemnaker.go.id'
+                && $match['instansi'] === 'Kementerian Ketenagakerjaan'
+                && $match['unit_kerja'] === 'Pusat Perencanaan Ketenagakerjaan';
+        });
+
+    $createResponse
+        ->assertSee('Kementerian Ketenagakerjaan')
+        ->assertSee('Pusat Perencanaan Ketenagakerjaan')
+        ->assertSee('rina.kusuma@kemnaker.go.id');
+
+    $project = Project::create([
+        'name'        => 'Proyek Nasional Uji Tampilan Tim',
+        'start_date'  => now()->toDateString(),
+        'end_date'    => now()->addMonth()->toDateString(),
+        'duration'    => 30,
+        'team_leader' => $candidate->id,
+        'type'        => ProjectType::NASIONAL->value,
+        'status'      => Project::STATUS_ON_PROGRESS,
+    ]);
+
+    $this->actingAs($adminPusat)
+        ->get(route('admin-pusat.project.edit', $project->id))
+        ->assertOk()
+        ->assertSee('Kementerian Ketenagakerjaan')
+        ->assertSee('Pusat Perencanaan Ketenagakerjaan')
+        ->assertSee('rina.kusuma@kemnaker.go.id');
+});

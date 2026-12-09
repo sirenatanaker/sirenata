@@ -116,4 +116,155 @@
         white-space: normal;
         z-index: 10;
     }
+
+    .select2-container--default .select2-results__options {
+        padding: 4px;
+        max-height: 290px;
+    }
+
+    .select2-container--default .select2-results__option {
+        padding: 8px 10px;
+        border-radius: 0.5rem;
+        margin-bottom: 2px;
+        transition: background-color 0.15s ease;
+    }
+
+    .select2-container--default .select2-results__option[aria-selected=true] {
+        background-color: #eef2ff;
+        color: #312e81;
+    }
+
+    .select2-container--default .select2-results__option--highlighted[aria-selected] {
+        background-color: #4f46e5;
+    }
+
+    .select2-user-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .select2-user-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 9999px;
+        background-color: #eef2ff;
+        color: #4338ca;
+        font-size: 0.72rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+        letter-spacing: 0.02em;
+    }
+
+    .select2-user-body {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .select2-user-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .select2-user-name {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #0f172a;
+        line-height: 1.3;
+    }
+
+    .select2-user-email {
+        font-size: 0.75rem;
+        color: #64748b;
+        line-height: 1.3;
+        word-break: break-all;
+    }
+
+    .select2-user-org {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 4px;
+    }
+
+    .select2-user-instansi {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.75rem;
+        color: #475569;
+        line-height: 1.3;
+    }
+
+    .select2-user-instansi i {
+        font-size: 0.68rem;
+        color: #94a3b8;
+    }
+
+    .select2-user-unit {
+        display: inline-flex;
+        align-items: center;
+        padding: 1px 7px;
+        border-radius: 0.25rem;
+        background-color: #f1f5f9;
+        color: #475569;
+        font-size: 0.7rem;
+        font-weight: 500;
+        line-height: 1.45;
+    }
+
+    .select2-selected-user {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        max-width: calc(100% - 24px);
+        vertical-align: middle;
+    }
+
+    .select2-selected-name {
+        font-weight: 600;
+        color: #0f172a;
+        white-space: nowrap;
+    }
+
+    .select2-selected-sep {
+        color: #cbd5e1;
+        flex-shrink: 0;
+    }
+
+    .select2-selected-sub {
+        font-size: 0.8rem;
+        color: #64748b;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .select2-container--default .select2-results__option--highlighted[aria-selected] .select2-user-avatar {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+    }
+
+    .select2-container--default .select2-results__option--highlighted[aria-selected] .select2-user-name {
+        color: #ffffff;
+    }
+
+    .select2-container--default .select2-results__option--highlighted[aria-selected] .select2-user-email,
+    .select2-container--default .select2-results__option--highlighted[aria-selected] .select2-user-instansi,
+    .select2-container--default .select2-results__option--highlighted[aria-selected] .select2-user-instansi i {
+        color: rgba(255, 255, 255, 0.85);
+    }
+
+    .select2-container--default .select2-results__option--highlighted[aria-selected] .select2-user-unit {
+        background-color: rgba(255, 255, 255, 0.18);
+        color: #ffffff;
+    }
 </style>
