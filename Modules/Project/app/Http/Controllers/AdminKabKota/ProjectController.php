@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Modules\Project\Models\Project;
 use Modules\Project\Enums\ProjectType;
+use Modules\Project\Services\ProjectService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -115,17 +116,9 @@ class ProjectController extends Controller
                 $usersQuery->where('id', 0); // Fallback aman
             }
 
-            // Filter 2: Prasyarat Kursus (Bypass relasi model, tembak langsung ke tabel pivot)
-            $prerequisiteCourseIds = $project->prerequisiteCourseIds();
-            if ($project->is_prerequisite_active && !empty($prerequisiteCourseIds)) {
-                $usersQuery->whereIn('id', function ($query) use ($prerequisiteCourseIds) {
-                    $query->select('user_id')
-                        ->from('course_student')
-                        ->whereIn('course_id', $prerequisiteCourseIds)
-                        ->where('progress', '>=', 100)
-                        ->groupBy('user_id')
-                        ->havingRaw('COUNT(DISTINCT course_id) = ?', [count($prerequisiteCourseIds)]);
-                });
+            // Filter 2: Prasyarat Kursus (100% selesai berdasarkan course_id lintas semua event/gelombang)
+            if ($project->is_prerequisite_active) {
+                ProjectService::applyCoursePrerequisites($usersQuery, $project->prerequisiteCourseIds());
             }
 
             $users = $usersQuery->get();
@@ -161,17 +154,9 @@ class ProjectController extends Controller
                 $q->where('regency_code', $adminScope?->regency_code);
             });
 
-            // Filter Prasyarat Kursus jika aktif
-            $prerequisiteCourseIds = $project->prerequisiteCourseIds();
-            if ($project->is_prerequisite_active && !empty($prerequisiteCourseIds)) {
-                $usersQuery->whereIn('id', function ($query) use ($prerequisiteCourseIds) {
-                    $query->select('user_id')
-                        ->from('course_student')
-                        ->whereIn('course_id', $prerequisiteCourseIds)
-                        ->where('progress', '>=', 100)
-                        ->groupBy('user_id')
-                        ->havingRaw('COUNT(DISTINCT course_id) = ?', [count($prerequisiteCourseIds)]);
-                });
+            // Filter Prasyarat Kursus jika aktif (100% selesai lintas semua event/gelombang)
+            if ($project->is_prerequisite_active) {
+                ProjectService::applyCoursePrerequisites($usersQuery, $project->prerequisiteCourseIds());
             }
 
             $allowedUserIds = $usersQuery->pluck('id')->toArray();

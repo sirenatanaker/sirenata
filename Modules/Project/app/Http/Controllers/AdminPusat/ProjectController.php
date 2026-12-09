@@ -12,6 +12,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use Modules\Project\Enums\ProjectType;
 use Modules\Project\Exports\ProjectExport;
 use Modules\Project\Models\Project;
+use Modules\Project\Services\ProjectService;
 
 class ProjectController extends Controller
 {
@@ -59,39 +60,11 @@ class ProjectController extends Controller
 
     public function create()
     {
-        // 1. Ambil daftar kursus dari LMS
-        $courseModelClass = match (true) {
-            class_exists('Modules\LMS\Models\Course') => 'Modules\LMS\Models\Course',
-            class_exists('Modules\Course\Models\Course') => 'Modules\Course\Models\Course',
-            class_exists('App\Models\Course') => 'App\Models\Course',
-            default => null,
-        };
+        // 1. Ambil daftar Master Kursus dari LMS (prasyarat berbasis course_id, lintas semua event/gelombang)
+        $courses = \Modules\LMS\Models\Course::select('id', 'name')->orderBy('name')->get();
 
-        $courses = $courseModelClass ? $courseModelClass::select('id', 'name')->orderBy('name')->get() : collect();
-
-        // 2. Deteksi struktur kolom tabel LMS secara dinamis
-        $hasDirectCourseId = \Illuminate\Support\Facades\Schema::hasColumn('section_contents', 'course_id');
-        $fkSectionColumn = \Illuminate\Support\Facades\Schema::hasColumn('section_contents', 'course_section_id') ? 'course_section_id' : 'section_id';
-        $sectionTable = \Illuminate\Support\Facades\Schema::hasTable('course_sections') ? 'course_sections' : 'sections';
-
-        // 3. Hitung total jumlah materi/konten per course
-        if ($hasDirectCourseId) {
-            $totalContentsPerCourse = DB::table('section_contents')
-                ->select('course_id', DB::raw('COUNT(id) as total_count'))
-                ->groupBy('course_id')
-                ->pluck('total_count', 'course_id')
-                ->toArray();
-        } else {
-            $totalContentsPerCourse = DB::table('section_contents as sc')
-                ->join("{$sectionTable} as s", "s.id", "=", "sc.{$fkSectionColumn}")
-                ->select('s.course_id', DB::raw('COUNT(sc.id) as total_count'))
-                ->groupBy('s.course_id')
-                ->pluck('total_count', 's.course_id')
-                ->toArray();
-        }
-
-        // 4. Ambil user pusat (non-Swasta) dan tentukan kursus yang lulus 100%
-        $users = User::role('user')
+        // 2. Ambil user pusat (non-Swasta) dan daftar UUID kursus yang sudah 100% selesai (lintas event)
+        $rawUsers = User::role('user')
             ->nonSwasta()
             ->where(function ($query) {
                 $query->doesntHave('scopeArea')
@@ -99,42 +72,15 @@ class ProjectController extends Controller
                         $q->whereNull('province_code')->whereNull('regency_code');
                     });
             })
-            ->get()
-            ->map(function ($user) use ($totalContentsPerCourse, $hasDirectCourseId, $sectionTable, $fkSectionColumn) {
-                $query = DB::table('student_content_progress as scp')
-                    ->join('section_contents as sc', 'sc.id', '=', 'scp.section_content_id')
-                    ->where('scp.user_id', $user->id)
-                    ->whereNotNull('scp.completed_at');
+            ->get();
 
-                if ($hasDirectCourseId) {
-                    $userCompletedCounts = $query
-                        ->select('sc.course_id', DB::raw('COUNT(DISTINCT scp.section_content_id) as completed_count'))
-                        ->groupBy('sc.course_id')
-                        ->pluck('completed_count', 'sc.course_id')
-                        ->toArray();
-                } else {
-                    $userCompletedCounts = $query
-                        ->join("{$sectionTable} as s", "s.id", "=", "sc.{$fkSectionColumn}")
-                        ->select('s.course_id', DB::raw('COUNT(DISTINCT scp.section_content_id) as completed_count'))
-                        ->groupBy('s.course_id')
-                        ->pluck('completed_count', 's.course_id')
-                        ->toArray();
-                }
+        $completedMap = ProjectService::getCompletedCourseIdsByUser($rawUsers->pluck('id')->all());
 
-                $completedCourseIds = [];
-                foreach ($userCompletedCounts as $courseId => $completedCount) {
-                    $total = $totalContentsPerCourse[$courseId] ?? 0;
-                    if ($total > 0 && $completedCount >= $total) {
-                        $completedCourseIds[] = (int) $courseId;
-                    }
-                }
-
-                return [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'completed_courses' => $completedCourseIds,
-                ];
-            });
+        $users = $rawUsers->map(fn (User $user) => [
+            'id'                => (string) $user->id,
+            'name'              => $user->name,
+            'completed_courses' => $completedMap[(string) $user->id] ?? [],
+        ]);
 
         $routePrefix = $this->routePrefix;
 
@@ -143,34 +89,45 @@ class ProjectController extends Controller
 
     public function store(Request $request)
     {
-        $allowedUserIds = User::role('user')
+        $request->validate([
+            'proyekName'                => 'required|string|max:255',
+            'startDate'                 => 'required|date',
+            'endDate'                   => 'required|date',
+            'duration'                  => 'nullable|integer',
+            'prerequisite_course_ids'   => 'nullable|array',
+            'prerequisite_course_ids.*' => ['string', 'exists:courses,id'],
+            'sk_document'               => 'nullable|file|mimes:pdf|max:5120',
+        ]);
+
+        $prerequisiteCourseIds = array_values(array_unique(array_filter(
+            (array) $request->input('prerequisite_course_ids', [])
+        )));
+
+        $usersQuery = User::role('user')
             ->nonSwasta()
             ->where(function ($query) {
                 $query->doesntHave('scopeArea')
                     ->orWhereHas('scopeArea', function ($q) {
                         $q->whereNull('province_code')->whereNull('regency_code');
                     });
-            })->pluck('id')->toArray();
+            });
+
+        ProjectService::applyCoursePrerequisites($usersQuery, $prerequisiteCourseIds);
+
+        $allowedUserIds = $usersQuery->pluck('id')->toArray();
 
         $request->validate([
-            'proyekName' => 'required|string|max:255',
-            'startDate' => 'required|date',
-            'endDate' => 'required|date',
-            'duration' => 'nullable|integer',
-            'prerequisite_course_ids' => 'nullable|array',
-            'prerequisite_course_ids.*' => 'integer',
             'teamLeader' => [
                 'required',
                 'exists:users,id',
-                \Illuminate\Validation\Rule::in($allowedUserIds)
+                \Illuminate\Validation\Rule::in($allowedUserIds),
             ],
-            'teamMembers' => 'nullable|array',
+            'teamMembers'   => 'nullable|array',
             'teamMembers.*' => [
                 'exists:users,id',
                 'different:teamLeader',
-                \Illuminate\Validation\Rule::in($allowedUserIds)
+                \Illuminate\Validation\Rule::in($allowedUserIds),
             ],
-            'sk_document' => 'nullable|file|mimes:pdf|max:5120',
         ]);
 
         $skPath = null;
@@ -186,8 +143,9 @@ class ProjectController extends Controller
             'created_by' => Auth::id(),
             'team_leader' => $request->teamLeader,
             'team_members' => $request->teamMembers,
-            'prerequisite_course_ids' => $request->prerequisite_course_ids,
-            'is_prerequisite_active' => !empty($request->prerequisite_course_ids),
+            'prerequisite_course_id' => $prerequisiteCourseIds[0] ?? null,
+            'prerequisite_course_ids' => $prerequisiteCourseIds ?: null,
+            'is_prerequisite_active' => !empty($prerequisiteCourseIds),
             'sk_document' => $skPath,
             'type' => ProjectType::NASIONAL->value,
             'status' => 'On Progress', // Langsung Aktif / ACC
@@ -215,12 +173,18 @@ class ProjectController extends Controller
         }
 
         // Jika ini Proyek Nasional (milik Pusat sendiri), buka form edit normal
-        $users = User::role('user')->nonSwasta()->where(function ($query) {
+        $usersQuery = User::role('user')->nonSwasta()->where(function ($query) {
             $query->doesntHave('scopeArea')
                 ->orWhereHas('scopeArea', function ($q) {
                     $q->whereNull('province_code')->whereNull('regency_code');
                 });
-        })->get();
+        });
+
+        if ($project->is_prerequisite_active) {
+            ProjectService::applyCoursePrerequisites($usersQuery, $project->prerequisiteCourseIds());
+        }
+
+        $users = $usersQuery->get();
 
         $routePrefix = $this->routePrefix;
         return view('project::edit', compact('project', 'users', 'routePrefix'));
@@ -317,14 +281,20 @@ class ProjectController extends Controller
             }
         }
 
-        $allowedUserIds = User::role('user')
+        $usersQuery = User::role('user')
             ->nonSwasta()
             ->where(function ($query) {
                 $query->doesntHave('scopeArea')
                     ->orWhereHas('scopeArea', function ($q) {
                         $q->whereNull('province_code')->whereNull('regency_code');
                     });
-            })->pluck('id')->toArray();
+            });
+
+        if ($project->is_prerequisite_active) {
+            ProjectService::applyCoursePrerequisites($usersQuery, $project->prerequisiteCourseIds());
+        }
+
+        $allowedUserIds = $usersQuery->pluck('id')->toArray();
 
         $request->validate([
             'proyekName'    => 'required|string|max:255',

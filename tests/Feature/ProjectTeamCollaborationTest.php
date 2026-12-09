@@ -1,6 +1,9 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Modules\LMS\Models\BimtekEvent;
+use Modules\LMS\Models\Course;
 use Modules\Project\Enums\ProjectType;
 use Modules\Project\Models\Project;
 use Modules\Project\Models\ProjectRtkData;
@@ -266,6 +269,116 @@ test('admin pusat project creation rejects swasta users and duplicate leader in 
             'duration'    => 1,
             'teamLeader'  => $instansiUser->id,
             'teamMembers' => [$instansiUser->id],
+        ])
+        ->assertSessionHasErrors('teamMembers.0');
+});
+
+test('course prerequisite filter matches 100 percent course completion across different bimtek events', function () {
+    $adminPusat = User::factory()->create(['email_verified_at' => now()]);
+    $adminPusat->assignRole('admin-pusat');
+
+    $course = Course::create([
+        'name'        => 'Bimtek RTK Makro',
+        'slug'        => 'bimtek-rtk-makro',
+        'description' => 'Kursus master RTK Makro',
+        'audience'    => 'instansi',
+    ]);
+
+    $eventWave1 = BimtekEvent::create([
+        'course_id'   => $course->id,
+        'batch_code'  => 'RTK-2026-G1',
+        'batch_name'  => 'Gelombang 1 2026',
+        'event_name'  => 'Bimtek RTK Makro Gelombang 1',
+        'wave_number' => 1,
+        'wave_year'   => 2026,
+        'start_date'  => now()->subMonths(2)->toDateString(),
+        'end_date'    => now()->subMonth()->toDateString(),
+        'status'      => 'completed',
+    ]);
+
+    $eventWave2 = BimtekEvent::create([
+        'course_id'   => $course->id,
+        'batch_code'  => 'RTK-2026-G2',
+        'batch_name'  => 'Gelombang 2 2026',
+        'event_name'  => 'Bimtek RTK Makro Gelombang 2',
+        'wave_number' => 2,
+        'wave_year'   => 2026,
+        'start_date'  => now()->subDays(20)->toDateString(),
+        'end_date'    => now()->subDays(2)->toDateString(),
+        'status'      => 'completed',
+    ]);
+
+    $gradWave1 = User::factory()->create();
+    $gradWave1->assignRole('user');
+
+    $gradWave2 = User::factory()->create();
+    $gradWave2->assignRole('user');
+
+    $notFinished = User::factory()->create();
+    $notFinished->assignRole('user');
+
+    // User 1 lulus 100% di Gelombang 1, User 2 lulus 100% di Gelombang 2, User 3 baru 80%
+    DB::table('course_student')->insert([
+        [
+            'course_id'       => $course->id,
+            'bimtek_event_id' => $eventWave1->id,
+            'user_id'         => $gradWave1->id,
+            'progress'        => 100,
+            'status'          => 'completed',
+            'completed_at'    => now()->subMonth(),
+            'created_at'      => now(),
+            'updated_at'      => now(),
+        ],
+        [
+            'course_id'       => $course->id,
+            'bimtek_event_id' => $eventWave2->id,
+            'user_id'         => $gradWave2->id,
+            'progress'        => 100,
+            'status'          => 'completed',
+            'completed_at'    => now()->subDays(2),
+            'created_at'      => now(),
+            'updated_at'      => now(),
+        ],
+        [
+            'course_id'       => $course->id,
+            'bimtek_event_id' => $eventWave2->id,
+            'user_id'         => $notFinished->id,
+            'progress'        => 80,
+            'status'          => 'in_progress',
+            'completed_at'    => null,
+            'created_at'      => now(),
+            'updated_at'      => now(),
+        ],
+    ]);
+
+    // 1. Kedua user yang lulus 100% (walau beda event/gelombang) lolos prasyarat UUID kursus
+    $this->actingAs($adminPusat)
+        ->post(route('admin-pusat.project.store'), [
+            'proyekName'              => 'Proyek Prasyarat Lintas Gelombang',
+            'startDate'               => now()->toDateString(),
+            'endDate'                 => now()->addMonths(2)->toDateString(),
+            'duration'                => 2,
+            'prerequisite_course_ids' => [$course->id],
+            'teamLeader'              => $gradWave1->id,
+            'teamMembers'             => [$gradWave2->id],
+        ])
+        ->assertRedirect(route('admin-pusat.project.index'));
+
+    $this->assertDatabaseHas('projects', [
+        'name'        => 'Proyek Prasyarat Lintas Gelombang',
+        'team_leader' => $gradWave1->id,
+    ]);
+
+    // 2. User yang belum 100% selesai (baru 80%) ditolak sebagai ketua maupun anggota
+    $this->actingAs($adminPusat)
+        ->post(route('admin-pusat.project.store'), [
+            'proyekName'              => 'Proyek Gagal Prasyarat',
+            'startDate'               => now()->toDateString(),
+            'endDate'                 => now()->addMonths(2)->toDateString(),
+            'duration'                => 2,
+            'prerequisite_course_ids' => [$course->id],
+            'teamLeader'              => $gradWave1->id,
+            'teamMembers'             => [$notFinished->id],
         ])
         ->assertSessionHasErrors('teamMembers.0');
 });

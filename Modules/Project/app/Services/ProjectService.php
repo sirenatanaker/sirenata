@@ -3,8 +3,10 @@
 namespace Modules\Project\Services;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Modules\Project\Enums\ProjectType;
 use Modules\Project\Models\Project;
 
@@ -82,5 +84,68 @@ class ProjectService
         }
 
         return $query->get();
+    }
+
+    /**
+     * Filter query user agar hanya menyertakan user yang telah menyelesaikan 100%
+     * seluruh kursus prasyarat (berdasarkan course_id Master Kursus, lintas semua event/gelombang).
+     *
+     * @param  array<int, string>  $prerequisiteCourseIds
+     */
+    public static function applyCoursePrerequisites(Builder $usersQuery, array $prerequisiteCourseIds): Builder
+    {
+        $courseIds = array_values(array_unique(array_filter(
+            array_map(static fn ($id) => trim((string) $id), $prerequisiteCourseIds),
+            static fn (string $id) => $id !== ''
+        )));
+
+        if (empty($courseIds)) {
+            return $usersQuery;
+        }
+
+        return $usersQuery->whereIn('id', function ($query) use ($courseIds) {
+            $query->select('user_id')
+                ->from('course_student')
+                ->whereIn('course_id', $courseIds)
+                ->where(function ($sub) {
+                    $sub->where('progress', '>=', 100)
+                        ->orWhere('status', 'completed');
+                })
+                ->groupBy('user_id')
+                ->havingRaw('COUNT(DISTINCT course_id) = ?', [count($courseIds)]);
+        });
+    }
+
+    /**
+     * Ambil peta user_id => [course_id, ...] (UUID string) yang telah 100% diselesaikan
+     * oleh masing-masing user lintas semua event/gelombang.
+     *
+     * @param  array<int, string>  $userIds
+     * @return array<string, array<int, string>>
+     */
+    public static function getCompletedCourseIdsByUser(array $userIds): array
+    {
+        if (empty($userIds)) {
+            return [];
+        }
+
+        $rows = DB::table('course_student')
+            ->select('user_id', 'course_id')
+            ->whereIn('user_id', $userIds)
+            ->where(function ($sub) {
+                $sub->where('progress', '>=', 100)
+                    ->orWhere('status', 'completed');
+            })
+            ->distinct()
+            ->get();
+
+        $map = [];
+        foreach ($rows as $row) {
+            $uid = (string) $row->user_id;
+            $cid = (string) $row->course_id;
+            $map[$uid][] = $cid;
+        }
+
+        return $map;
     }
 }
