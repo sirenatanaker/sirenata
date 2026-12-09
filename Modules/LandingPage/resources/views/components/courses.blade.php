@@ -132,8 +132,69 @@
             </div>
 
             <div class="relative hidden h-[360px] items-end justify-center sm:flex sm:flex-1 sm:min-h-[400px] lg:min-h-[540px] reveal-right">
-                <div class="absolute left-1/2 top-[54%] h-[200px] w-[200px] -translate-x-1/2 -translate-y-1/2 bg-gradient-to-tr from-amber-400 via-amber-300 to-amber-200 opacity-65 lg:h-[370px] lg:w-[370px]"
-                    style="border-radius: 42% 58% 63% 37% / 48% 40% 60% 52%;">
+                {{-- Bercak Cat Kuning-Amber Lebar (Selaras dengan Hero) --}}
+                <div class="absolute left-1/2 top-[53%] -translate-x-1/2 -translate-y-1/2 w-[300px] h-[255px] md:w-[355px] md:h-[300px] lg:w-[535px] lg:h-[450px] pointer-events-none select-none"
+                    aria-hidden="true">
+                    <svg viewBox="0 0 640 540" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full overflow-visible">
+                        <defs>
+                            <filter id="lms-paint-edge" x="-12%" y="-12%" width="124%" height="124%">
+                                <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="37" result="noise" />
+                                <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" />
+                            </filter>
+
+                            <linearGradient id="lms-paint-base" x1="70" y1="60" x2="570" y2="470" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FDE047" />
+                                <stop offset="48%" stop-color="#FBBF24" />
+                                <stop offset="100%" stop-color="#F59E0B" />
+                            </linearGradient>
+
+                            <radialGradient id="lms-paint-glow" cx="50%" cy="42%" r="46%">
+                                <stop offset="0%" stop-color="#FEF9C3" stop-opacity="0.68" />
+                                <stop offset="65%" stop-color="#FDE047" stop-opacity="0.16" />
+                                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+                            </radialGradient>
+
+                            <mask id="lms-splash-mask">
+                                <g filter="url(#lms-paint-edge)" fill="#FFFFFF">
+                                    {{-- Badan utama bercak cat lebih lebar --}}
+                                    <path d="M116 156 C158 84, 266 52, 376 70 C468 85, 550 132, 578 210 C606 288, 578 378, 502 424 C426 470, 320 478, 222 460 C134 444, 58 396, 48 318 C38 250, 82 220, 116 156 Z" />
+                                    {{-- Sapuan kuas melebar kiri-ke-kanan --}}
+                                    <path d="M48 254 C86 184, 198 122, 336 116 C460 110, 576 156, 598 232 C616 294, 554 352, 462 372 C348 396, 166 406, 82 348 C38 318, 30 286, 48 254 Z" />
+                                    {{-- Aksen sapuan tepi --}}
+                                    <ellipse cx="496" cy="140" rx="78" ry="44" transform="rotate(18 496 140)" />
+                                    <ellipse cx="140" cy="400" rx="90" ry="46" transform="rotate(-14 140 400)" />
+                                    <ellipse cx="332" cy="88" rx="96" ry="38" transform="rotate(-5 332 88)" />
+                                </g>
+                            </mask>
+                        </defs>
+
+                        <g mask="url(#lms-splash-mask)" opacity="0.9">
+                            {{-- Dasar cat kuning-amber --}}
+                            <rect x="0" y="0" width="640" height="540" fill="url(#lms-paint-base)" />
+                            <ellipse cx="185" cy="175" rx="195" ry="130" fill="#FEF08A" opacity="0.36" transform="rotate(-18 185 175)" />
+                            <ellipse cx="475" cy="350" rx="205" ry="135" fill="#D97706" opacity="0.14" transform="rotate(14 475 350)" />
+                            <rect x="0" y="0" width="640" height="540" fill="url(#lms-paint-glow)" />
+                        </g>
+
+                        {{-- Percikan cat halus di tepi luar --}}
+                        <g fill="#FBBF24" opacity="0.86">
+                            <circle cx="62" cy="144" r="9.5" />
+                            <circle cx="38" cy="176" r="5" />
+                            <circle cx="92" cy="102" r="4" />
+                            <circle cx="578" cy="122" r="10.5" />
+                            <circle cx="606" cy="154" r="5.5" />
+                            <circle cx="548" cy="88" r="4.5" />
+                            <circle cx="604" cy="356" r="7.5" />
+                            <circle cx="578" cy="398" r="4.5" />
+                            <circle cx="50" cy="388" r="7" />
+                            <circle cx="84" cy="434" r="4" />
+                        </g>
+                        <g fill="#F59E0B" opacity="0.62">
+                            <ellipse cx="106" cy="124" rx="13" ry="6.5" transform="rotate(-30 106 124)" />
+                            <ellipse cx="556" cy="144" rx="14" ry="7" transform="rotate(24 556 144)" />
+                            <ellipse cx="590" cy="316" rx="10" ry="5" transform="rotate(38 590 316)" />
+                        </g>
+                    </svg>
                 </div>
 
                 <div
