@@ -20,7 +20,7 @@ class ProjectStoreRequest extends FormRequest
             'duration' => 'nullable|integer',
             'teamLeader' => 'required|exists:users,id',
             'teamMembers' => 'nullable|array',
-            'teamMembers.*' => 'exists:users,id',
+            'teamMembers.*' => ['exists:users,id', 'different:teamLeader'],
         ];
     }
 

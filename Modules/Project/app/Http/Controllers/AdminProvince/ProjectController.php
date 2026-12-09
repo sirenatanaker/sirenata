@@ -74,7 +74,7 @@ class ProjectController extends Controller
 
     public function show($id)
     {
-        $project = Project::with(['leader'])->findOrFail($id);
+        $project = Project::with(['leader.profile', 'members.profile'])->findOrFail($id);
         $routePrefix = $this->routePrefix;
         return view('project::show', compact('project', 'routePrefix'));
     }
@@ -97,7 +97,7 @@ class ProjectController extends Controller
             $user = Auth::user();
             $adminScope = $user->scopeArea;
 
-            $usersQuery = User::role('user');
+            $usersQuery = User::role('user')->nonSwasta();
 
             // Filter 1: Area Wilayah (Provinsi)
             if ($adminScope && $adminScope->province_code) {
@@ -151,7 +151,7 @@ class ProjectController extends Controller
         if ($isAssigningTeam) {
             $adminScope = Auth::user()->scopeArea;
 
-            $usersQuery = User::role('user')->whereHas('scopeArea', function ($q) use ($adminScope) {
+            $usersQuery = User::role('user')->nonSwasta()->whereHas('scopeArea', function ($q) use ($adminScope) {
                 $q->where('province_code', $adminScope?->province_code)
                   ->whereNull('regency_code');
             });
@@ -179,6 +179,7 @@ class ProjectController extends Controller
             $rules['teamMembers']   = 'nullable|array';
             $rules['teamMembers.*'] = [
                 'exists:users,id',
+                'different:teamLeader',
                 Rule::in($allowedUserIds)
             ];
         }

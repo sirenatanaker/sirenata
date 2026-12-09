@@ -12,9 +12,8 @@ class TimKerjaController extends Controller
     {
         $user = Auth::user();
 
-        $projects = Project::where('team_leader', $user->id)
-            ->orWhereJsonContains('team_members', $user->id)
-            ->with('leader')
+        $projects = Project::forUser($user)
+            ->with(['leader', 'participants'])
             ->latest()
             ->get();
 

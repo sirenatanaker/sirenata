@@ -61,7 +61,7 @@ class ProjectService
 
     public function getUsersByScope(?string $provinceCode = null, ?string $regencyCode = null)
     {
-        $query = User::role('user');
+        $query = User::role('user')->nonSwasta();
 
         if ($regencyCode) {
             $query->whereHas('scopeArea', function ($q) use ($regencyCode) {

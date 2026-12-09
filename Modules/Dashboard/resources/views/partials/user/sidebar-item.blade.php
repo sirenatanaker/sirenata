@@ -5,9 +5,9 @@
     $isLibrary    = request()->routeIs('user.library.index');
     $isKalkulator = request()->routeIs('user.kalkulator.sandbox');
     $isSwastaUser = auth()->user()?->isSwastaUser() ?? false;
-    $userProjects = \Modules\Project\Models\Project::where('team_leader', auth()->id())
-        ->orWhereJsonContains('team_members', auth()->id())
-        ->exists();
+    $userProjects = auth()->check()
+        ? \Modules\Project\Models\Project::forUser(auth()->user())->exists()
+        : false;
     $isTimKerja   = request()->routeIs('user.tim-kerja.*');
     $isProfile    = request()->routeIs('user.profile*');
 

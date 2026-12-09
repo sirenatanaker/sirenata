@@ -21,7 +21,9 @@ use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Activitylog\LogOptions;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Auth\Notifications\Auth\ResetPasswordNotification;
+use Modules\Project\Models\Project;
 
 class User extends Authenticatable
 {
@@ -111,6 +113,15 @@ class User extends Authenticatable
     protected function regencyInstitution(Builder $query): void
     {
         $query->whereHas('profile', fn($q) => $q->where('institution_type', InstitutionType::KAB_KOTA));
+    }
+
+    /**
+     * Hanya pengguna non-Swasta (Instansi/Pemerintah atau yang belum memilih Swasta).
+     */
+    #[Scope]
+    protected function nonSwasta(Builder $query): void
+    {
+        $query->whereDoesntHave('profile', fn($q) => $q->where('institution_type', InstitutionType::SWASTA->value));
     }
 
     #[Scope]
@@ -288,5 +299,23 @@ class User extends Authenticatable
                 'certificate_issued_at',
             ])
             ->withTimestamps();
+    }
+
+    /**
+     * Proyek yang diikuti user (baik sebagai Ketua Tim maupun Anggota) melalui pivot project_members.
+     */
+    public function projects(): BelongsToMany
+    {
+        return $this->belongsToMany(Project::class, 'project_members')
+            ->withPivot('role')
+            ->withTimestamps();
+    }
+
+    /**
+     * Proyek di mana user berperan sebagai Ketua Tim.
+     */
+    public function ledProjects(): HasMany
+    {
+        return $this->hasMany(Project::class, 'team_leader');
     }
 }

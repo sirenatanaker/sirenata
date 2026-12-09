@@ -16,9 +16,16 @@
             default => 'slate-solid',
         };
 
-        $teamMembersArr = is_array($project->team_members)
-            ? $project->team_members
-            : json_decode($project->team_members ?? '[]', true) ?? [];
+        $projectMembers = $project->relationLoaded('members') && $project->members->isNotEmpty()
+            ? $project->members
+            : $project->members()->with('profile')->get();
+
+        if ($projectMembers->isEmpty() && ! empty($project->team_members)) {
+            $teamMembersArr = is_array($project->team_members)
+                ? $project->team_members
+                : (json_decode($project->team_members ?? '[]', true) ?? []);
+            $projectMembers = \App\Models\User::with('profile')->whereIn('id', $teamMembersArr)->get();
+        }
 
         // Hitung durasi presisi dalam satuan Hari
         $durationDays =
@@ -214,11 +221,11 @@
                     <!-- Anggota Tim -->
                     <div>
                         <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                            Anggota Tim ({{ count($teamMembersArr) }})
+                            Anggota Tim ({{ $projectMembers->count() }})
                         </span>
-                        @if (count($teamMembersArr) > 0)
+                        @if ($projectMembers->isNotEmpty())
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                @foreach (App\Models\User::with('profile')->whereIn('id', $teamMembersArr)->get() as $member)
+                                @foreach ($projectMembers as $member)
                                     <div class="p-3 bg-slate-50 border border-slate-200/80 rounded-md">
                                         <span class="block text-xs font-semibold text-slate-800">{{ $member->name }}</span>
                                         <div class="mt-1 space-y-0.5">

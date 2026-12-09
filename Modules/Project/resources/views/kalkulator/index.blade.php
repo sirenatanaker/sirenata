@@ -15,6 +15,9 @@
   <script>
     var RTK_MODE = '{{ $mode ?? "sandbox" }}';
     var RTK_PROJECT_ID = {{ $projectId ?? 'null' }};
+    var RTK_PROJECT_ROLE = @js($projectRole ?? null);
+    var RTK_CAN_EDIT = {{ ($canEdit ?? false) ? 'true' : 'false' }};
+    var RTK_IS_READ_ONLY = {{ ($isReadOnly ?? true) ? 'true' : 'false' }};
     var RTK_API_BASE = '{{ rtrim(url("/"), "/") }}';
     var RTK_CSRF_TOKEN = '{{ csrf_token() }}';
   </script>

@@ -22,7 +22,10 @@
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($projects as $index => $project)
                         @php
-                            $isLeader = $project->team_leader === auth()->id();
+                            $currentUser = auth()->user();
+                            $isLeader = $project->isLeader($currentUser);
+                            $canView = $project->canViewProjection($currentUser);
+                            $canEdit = $project->canEditProjection($currentUser);
                         @endphp
                         <tr class="hover:bg-gray-50 transition-colors">
                             <x-table.td class="whitespace-nowrap text-sm text-gray-500">{{ $index + 1 }}</x-table.td>
@@ -54,15 +57,31 @@
                                 {{ $project->start_date?->format('d M Y') }} — {{ $project->end_date?->format('d M Y') }}
                             </x-table.td>
                             <x-table.td align="center" class="whitespace-nowrap">
-                                <a href="{{ route('user.kalkulator.project', $project->id) }}"
-                                   target="_blank"
-                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-xs sm:text-sm font-medium transition-colors">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                    </svg>
-                                    Buka Lembar Kerja
-                                </a>
+                                @if ($canView)
+                                    <a href="{{ route('user.kalkulator.project', $project->id) }}"
+                                       target="_blank"
+                                       class="inline-flex items-center gap-1.5 px-3 py-1.5 {{ $canEdit ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200' }} rounded-lg text-xs sm:text-sm font-medium transition-colors">
+                                        @if ($canEdit)
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                            </svg>
+                                            Kelola Proyeksi
+                                        @else
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                            Lihat Proyeksi
+                                        @endif
+                                    </a>
+                                @else
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 text-slate-400 border border-slate-200 rounded-lg text-xs font-medium cursor-not-allowed">
+                                        Belum Aktif
+                                    </span>
+                                @endif
                             </x-table.td>
                         </tr>
                     @empty

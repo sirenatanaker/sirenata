@@ -90,8 +90,9 @@ class ProjectController extends Controller
                 ->toArray();
         }
 
-        // 4. Ambil user pusat dan tentukan kursus yang lulus 100%
+        // 4. Ambil user pusat (non-Swasta) dan tentukan kursus yang lulus 100%
         $users = User::role('user')
+            ->nonSwasta()
             ->where(function ($query) {
                 $query->doesntHave('scopeArea')
                     ->orWhereHas('scopeArea', function ($q) {
@@ -142,12 +143,14 @@ class ProjectController extends Controller
 
     public function store(Request $request)
     {
-        $allowedUserIds = User::role('user')->where(function ($query) {
-            $query->doesntHave('scopeArea')
-                ->orWhereHas('scopeArea', function ($q) {
-                    $q->whereNull('province_code')->whereNull('regency_code');
-                });
-        })->pluck('id')->toArray();
+        $allowedUserIds = User::role('user')
+            ->nonSwasta()
+            ->where(function ($query) {
+                $query->doesntHave('scopeArea')
+                    ->orWhereHas('scopeArea', function ($q) {
+                        $q->whereNull('province_code')->whereNull('regency_code');
+                    });
+            })->pluck('id')->toArray();
 
         $request->validate([
             'proyekName' => 'required|string|max:255',
@@ -164,6 +167,7 @@ class ProjectController extends Controller
             'teamMembers' => 'nullable|array',
             'teamMembers.*' => [
                 'exists:users,id',
+                'different:teamLeader',
                 \Illuminate\Validation\Rule::in($allowedUserIds)
             ],
             'sk_document' => 'nullable|file|mimes:pdf|max:5120',
@@ -195,7 +199,7 @@ class ProjectController extends Controller
 
     public function show($id)
     {
-        $project = Project::with(['leader.profile'])->findOrFail($id);
+        $project = Project::with(['leader.profile', 'members.profile'])->findOrFail($id);
         $routePrefix = $this->routePrefix;
         return view('project::show', compact('project', 'routePrefix'));
     }
@@ -211,7 +215,7 @@ class ProjectController extends Controller
         }
 
         // Jika ini Proyek Nasional (milik Pusat sendiri), buka form edit normal
-        $users = User::role('user')->where(function ($query) {
+        $users = User::role('user')->nonSwasta()->where(function ($query) {
             $query->doesntHave('scopeArea')
                 ->orWhereHas('scopeArea', function ($q) {
                     $q->whereNull('province_code')->whereNull('regency_code');
@@ -313,13 +317,31 @@ class ProjectController extends Controller
             }
         }
 
+        $allowedUserIds = User::role('user')
+            ->nonSwasta()
+            ->where(function ($query) {
+                $query->doesntHave('scopeArea')
+                    ->orWhereHas('scopeArea', function ($q) {
+                        $q->whereNull('province_code')->whereNull('regency_code');
+                    });
+            })->pluck('id')->toArray();
+
         $request->validate([
-            'proyekName'  => 'required|string|max:255',
-            'startDate'   => 'required|date',
-            'endDate'     => 'required|date',
-            'duration'    => 'nullable|integer',
-            'teamLeader'  => 'required|exists:users,id',
-            'teamMembers' => 'nullable|array',
+            'proyekName'    => 'required|string|max:255',
+            'startDate'     => 'required|date',
+            'endDate'       => 'required|date',
+            'duration'      => 'nullable|integer',
+            'teamLeader'    => [
+                'required',
+                'exists:users,id',
+                \Illuminate\Validation\Rule::in($allowedUserIds),
+            ],
+            'teamMembers'   => 'nullable|array',
+            'teamMembers.*' => [
+                'exists:users,id',
+                'different:teamLeader',
+                \Illuminate\Validation\Rule::in($allowedUserIds),
+            ],
         ]);
 
         $updateData = [
