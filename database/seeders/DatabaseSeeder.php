@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             \Modules\Faq\Database\Seeders\FaqDatabaseSeeder::class,
             \Modules\RTK\Database\Seeders\RTKDatabaseSeeder::class,
             \Modules\MasterData\Database\Seeders\MasterDataDatabaseSeeder::class,
+            \Modules\Project\Database\Seeders\ProjectDatabaseSeeder::class,
         ]);
     }
 }

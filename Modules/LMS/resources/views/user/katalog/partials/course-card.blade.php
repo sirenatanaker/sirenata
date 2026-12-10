@@ -49,32 +49,20 @@
     } else {
         $timelineLine = $execEnd ? 'Pelaksanaan s/d ' . $execEnd->translatedFormat('d M Y') : 'Sedang berlangsung';
     }
-
-    $regDaysLeft = ($isRegistrationOpen && $regEnd)
-        ? (int) now()->startOfDay()->diffInDays($regEnd->copy()->startOfDay(), false)
-        : null;
-    $isRegClosingSoon = $regDaysLeft !== null && $regDaysLeft >= 0 && $regDaysLeft <= 3;
-    $regUrgencyText = $isRegClosingSoon
-        ? ($regDaysLeft === 0 ? 'Hari terakhir' : ($regDaysLeft === 1 ? 'Besok ditutup' : $regDaysLeft . ' hari lagi'))
-        : null;
 @endphp
 
 <div @click="show('{{ $course->id }}')"
     class="group flex flex-col h-full bg-transparent sm:bg-white sm:dark:bg-slate-800/90 rounded-none sm:rounded-[10px] border-0 sm:border border-slate-200 dark:border-slate-700/80 shadow-none sm:shadow-sm hover:shadow-lg hover:border-[#13416B]/30 dark:hover:border-slate-500 hover:-translate-y-0.5 transition-all duration-300 overflow-hidden w-full cursor-pointer">
 
-    {{-- Thumbnail Bersih + 1 Badge Status (Tanpa Overlay Teks di Dasar Gambar) --}}
-    <div class="relative w-full aspect-[4/3] sm:aspect-video overflow-hidden bg-slate-100 dark:bg-slate-900/50 rounded-[10px] sm:rounded-b-none sm:rounded-t-[10px]">
-        @if (!empty($thumbnailUrl))
-            <img src="{{ $thumbnailUrl }}"
-                alt="{{ $eventTitle }}"
-                loading="lazy"
-                decoding="async"
-                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-        @else
-            <div class="w-full h-full flex items-center justify-center">
-                <i class="fas fa-image text-2xl sm:text-4xl text-slate-300 dark:text-slate-600"></i>
-            </div>
-        @endif
+    {{-- Thumbnail + Badge Status (Kanan Atas) + Tipografi Gelombang & Tahun --}}
+    <div class="relative w-full aspect-video sm:max-h-[192px] overflow-hidden bg-slate-100 dark:bg-slate-900/50 rounded-[10px] sm:rounded-b-none sm:rounded-t-[10px]">
+        <x-lms::user.course-thumbnail
+            :thumbnail-url="$thumbnailUrl"
+            :event-title="$eventTitle"
+            :wave-number-label="$waveNumberLabel"
+            :wave-year-label="$waveYearLabel"
+            :wave-subtitle="$waveSubtitle"
+            :wave-number="$activeBimtek->wave_number" />
 
         {{-- Badge Status Event di Pojok Kanan Atas --}}
         @if ($curPhase)
@@ -93,21 +81,16 @@
     </div>
 
     {{-- Konten Text Ringkas & Lega --}}
-    <div class="px-0 pt-4 pb-0 sm:p-5 flex flex-col flex-1">
-        {{-- Baris Atas: Gelombang [nomor] [tahun] --}}
-        <p class="text-[11px] sm:text-xs lg:text-[13px] font-semibold text-[#547996] truncate mb-1.5" title="{{ $waveSubtitle }}">
-            {{ $waveSubtitle }}
-        </p>
-
+    <div class="px-0 pt-3.5 pb-0 sm:p-5 flex flex-col flex-1">
         {{-- Judul Utama (Nama Event Bebas, maksimal 3 baris) --}}
         <h3 class="text-xs sm:text-sm lg:text-base font-bold text-slate-800 dark:text-white leading-snug group-hover:text-[#13416B] dark:group-hover:text-slate-200 transition-colors line-clamp-3 min-h-[3.125rem] sm:min-h-[3.625rem] lg:min-h-[4.125rem]"
             title="{{ $eventTitle }}">
             {{ $eventTitle }}
         </h3>
 
-        {{-- Info Jadwal Inti (Tanpa Sisa Kuota) --}}
-        <p class="mt-3 sm:mt-3.5 text-[11px] sm:text-xs lg:text-sm font-normal truncate {{ $isRegistrationClosedByQuota ? 'text-rose-600 font-medium' : ($isRegClosingSoon ? ($regDaysLeft <= 1 ? 'text-rose-600 font-medium' : 'text-amber-700 font-medium') : 'text-slate-600 dark:text-slate-300') }}">
-            {{ $timelineLine }}@if ($regUrgencyText) · {{ $regUrgencyText }}@endif
+        {{-- Info Jadwal Inti (Tanpa Sisa Kuota & Sisa Hari) --}}
+        <p class="mt-3 sm:mt-3.5 text-[11px] sm:text-xs lg:text-sm font-normal truncate {{ $isRegistrationClosedByQuota ? 'text-rose-600 font-medium' : 'text-slate-600 dark:text-slate-300' }}">
+            {{ $timelineLine }}
         </p>
 
         {{-- Footer Aksi --}}

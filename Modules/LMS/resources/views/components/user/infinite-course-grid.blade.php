@@ -78,42 +78,42 @@
     }"
 >
     @if (!empty($courses) && count($courses) > 0)
-        <div x-ref="courseGrid" class="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-y-8 gap-x-3 sm:gap-6 items-stretch">
-            @include('lms::user.course.partials.course-cards', ['courses' => $courses])
-        </div>
-
-        {{-- Sentinel & Skeleton Infinite Scroll --}}
-        <div x-ref="scrollSentinel" class="mt-6 sm:mt-8 min-h-[2.5rem]">
-            <div x-show="loadingMore" x-cloak
-                 class="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-y-8 gap-x-3 sm:gap-6 items-stretch"
-                 aria-label="Memuat pelatihan lainnya">
-                @for ($sk = 0; $sk < 4; $sk++)
-                    <div class="flex flex-col h-full bg-transparent sm:bg-white rounded-none sm:rounded-[10px] border-0 sm:border border-slate-200 shadow-none sm:shadow-sm overflow-hidden animate-pulse {{ $sk === 3 ? 'hidden 2xl:flex' : ($sk === 2 ? 'hidden lg:flex' : '') }}">
-                        <div class="w-full aspect-[4/3] sm:aspect-video bg-slate-200 rounded-[10px] sm:rounded-b-none sm:rounded-t-[10px]"></div>
-                        <div class="px-0 pt-4 pb-0 sm:p-5 flex flex-col flex-1">
-                            <div class="h-3.5 sm:h-4 w-2/3 bg-slate-200 rounded mb-2.5"></div>
-                            <div class="space-y-2 min-h-[2.5rem] sm:min-h-[2.75rem] lg:min-h-[3.25rem]">
-                                <div class="h-4 sm:h-5 w-full bg-slate-200 rounded"></div>
-                                <div class="h-4 sm:h-5 w-4/5 bg-slate-200 rounded"></div>
-                            </div>
-                            <div class="mt-3.5 sm:mt-4 space-y-2.5">
-                                <div class="h-3.5 w-3/4 bg-slate-200 rounded"></div>
-                                <div class="h-3.5 w-1/2 bg-slate-200 rounded"></div>
-                            </div>
-                            <div class="mt-auto pt-4 sm:pt-5">
-                                <div class="h-9 sm:h-10 w-full bg-slate-200 rounded-md"></div>
-                            </div>
-                        </div>
-                    </div>
-                @endfor
+        <div class="@container">
+            <div x-ref="courseGrid" class="grid grid-cols-2 @[720px]:grid-cols-3 @[1140px]:grid-cols-4 @[1640px]:grid-cols-5 gap-y-8 gap-x-3 sm:gap-6 items-stretch">
+                @include('lms::user.course.partials.course-cards', ['courses' => $courses])
             </div>
 
-            <div x-show="loadError && hasMore && !loadingMore" x-cloak class="flex justify-center pt-2">
-                <button type="button" @click="loadMore()"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-[#13416B] bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition-colors cursor-pointer">
-                    <i class="fas fa-rotate-right text-xs"></i>
-                    <span>Gagal memuat. Coba lagi</span>
-                </button>
+            {{-- Sentinel & Skeleton Infinite Scroll --}}
+            <div x-ref="scrollSentinel" class="mt-6 sm:mt-8 min-h-[2.5rem]">
+                <div x-show="loadingMore" x-cloak
+                     class="grid grid-cols-2 @[720px]:grid-cols-3 @[1140px]:grid-cols-4 @[1640px]:grid-cols-5 gap-y-8 gap-x-3 sm:gap-6 items-stretch"
+                     aria-label="Memuat pelatihan lainnya">
+                    @for ($sk = 0; $sk < 5; $sk++)
+                        <div class="flex flex-col h-full bg-transparent sm:bg-white rounded-none sm:rounded-[10px] border-0 sm:border border-slate-200 shadow-none sm:shadow-sm overflow-hidden animate-pulse {{ $sk === 4 ? 'hidden @[1640px]:flex' : ($sk === 3 ? 'hidden @[1140px]:flex' : ($sk === 2 ? 'hidden @[720px]:flex' : '')) }}">
+                            <div class="w-full aspect-video sm:max-h-[192px] bg-slate-200 rounded-[10px] sm:rounded-b-none sm:rounded-t-[10px]"></div>
+                            <div class="px-0 pt-3.5 pb-0 sm:p-5 flex flex-col flex-1">
+                                <div class="space-y-2 min-h-[3.125rem] sm:min-h-[3.625rem] lg:min-h-[4.125rem]">
+                                    <div class="h-4 sm:h-5 w-full bg-slate-200 rounded"></div>
+                                    <div class="h-4 sm:h-5 w-4/5 bg-slate-200 rounded"></div>
+                                </div>
+                                <div class="mt-3 sm:mt-3.5">
+                                    <div class="h-3.5 w-2/3 bg-slate-200 rounded"></div>
+                                </div>
+                                <div class="mt-auto pt-4 sm:pt-5">
+                                    <div class="h-9 sm:h-10 w-full bg-slate-200 rounded-md"></div>
+                                </div>
+                            </div>
+                        </div>
+                    @endfor
+                </div>
+
+                <div x-show="loadError && hasMore && !loadingMore" x-cloak class="flex justify-center pt-2">
+                    <button type="button" @click="loadMore()"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-[#13416B] bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition-colors cursor-pointer">
+                        <i class="fas fa-rotate-right text-xs"></i>
+                        <span>Gagal memuat. Coba lagi</span>
+                    </button>
+                </div>
             </div>
         </div>
     @else

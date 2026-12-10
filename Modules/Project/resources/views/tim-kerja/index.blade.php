@@ -1,7 +1,5 @@
 <x-dashboard::layouts.dashboard title="Tim Kerja | SIRENATA">
     <div class="p-2 sm:p-6">
-        <x-breadcrumb :items="[['label' => 'Tim Kerja']]" />
-
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
             <div class="px-4 sm:px-6 py-4 border-b border-gray-200">
                 <h2 class="text-lg font-bold text-gray-900">Proyek Saya</h2>
