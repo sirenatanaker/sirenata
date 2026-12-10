@@ -1,5 +1,8 @@
 <x-dashboard::layouts.dashboard title="Dashboard Pembelajaran">
     @push('styles')
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
         <style>
             #chartScrollContainer::-webkit-scrollbar,
             .custom-scrollbar::-webkit-scrollbar {
@@ -56,11 +59,11 @@
                 <section class="flex flex-col min-w-0">
                     <header class="relative z-20 mb-6 flex items-center sm:items-end justify-between gap-3 md:grid md:grid-cols-12 md:items-end md:gap-7 shrink-0">
                         <div class="min-w-0 flex-1 md:col-span-7">
-                            <h2 class="text-[15px] sm:text-lg font-bold text-slate-800 leading-snug">
+                            <h2 class="text-base sm:text-xl font-medium tracking-wide text-slate-800 leading-snug mb-1" style="font-family: 'Oswald', sans-serif;">
                                 Agenda Pembelajaran Anda
                             </h2>
-                            <p class="text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">
-                                Rangkaian jadwal agenda, Live Zoom, dan evaluasi pelatihan aktif Anda
+                            <p class="max-w-[90%] text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">
+                                Rangkaian jadwal agenda, tatap muka, dan evaluasi pelatihan aktif anda
                             </p>
                         </div>
 
@@ -199,10 +202,10 @@
                 <section class="flex flex-col min-w-0">
                     <header class="mb-8 flex items-center sm:items-end justify-between gap-3 shrink-0">
                         <div class="min-w-0 flex-1">
-                            <h2 class="text-[15px] sm:text-lg font-bold text-slate-800 leading-snug">
+                            <h2 class="text-base sm:text-xl font-medium tracking-wide text-slate-800 leading-snug mb-1" style="font-family: 'Oswald', sans-serif;">
                                 Jadwal Pembelajaran Tersedia
                             </h2>
-                            <p class="text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">
+                            <p class="max-w-[90%] text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">
                                 Linimasa gelombang pelatihan yang pendaftarannya sedang dibuka di katalog
                             </p>
                         </div>
@@ -284,7 +287,7 @@
                 <!-- SECTION KANAN 1: Sesi Terdekat (Satu Sesi Paling Dekat dari Seluruh Pelatihan Aktif Terdaftar) -->
                 <section class="flex flex-col shrink-0 min-w-0">
                     <header class="mb-5">
-                        <h2 class="text-[15px] sm:text-lg font-bold text-slate-800 leading-snug">Sesi Terdekat</h2>
+                        <h2 class="text-base sm:text-xl font-medium tracking-wide text-slate-800 leading-snug" style="font-family: 'Oswald', sans-serif;">Sesi Terdekat</h2>
                         <p class="text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">Jadwal sesi atau tenggat terdekat Anda</p>
                     </header>
 
@@ -352,7 +355,7 @@
                 <!-- SECTION KANAN 2: Terakhir Dilihat (Single Card Tanpa Nested Card & Tanpa Badge Kategori) -->
                 <section class="flex flex-col shrink-0 min-w-0">
                     <header class="mb-5">
-                        <h2 class="text-[15px] sm:text-lg font-bold text-slate-800 leading-snug">Terakhir Dilihat</h2>
+                        <h2 class="text-base sm:text-xl font-medium tracking-wide text-slate-800 leading-snug" style="font-family: 'Oswald', sans-serif;">Terakhir Dilihat</h2>
                         <p class="text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">Koleksi perpustakaan terakhir diakses</p>
                     </header>
 
@@ -748,9 +751,9 @@
                     function getUrgencyBadge(ev, todayMs) {
                         const daysLeft = calcDaysLeft(ev, todayMs);
                         if (daysLeft === null || daysLeft < 0) return null;
-                        if (daysLeft === 0) return { label: 'Tutup Hari Ini', cls: 'bg-rose-600 text-white border-transparent' };
-                        if (daysLeft <= 3) return { label: `Sisa ${daysLeft} hari`, cls: 'bg-amber-500 text-white border-transparent' };
-                        return { label: `Sisa ${daysLeft} hari`, cls: 'bg-teal-600 text-white border-transparent' };
+                        if (daysLeft === 0) return { label: 'Tutup Hari Ini', cls: 'bg-rose-100/80 text-rose-700' };
+                        if (daysLeft <= 3) return { label: `Sisa ${daysLeft} hari`, cls: 'bg-amber-100/80 text-amber-700' };
+                        return { label: `Sisa ${daysLeft} hari`, cls: 'bg-emerald-100/80 text-emerald-700' };
                     }
 
                     let pinnedMobileTooltip = false;
@@ -915,7 +918,7 @@
                                     <a href="${escapeHtml(ev.url)}" class="block px-4 py-3.5 hover:bg-[#F7FAFF] active:bg-[#F7FAFF] transition-colors">
                                         <div class="flex items-center justify-between gap-2 mb-1">
                                             <span class="text-[11px] font-medium text-[#547996] truncate">${escapeHtml(ev.wave_subtitle || ev.batch_name)}</span>
-                                            ${urgency ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border shrink-0 ${urgency.cls}">${escapeHtml(urgency.label)}</span>` : ''}
+                                            ${urgency ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${urgency.cls}">${escapeHtml(urgency.label)}</span>` : ''}
                                         </div>
                                         <p class="text-[13px] font-semibold text-slate-800 leading-snug line-clamp-2">
                                             ${escapeHtml(ev.event_name || ev.course_name)}
@@ -999,7 +1002,7 @@
                                             <p class="text-[11px] font-medium text-[#547996] truncate" title="${escapeHtml(ev.wave_subtitle || ev.batch_name)}">
                                                 ${escapeHtml(ev.wave_subtitle || ev.batch_name)}
                                             </p>
-                                            ${urgency ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium border shrink-0 ${urgency.cls}">${escapeHtml(urgency.label)}</span>` : ''}
+                                            ${urgency ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${urgency.cls}">${escapeHtml(urgency.label)}</span>` : ''}
                                         </div>
                                         <a href="${escapeHtml(ev.url)}"
                                            class="text-sm font-semibold text-slate-800 group-hover:text-[#13416B] line-clamp-3 leading-snug transition-colors"
