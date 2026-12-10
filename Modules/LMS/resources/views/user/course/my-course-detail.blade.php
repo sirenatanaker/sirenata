@@ -241,7 +241,7 @@
                             <span class="font-semibold text-slate-600">
                                 {{ $isWaitingForStart ? 'Status Pelatihan' : 'Progres Pembelajaran' }}
                             </span>
-                            <span class="font-bold text-xs sm:text-sm {{ $currentProgress >= 100 ? 'text-emerald-600' : 'text-[#547996]' }}">
+                            <span class="font-bold text-xs sm:text-sm {{ $isWaitingForStart ? 'text-amber-600' : ($currentProgress >= 100 ? 'text-emerald-600' : 'text-[#0B5CFF]') }}">
                                 {{ $isWaitingForStart ? 'Menunggu Pelaksanaan' : $currentProgress . '%' }}
                             </span>
                         </div>

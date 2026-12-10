@@ -70,7 +70,7 @@
                 $isDonePhase = ($curPhase['phase'] ?? '') === 'completed';
                 $isClosedQuotaPhase = $isRegistrationClosedByQuota || ($curPhase['phase'] ?? '') === 'registration_closed';
                 $badgeIcon = $isDonePhase ? 'fas fa-check-circle' : ($isClosedQuotaPhase ? 'fas fa-lock' : 'far fa-clock');
-                $badgeBg = $isClosedQuotaPhase ? 'bg-rose-600' : ($curPhase['badge_bg'] ?? 'bg-[#0B5CFF]');
+                $badgeBg = $isClosedQuotaPhase ? 'bg-rose-600' : ($curPhase['badge_bg'] ?? 'bg-teal-600');
                 $badgeLabel = $isClosedQuotaPhase ? 'Pendaftaran Ditutup' : ($curPhase['badge'] ?? 'Pendaftaran Buka');
             @endphp
             <span class="absolute top-0 right-0 z-10 px-2 sm:px-3 py-0.5 sm:py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-wider {{ $curPhase['badge_text'] ?? 'text-white' }} {{ $badgeBg }} shadow-xs flex items-center gap-0.5 sm:gap-1 rounded-none rounded-bl-[10px] rounded-tr-[10px]">
@@ -84,6 +84,7 @@
     <div class="px-0 pt-3.5 pb-0 sm:p-5 flex flex-col flex-1">
         {{-- Judul Utama (Nama Event Bebas, maksimal 3 baris) --}}
         <h3 class="text-xs sm:text-sm lg:text-base font-bold text-slate-800 dark:text-white leading-snug group-hover:text-[#13416B] dark:group-hover:text-slate-200 transition-colors line-clamp-3 min-h-[3.125rem] sm:min-h-[3.625rem] lg:min-h-[4.125rem]"
+            :class="{ 'md:w-[90%]': !sidebarOpen }"
             title="{{ $eventTitle }}">
             {{ $eventTitle }}
         </h3>
@@ -103,17 +104,17 @@
                 </a>
             @elseif (!$isRegistrationOpen)
                 <button type="button" @click.stop="show('{{ $course->id }}')"
-                    class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] font-bold text-center rounded-md transition-colors bg-white text-[#13416B] border border-[#13416B]/30 hover:bg-[#13416B]/5 cursor-pointer">
+                    class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center font-bold text-center rounded-md transition-colors bg-white text-[#13416B] border border-[#13416B]/30 hover:bg-[#13416B]/5 cursor-pointer">
                     Lihat Detail
                 </button>
             @elseif ($isQuotaFull)
                 <button type="button" disabled @click.stop
-                    class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] font-bold text-center rounded-md bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed">
+                    class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center font-bold text-center rounded-md bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed">
                     Kuota Penuh
                 </button>
             @else
                 <button type="button" @click.stop="askEnroll('{{ $course->id }}')"
-                    class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center gap-1.5 font-bold text-center rounded-md transition-colors bg-amber-500 text-white border border-amber-500 hover:bg-amber-600 shadow-2xs cursor-pointer">
+                    class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center gap-1.5 font-bold text-center rounded-md transition-colors bg-[#0B5CFF] text-white border border-[#0B5CFF] hover:bg-[#094EE0] hover:border-[#094EE0] shadow-2xs cursor-pointer">
                     <span>Daftar</span>
                     <i class="fas fa-arrow-up-right-from-square text-[10px] sm:text-xs shrink-0"></i>
                 </button>

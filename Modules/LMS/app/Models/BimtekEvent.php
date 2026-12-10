@@ -282,8 +282,8 @@ class BimtekEvent extends Model
 
         return match ($effectiveStatus) {
             'draft'             => ['label' => 'Mendatang / Draft', 'class' => 'bg-slate-600 text-white'],
-            'open_registration' => ['label' => 'Pendaftaran Buka', 'class' => 'bg-[#0B5CFF] text-white'],
-            'ongoing'           => ['label' => 'Sedang Berlangsung', 'class' => 'bg-amber-500 text-white'],
+            'open_registration' => ['label' => 'Pendaftaran Buka', 'class' => 'bg-teal-600 text-white'],
+            'ongoing'           => ['label' => 'Sedang Berlangsung', 'class' => 'bg-[#0B5CFF] text-white'],
             'completed'         => ['label' => 'Selesai', 'class' => 'bg-emerald-600 text-white'],
             default             => ['label' => ucfirst($effectiveStatus), 'class' => 'bg-slate-600 text-white'],
         };
@@ -325,7 +325,7 @@ class BimtekEvent extends Model
                 'step'       => 3,
                 'label'      => 'Evaluasi & Sertifikasi',
                 'badge'      => 'Sedang Berlangsung',
-                'badge_bg'   => 'bg-amber-500',
+                'badge_bg'   => 'bg-[#0B5CFF]',
                 'badge_text' => 'text-white',
                 'icon'       => 'fa-clock',
                 'date_range' => $evalStart->translatedFormat('d M') . ' - ' . $evalEnd->translatedFormat('d M Y'),
@@ -339,7 +339,7 @@ class BimtekEvent extends Model
                 'step'       => 2,
                 'label'      => 'Pelaksanaan Pelatihan',
                 'badge'      => 'Sedang Berlangsung',
-                'badge_bg'   => 'bg-amber-500',
+                'badge_bg'   => 'bg-[#0B5CFF]',
                 'badge_text' => 'text-white',
                 'icon'       => 'fa-clock',
                 'date_range' => ($execStart ? $execStart->translatedFormat('d M') : '-') . ' - ' . ($execEnd ? $execEnd->translatedFormat('d M Y') : '-'),
@@ -368,7 +368,7 @@ class BimtekEvent extends Model
             'step'          => 1,
             'label'         => 'Pendaftaran',
             'badge'         => 'Pendaftaran Buka',
-            'badge_bg'      => 'bg-[#0B5CFF]',
+            'badge_bg'      => 'bg-teal-600',
             'badge_text'    => 'text-white',
             'icon'          => 'fa-clock',
             'date_range'    => $regRangeText,
