@@ -298,12 +298,12 @@
                                 @endphp
                                 <div class="space-y-4">
                                     <div class="flex items-start gap-3 sm:gap-3.5">
-                                        {{-- Kotak Tanggal Kalender --}}
-                                        <div class="w-14 sm:w-16 shrink-0 rounded-md overflow-hidden border border-slate-200 bg-white shadow-2xs text-center flex flex-col">
-                                            <div class="{{ $nsCalHeaderBg }} text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider py-1 sm:py-1.5">
+                                        {{-- Kotak Tanggal Kalender (Proporsi Persegi 1:1) --}}
+                                        <div class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-lg overflow-hidden border border-slate-200 bg-white shadow-2xs text-center flex flex-col">
+                                            <div class="{{ $nsCalHeaderBg }} text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider leading-none py-1.5 shrink-0">
                                                 {{ $nearestSession['month_short'] ?? strtoupper(now()->locale('id')->translatedFormat('M')) }}
                                             </div>
-                                            <div class="py-2.5 sm:py-3.5 flex items-center justify-center text-lg sm:text-xl font-bold text-slate-800 leading-none tabular-nums">
+                                            <div class="flex-1 flex items-center justify-center text-lg sm:text-xl font-bold text-slate-800 leading-none tabular-nums">
                                                 {{ $nearestSession['day_number'] ?? now()->format('d') }}
                                             </div>
                                         </div>
@@ -394,7 +394,7 @@
                                 <i class="fas fa-book-reader text-2xl text-slate-300 mb-2 block"></i>
                                 <p class="text-xs sm:text-sm font-semibold text-slate-700 mb-1">Belum ada riwayat baca</p>
                                 <a href="{{ route('user.library.index') }}"
-                                    class="text-xs font-bold text-[#13416B] hover:underline">
+                                    class="text-xs font-bold text-[#0B5CFF] hover:text-[#094EE0] hover:underline">
                                     Jelajahi Perpustakaan
                                 </a>
                             </div>
@@ -530,7 +530,7 @@
                         {{-- Tombol Lanjutkan --}}
                         <div class="relative z-10 pt-1 flex justify-end">
                             <button type="submit" :disabled="!selectedSector || submitting"
-                                class="w-auto min-w-[130px] sm:min-w-[150px] bg-[#13416B] text-white py-2 sm:py-2.5 px-5 rounded-lg text-xs sm:text-sm font-bold hover:bg-[#0f3354] transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                                class="w-auto min-w-[130px] sm:min-w-[150px] bg-[#0B5CFF] text-white py-2 sm:py-2.5 px-5 rounded-lg text-xs sm:text-sm font-bold hover:bg-[#094EE0] transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                                 <span x-show="!submitting">Lanjutkan</span>
                                 <span x-show="submitting" x-cloak class="inline-flex items-center gap-2">
                                     <i class="fas fa-spinner fa-spin text-xs"></i> Menyimpan...
@@ -587,10 +587,10 @@
                     Anda tetap bisa mengikuti pelatihan sekarang. Data ini wajib dilengkapi di menu <strong class="font-semibold text-slate-700">Profil</strong> saat hendak mengklaim sertifikat.
                 </p>
 
-                {{-- Aksi Vertikal: Tombol Utama Kuning Amber + Dismiss Ringan --}}
+                {{-- Aksi Vertikal: Tombol Utama Biru Primary + Dismiss Ringan --}}
                 <div class="mt-6 flex flex-col gap-2">
                     <a href="{{ route('user.profile') }}"
-                        class="w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-white bg-amber-500 hover:bg-amber-600 transition-colors shadow-xs">
+                        class="w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#0B5CFF] hover:bg-[#094EE0] transition-colors shadow-xs">
                         Lengkapi Profil
                     </a>
                     <button type="button" @click="open = false"
@@ -748,9 +748,9 @@
                     function getUrgencyBadge(ev, todayMs) {
                         const daysLeft = calcDaysLeft(ev, todayMs);
                         if (daysLeft === null || daysLeft < 0) return null;
-                        if (daysLeft === 0) return { label: 'Tutup Hari Ini', cls: 'bg-amber-50 text-amber-700 border-amber-200' };
-                        if (daysLeft <= 3) return { label: `Sisa ${daysLeft} hari`, cls: 'bg-amber-50 text-amber-700 border-amber-200' };
-                        return { label: `Sisa ${daysLeft} hari`, cls: 'bg-[#EEF5FF] text-[#0B5CFF] border-[#D5E6FF]' };
+                        if (daysLeft === 0) return { label: 'Tutup Hari Ini', cls: 'bg-rose-600 text-white border-transparent' };
+                        if (daysLeft <= 3) return { label: `Sisa ${daysLeft} hari`, cls: 'bg-amber-500 text-white border-transparent' };
+                        return { label: `Sisa ${daysLeft} hari`, cls: 'bg-teal-600 text-white border-transparent' };
                     }
 
                     let pinnedMobileTooltip = false;

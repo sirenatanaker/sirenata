@@ -342,8 +342,9 @@
                                                 <div class="h-4 sm:h-5 w-full bg-slate-200 rounded"></div>
                                                 <div class="h-4 sm:h-5 w-4/5 bg-slate-200 rounded"></div>
                                             </div>
-                                            <div class="mt-3 sm:mt-3.5">
+                                            <div class="mt-3 sm:mt-3.5 space-y-1.5">
                                                 <div class="h-3.5 w-2/3 bg-slate-200 rounded"></div>
+                                                <div class="h-3.5 w-1/2 bg-slate-200 rounded"></div>
                                             </div>
                                             <div class="mt-auto pt-4 sm:pt-5">
                                                 <div class="h-9 sm:h-10 w-full bg-slate-200 rounded-md"></div>

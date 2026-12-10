@@ -89,10 +89,32 @@
             {{ $eventTitle }}
         </h3>
 
-        {{-- Info Jadwal Inti (Tanpa Sisa Kuota & Sisa Hari) --}}
-        <p class="mt-3 sm:mt-3.5 text-[11px] sm:text-xs lg:text-sm font-normal truncate {{ $isRegistrationClosedByQuota ? 'text-rose-600 font-medium' : 'text-slate-600 dark:text-slate-300' }}">
-            {{ $timelineLine }}
-        </p>
+        {{-- Info Jadwal & Kuota Peserta (Dengan Ikon Sejajar) --}}
+        @php
+            $quotaPercent = $quotaTotal > 0 ? min(100, (int) round(($participantsCount / $quotaTotal) * 100)) : 0;
+            $quotaTextColor = $isQuotaFull
+                ? 'text-rose-600 font-medium'
+                : ($quotaPercent >= 80 ? 'text-amber-600 font-medium' : 'text-slate-500 dark:text-slate-400');
+            $quotaIconColor = $isQuotaFull
+                ? 'text-rose-500'
+                : ($quotaPercent >= 80 ? 'text-amber-500' : 'text-slate-400');
+        @endphp
+        <div class="mt-3 sm:mt-3.5 space-y-1.5">
+            <p class="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs lg:text-sm font-normal {{ $isRegistrationClosedByQuota ? 'text-rose-600 font-medium' : 'text-slate-600 dark:text-slate-300' }}">
+                <i class="far fa-calendar text-[10px] sm:text-xs w-3.5 text-center shrink-0 {{ $isRegistrationClosedByQuota ? 'text-rose-500' : 'text-slate-400' }}"></i>
+                <span class="truncate">{{ $timelineLine }}</span>
+            </p>
+            <p class="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs lg:text-sm tabular-nums {{ $quotaTextColor }}">
+                <i class="far fa-user text-[10px] sm:text-xs w-3.5 text-center shrink-0 {{ $quotaIconColor }}"></i>
+                <span class="truncate">
+                    @if ($quotaTotal > 0)
+                        {{ $isQuotaFull ? 'Kuota penuh (' . $participantsCount . '/' . $quotaTotal . ')' : 'Kuota ' . $participantsCount . '/' . $quotaTotal . ' peserta' }}
+                    @else
+                        Kuota tanpa batas
+                    @endif
+                </span>
+            </p>
+        </div>
 
         {{-- Footer Aksi --}}
         <div class="mt-auto pt-4 sm:pt-5 w-full">

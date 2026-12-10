@@ -85,7 +85,7 @@
             {{ $eventTitle }}
         </h3>
 
-        {{-- Info Jadwal Kontekstual (Tanpa Ikon & Tanpa Info Kuota) --}}
+        {{-- Info Jadwal Kontekstual --}}
         <div class="mt-3 sm:mt-3.5 text-[11px] sm:text-xs lg:text-sm font-normal text-slate-500 dark:text-slate-400">
             @if ($cardType === 'finished')
                 <p class="text-slate-500 truncate">
@@ -104,6 +104,20 @@
                     {{ $execEndLabel ? 'Pelaksanaan s/d ' . $execEndLabel : 'Sedang berlangsung' }}
                 </p>
             @endif
+        </div>
+
+        {{-- Info Progres Kursus --}}
+        <div class="mt-2.5 sm:mt-3">
+            <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs mb-1">
+                <span class="text-slate-500 dark:text-slate-400">Progres</span>
+                <span class="font-semibold tabular-nums {{ $pct >= 100 ? 'text-emerald-600' : 'text-slate-700 dark:text-slate-200' }}">
+                    {{ $pct }}%
+                </span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-700/80 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500 {{ $pct >= 100 ? 'bg-emerald-500' : 'bg-[#0B5CFF]' }}"
+                     style="width: {{ $pct }}%"></div>
+            </div>
         </div>
 
         {{-- Footer Tombol Aksi --}}
