@@ -7,134 +7,94 @@
     @endpush
 
     <div class="p-0 sm:px-8 sm:py-8 lg:px-14 lg:py-10 xl:px-16 xl:py-12 max-w-full mx-auto bg-slate-50 min-h-screen">
-
-        {{-- ========================================== --}}
-        {{-- HEADER PERPUSTAKAAN DENGAN ILUSTRASI PAPAN --}}
-        {{-- ========================================== --}}
         <div
             class="relative bg-[#13416B] rounded-lg px-5 py-7 sm:p-8 lg:p-10 mb-6 sm:mb-8 flex items-center justify-between border border-blue-900/20 shadow-lg overflow-hidden min-h-[200px] sm:min-h-[280px] lg:min-h-[320px]">
 
-            <!-- Efek Dekoratif Bubbles Geometris Profesional -->
-            <div class="absolute inset-0 pointer-events-none z-0">
-                <!-- Bubble 1: Cincin Besar Kanan Atas -->
+            <div class="absolute inset-0 pointer-events-none z-0" aria-hidden="true">
                 <div class="absolute -top-24 -right-16 w-80 h-80 border-[30px] border-white/5 rounded-full"></div>
-                <!-- Bubble 2: Lingkaran Solid Transparan Kanan Bawah -->
                 <div class="absolute -bottom-20 right-[10%] w-64 h-64 bg-white/5 rounded-full"></div>
-                <!-- Bubble 3: Cincin Aksen Kuning -->
-                <div class="absolute top-[15%] right-[38%] w-24 h-24 border-[8px] border-amber-400/20 rounded-full">
-                </div>
-                <!-- Bubble 4: Titik Biru Muda -->
+                <div class="absolute top-[15%] right-[38%] w-24 h-24 border-[8px] border-amber-400/20 rounded-full"></div>
                 <div class="absolute bottom-[30%] right-[45%] w-8 h-8 bg-blue-400/20 rounded-full"></div>
-                <!-- Bubble 5: Lingkaran Kecil Kiri -->
                 <div class="absolute top-[20%] left-[45%] w-12 h-12 bg-white/5 rounded-full"></div>
-
-                <!-- Semburat Cahaya Halus -->
-                <div
-                    class="absolute left-0 top-0 w-2/3 h-full bg-gradient-to-r from-[#13416B] via-[#13416B]/80 to-transparent z-10">
-                </div>
+                <div class="absolute left-0 top-0 w-2/3 h-full bg-gradient-to-r from-[#13416B] via-[#13416B]/80 to-transparent z-10"></div>
             </div>
 
-            <!-- Sisi Kiri: Teks Utama -->
             <div class="relative z-20 w-full sm:w-[55%] lg:w-[60%] order-1 text-left">
                 <h1 class="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-2 sm:mb-4" style="font-family: 'Oswald', sans-serif;">
-                    Koleksi Pustaka & Referensi
+                    Koleksi Pustaka &amp; Referensi
                 </h1>
                 <p class="text-xs sm:text-sm md:text-base text-blue-100/90 leading-relaxed max-w-xl mx-0 font-medium">
                     Jelajahi berbagai modul pembelajaran, bahan bacaan, dokumen peraturan, hingga video yang dirancang
                     khusus untuk meningkatkan kompetensi Anda.
                 </p>
-
-
             </div>
 
-            <!-- Sisi Kanan: Ilustrasi Orang & Papan Pendaftar (Tampil di Desktop & Tablet) -->
             <div
                 class="hidden sm:flex relative z-20 w-full sm:w-[45%] lg:w-[35%] flex-col items-center justify-end order-2 mt-8 sm:mt-0">
 
-                <!-- Lingkaran Kuning di belakang Ilustrasi (Ukurannya diperkecil sedikit) -->
-                <div
-                    class="absolute bottom-8 lg:bottom-12 w-40 h-40 lg:w-52 lg:h-52 bg-amber-400 rounded-full z-0 opacity-90 shadow-inner">
-                </div>
+                <div class="absolute bottom-8 lg:bottom-12 w-40 h-40 lg:w-52 lg:h-52 bg-amber-400 rounded-full z-0 opacity-90 shadow-inner" aria-hidden="true"></div>
 
-                <!-- Gambar Ilustrasi Orang -->
-                <img src="{{ asset('images/Library.webp') }}" alt="Ilustrasi Menunjuk"
+                <img src="{{ asset('images/Library.webp') }}" alt="" width="1080" height="848" decoding="async" fetchpriority="high"
                     class="w-52 sm:w-64 lg:w-72 -mb-8 sm:-mb-10 lg:-mb-10 lg:mr-2 relative z-20 drop-shadow-[0_15px_25px_rgba(0,0,0,0.4)] pointer-events-none object-contain transition-transform duration-500 hover:scale-105"
                     onerror="this.style.display='none'">
 
-                <!-- Papan "Card" Total Koleksi -->
                 <div
                     class="relative z-10 bg-white rounded-2xl shadow-[0_20px_40px_-10px_rgba(0,0,0,0.4)] pt-8 pb-5 px-6 sm:px-8 w-full max-w-[240px] sm:max-w-[280px] text-center mx-auto border-b-4 border-amber-400 ring-1 ring-slate-900/5">
 
-                    <!-- Pita Label di atas -->
                     <div
                         class="absolute -top-3.5 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-widest px-6 py-1.5 rounded-full shadow-md whitespace-nowrap">
                         Statistik Update
                     </div>
 
-                    <!-- Judul Total Koleksi -->
-                    <h3 class="text-xs sm:text-sm font-extrabold text-slate-400 uppercase tracking-widest mb-1">
+                    <h2 class="text-xs sm:text-sm font-extrabold text-slate-600 uppercase tracking-widest mb-1">
                         Total Koleksi
-                    </h3>
+                    </h2>
 
-                    <!-- Angka & Teks -->
                     <p
                         class="text-[11px] sm:text-xs font-bold text-slate-800 m-0 flex items-center justify-center gap-1.5">
                         <span
-                            class="text-xl sm:text-2xl font-black text-[#13416B] leading-none">{{ $libraries->total() ?? 0 }}</span>
+                            class="text-xl sm:text-2xl font-black text-[#13416B] leading-none tabular-nums">{{ $libraries->total() ?? 0 }}</span>
                         <span class="pt-1 uppercase">Tersedia</span>
                     </p>
                 </div>
             </div>
-
         </div>
 
-        {{-- ========================================== --}}
-        {{-- NAVIGASI FILTER KATEGORI (PILLS STYLE)     --}}
-        {{-- ========================================== --}}
         <div class="mb-6 sm:mb-8">
-            <div class="flex items-center justify-between mb-2.5 sm:mb-3">
-                <h2 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
-                    <i class="fas fa-filter text-slate-400"></i> Filter Kategori
-                </h2>
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                    <i class="fas fa-filter text-[#13416B] text-xs" aria-hidden="true"></i>
+                    <span>Kategori Pustaka</span>
+                </span>
                 @if ($type)
                     <a href="{{ route('user.library.index', ['search' => $search]) }}"
-                        class="text-[11px] font-bold text-amber-600 hover:text-amber-700 flex items-center gap-1 transition-colors">
-                        <i class="fas fa-rotate-left text-[10px]"></i> Reset
+                        class="min-h-[44px] sm:min-h-[32px] px-2.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-[#13416B] hover:bg-slate-200/60 inline-flex items-center gap-1.5 transition-colors">
+                        <i class="fas fa-rotate-left text-[10px]" aria-hidden="true"></i>
+                        <span>Reset Filter</span>
                     </a>
                 @endif
             </div>
 
-            <div class="relative">
-                <nav
-                    class="flex items-center gap-2 overflow-x-auto pb-2 pt-0.5 sm:flex-wrap sm:pb-0 scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden -mx-2 px-2 sm:mx-0 sm:px-0">
-                    {{-- Tombol "Semua Koleksi" --}}
-                    <a href="{{ route('user.library.index', ['search' => $search]) }}"
-                        class="shrink-0 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs font-semibold transition-all duration-200 border flex items-center gap-2 shadow-2xs {{ !$type ? 'bg-[#13416B] text-white border-[#13416B] shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300' }}">
-                        <span>Semua Koleksi</span>
-                        <span
-                            class="{{ !$type ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500' }} px-1.5 py-0.5 rounded-full text-[10px] font-bold">{{ $totalKoleksi ?? 0 }}</span>
+            <nav aria-label="Filter kategori perpustakaan"
+                class="flex items-center gap-2 sm:gap-2.5 overflow-x-auto pb-1 sm:flex-wrap sm:pb-0 scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                <a href="{{ route('user.library.index', ['search' => $search]) }}"
+                    @if (!$type) aria-current="page" @endif
+                    class="shrink-0 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-full text-xs sm:text-[13px] font-semibold transition-all duration-200 border inline-flex items-center gap-2 {{ !$type ? 'bg-[#13416B] text-white border-[#13416B] shadow-sm shadow-[#13416B]/20' : 'bg-white text-slate-700 border-slate-200/90 hover:border-[#13416B]/40 hover:text-[#13416B] hover:bg-white shadow-2xs' }}">
+                    <span>Semua Koleksi</span>
+                    <span class="text-[11px] font-bold tabular-nums px-1.5 py-0.5 rounded-full {{ !$type ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600' }}">{{ $totalKoleksi ?? 0 }}</span>
+                </a>
+
+                @foreach ($libraryCategories as $libraryCategory)
+                    <a href="{{ route('user.library.index', ['type' => $libraryCategory->name, 'search' => $search]) }}"
+                        @if ($type == $libraryCategory->name) aria-current="page" @endif
+                        class="shrink-0 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-full text-xs sm:text-[13px] font-semibold transition-all duration-200 border inline-flex items-center gap-2 {{ $type == $libraryCategory->name ? 'bg-[#13416B] text-white border-[#13416B] shadow-sm shadow-[#13416B]/20' : 'bg-white text-slate-700 border-slate-200/90 hover:border-[#13416B]/40 hover:text-[#13416B] hover:bg-white shadow-2xs' }}">
+                        <span>{{ $libraryCategory->name }}</span>
+                        <span class="text-[11px] font-bold tabular-nums px-1.5 py-0.5 rounded-full {{ $type == $libraryCategory->name ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600' }}">{{ $libraryCategory->libraries_count ?? 0 }}</span>
                     </a>
-
-                    {{-- Loop Kategori --}}
-                    @foreach ($libraryCategories as $libraryCategory)
-                        <a href="{{ route('user.library.index', ['type' => $libraryCategory->name, 'search' => $search]) }}"
-                            class="shrink-0 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs font-semibold transition-all duration-200 border flex items-center gap-2 shadow-2xs {{ $type == $libraryCategory->name ? 'bg-[#13416B] text-white border-[#13416B] shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300' }}">
-                            <span>{{ $libraryCategory->name }}</span>
-                            <span
-                                class="{{ $type == $libraryCategory->name ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500' }} px-1.5 py-0.5 rounded-full text-[10px] font-bold">{{ $libraryCategory->libraries_count ?? 0 }}</span>
-                        </a>
-                    @endforeach
-
-                    {{-- Spacer kecil di mobile agar pill terakhir tidak mepet tepi layar saat di-scroll --}}
-                    <div class="shrink-0 w-2 sm:hidden"></div>
-                </nav>
-            </div>
+                @endforeach
+            </nav>
         </div>
 
-        {{-- ========================================== --}}
-        {{-- KONTEN UTAMA                               --}}
-        {{-- ========================================== --}}
-        <!-- Grid diatur maksimal 4 kolom agar serasi dengan katalog & kursus -->
         <div id="library-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-y-6 gap-x-3 sm:gap-6 lg:gap-8">
             @forelse($libraries as $library)
                 @php
@@ -161,18 +121,16 @@
                     }
                 @endphp
 
-                <!-- Card Style Buku -->
-                <div id="library-card-{{ $library->id }}"
+                <article id="library-card-{{ $library->id }}"
                     class="group flex flex-col bg-transparent sm:bg-white rounded-none sm:rounded-xl border-0 sm:border border-slate-200 shadow-none sm:shadow-sm hover:shadow-xl hover:border-[#13416B]/30 transition-all duration-300 hover:-translate-y-1 overflow-hidden">
 
-                    {{-- Cover Area (Disesuaikan untuk mendukung URL Eksternal / Inisial maupun Upload Lokal) --}}
                     <div class="relative aspect-[4/5] overflow-hidden bg-slate-100 rounded-t-md sm:rounded-t-none">
-                        <!-- Efek Punggung Buku (Spine Crease) Khas Buku Fisik Perpustakaan -->
-                        <div class="absolute left-0 top-0 bottom-0 w-3 bg-gradient-to-r from-black/25 via-black/10 to-transparent pointer-events-none z-10"></div>
-                        <div class="absolute left-3 top-0 bottom-0 w-[1px] bg-white/20 pointer-events-none z-10"></div>
+                        <div class="absolute left-0 top-0 bottom-0 w-3 bg-gradient-to-r from-black/25 via-black/10 to-transparent pointer-events-none z-10" aria-hidden="true"></div>
+                        <div class="absolute left-3 top-0 bottom-0 w-[1px] bg-white/20 pointer-events-none z-10" aria-hidden="true"></div>
 
                         @if ($library->cover_image)
                             <img src="{{ $library->cover_image_url }}" alt="{{ $library->title }}"
+                                width="400" height="500" loading="lazy" decoding="async"
                                 class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
                         @else
                             @php
@@ -219,60 +177,52 @@
                             </div>
                         @endif
 
-                        {{-- Hover Overlay (Hanya Desktop) --}}
                         <div
-                            class="hidden lg:flex absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 items-center justify-center backdrop-blur-[2px] z-10">
-                            <button x-data
+                            class="hidden lg:flex absolute inset-0 bg-slate-900/45 opacity-0 group-hover:opacity-100 transition-opacity duration-300 items-center justify-center z-10">
+                            <button type="button" x-data
                                 @click="$dispatch('open-modal', 'library-modal-{{ $library->id }}'); window.recordLibraryHistory('{{ $library->id }}')"
-                                class="bg-white text-[#13416B] font-bold text-sm px-6 py-3 rounded-full shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 hover:bg-slate-50 hover:scale-105">
-                                <i class="fas {{ $isVideo ? 'fa-play' : 'fa-book-reader' }} mr-2"></i> Buka Koleksi
+                                class="min-h-[44px] bg-white text-[#13416B] font-bold text-sm px-6 py-3 rounded-full shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 hover:bg-slate-50 hover:scale-105 cursor-pointer">
+                                <i class="fas {{ $isVideo ? 'fa-play' : 'fa-book-reader' }} mr-2" aria-hidden="true"></i> Buka Koleksi
                             </button>
                         </div>
                     </div>
 
-                    {{-- Informasi Buku Area --}}
                     <div class="p-0 pt-2.5 sm:p-5 flex flex-col flex-1 bg-transparent sm:bg-white">
                         <h3 class="font-bold text-slate-800 text-xs sm:text-sm leading-snug line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem] mb-2 group-hover:text-[#13416B] transition-colors"
                             title="{{ $library->title }}">
                             {{ $library->title }}
                         </h3>
 
-                        {{-- Tombol Aksi Tab di Pojok Kiri (Flush Sisi Kiri & Rounded-r-xl) --}}
                         @php
                             $isLinkAction = ($buttonLabel === 'Buka Tautan');
                             $isVideoAction = ($buttonLabel === 'Tonton Video');
                         @endphp
                         <div class="mt-auto pt-2.5 sm:pt-3.5 border-t border-slate-100 flex items-center justify-start">
-                            <button x-data
+                            <button type="button" x-data
                                 @click="$dispatch('open-modal', 'library-modal-{{ $library->id }}'); window.recordLibraryHistory('{{ $library->id }}')"
-                                class="py-1.5 sm:py-2.5 pl-3 sm:pl-5 pr-3.5 sm:pr-6 rounded-l-none rounded-r-xl text-[11px] sm:text-xs lg:text-sm font-bold transition-all duration-200 inline-flex items-center gap-2 shadow-xs hover:shadow-md hover:translate-x-1 -ml-0 sm:-ml-5 bg-[#13416B] hover:bg-[#0f3354] text-white">
-                                
+                                class="min-h-[44px] sm:min-h-[40px] py-1.5 sm:py-2.5 pl-3 sm:pl-5 pr-3.5 sm:pr-6 rounded-l-none rounded-r-xl text-[11px] sm:text-xs lg:text-sm font-bold transition-all duration-200 inline-flex items-center gap-2 shadow-xs hover:shadow-md hover:translate-x-1 -ml-0 sm:-ml-5 bg-[#13416B] hover:bg-[#0f3354] text-white cursor-pointer">
                                 @if ($isLinkAction)
-                                    {{-- Tautan: icon tautan di depan, icon > dihapus --}}
-                                    <i class="fas fa-arrow-up-right-from-square text-[10px] sm:text-xs text-blue-200"></i>
+                                    <i class="fas fa-arrow-up-right-from-square text-[10px] sm:text-xs text-blue-200" aria-hidden="true"></i>
                                     <span>{{ $buttonLabel }}</span>
                                 @elseif ($isVideoAction)
-                                    {{-- Video: icon play di depan, icon > dihapus --}}
-                                    <i class="fas fa-play text-[9px] sm:text-[11px] text-white"></i>
+                                    <i class="fas fa-play text-[9px] sm:text-[11px] text-white" aria-hidden="true"></i>
                                     <span>{{ $buttonLabel }}</span>
                                 @else
-                                    {{-- Dokumen / Buku / Peraturan: icon dokumen di depan dihapus, icon > tetap di belakang --}}
                                     <span>{{ $buttonLabel }}</span>
-                                    <i class="fas fa-chevron-right text-[9px] sm:text-[10px] opacity-80 group-hover:translate-x-1 transition-transform"></i>
+                                    <i class="fas fa-chevron-right text-[9px] sm:text-[10px] opacity-80 group-hover:translate-x-1 transition-transform" aria-hidden="true"></i>
                                 @endif
                             </button>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                {{-- Modal Preview --}}
                 <x-modal name="library-modal-{{ $library->id }}" title="{{ $library->title }}"
                     maxWidth="sm:max-w-5xl">
                     <div class="flex flex-col lg:flex-row bg-slate-50">
-                        {{-- Preview Kiri --}}
                         <div class="flex-1 bg-slate-900 min-h-[300px] sm:min-h-[550px] relative overflow-hidden">
                             @if ($library->file_path)
                                 <iframe src="{{ Storage::url($library->file_path) }}"
+                                    title="Pratinjau {{ $library->title }}"
                                     class="absolute inset-0 w-full h-full border-0" frameborder="0"></iframe>
                             @elseif($library->video_path)
                                 <video src="{{ Storage::url($library->video_path) }}"
@@ -289,38 +239,37 @@
                                         $videoUrl = str_replace('youtu.be/', 'youtube.com/embed/', $videoUrl);
                                     }
                                 @endphp
-                                <iframe src="{{ $videoUrl }}" class="absolute inset-0 w-full h-full border-0"
+                                <iframe src="{{ $videoUrl }}" title="Video {{ $library->title }}" class="absolute inset-0 w-full h-full border-0"
                                     frameborder="0" allowfullscreen></iframe>
                             @elseif($library->external_link)
                                 <iframe src="{{ $library->external_link }}"
                                     class="absolute inset-0 w-full h-full border-0 bg-white" frameborder="0"
-                                    allowfullscreen title="Link Preview"></iframe>
+                                    allowfullscreen title="Pratinjau {{ $library->title }}"></iframe>
                             @else
                                 <div class="absolute inset-0 flex items-center justify-center text-slate-400 flex-col">
-                                    <i class="fas fa-eye-slash text-6xl mb-4 opacity-50"></i>
+                                    <i class="fas fa-eye-slash text-6xl mb-4 opacity-50" aria-hidden="true"></i>
                                     <p class="text-base font-medium">Pratinjau tidak tersedia.</p>
                                 </div>
                             @endif
                         </div>
 
-                        {{-- Sidebar Kanan Detail --}}
                         <div
                             class="lg:w-80 shrink-0 p-6 sm:p-8 bg-white border-l border-slate-200 flex flex-col h-full">
                             <h4
-                                class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-5 border-b border-slate-100 pb-3">
+                                class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-5 border-b border-slate-100 pb-3">
                                 Informasi Pustaka</h4>
 
                             <div class="space-y-5 mb-6">
                                 <div>
                                     <span
-                                        class="text-[10px] text-slate-500 uppercase font-bold tracking-wide">Kategori</span>
+                                        class="text-[10px] text-slate-600 uppercase font-bold tracking-wide">Kategori</span>
                                     <p class="text-sm font-extrabold text-[#13416B] mt-0.5">
                                         {{ $library->libraryCategory->name ?? '-' }}</p>
                                 </div>
 
                                 <div>
                                     <span
-                                        class="text-[10px] text-slate-500 uppercase font-bold tracking-wide">Judul</span>
+                                        class="text-[10px] text-slate-600 uppercase font-bold tracking-wide">Judul</span>
                                     <p class="text-base font-bold text-slate-800 leading-snug mt-0.5">
                                         {{ $library->title }}</p>
                                 </div>
@@ -328,7 +277,7 @@
                                 @if ($library->description)
                                     <div>
                                         <span
-                                            class="text-[10px] text-slate-500 uppercase font-bold tracking-wide">Deskripsi
+                                            class="text-[10px] text-slate-600 uppercase font-bold tracking-wide">Deskripsi
                                             Singkat</span>
                                         <p class="text-sm text-slate-600 leading-relaxed mt-1">
                                             {{ $library->description }}</p>
@@ -338,29 +287,29 @@
 
                             <div class="mt-auto space-y-3 pt-6 border-t border-slate-100">
                                 @if ($library->external_link)
-                                    <a href="{{ $library->external_link }}" target="_blank"
-                                        class="flex items-center gap-2 w-full px-4 py-3 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-100 hover:text-slate-900 text-sm font-bold transition-colors justify-center shadow-sm">
-                                        <i class="fas fa-external-link-alt"></i> Buka Tautan Asli
+                                    <a href="{{ $library->external_link }}" target="_blank" rel="noopener noreferrer"
+                                        class="min-h-[44px] flex items-center gap-2 w-full px-4 py-3 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-100 hover:text-slate-900 text-sm font-bold transition-colors justify-center shadow-sm">
+                                        <i class="fas fa-external-link-alt" aria-hidden="true"></i> Buka Tautan Asli
                                     </a>
                                 @endif
 
                                 @if ($library->file_path)
-                                    <a href="{{ Storage::url($library->file_path) }}" target="_blank" download
-                                        class="flex items-center gap-2 w-full px-4 py-3 bg-[#13416B] text-white rounded-xl hover:bg-[#0f3354] text-sm font-bold transition-colors justify-center shadow-sm">
-                                        <i class="fas fa-download"></i> Unduh File PDF
+                                    <a href="{{ Storage::url($library->file_path) }}" target="_blank" rel="noopener noreferrer" download
+                                        class="min-h-[44px] flex items-center gap-2 w-full px-4 py-3 bg-[#13416B] text-white rounded-xl hover:bg-[#0f3354] text-sm font-bold transition-colors justify-center shadow-sm">
+                                        <i class="fas fa-download" aria-hidden="true"></i> Unduh File PDF
                                     </a>
                                 @endif
 
                                 @if ($library->video_path)
-                                    <a href="{{ Storage::url($library->video_path) }}" target="_blank" download
-                                        class="flex items-center gap-2 w-full px-4 py-3 bg-amber-500 text-slate-900 rounded-xl hover:bg-amber-600 text-sm font-bold transition-colors justify-center shadow-sm">
-                                        <i class="fas fa-video"></i> Unduh File Video
+                                    <a href="{{ Storage::url($library->video_path) }}" target="_blank" rel="noopener noreferrer" download
+                                        class="min-h-[44px] flex items-center gap-2 w-full px-4 py-3 bg-amber-500 text-slate-900 rounded-xl hover:bg-amber-600 text-sm font-bold transition-colors justify-center shadow-sm">
+                                        <i class="fas fa-video" aria-hidden="true"></i> Unduh File Video
                                     </a>
                                 @endif
 
                                 <button type="button" x-data
                                     @click="$dispatch('close-modal', 'library-modal-{{ $library->id }}')"
-                                    class="w-full text-center text-xs font-bold text-slate-400 hover:text-slate-600 mt-3 py-2 transition-colors">
+                                    class="w-full min-h-[44px] text-center text-xs font-bold text-slate-600 hover:text-slate-800 mt-3 py-2 transition-colors cursor-pointer">
                                     Tutup Pratinjau
                                 </button>
                             </div>
@@ -371,16 +320,16 @@
                 <div
                     class="col-span-full flex flex-col items-center justify-center py-20 px-4 bg-white rounded-2xl border border-dashed border-slate-200">
                     <div
-                        class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-100 text-slate-300">
+                        class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-100 text-slate-400" aria-hidden="true">
                         <i class="fas fa-search text-2xl"></i>
                     </div>
                     <h3 class="text-base font-bold text-slate-800 mb-1">Koleksi Kosong</h3>
-                    <p class="text-sm text-slate-500 max-w-sm text-center">Materi perpustakaan dengan filter yang Anda
+                    <p class="text-sm text-slate-600 max-w-sm text-center">Materi perpustakaan dengan filter yang Anda
                         cari belum tersedia.</p>
                     @if ($search || $type)
                         <a href="{{ route('user.library.index') }}"
-                            class="mt-6 inline-flex items-center px-6 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 text-xs font-bold transition-colors shadow-sm">
-                            <i class="fas fa-sync-alt mr-2"></i> Bersihkan Filter
+                            class="mt-6 min-h-[44px] inline-flex items-center px-6 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 text-xs font-bold transition-colors shadow-sm">
+                            <i class="fas fa-sync-alt mr-2" aria-hidden="true"></i> Bersihkan Filter
                         </a>
                     @endif
                 </div>
