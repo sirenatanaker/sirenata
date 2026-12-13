@@ -86,6 +86,8 @@
             {{-- Sentinel & Skeleton Infinite Scroll --}}
             <div x-ref="scrollSentinel" class="mt-6 sm:mt-8 min-h-[2.5rem]">
                 <div x-show="loadingMore" x-cloak
+                     role="status"
+                     aria-live="polite"
                      class="grid grid-cols-2 @[720px]:grid-cols-3 @[1140px]:grid-cols-4 @[1640px]:grid-cols-5 gap-y-8 gap-x-3 sm:gap-6 items-stretch"
                      aria-label="Memuat pelatihan lainnya">
                     @for ($sk = 0; $sk < 5; $sk++)
@@ -113,8 +115,8 @@
 
                 <div x-show="loadError && hasMore && !loadingMore" x-cloak class="flex justify-center pt-2">
                     <button type="button" @click="loadMore()"
-                        class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-[#13416B] bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition-colors cursor-pointer">
-                        <i class="fas fa-rotate-right text-xs"></i>
+                        class="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-[#13416B] bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition-colors cursor-pointer">
+                        <i class="fas fa-rotate-right text-xs" aria-hidden="true"></i>
                         <span>Gagal memuat. Coba lagi</span>
                     </button>
                 </div>

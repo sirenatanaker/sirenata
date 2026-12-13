@@ -19,14 +19,14 @@
             >
                 <x-slot name="empty">
                     <div class="flex flex-col items-center justify-center py-16 px-4 text-center bg-white dark:bg-slate-800/90 rounded-md border border-dashed border-slate-200 dark:border-slate-700">
-                        <div class="w-16 h-16 bg-slate-50 dark:bg-slate-700/60 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-100 dark:border-slate-600 text-slate-300 dark:text-slate-400">
+                        <div class="w-16 h-16 bg-slate-50 dark:bg-slate-700/60 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-100 dark:border-slate-600 text-slate-400" aria-hidden="true">
                             <i class="fas fa-spinner text-2xl"></i>
                         </div>
                         <h3 class="text-base font-bold text-slate-800 dark:text-white mb-1">Tidak Ada Pelatihan Sedang Berlangsung</h3>
-                        <p class="text-sm text-slate-500 dark:text-slate-300 max-w-sm">Belum ada pelatihan dalam periode pelaksanaan atau evaluasi saat ini.</p>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 max-w-sm">Belum ada pelatihan dalam periode pelaksanaan atau evaluasi saat ini.</p>
                         <a href="{{ route('user.catalog.index') }}"
-                           class="mt-5 inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#13416B] hover:bg-[#0e3254] rounded-md shadow-xs transition-colors">
-                            <i class="fas fa-compass text-xs"></i>
+                           class="mt-5 min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#13416B] hover:bg-[#0e3254] rounded-md shadow-xs transition-colors">
+                            <i class="fas fa-compass text-xs" aria-hidden="true"></i>
                             <span>Jelajahi Katalog Pelatihan</span>
                         </a>
                     </div>

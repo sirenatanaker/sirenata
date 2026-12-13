@@ -1,6 +1,4 @@
 <x-dashboard::layouts.dashboard title="Katalog Kursus | SIRENATA">
-    
-    {{-- Impor Font Oswald dari Google Fonts --}}
     @push('styles')
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8,14 +6,8 @@
     @endpush
 
     <div class="p-0 sm:px-8 sm:py-8 lg:px-14 lg:py-10 xl:px-16 xl:py-12 bg-slate-50 min-h-screen">
-        
-        {{-- ========================================== --}}
-        {{-- HEADER KATALOG DENGAN ILUSTRASI GRUP       --}}
-        {{-- ========================================== --}}
         <div class="relative bg-[#13416B] rounded-lg px-5 py-7 sm:p-8 lg:p-10 mb-6 sm:mb-8 flex items-center justify-between border border-blue-900/20 shadow-lg overflow-hidden min-h-[200px] sm:min-h-[280px] lg:min-h-[320px]">
-            
-            <!-- Efek Dekoratif Bubbles Geometris Profesional -->
-            <div class="absolute inset-0 pointer-events-none z-0">
+            <div class="absolute inset-0 pointer-events-none z-0" aria-hidden="true">
                 <div class="absolute -top-24 -right-16 w-80 h-80 border-[30px] border-white/5 rounded-full"></div>
                 <div class="absolute -bottom-20 right-[10%] w-64 h-64 bg-white/5 rounded-full"></div>
                 <div class="absolute top-[15%] right-[38%] w-24 h-24 border-[8px] border-amber-400/20 rounded-full"></div>
@@ -24,31 +16,29 @@
                 <div class="absolute left-0 top-0 w-2/3 h-full bg-gradient-to-r from-[#13416B] via-[#13416B]/80 to-transparent z-10"></div>
             </div>
 
-            <!-- Sisi Kiri: Teks Utama -->
             <div class="relative z-20 w-full sm:w-[60%] lg:w-[60%] text-left">
-                {{-- JUDUL: MENGGUNAKAN FONT OSWALD --}}
                 <h1 class="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-2 sm:mb-4" style="font-family: 'Oswald', sans-serif;">
                     Katalog Pembelajaran
                 </h1>
-                
+
                 <p class="text-xs sm:text-sm md:text-base text-blue-100/90 leading-relaxed max-w-xl font-medium">
                     Temukan dan pelajari berbagai kursus pengembangan kompetensi yang dirancang khusus untuk meningkatkan keterampilan dan profesionalitas Anda.
                 </p>
-
             </div>
 
-            <!-- Sisi Kanan: Ilustrasi Pegawai Kemnaker -->
             <div class="hidden sm:flex absolute bottom-0 right-0 lg:right-5 z-10 w-[45%] lg:w-[35%] h-[90%] lg:h-[95%] pointer-events-none justify-end items-end">
-                <img src="{{ asset('images/catalog_illustration.webp') }}" 
-                     alt="Pegawai Kemnaker" 
+                <img src="{{ asset('images/catalog_illustration.webp') }}"
+                     alt=""
+                     width="1358"
+                     height="1158"
+                     decoding="async"
+                     fetchpriority="high"
                      class="w-full h-full object-contain object-bottom drop-shadow-[0_15px_25px_rgba(0,0,0,0.3)] relative z-20"
                      onerror="this.style.display='none'">
             </div>
         </div>
 
-       
         <div>
-            {{-- TAB FILTER STATUS GELOMBANG (SELARAS DENGAN KURSUS SAYA) --}}
             @php
                 $activeWaveStatus = $waveStatus ?? request('status', 'all');
                 if (!in_array($activeWaveStatus, ['all', 'open_registration', 'ongoing'], true)) {
@@ -71,25 +61,24 @@
             @endphp
 
             <div class="mb-4 sm:mb-8 border-b border-slate-200 dark:border-slate-700/80">
-                <nav class="flex space-x-4 sm:space-x-6 overflow-x-auto -mb-px">
+                <nav class="flex space-x-4 sm:space-x-6 overflow-x-auto -mb-px" aria-label="Filter status gelombang pelatihan">
                     @foreach ($statusOptions as $key => $opt)
                         <a href="{{ $opt['url'] }}"
-                           class="border-b-2 py-2 sm:py-3 px-0.5 sm:px-1 text-xs sm:text-sm whitespace-nowrap transition-colors {{ $activeWaveStatus === $key ? 'border-[#13416B] text-[#13416B] dark:border-white dark:text-white font-bold' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-600 font-medium' }}">
+                           @if ($activeWaveStatus === $key) aria-current="page" @endif
+                           class="border-b-2 min-h-[44px] inline-flex items-center py-2 sm:py-3 px-0.5 sm:px-1 text-xs sm:text-sm whitespace-nowrap transition-colors {{ $activeWaveStatus === $key ? 'border-[#13416B] text-[#13416B] dark:border-white dark:text-white font-bold' : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-600 font-medium' }}">
                             <span>{{ $opt['label'] }}{{ $activeWaveStatus === $key ? ' (' . $courses->total() . ')' : '' }}</span>
                         </a>
                     @endforeach
                 </nav>
             </div>
 
-            {{-- ========================================== --}}
-            {{-- GRID KURSUS + MODAL KONFIRMASI PENDAFTARAN --}}
-            {{-- ========================================== --}}
             <div
                 x-data="{
                     courses: @js($coursePayload ?? []),
                     selected: null,
-                    open: false,          // modal lihat kurikulum
-                    confirmOpen: false,   // alert konfirmasi daftar
+                    open: false,
+                    confirmOpen: false,
+                    lastFocusedEl: null,
                     submitting: false,
                     activeTab: 'timeline',
                     timelineFillPct: 12,
@@ -246,7 +235,17 @@
                         const ratio = Math.min(1, Math.max(0, body.scrollTop / maxScroll));
                         this.timelineFillPct = Math.round((0.12 + ratio * 0.88) * 100);
                     },
+                    restoreFocus() {
+                        const target = this.lastFocusedEl;
+                        this.lastFocusedEl = null;
+                        if (target && typeof target.focus === 'function' && target.isConnected) {
+                            this.$nextTick(() => target.focus());
+                        }
+                    },
                     show(id) {
+                        if (!this.open && !this.confirmOpen) {
+                            this.lastFocusedEl = document.activeElement;
+                        }
                         this.selected = this.courses[id];
                         this.activeTab = (this.selected && this.selected.isEvent && this.selected.timelineSteps && this.selected.timelineSteps.length > 0) ? 'timeline' : 'curriculum';
                         this.expandedSections = (this.selected && this.selected.sections) ? this.selected.sections.map((_, i) => i) : [];
@@ -258,6 +257,7 @@
                         this.$nextTick(() => {
                             if (this.$refs.modalBody) this.$refs.modalBody.scrollTop = 0;
                             this.updateTimelineProgress();
+                            this.$refs.detailCloseBtn?.focus();
                         });
                     },
                     openFromConfirm() {
@@ -268,7 +268,12 @@
                         this.$nextTick(() => {
                             if (this.$refs.modalBody) this.$refs.modalBody.scrollTop = 0;
                             this.updateTimelineProgress();
+                            this.$refs.detailCloseBtn?.focus();
                         });
+                    },
+                    openConfirmFromDetail() {
+                        this.confirmOpen = true;
+                        this.$nextTick(() => this.$refs.confirmCancelBtn?.focus());
                     },
                     setTab(tab) {
                         this.activeTab = tab;
@@ -282,20 +287,30 @@
                         if (c && c.isEvent && (!c.isRegistrationOpen || c.isQuotaFull || c.bimtekStatus !== 'open_registration') && !c.isEnrolledInThisBimtek) {
                             return;
                         }
+                        if (!this.open && !this.confirmOpen) {
+                            this.lastFocusedEl = document.activeElement;
+                        }
                         this.selected = c;
                         this.activeTab = (c && c.isEvent && c.timelineSteps && c.timelineSteps.length > 0) ? 'timeline' : 'curriculum';
                         this.expandedSections = (c && c.sections) ? c.sections.map((_, i) => i) : [];
                         this.submitting = false;
                         this.confirmOpen = true;
+                        this.$nextTick(() => this.$refs.confirmCancelBtn?.focus());
                     },
                     close() {
                         if (this.submitting) return;
                         this.sheetDragging = false;
                         this.open = false;
+                        if (!this.confirmOpen) this.restoreFocus();
                     },
                     cancelConfirm() {
                         if (this.submitting) return;
                         this.confirmOpen = false;
+                        if (this.open) {
+                            this.$nextTick(() => this.$refs.detailCloseBtn?.focus());
+                        } else {
+                            this.restoreFocus();
+                        }
                     },
                     onEscape() {
                         this.confirmOpen ? this.cancelConfirm() : this.close();
@@ -332,6 +347,8 @@
                         {{-- Sentinel & Skeleton Infinite Scroll --}}
                         <div x-ref="scrollSentinel" class="mt-6 sm:mt-8 min-h-[2.5rem]">
                             <div x-show="loadingMore" x-cloak
+                                 role="status"
+                                 aria-live="polite"
                                  class="grid grid-cols-2 @[720px]:grid-cols-3 @[1140px]:grid-cols-4 @[1640px]:grid-cols-5 gap-y-8 gap-x-3 sm:gap-6 items-stretch"
                                  aria-label="Memuat pelatihan lainnya">
                                 @for ($sk = 0; $sk < 5; $sk++)
@@ -356,8 +373,8 @@
 
                             <div x-show="loadError && hasMore && !loadingMore" x-cloak class="flex justify-center pt-2">
                                 <button type="button" @click="loadMore()"
-                                    class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-[#13416B] bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition-colors cursor-pointer">
-                                    <i class="fas fa-rotate-right text-xs"></i>
+                                    class="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-[#13416B] bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <i class="fas fa-rotate-right text-xs" aria-hidden="true"></i>
                                     <span>Gagal memuat. Coba lagi</span>
                                 </button>
                             </div>
@@ -365,27 +382,25 @@
                     </div>
                 @else
                     <div class="col-span-full flex flex-col items-center justify-center py-16 px-4 text-center bg-white rounded-md border border-dashed border-slate-200">
-                        <div class="w-16 h-16 bg-[#13416B]/5 rounded-full flex items-center justify-center mx-auto mb-4 border border-[#13416B]/10 text-[#13416B]/40">
+                        <div class="w-16 h-16 bg-[#13416B]/5 rounded-full flex items-center justify-center mx-auto mb-4 border border-[#13416B]/10 text-[#13416B]/40" aria-hidden="true">
                             <i class="fas fa-box-open text-2xl"></i>
                         </div>
                         <h3 class="text-base font-bold text-slate-800 mb-1">Belum ada gelombang pelatihan yang sesuai</h3>
-                        <p class="text-sm text-slate-500 max-w-sm mb-4">Kamu sudah terdaftar di seluruh gelombang yang tersedia, atau coba pilih status gelombang lain.</p>
+                        <p class="text-sm text-slate-600 max-w-sm mb-4">Anda sudah terdaftar di seluruh gelombang yang tersedia, atau coba pilih status gelombang lain.</p>
                         @if(($waveStatus ?? request('status', 'all')) !== 'all' || request('search'))
-                            <a href="{{ route('user.catalog.index') }}" class="text-xs font-bold text-[#13416B] hover:underline">Tampilkan semua gelombang</a>
+                            <a href="{{ route('user.catalog.index') }}" class="min-h-[44px] inline-flex items-center px-3 text-xs sm:text-sm font-bold text-[#13416B] hover:underline">Tampilkan semua gelombang</a>
                         @endif
                     </div>
                 @endif
 
-                {{-- ========== MODAL: RINGKASAN KURIKULUM + KONFIRMASI ========== --}}
                 <div x-show="open" x-cloak style="display: none;"
                      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
                      role="dialog" aria-modal="true" aria-labelledby="enroll-title">
 
-                    {{-- Backdrop --}}
                     <div x-show="open"
                          x-transition.opacity.duration.200ms
                          @click="close()"
-                         class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"></div>
+                         class="absolute inset-0 bg-slate-900/60"></div>
 
                     {{-- Panel Modal (bottom-sheet draggable di mobile, dialog di desktop) --}}
                     <div x-show="open"
@@ -426,15 +441,14 @@
                                                 <h3 id="enroll-title" class="text-base sm:text-lg font-bold text-white leading-snug line-clamp-3"
                                                     :title="selected.name" x-text="selected.name"></h3>
                                             </div>
-                                            <button type="button" @click="close()" aria-label="Tutup"
-                                                    class="shrink-0 w-8 h-8 -mr-1 rounded-md flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
-                                                <i class="fas fa-times text-base"></i>
+                                            <button type="button" x-ref="detailCloseBtn" @click="close()" aria-label="Tutup"
+                                                    class="shrink-0 w-11 h-11 -mr-2 -mt-1.5 rounded-md flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+                                                <i class="fas fa-times text-base" aria-hidden="true"></i>
                                             </button>
                                         </div>
                                     </div>
                                 </div>
 
-                                {{-- Tab Navigasi Konteks: Timeline & Jadwal vs Struktur Kurikulum --}}
                                 <template x-if="selected.isEvent && selected.timelineSteps && selected.timelineSteps.length > 0">
                                     <div class="bg-white border-b border-slate-200 px-4 sm:px-6 pt-1 sm:pt-2 shrink-0" role="tablist">
                                         <div class="flex items-center gap-4 sm:gap-6 -mb-px">
@@ -442,10 +456,10 @@
                                                     role="tab"
                                                     :aria-selected="activeTab === 'timeline'"
                                                     @click="setTab('timeline')"
-                                                    class="relative py-2.5 sm:py-3.5 text-xs sm:text-sm border-b-2 transition-colors inline-flex items-center cursor-pointer"
+                                                    class="relative min-h-[44px] py-2.5 sm:py-3.5 text-xs sm:text-sm border-b-2 transition-colors inline-flex items-center cursor-pointer"
                                                     :class="activeTab === 'timeline'
                                                         ? 'border-[#13416B] text-[#13416B] font-bold'
-                                                        : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 font-semibold'">
+                                                        : 'border-transparent text-slate-600 hover:text-slate-800 hover:border-slate-300 font-semibold'">
                                                 <span>Timeline &amp; Jadwal</span>
                                             </button>
 
@@ -453,20 +467,18 @@
                                                     role="tab"
                                                     :aria-selected="activeTab === 'curriculum'"
                                                     @click="setTab('curriculum')"
-                                                    class="relative py-2.5 sm:py-3.5 text-xs sm:text-sm border-b-2 transition-colors inline-flex items-center cursor-pointer"
+                                                    class="relative min-h-[44px] py-2.5 sm:py-3.5 text-xs sm:text-sm border-b-2 transition-colors inline-flex items-center cursor-pointer"
                                                     :class="activeTab === 'curriculum'
                                                         ? 'border-[#13416B] text-[#13416B] font-bold'
-                                                        : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 font-semibold'">
+                                                        : 'border-transparent text-slate-600 hover:text-slate-800 hover:border-slate-300 font-semibold'">
                                                 <span>Struktur Kurikulum</span>
                                             </button>
                                         </div>
                                     </div>
                                 </template>
 
-                                {{-- Body: Detail Kursus & Kurikulum (Scrollable, 1 Konteks per Tab) --}}
                                 <div x-ref="modalBody" @scroll.passive="updateTimelineProgress()" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 sm:py-5 custom-scrollbar bg-slate-50/40">
 
-                                    {{-- TAB 1: TIMELINE & JADWAL --}}
                                     <template x-if="selected && selected.isEvent && selected.timelineSteps && activeTab === 'timeline'">
                                         <div class="space-y-3.5 sm:space-y-4">
                                             {{-- Banner Notifikasi Jika Pendaftaran Gelombang Ini Ditutup (Kuota Penuh atau Sedang Berlangsung) --}}
@@ -479,7 +491,7 @@
                                                          :class="selected.isQuotaFull && selected.bimtekStatus === 'open_registration'
                                                              ? 'bg-rose-100/80 border-rose-200 text-rose-700'
                                                              : 'bg-amber-100/80 border-amber-200 text-amber-700'">
-                                                        <i class="text-xs" :class="selected.isQuotaFull && selected.bimtekStatus === 'open_registration' ? 'fas fa-lock' : 'fas fa-calendar-times'"></i>
+                                                        <i class="text-xs" aria-hidden="true" :class="selected.isQuotaFull && selected.bimtekStatus === 'open_registration' ? 'fas fa-lock' : 'fas fa-calendar-times'"></i>
                                                     </div>
                                                     <div class="flex-1 min-w-0">
                                                         <h5 class="text-xs sm:text-sm font-bold mb-0.5"
@@ -507,16 +519,16 @@
                                                         {{-- Dot / Icon Step --}}
                                                         <div class="absolute z-10 -left-8 sm:-left-10 top-3.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold transition-all shadow-2xs"
                                                              :class="{
-                                                                 'bg-emerald-600 text-white ring-3 ring-emerald-50': step.status === 'completed' && !(step.step === 1 && selected.isQuotaFull),
+                                                                 'bg-emerald-700 text-white ring-3 ring-emerald-50': step.status === 'completed' && !(step.step === 1 && selected.isQuotaFull),
                                                                  'bg-rose-600 text-white ring-3 ring-rose-50': step.step === 1 && selected.isQuotaFull,
                                                                  'bg-[#0B5CFF] text-white ring-3 ring-blue-100': step.status === 'active',
-                                                                 'bg-white text-slate-400 border-2 border-slate-300': step.status === 'upcoming'
+                                                                 'bg-white text-slate-600 border-2 border-slate-300': step.status === 'upcoming'
                                                              }">
                                                             <template x-if="step.step === 1 && selected.isQuotaFull">
-                                                                <i class="fas fa-lock text-[10px] sm:text-xs"></i>
+                                                                <i class="fas fa-lock text-[10px] sm:text-xs" aria-hidden="true"></i>
                                                             </template>
                                                             <template x-if="!(step.step === 1 && selected.isQuotaFull) && step.status === 'completed'">
-                                                                <i class="fas fa-check text-[10px] sm:text-xs"></i>
+                                                                <i class="fas fa-check text-[10px] sm:text-xs" aria-hidden="true"></i>
                                                             </template>
                                                             <template x-if="!(step.step === 1 && selected.isQuotaFull) && step.status !== 'completed'">
                                                                 <span x-text="step.step"></span>
@@ -591,7 +603,7 @@
                                                                               :class="selected.isQuotaFull ? 'text-rose-600' : 'text-slate-600'"
                                                                               x-text="selected.isQuotaFull ? 'Kuota Terpenuhi' : 'Keterisian Kuota'"></span>
                                                                         <span class="font-bold tabular-nums"
-                                                                              :class="selected.isQuotaFull ? 'text-rose-600' : (selected.bimtekQuotaPct >= 85 ? 'text-amber-600' : 'text-[#0B5CFF]')"
+                                                                              :class="selected.isQuotaFull ? 'text-rose-600' : (selected.bimtekQuotaPct >= 85 ? 'text-amber-700' : 'text-[#0B5CFF]')"
                                                                               x-text="selected.bimtekQuotaPct + '%'"></span>
                                                                     </div>
                                                                     <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
@@ -608,10 +620,8 @@
                                         </div>
                                     </template>
 
-                                    {{-- TAB 2: STRUKTUR KURIKULUM (Deskripsi langsung tanpa nested card + Daftar Modul) --}}
                                     <template x-if="activeTab === 'curriculum' || !(selected && selected.isEvent && selected.timelineSteps && selected.timelineSteps.length > 0)">
                                         <div class="space-y-4">
-                                            {{-- Deskripsi langsung di bawah Tab Kurikulum (tanpa nested card) --}}
                                             <template x-if="selected && selected.description">
                                                 <div class="pb-3.5 border-b border-slate-200/80">
                                                     <h4 class="text-xs sm:text-sm font-bold text-slate-800 mb-1">Deskripsi</h4>
@@ -641,8 +651,9 @@
                                                             <div class="shrink-0 flex items-center gap-2">
                                                                 <span class="text-xs sm:text-[13px] font-medium text-slate-500"
                                                                       x-text="section.contents.length + ' materi'"></span>
-                                                                <i class="fas fa-chevron-down text-xs text-slate-400 transition-transform duration-200"
-                                                                   :class="{ 'rotate-180 text-slate-600': isExpanded(i) }"></i>
+                                                                <i class="fas fa-chevron-down text-xs text-slate-500 transition-transform duration-200"
+                                                                   aria-hidden="true"
+                                                                   :class="{ 'rotate-180 text-slate-700': isExpanded(i) }"></i>
                                                             </div>
                                                         </button>
 
@@ -664,7 +675,7 @@
                                                                 </div>
                                                             </template>
 
-                                                            <div x-show="section.contents.length === 0" class="py-3 text-center text-xs sm:text-sm italic text-slate-400">
+                                                            <div x-show="section.contents.length === 0" class="py-3 text-center text-xs sm:text-sm italic text-slate-600">
                                                                 Belum ada topik materi pada bagian ini.
                                                             </div>
                                                         </div>
@@ -672,54 +683,50 @@
                                                 </template>
 
                                                 <div x-show="selected.sections.length === 0" class="py-10 text-center bg-white rounded-md border border-dashed border-slate-200">
-                                                    <div class="w-11 h-11 mx-auto mb-2.5 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
+                                                    <div class="w-11 h-11 mx-auto mb-2.5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center" aria-hidden="true">
                                                         <i class="fas fa-book-open text-base"></i>
                                                     </div>
                                                     <p class="text-sm sm:text-base font-semibold text-slate-700">Kurikulum Belum Tersedia</p>
-                                                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Materi untuk kursus ini sedang dalam tahap penyusunan.</p>
+                                                    <p class="text-xs sm:text-sm text-slate-600 mt-1">Materi untuk kursus ini sedang dalam tahap penyusunan.</p>
                                                 </div>
                                             </div>
                                         </div>
                                     </template>
                                 </div>
 
-                                {{-- Footer Modal: Aksi --}}
                                 <div class="px-4 sm:px-6 py-3 sm:py-4 border-t border-slate-100 bg-white shrink-0">
-                                    {{-- KONDISI 1: PENDAFTARAN DITUTUP (KUOTA PENUH / SEDANG BERLANGSUNG) --}}
                                     <template x-if="selected.isEvent && !selected.isEnrolledInThisBimtek && (!selected.isRegistrationOpen || selected.isQuotaFull || selected.bimtekStatus !== 'open_registration')">
                                         <div class="flex items-center justify-end w-full">
                                             <button type="button" disabled
-                                                    class="px-4 py-2 sm:py-2.5 text-sm sm:text-[15px] font-semibold rounded-md text-slate-400 bg-slate-100 border border-slate-200 cursor-not-allowed inline-flex items-center justify-center gap-1.5 shadow-none">
-                                                <i class="fas fa-lock text-xs"></i>
+                                                    class="min-h-[44px] px-4 py-2 sm:py-2.5 text-sm sm:text-[15px] font-semibold rounded-md text-slate-600 bg-slate-100 border border-slate-200 cursor-not-allowed inline-flex items-center justify-center gap-1.5 shadow-none">
+                                                <i class="fas fa-lock text-xs" aria-hidden="true"></i>
                                                 <span class="truncate" x-text="selected.isQuotaFull && selected.bimtekStatus === 'open_registration' ? 'Pendaftaran Ditutup (Kuota Penuh)' : 'Pendaftaran Ditutup'"></span>
                                             </button>
                                         </div>
                                     </template>
 
-                                    {{-- KONDISI 2: SUDAH TERDAFTAR --}}
                                     <template x-if="selected.isEvent && selected.isEnrolledInThisBimtek">
                                         <div class="flex items-center justify-between gap-3">
                                             <div class="min-w-0 flex-1 text-xs sm:text-[15px] text-emerald-700 font-semibold text-left flex items-center justify-start gap-1.5 leading-snug">
-                                                <i class="fas fa-check-circle text-emerald-600 shrink-0"></i>
+                                                <i class="fas fa-check-circle text-emerald-700 shrink-0" aria-hidden="true"></i>
                                                 <span>Anda telah terdaftar pada gelombang ini.</span>
                                             </div>
                                             <div class="flex items-center justify-end shrink-0">
                                                 <a :href="selected.myCourseUrl"
-                                                   class="px-4 sm:px-5 py-2 sm:py-2.5 text-sm sm:text-[15px] font-semibold rounded-md text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-all inline-flex items-center justify-center gap-1.5 text-center whitespace-nowrap">
+                                                   class="min-h-[44px] px-4 sm:px-5 py-2 sm:py-2.5 text-sm sm:text-[15px] font-semibold rounded-md text-white bg-emerald-700 hover:bg-emerald-800 shadow-sm transition-all inline-flex items-center justify-center gap-1.5 text-center whitespace-nowrap">
                                                     <span>Masuk Pelatihan</span>
-                                                    <i class="fas fa-arrow-up-right-from-square text-xs"></i>
+                                                    <i class="fas fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i>
                                                 </a>
                                             </div>
                                         </div>
                                     </template>
 
-                                    {{-- KONDISI 3: BISA DAFTAR (OPEN REGISTRATION & KUOTA TERSEDIA / MANDIRI) --}}
                                     <template x-if="(!selected.isEvent) || (selected.isEvent && !selected.isEnrolledInThisBimtek && selected.isRegistrationOpen && !selected.isQuotaFull && selected.bimtekStatus === 'open_registration')">
                                         <div class="flex items-center justify-end w-full">
-                                            <button type="button" @click="confirmOpen = true"
-                                                    class="px-4 sm:px-5 py-2 sm:py-2.5 text-sm sm:text-[15px] font-semibold rounded-md text-white bg-[#0B5CFF] hover:bg-[#094EE0] shadow-sm transition-all inline-flex items-center justify-center gap-1.5 text-center whitespace-nowrap cursor-pointer">
+                                            <button type="button" @click="openConfirmFromDetail()"
+                                                    class="min-h-[44px] px-4 sm:px-5 py-2 sm:py-2.5 text-sm sm:text-[15px] font-semibold rounded-md text-white bg-[#0B5CFF] hover:bg-[#094EE0] shadow-sm transition-all inline-flex items-center justify-center gap-1.5 text-center whitespace-nowrap cursor-pointer">
                                                 <span>Daftar</span>
-                                                <i class="fas fa-arrow-up-right-from-square text-xs"></i>
+                                                <i class="fas fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i>
                                             </button>
                                         </div>
                                     </template>
@@ -729,7 +736,6 @@
                     </div>
                 </div>
 
-                {{-- ========== ALERT KONFIRMASI DAFTAR ========== --}}
                 <div x-show="confirmOpen" x-cloak style="display: none;"
                      class="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4"
                      role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
@@ -737,7 +743,7 @@
                     <div x-show="confirmOpen"
                          x-transition.opacity.duration.200ms
                          @click="cancelConfirm()"
-                         class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"></div>
+                         class="absolute inset-0 bg-slate-900/60"></div>
 
                     <div x-show="confirmOpen"
                          x-transition:enter="transition ease-out duration-200"
@@ -748,38 +754,36 @@
                          x-transition:leave-end="opacity-0 scale-95"
                          class="relative w-full max-w-sm sm:max-w-md max-h-[90dvh] overflow-y-auto bg-white rounded-md shadow-2xl p-4 sm:p-6 text-center">
 
-                        {{-- KONDISI A: MODAL KONFIRMASI EVENT BIMTEK --}}
                         <template x-if="selected && selected.isEvent">
                             <div>
-                                <div class="w-10 h-10 sm:w-11 sm:h-11 mx-auto mb-2.5 sm:mb-3 rounded-full bg-blue-50 text-[#13416B] border border-blue-100 flex items-center justify-center text-base sm:text-lg">
+                                <div class="w-10 h-10 sm:w-11 sm:h-11 mx-auto mb-2.5 sm:mb-3 rounded-full bg-blue-50 text-[#13416B] border border-blue-100 flex items-center justify-center text-base sm:text-lg" aria-hidden="true">
                                     <i class="fas fa-calendar-check"></i>
                                 </div>
 
                                 <h3 id="confirm-title" class="text-base sm:text-lg font-extrabold text-slate-800 mb-1">
                                     Daftar ke Pelatihan Ini?
                                 </h3>
-                                <p class="text-xs sm:text-sm text-slate-500 leading-relaxed mb-3 sm:mb-4">
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3 sm:mb-4">
                                     Anda akan mendaftar ke gelombang pelatihan daring berikut ini.
                                 </p>
 
-                                {{-- Kartu Ringkasan Tiket Event --}}
                                 <div class="p-3 sm:p-3.5 rounded-md bg-slate-50 border border-slate-200 text-left text-xs sm:text-sm space-y-2 mb-4">
                                     <div>
-                                        <span class="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider block">Nama Kegiatan</span>
+                                        <span class="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider block">Nama Kegiatan</span>
                                         <p class="font-bold text-slate-900 mt-0.5 line-clamp-3 leading-snug" :title="selected.name" x-text="selected.name"></p>
                                     </div>
                                     <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/80">
                                         <div>
-                                            <span class="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider block">Gelombang</span>
+                                            <span class="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider block">Gelombang</span>
                                             <p class="font-bold text-[#13416B] mt-0.5 line-clamp-2 leading-snug" :title="selected.bimtekBatchName" x-text="selected.bimtekBatchName"></p>
                                         </div>
                                         <div>
-                                            <span class="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider block">Kuota</span>
+                                            <span class="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider block">Kuota</span>
                                             <p class="font-bold text-slate-800 mt-0.5" x-text="selected.bimtekQuota > 0 ? selected.bimtekQuota + ' Peserta' : 'Tanpa Batasan'"></p>
                                         </div>
                                     </div>
                                     <div class="pt-2 border-t border-slate-200/80">
-                                        <span class="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider block">Jadwal Pelaksanaan</span>
+                                        <span class="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider block">Jadwal Pelaksanaan</span>
                                         <p class="font-semibold text-slate-800 mt-0.5 leading-snug">
                                             <span x-text="selected.bimtekDates"></span> (<span x-text="selected.bimtekTime"></span>)
                                         </p>
@@ -788,17 +792,16 @@
                             </div>
                         </template>
 
-                        {{-- KONDISI B: MODAL KONFIRMASI KURSUS MANDIRI BIASA --}}
                         <template x-if="selected && !selected.isEvent">
                             <div>
-                                <div class="w-10 h-10 sm:w-11 sm:h-11 mx-auto mb-2.5 sm:mb-3 rounded-full bg-amber-50 text-amber-500 border border-amber-100 flex items-center justify-center text-base sm:text-lg">
+                                <div class="w-10 h-10 sm:w-11 sm:h-11 mx-auto mb-2.5 sm:mb-3 rounded-full bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center text-base sm:text-lg" aria-hidden="true">
                                     <i class="fas fa-question"></i>
                                 </div>
 
                                 <h3 id="confirm-title" class="text-base sm:text-lg font-bold text-slate-800 mb-1">Daftar ke kursus ini?</h3>
-                                <p class="text-xs sm:text-sm text-slate-500 leading-relaxed mb-4">
-                                    Kamu akan mendaftar ke
-                                    <span class="font-semibold text-slate-700" x-text="selected ? selected.name : ''"></span>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+                                    Anda akan mendaftar ke
+                                    <span class="font-semibold text-slate-800" x-text="selected ? selected.name : ''"></span>
                                     dan kursus ini akan langsung masuk ke daftar Kursus Saya.
                                 </p>
                             </div>
@@ -809,13 +812,13 @@
                                 @csrf
                                 <input type="hidden" name="bimtek_event_id" :value="selected.bimtekId">
                                 <div class="grid grid-cols-2 gap-2">
-                                    <button type="button" @click="cancelConfirm()" :disabled="submitting"
-                                            class="px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold rounded-md text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition-colors disabled:opacity-50 cursor-pointer">
+                                    <button type="button" x-ref="confirmCancelBtn" @click="cancelConfirm()" :disabled="submitting"
+                                            class="min-h-[44px] px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold rounded-md text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors disabled:opacity-50 cursor-pointer">
                                         Batal
                                     </button>
                                     <button type="submit" :disabled="submitting"
-                                            class="px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold rounded-md text-white bg-[#0B5CFF] hover:bg-[#094EE0] shadow-sm transition-colors inline-flex items-center justify-center gap-1.5 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer">
-                                        <svg x-show="submitting" class="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24">
+                                            class="min-h-[44px] px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold rounded-md text-white bg-[#0B5CFF] hover:bg-[#094EE0] shadow-sm transition-colors inline-flex items-center justify-center gap-1.5 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer">
+                                        <svg x-show="submitting" class="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
                                         </svg>
@@ -827,8 +830,8 @@
 
                         <div x-show="!open && !submitting" class="mt-3 pt-3 border-t border-slate-100">
                             <button type="button" @click="openFromConfirm()"
-                                    class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#13416B] hover:underline cursor-pointer">
-                                <i class="fas fa-list-ul text-[11px] sm:text-xs"></i> Lihat detail dulu
+                                    class="min-h-[44px] px-3 inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold text-[#13416B] hover:underline cursor-pointer">
+                                <i class="fas fa-list-ul text-[11px] sm:text-xs" aria-hidden="true"></i> Lihat detail dulu
                             </button>
                         </div>
                     </div>

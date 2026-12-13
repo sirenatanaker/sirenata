@@ -26,6 +26,8 @@
 @else
     <img src="{{ $thumbnailUrl }}"
         alt="{{ $eventTitle }}"
+        width="640"
+        height="360"
         loading="lazy"
         decoding="async"
         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
