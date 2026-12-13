@@ -32,7 +32,19 @@
             <div
                 class="hidden sm:flex relative z-20 w-full sm:w-[45%] lg:w-[35%] flex-col items-center justify-end order-2 mt-8 sm:mt-0">
 
-                <div class="absolute bottom-8 lg:bottom-12 w-40 h-40 lg:w-52 lg:h-52 bg-amber-400 rounded-full z-0 opacity-90 shadow-inner" aria-hidden="true"></div>
+                <svg viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    class="absolute bottom-2 lg:bottom-4 w-56 h-56 lg:w-72 lg:h-72 z-0 opacity-95 pointer-events-none select-none"
+                    aria-hidden="true">
+                    <path d="M138 22C169 19 198 34 214 59C229 83 221 112 232 138C243 164 239 198 214 216C189 234 156 226 127 234C98 242 63 246 43 224C22 202 27 167 22 138C17 109 8 76 28 53C48 30 81 36 108 28C118 25 128 23 138 22Z"
+                        fill="#FBBF24" />
+                    <path d="M150 38C178 36 202 52 210 77C217 100 207 123 213 147C219 170 211 196 189 208C167 220 140 210 116 216C91 222 65 220 52 200C39 180 46 152 43 128C40 104 35 79 52 62C69 45 96 51 119 44C129 41 140 39 150 38Z"
+                        fill="#F59E0B" fill-opacity="0.32" />
+                    <circle cx="229" cy="46" r="8" fill="#FBBF24" />
+                    <circle cx="242" cy="68" r="4.5" fill="#FBBF24" />
+                    <circle cx="24" cy="40" r="6.5" fill="#FBBF24" />
+                    <circle cx="16" cy="186" r="5" fill="#FBBF24" />
+                    <ellipse cx="236" cy="204" rx="7" ry="5" transform="rotate(-24 236 204)" fill="#FBBF24" />
+                </svg>
 
                 <img src="{{ asset('images/Library.webp') }}" alt="" width="1080" height="848" decoding="async" fetchpriority="high"
                     class="w-52 sm:w-64 lg:w-72 -mb-8 sm:-mb-10 lg:-mb-10 lg:mr-2 relative z-20 drop-shadow-[0_15px_25px_rgba(0,0,0,0.4)] pointer-events-none object-contain transition-transform duration-500 hover:scale-105"
