@@ -89,19 +89,22 @@
                      class="grid grid-cols-2 @[720px]:grid-cols-3 @[1140px]:grid-cols-4 @[1640px]:grid-cols-5 gap-y-8 gap-x-3 sm:gap-6 items-stretch"
                      aria-label="Memuat pelatihan lainnya">
                     @for ($sk = 0; $sk < 5; $sk++)
-                        <div class="flex flex-col h-full bg-transparent sm:bg-white rounded-none sm:rounded-[10px] border-0 sm:border border-slate-200 shadow-none sm:shadow-sm overflow-hidden animate-pulse {{ $sk === 4 ? 'hidden @[1640px]:flex' : ($sk === 3 ? 'hidden @[1140px]:flex' : ($sk === 2 ? 'hidden @[720px]:flex' : '')) }}">
-                            <div class="w-full aspect-video sm:max-h-[192px] bg-slate-200 rounded-[10px] sm:rounded-b-none sm:rounded-t-[10px]"></div>
+                        <div class="flex flex-col h-full bg-transparent sm:bg-white rounded-none sm:rounded-xl border-0 sm:border sm:border-slate-200/85 shadow-none sm:shadow-xs overflow-hidden animate-pulse {{ $sk === 4 ? 'hidden @[1640px]:flex' : ($sk === 3 ? 'hidden @[1140px]:flex' : ($sk === 2 ? 'hidden @[720px]:flex' : '')) }}">
+                            <div class="w-full aspect-video sm:max-h-[192px] bg-slate-200 rounded-xl sm:rounded-b-none sm:rounded-t-xl"></div>
                             <div class="px-0 pt-3.5 pb-0 sm:p-5 flex flex-col flex-1">
                                 <div class="space-y-2 min-h-[3.125rem] sm:min-h-[3.625rem] lg:min-h-[4.125rem]">
                                     <div class="h-4 sm:h-5 w-full bg-slate-200 rounded"></div>
                                     <div class="h-4 sm:h-5 w-4/5 bg-slate-200 rounded"></div>
                                 </div>
-                                <div class="mt-3 sm:mt-3.5 space-y-2">
-                                    <div class="h-3.5 w-2/3 bg-slate-200 rounded"></div>
+                                <div class="mt-3 sm:mt-3.5 space-y-1.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="h-3 w-12 bg-slate-200 rounded"></div>
+                                        <div class="h-3 w-8 bg-slate-200 rounded"></div>
+                                    </div>
                                     <div class="h-1.5 w-full bg-slate-200 rounded-full"></div>
                                 </div>
                                 <div class="mt-auto pt-4 sm:pt-5">
-                                    <div class="h-9 sm:h-10 w-full bg-slate-200 rounded-md"></div>
+                                    <div class="h-9 sm:h-10 w-full bg-slate-200 rounded-lg"></div>
                                 </div>
                             </div>
                         </div>

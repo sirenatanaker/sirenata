@@ -52,10 +52,10 @@
 @endphp
 
 <div @click="show('{{ $course->id }}')"
-    class="group flex flex-col h-full bg-transparent sm:bg-white sm:dark:bg-slate-800/90 rounded-none sm:rounded-[10px] border-0 sm:border border-slate-200 dark:border-slate-700/80 shadow-none sm:shadow-sm hover:shadow-lg hover:border-[#13416B]/30 dark:hover:border-slate-500 hover:-translate-y-0.5 transition-all duration-300 overflow-hidden w-full cursor-pointer">
+    class="group flex flex-col h-full bg-transparent sm:bg-white sm:dark:bg-slate-800/90 rounded-none sm:rounded-xl border-0 sm:border sm:border-slate-200/85 dark:border-slate-700/80 shadow-none sm:shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)] hover:sm:shadow-[0_14px_30px_-8px_rgba(19,65,107,0.15)] hover:sm:border-[#0B5CFF]/35 dark:hover:border-slate-500 sm:hover:-translate-y-1 transition-all duration-300 ease-out overflow-hidden w-full cursor-pointer">
 
     {{-- Thumbnail + Badge Status (Kanan Atas) + Tipografi Gelombang & Tahun --}}
-    <div class="relative w-full aspect-video sm:max-h-[192px] overflow-hidden bg-slate-100 dark:bg-slate-900/50 rounded-[10px] sm:rounded-b-none sm:rounded-t-[10px]">
+    <div class="relative w-full aspect-video sm:max-h-[192px] overflow-hidden bg-slate-100 dark:bg-slate-900/50 rounded-xl sm:rounded-b-none sm:rounded-t-xl">
         <x-lms::user.course-thumbnail
             :thumbnail-url="$thumbnailUrl"
             :event-title="$eventTitle"
@@ -73,7 +73,7 @@
                 $badgeBg = $isClosedQuotaPhase ? 'bg-rose-600' : ($curPhase['badge_bg'] ?? 'bg-teal-600');
                 $badgeLabel = $isClosedQuotaPhase ? 'Pendaftaran Ditutup' : ($curPhase['badge'] ?? 'Pendaftaran Buka');
             @endphp
-            <span class="absolute top-0 right-0 z-10 px-2 sm:px-3 py-0.5 sm:py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-wider {{ $curPhase['badge_text'] ?? 'text-white' }} {{ $badgeBg }} shadow-xs flex items-center gap-0.5 sm:gap-1 rounded-none rounded-bl-[10px] rounded-tr-[10px]">
+            <span class="absolute top-0 right-0 z-10 px-2.5 sm:px-3 py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-wider {{ $curPhase['badge_text'] ?? 'text-white' }} {{ $badgeBg }} shadow-xs flex items-center gap-0.5 sm:gap-1 rounded-none rounded-bl-xl rounded-tr-xl">
                 <i class="{{ $badgeIcon }} text-[7px] sm:text-[9px]"></i>
                 <span>{{ $badgeLabel }}</span>
             </span>
@@ -120,23 +120,23 @@
         <div class="mt-auto pt-4 sm:pt-5 w-full">
             @if ($isEnrolledInThisBimtek)
                 <a href="{{ route('user.course.my-course.detail', $course->slug) }}" @click.stop
-                   class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center gap-1.5 font-bold text-center rounded-md transition-colors bg-emerald-600 text-white border border-emerald-600 hover:bg-emerald-700 shadow-2xs">
+                   class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center gap-1.5 font-bold text-center rounded-lg transition-all duration-200 bg-emerald-600 text-white border border-emerald-600 hover:bg-emerald-700 hover:border-emerald-700 shadow-2xs hover:shadow-sm">
                     <span>Sudah Terdaftar</span>
                     <i class="fas fa-arrow-up-right-from-square text-[10px] sm:text-xs shrink-0"></i>
                 </a>
             @elseif (!$isRegistrationOpen)
                 <button type="button" @click.stop="show('{{ $course->id }}')"
-                    class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center font-bold text-center rounded-md transition-colors bg-white text-[#13416B] border border-[#13416B]/30 hover:bg-[#13416B]/5 cursor-pointer">
+                    class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center font-bold text-center rounded-lg transition-all duration-200 bg-white text-slate-700 border border-slate-200/90 hover:border-[#0B5CFF]/40 hover:text-[#0B5CFF] hover:bg-blue-50/40 cursor-pointer">
                     Lihat Detail
                 </button>
             @elseif ($isQuotaFull)
                 <button type="button" disabled @click.stop
-                    class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center font-bold text-center rounded-md bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed">
+                    class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center font-bold text-center rounded-lg bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed">
                     Kuota Penuh
                 </button>
             @else
                 <button type="button" @click.stop="askEnroll('{{ $course->id }}')"
-                    class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center gap-1.5 font-bold text-center rounded-md transition-colors bg-[#0B5CFF] text-white border border-[#0B5CFF] hover:bg-[#094EE0] hover:border-[#094EE0] shadow-2xs cursor-pointer">
+                    class="w-full px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center gap-1.5 font-bold text-center rounded-lg transition-all duration-200 bg-[#0B5CFF] text-white border border-[#0B5CFF] hover:bg-[#094EE0] hover:border-[#094EE0] shadow-2xs hover:shadow-sm cursor-pointer">
                     <span>Daftar</span>
                     <i class="fas fa-arrow-up-right-from-square text-[10px] sm:text-xs shrink-0"></i>
                 </button>
