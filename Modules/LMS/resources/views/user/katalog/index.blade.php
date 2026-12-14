@@ -713,7 +713,7 @@
                                             </div>
                                             <div class="flex items-center justify-end shrink-0">
                                                 <a :href="selected.myCourseUrl"
-                                                   class="min-h-[44px] px-4 sm:px-5 py-2 sm:py-2.5 text-sm sm:text-[15px] font-semibold rounded-md text-white bg-emerald-700 hover:bg-emerald-800 shadow-sm transition-all inline-flex items-center justify-center gap-1.5 text-center whitespace-nowrap">
+                                                   class="min-h-[44px] px-4 sm:px-5 py-2 sm:py-2.5 text-sm sm:text-[15px] font-semibold rounded-md text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-all inline-flex items-center justify-center gap-1.5 text-center whitespace-nowrap">
                                                     <span>Masuk Pelatihan</span>
                                                     <i class="fas fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i>
                                                 </a>

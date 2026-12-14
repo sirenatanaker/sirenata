@@ -32,8 +32,8 @@
             <div
                 class="hidden sm:flex relative z-20 w-full sm:w-[45%] lg:w-[35%] flex-col items-center justify-end order-2 mt-8 sm:mt-0">
 
-                <svg viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg"
-                    class="absolute bottom-2 lg:bottom-4 w-56 h-56 lg:w-72 lg:h-72 z-0 opacity-95 pointer-events-none select-none"
+                <svg viewBox="0 0 260 260" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    class="absolute bottom-2 lg:bottom-4 w-64 h-52 lg:w-[21rem] lg:h-[17rem] z-0 opacity-95 pointer-events-none select-none"
                     aria-hidden="true">
                     <path d="M138 22C169 19 198 34 214 59C229 83 221 112 232 138C243 164 239 198 214 216C189 234 156 226 127 234C98 242 63 246 43 224C22 202 27 167 22 138C17 109 8 76 28 53C48 30 81 36 108 28C118 25 128 23 138 22Z"
                         fill="#FBBF24" />
@@ -42,8 +42,6 @@
                     <circle cx="229" cy="46" r="8" fill="#FBBF24" />
                     <circle cx="242" cy="68" r="4.5" fill="#FBBF24" />
                     <circle cx="24" cy="40" r="6.5" fill="#FBBF24" />
-                    <circle cx="16" cy="186" r="5" fill="#FBBF24" />
-                    <ellipse cx="236" cy="204" rx="7" ry="5" transform="rotate(-24 236 204)" fill="#FBBF24" />
                 </svg>
 
                 <img src="{{ asset('images/Library.webp') }}" alt="" width="1080" height="848" decoding="async" fetchpriority="high"

@@ -68,7 +68,7 @@
                 $isDonePhase = ($curPhase['phase'] ?? '') === 'completed';
                 $isClosedQuotaPhase = $isRegistrationClosedByQuota || ($curPhase['phase'] ?? '') === 'registration_closed';
                 $badgeIcon = $isDonePhase ? 'fas fa-check-circle' : ($isClosedQuotaPhase ? 'fas fa-lock' : 'far fa-clock');
-                $badgeBg = $isClosedQuotaPhase ? 'bg-rose-600' : ($curPhase['badge_bg'] ?? 'bg-teal-700');
+                $badgeBg = $isClosedQuotaPhase ? 'bg-rose-600' : ($curPhase['badge_bg'] ?? 'bg-teal-600');
                 $badgeLabel = $isClosedQuotaPhase ? 'Pendaftaran Ditutup' : ($curPhase['badge'] ?? 'Pendaftaran Buka');
             @endphp
             <span class="absolute top-0 right-0 z-10 px-2.5 sm:px-3 py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-wider {{ $curPhase['badge_text'] ?? 'text-white' }} {{ $badgeBg }} shadow-xs flex items-center gap-0.5 sm:gap-1 rounded-none rounded-bl-xl rounded-tr-xl">
@@ -118,7 +118,7 @@
         <div class="relative z-10 mt-auto pt-4 sm:pt-5 w-full">
             @if ($isEnrolledInThisBimtek)
                 <a href="{{ route('user.course.my-course.detail', $course->slug) }}"
-                   class="w-full min-h-[44px] sm:min-h-[40px] px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center gap-1.5 font-bold text-center rounded-lg transition-all duration-200 bg-emerald-700 text-white border border-emerald-700 hover:bg-emerald-800 hover:border-emerald-800 shadow-2xs hover:shadow-sm">
+                   class="w-full min-h-[44px] sm:min-h-[40px] px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] inline-flex items-center justify-center gap-1.5 font-bold text-center rounded-lg transition-all duration-200 bg-emerald-600 text-white border border-emerald-600 hover:bg-emerald-700 hover:border-emerald-700 shadow-2xs hover:shadow-sm">
                     <span>Sudah Terdaftar</span>
                     <i class="fas fa-arrow-up-right-from-square text-[10px] sm:text-xs shrink-0" aria-hidden="true"></i>
                 </a>

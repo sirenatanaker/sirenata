@@ -275,7 +275,7 @@
                     @endphp
 
                     @if (!$isProfileCompleteForCert)
-                        <div class="mb-6 rounded-md border border-amber-800 bg-amber-700 text-white px-4 py-3 shadow-xs flex items-start gap-3" role="alert">
+                        <div class="mb-6 rounded-md border border-amber-600 bg-amber-500 text-white px-4 py-3 shadow-xs flex items-start gap-3" role="alert">
                             <i class="fas fa-circle-exclamation text-white mt-0.5 text-sm shrink-0" aria-hidden="true"></i>
                             <p class="text-xs sm:text-sm leading-relaxed text-white">
                                 <span class="font-bold">{{ $fromCertClaim ? 'Lengkapi profil untuk klaim sertifikat:' : 'Lengkapi data berikut sebelum mengklaim sertifikat:' }}</span>

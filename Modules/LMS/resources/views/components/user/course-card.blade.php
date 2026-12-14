@@ -46,12 +46,12 @@
             :wave-number="$course->bimtek_event?->wave_number" />
 
         @if ($cardType === 'finished')
-            <span class="absolute top-0 right-0 z-10 px-2.5 sm:px-3 py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-wider text-white bg-emerald-700 shadow-xs flex items-center gap-0.5 sm:gap-1 rounded-none rounded-bl-xl rounded-tr-xl">
+            <span class="absolute top-0 right-0 z-10 px-2.5 sm:px-3 py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-wider text-white bg-emerald-600 shadow-xs flex items-center gap-0.5 sm:gap-1 rounded-none rounded-bl-xl rounded-tr-xl">
                 <i class="fas fa-check-circle text-[7px] sm:text-[9px]" aria-hidden="true"></i>
                 <span>Selesai</span>
             </span>
         @elseif ($cardType === 'waiting')
-            <span class="absolute top-0 right-0 z-10 px-2.5 sm:px-3 py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-wider text-white bg-amber-700 shadow-xs flex items-center gap-0.5 sm:gap-1 rounded-none rounded-bl-xl rounded-tr-xl">
+            <span class="absolute top-0 right-0 z-10 px-2.5 sm:px-3 py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-wider text-white bg-amber-500 shadow-xs flex items-center gap-0.5 sm:gap-1 rounded-none rounded-bl-xl rounded-tr-xl">
                 <i class="far fa-clock text-[7px] sm:text-[9px]" aria-hidden="true"></i>
                 <span>Menunggu Pelaksanaan</span>
             </span>
@@ -97,7 +97,7 @@
 
         <div class="mt-auto pt-4 sm:pt-5">
             @if ($cardType === 'finished')
-                <div class="w-full min-h-[44px] sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] font-bold text-center rounded-lg transition-all duration-200 bg-emerald-700 text-white border border-emerald-700 shadow-2xs group-hover:bg-emerald-800 group-hover:border-emerald-800 group-hover:shadow-sm">
+                <div class="w-full min-h-[44px] sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 text-xs sm:text-sm lg:text-[15px] font-bold text-center rounded-lg transition-all duration-200 bg-emerald-600 text-white border border-emerald-600 shadow-2xs group-hover:bg-emerald-700 group-hover:border-emerald-700 group-hover:shadow-sm">
                     <i class="far fa-folder-open text-[10px] sm:text-xs" aria-hidden="true"></i>
                     <span>Lihat Materi</span>
                 </div>
