@@ -12,7 +12,7 @@
     @push('styles')
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
     @endpush
 
     <div class="px-0 py-2 sm:px-8 sm:py-6 lg:px-10 xl:px-12 max-w-full mx-auto">
@@ -408,11 +408,15 @@
                                 @endif
 
                                 <div class="relative flex items-start gap-3 sm:gap-4 group">
-                                    <div class="flex flex-col items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-md {{ $isLocked ? 'bg-slate-100 text-slate-600 border border-slate-200' : 'bg-[#13416B] text-white border border-[#13416B] shadow-2xs' }} shrink-0 z-[1] relative transition-transform group-hover:scale-105">
-                                        <span class="text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wide sm:tracking-wider {{ $isLocked ? 'text-slate-600' : 'text-slate-200' }} leading-none">
-                                            {{ $isBimtekEvent ? 'AGENDA' : 'MODUL' }}
-                                        </span>
-                                        <span class="text-base sm:text-lg font-black leading-tight mt-0.5">{{ $index + 1 }}</span>
+                                    <div class="flex flex-col w-13 sm:w-15 rounded-xl overflow-hidden shrink-0 z-[1] relative border ring-4 ring-white transition-all duration-200 {{ $isLocked ? 'border-slate-200 bg-slate-50' : ($isSectionCompleted ? 'border-emerald-200 bg-white shadow-xs group-hover:-translate-y-0.5 group-hover:shadow-sm' : 'border-slate-200/90 bg-white shadow-xs group-hover:-translate-y-0.5 group-hover:shadow-sm') }}">
+                                        <div class="w-full py-1.5 px-1.5 text-center {{ $isLocked ? 'bg-slate-200/80 text-slate-600' : ($isSectionCompleted ? 'bg-emerald-600 text-white' : 'bg-[#13416B] text-white') }}">
+                                            <span class="block text-[10px] sm:text-[11px] font-bold leading-none tracking-normal" style="font-family: 'Kalam', cursive;">
+                                                {{ $isBimtekEvent ? 'Agenda' : 'Modul' }}
+                                            </span>
+                                        </div>
+                                        <div class="w-full py-2 sm:py-2.5 flex items-center justify-center {{ $isLocked ? 'bg-slate-50 text-slate-500' : ($isSectionCompleted ? 'bg-white text-emerald-700' : 'bg-white text-[#13416B]') }}">
+                                            <span class="text-base sm:text-lg font-extrabold leading-none tabular-nums">{{ $index + 1 }}</span>
+                                        </div>
                                     </div>
 
                                     <div

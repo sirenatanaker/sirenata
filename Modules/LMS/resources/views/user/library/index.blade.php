@@ -2,7 +2,7 @@
     @push('styles')
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&display=swap"
+        <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Oswald:wght@400;500;600;700&display=swap"
             rel="stylesheet">
     @endpush
 
@@ -20,6 +20,9 @@
             </div>
 
             <div class="relative z-20 w-full sm:w-[55%] lg:w-[60%] order-1 text-left">
+                <span class="block mb-2 sm:mb-3 text-sm sm:text-base lg:text-lg font-bold text-slate-200 leading-none" style="font-family: 'Kalam', cursive;">
+                    Pustaka Digital
+                </span>
                 <h1 class="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-2 sm:mb-4" style="font-family: 'Oswald', sans-serif;">
                     Koleksi Pustaka &amp; Referensi
                 </h1>
@@ -91,7 +94,7 @@
                     @if (!$type) aria-current="page" @endif
                     class="shrink-0 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-full text-xs sm:text-[13px] font-semibold transition-all duration-200 border inline-flex items-center gap-2 {{ !$type ? 'bg-[#13416B] text-white border-[#13416B] shadow-sm shadow-[#13416B]/20' : 'bg-white text-slate-700 border-slate-200/90 hover:border-[#13416B]/40 hover:text-[#13416B] hover:bg-white shadow-2xs' }}">
                     <span>Semua Koleksi</span>
-                    <span class="text-[11px] font-bold tabular-nums px-1.5 py-0.5 rounded-full {{ !$type ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600' }}">{{ $totalKoleksi ?? 0 }}</span>
+                    <span class="text-xs font-semibold tabular-nums {{ !$type ? 'text-blue-200' : 'text-slate-500' }}">{{ $totalKoleksi ?? 0 }}</span>
                 </a>
 
                 @foreach ($libraryCategories as $libraryCategory)
@@ -99,7 +102,7 @@
                         @if ($type == $libraryCategory->name) aria-current="page" @endif
                         class="shrink-0 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-full text-xs sm:text-[13px] font-semibold transition-all duration-200 border inline-flex items-center gap-2 {{ $type == $libraryCategory->name ? 'bg-[#13416B] text-white border-[#13416B] shadow-sm shadow-[#13416B]/20' : 'bg-white text-slate-700 border-slate-200/90 hover:border-[#13416B]/40 hover:text-[#13416B] hover:bg-white shadow-2xs' }}">
                         <span>{{ $libraryCategory->name }}</span>
-                        <span class="text-[11px] font-bold tabular-nums px-1.5 py-0.5 rounded-full {{ $type == $libraryCategory->name ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600' }}">{{ $libraryCategory->libraries_count ?? 0 }}</span>
+                        <span class="text-xs font-semibold tabular-nums {{ $type == $libraryCategory->name ? 'text-blue-200' : 'text-slate-500' }}">{{ $libraryCategory->libraries_count ?? 0 }}</span>
                     </a>
                 @endforeach
             </nav>

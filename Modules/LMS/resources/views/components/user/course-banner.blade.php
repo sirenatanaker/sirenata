@@ -13,6 +13,9 @@
     </div>
 
     <div class="relative z-20 w-full sm:w-[60%] lg:w-[60%] text-left">
+        <span class="block mb-2 sm:mb-3 text-sm sm:text-base lg:text-lg font-bold text-slate-200 leading-none" style="font-family: 'Kalam', cursive;">
+            Ruang Belajar Anda
+        </span>
         <h1 class="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-2 sm:mb-4" style="font-family: 'Oswald', sans-serif;">
             Kursus Terdaftar
         </h1>

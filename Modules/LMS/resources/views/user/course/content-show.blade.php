@@ -678,20 +678,16 @@
             </div>
 
             <aside
-                class="hidden lg:flex lg:flex-col lg:w-72 xl:w-80 shrink-0 border-l border-slate-200/70 bg-slate-50/40 reader-sidebar lg:sticky lg:top-18 lg:h-[calc(100vh-4.5rem)] overflow-y-auto px-5 py-7 xl:px-7 xl:py-10 transition-colors duration-200"
+                class="hidden lg:flex lg:flex-col lg:w-72 xl:w-80 shrink-0 border-l border-slate-200/80 bg-slate-50/70 reader-sidebar lg:sticky lg:top-18 lg:h-[calc(100vh-4.5rem)] overflow-y-auto px-5 py-6 xl:px-6 xl:py-8 transition-colors duration-200"
                 :class="{ '!border-[#263346]': isDark }">
 
-                <div class="pb-5 mb-6 border-b border-slate-200/70 reader-sidebar-divider"
-                    :class="{ '!border-[#263346]': isDark }">
+                <div class="mb-7">
                     <a href="{{ $backToSectionUrl }}"
-                        class="reader-sidebar-back group inline-flex items-center gap-2.5 text-xs font-semibold text-slate-600 hover:text-[#13416B] transition-colors"
-                        :class="{ '!text-slate-300 hover:!text-white': isDark }">
-                        <span class="reader-sidebar-back-icon w-7 h-7 rounded-full bg-white border border-slate-200 flex items-center justify-center shrink-0 group-hover:border-[#13416B]/30 group-hover:bg-[#13416B]/5 transition-colors"
-                            :class="{ '!bg-[#1e2837] !border-[#263346]': isDark }"
-                            aria-hidden="true">
-                            <i class="fas fa-arrow-left text-[11px] text-slate-600 group-hover:text-[#13416B] group-hover:-translate-x-0.5 transition-all"
-                                :class="{ '!text-slate-300 group-hover:!text-white': isDark }"></i>
-                        </span>
+                        class="reader-sidebar-back group inline-flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors"
+                        :class="{ '!text-slate-400 hover:!text-white': isDark }">
+                        <i class="fas fa-arrow-left text-[11px] text-slate-400 group-hover:text-slate-700 group-hover:-translate-x-0.5 transition-all"
+                            :class="{ '!text-slate-400 group-hover:!text-white': isDark }"
+                            aria-hidden="true"></i>
                         <span class="leading-snug">Kembali ke Agenda ke-{{ $agendaNum }}</span>
                     </a>
                 </div>
