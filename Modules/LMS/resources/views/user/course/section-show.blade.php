@@ -717,7 +717,7 @@
                                             {{ $isBimtekEvent ? 'Evaluasi Agenda ke-' . ($sectionIndex + 1) : 'Evaluasi Modul ' . ($sectionIndex + 1) }}
                                         </h2>
                                         @if ($secEvalStatus)
-                                            <span class="sm:absolute sm:top-5 sm:right-6 lg:top-6 lg:right-7 inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold {{ $secEvalStatus['color'] }} shrink-0 whitespace-nowrap">
+                                            <span class="sm:absolute sm:top-3 sm:right-4 lg:top-3.5 lg:right-5 inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold {{ $secEvalStatus['color'] }} shrink-0 whitespace-nowrap">
                                                 <i class="fas {{ $secEvalStatus['icon'] }} text-xs" aria-hidden="true"></i>
                                                 <span>{{ $secEvalStatus['label'] }}</span>
                                             </span>
