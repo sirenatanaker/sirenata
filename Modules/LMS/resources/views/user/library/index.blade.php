@@ -23,7 +23,7 @@
                 <span class="block mb-2 sm:mb-3 text-sm sm:text-base lg:text-lg font-bold text-slate-200 leading-none" style="font-family: 'Kalam', cursive;">
                     Pustaka Digital
                 </span>
-                <h1 class="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-2 sm:mb-4" style="font-family: 'Oswald', sans-serif;">
+                <h1 class="text-xl sm:text-3xl md:text-4xl lg:text-4xl font-medium text-white mb-2 sm:mb-4" style="font-family: 'Oswald', sans-serif;">
                     Koleksi Pustaka &amp; Referensi
                 </h1>
                 <p class="text-xs sm:text-sm md:text-base text-blue-100/90 leading-relaxed max-w-xl mx-0 font-medium">
