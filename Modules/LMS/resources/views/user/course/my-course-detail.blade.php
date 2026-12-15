@@ -18,17 +18,17 @@
     <div class="px-0 py-2 sm:px-8 sm:py-6 lg:px-10 xl:px-12 max-w-full mx-auto">
 
         <nav class="flex mb-2 sm:mb-4 mt-0 sm:mt-4" aria-label="Breadcrumb">
-            <ol class="inline-flex items-center flex-wrap gap-y-1 gap-x-1.5 sm:gap-x-2">
-                <li>
+            <ol class="flex items-center flex-wrap gap-y-1 gap-x-1.5 sm:gap-x-2 min-w-0 max-w-full">
+                <li class="shrink-0">
                     <a href="{{ route('user.course.my-course') }}"
                         class="inline-flex items-center min-h-[44px] py-2 text-xs sm:text-sm font-medium text-slate-600 hover:text-[#13416B] transition-colors whitespace-nowrap">
                         Kursus Saya
                     </a>
                 </li>
-                <li>
-                    <div class="flex items-center gap-1.5 sm:gap-2">
-                        <i class="fas fa-chevron-right text-slate-500 text-[9px] sm:text-[10px]" aria-hidden="true"></i>
-                        <span class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug truncate max-w-[200px] xs:max-w-[260px] sm:max-w-none" title="{{ $eventTitle }}">
+                <li class="min-w-0">
+                    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                        <i class="fas fa-chevron-right text-slate-500 text-[9px] sm:text-[10px] shrink-0" aria-hidden="true"></i>
+                        <span class="block text-xs sm:text-sm font-semibold text-slate-800 leading-snug truncate max-w-[190px] sm:max-w-[340px] md:max-w-[480px]" title="{{ $eventTitle }}">
                             {{ $eventTitle }}
                         </span>
                     </div>
@@ -171,71 +171,75 @@
             $progressBarClass = $currentProgress >= 100 ? 'bg-emerald-600' : 'bg-[#547996]';
         @endphp
 
-        <div
-            class="bg-white rounded-none sm:rounded-lg shadow-sm border-y border-x-0 sm:border border-slate-200 p-4 sm:p-5 lg:p-6 mb-6 transition-all">
-            
-            <div class="flex flex-col md:flex-row gap-5 lg:gap-6 items-start">
-                <div class="w-full md:w-60 lg:w-72 shrink-0 rounded-md overflow-hidden bg-slate-900 aspect-video md:aspect-[16/10] border border-slate-200 shadow-sm relative group">
-                    <img src="{{ $thumbnailUrl }}" alt="{{ $courseName }}" width="640" height="400" fetchpriority="high" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                    
-                    <div class="absolute bottom-2.5 right-2.5 bg-black/80 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded-md flex items-center gap-1.5 shadow-sm">
-                        <i class="far fa-clock text-[10px] text-white/90" aria-hidden="true"></i>
-                        <span>{{ $isBimtekEvent ? $totalBimtekDays . ' Hari' : $totalSections . ' Modul' }}</span>
-                    </div>
+        @php
+            $courseDescription = trim((string) data_get($course, 'description', ''));
+            $progressBarClass = $currentProgress >= 100 ? 'bg-emerald-600' : 'bg-[#0B5CFF]';
+        @endphp
 
-                    @php
-                        $targetSectionId = $firstIncompleteSectionId ?? data_get($sectionsList->first(), 'id');
-                    @endphp
-                    @if ($targetSectionId && !$isWaitingForStart)
-                        <a href="{{ route('user.course.section.show', ['slug' => $courseSlug, 'sectionId' => $targetSectionId]) }}"
-                            aria-label="Mulai atau lanjutkan pembelajaran"
-                            class="absolute inset-0 bg-black/20 sm:bg-black/25 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity flex items-center justify-center">
-                            <span class="w-12 h-12 rounded-full bg-[#13416B] text-white flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
-                                <i class="fas fa-play text-sm ml-0.5" aria-hidden="true"></i>
-                            </span>
-                        </a>
-                    @endif
+        <header class="bg-white rounded-none sm:rounded-xl border-y border-x-0 sm:border border-slate-200 p-4 sm:p-6 mb-6">
+            <div class="flex flex-col md:flex-row gap-5 lg:gap-7 items-start">
+                {{-- Thumbnail bersih tanpa overlay video palsu atau blur mengambang --}}
+                <div class="w-full md:w-64 lg:w-72 shrink-0 rounded-lg overflow-hidden bg-slate-100 aspect-video md:aspect-[16/10] border border-slate-200">
+                    <img src="{{ $thumbnailUrl }}"
+                        alt="{{ $courseName }}"
+                        width="640"
+                        height="400"
+                        fetchpriority="high"
+                        decoding="async"
+                        class="w-full h-full object-cover" />
                 </div>
 
                 <div class="flex-1 min-w-0 w-full flex flex-col justify-between self-stretch gap-4">
-                    <div class="space-y-2 w-[95%] max-w-[95%] sm:w-full sm:max-w-none">
-                        @if ($waveSubtitle)
-                            <div class="flex items-center gap-2 text-xs sm:text-sm">
-                                <span class="font-semibold text-[#547996] tracking-wide">{{ $waveSubtitle }}</span>
-                            </div>
-                        @endif
+                    <div class="space-y-2">
+                        {{-- Baris metadata nyata: Gelombang + Durasi --}}
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm">
+                            @if ($waveSubtitle)
+                                <span class="font-bold text-[#13416B] leading-none" style="font-family: 'Kalam', cursive;">
+                                    {{ $waveSubtitle }}
+                                </span>
+                                <span class="text-slate-300" aria-hidden="true">|</span>
+                            @endif
 
-                        <h1 class="text-lg sm:text-xl lg:text-2xl font-medium text-slate-800 tracking-wide leading-snug" style="font-family: 'Oswald', sans-serif;">
+                            <span class="inline-flex items-center gap-1.5 text-slate-600 font-medium tabular-nums">
+                                <i class="far fa-clock text-[11px] text-slate-400" aria-hidden="true"></i>
+                                <span>{{ $isBimtekEvent ? $totalBimtekDays . ' Hari' : $totalSections . ' Modul' }}</span>
+                            </span>
+                        </div>
+
+                        <h1 class="text-xl sm:text-2xl lg:text-[26px] font-medium text-slate-900 tracking-wide leading-snug" style="font-family: 'Oswald', sans-serif;">
                             {{ $eventTitle }}
                         </h1>
 
-                        @php
-                            $courseDescription = trim((string) data_get($course, 'description', ''));
-                        @endphp
                         @if ($courseDescription !== '')
-                            <p class="pt-0.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
                                 {{ $courseDescription }}
                             </p>
                         @endif
                     </div>
 
-                    <div data-tour="progres" class="w-full pt-2.5 sm:pt-3 border-t border-slate-100">
-                        <div class="flex justify-between items-center mb-1.5 text-xs">
-                            <span class="font-semibold text-slate-600">
+                    {{-- Baris Progres Pembelajaran --}}
+                    <div data-tour="progres" class="w-full pt-3.5 border-t border-slate-100">
+                        <div class="flex justify-between items-baseline gap-2 mb-1.5 text-xs">
+                            <span class="font-semibold text-slate-700">
                                 {{ $isWaitingForStart ? 'Status Pelatihan' : 'Progres Pembelajaran' }}
                             </span>
-                            <span class="font-bold text-xs sm:text-sm {{ $isWaitingForStart ? 'text-amber-700' : ($currentProgress >= 100 ? 'text-emerald-700' : 'text-[#0B5CFF]') }}">
+                            <span class="font-semibold tabular-nums {{ $isWaitingForStart ? 'text-amber-700' : ($currentProgress >= 100 ? 'text-emerald-700' : 'text-[#0B5CFF]') }}">
                                 {{ $isWaitingForStart ? 'Menunggu Pelaksanaan' : $currentProgress . '%' }}
                             </span>
                         </div>
-                        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden border border-slate-200/50">
-                            <div class="{{ $progressBarClass }} h-full rounded-full transition-all duration-700 shadow-2xs"
+                        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden"
+                            role="progressbar"
+                            aria-valuenow="{{ $isWaitingForStart ? 0 : $currentProgress }}"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-label="Progres pembelajaran {{ $eventTitle }}">
+                            <div class="{{ $progressBarClass }} h-full rounded-full transition-all duration-500"
                                 style="width: {{ $isWaitingForStart ? 0 : $currentProgress }}%"></div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </header>
 
         @php
             $reqAgendas = [];
@@ -342,7 +346,7 @@
                             </div>
                         </div>
                         <button type="button" onclick="window.startCoursePlayerTour && window.startCoursePlayerTour()"
-                            class="inline-flex items-center gap-1.5 sm:gap-2 min-h-[44px] px-3.5 py-2 sm:px-4 sm:py-2 text-xs sm:text-[15px] font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 hover:text-[#13416B] border border-slate-200 rounded-md transition-all shadow-2xs cursor-pointer shrink-0">
+                            class="inline-flex items-center gap-1.5 sm:gap-2 min-h-[44px] px-3.5 py-2 sm:px-4 sm:py-2 text-xs sm:text-[15px] font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 hover:text-[#13416B] border border-slate-200 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] transition-colors cursor-pointer shrink-0">
                             <i class="fas fa-route text-xs sm:text-sm text-[#13416B]" aria-hidden="true"></i>
                             <span>Panduan</span>
                         </button>
@@ -493,7 +497,7 @@
                                                 </button>
                                             @else
                                                 <a href="{{ route('user.course.section.show', ['slug' => $courseSlug, 'sectionId' => $sectionId]) }}"
-                                                    class="w-full md:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-md text-sm sm:text-[15px] font-bold bg-[#0B5CFF] hover:bg-[#094EE0] active:bg-[#073EB8] text-white shadow-xs transition-all whitespace-nowrap">
+                                                    class="w-full md:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-md text-sm sm:text-[15px] font-bold bg-[#0B5CFF] hover:bg-[#094EE0] active:bg-[#073EB8] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] focus-visible:ring-offset-2 transition-colors whitespace-nowrap">
                                                     <span>Masuk</span>
                                                     <i class="fas fa-chevron-right text-[10px] sm:text-xs" aria-hidden="true"></i>
                                                 </a>
@@ -664,59 +668,50 @@
 
                                                 <div class="sm:hidden w-12 h-1.5 bg-slate-300 rounded-full mx-auto -mt-2 mb-2" aria-hidden="true"></div>
 
-                                                <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+                                                <div class="flex items-start justify-between gap-3">
                                                     <div class="min-w-0">
-                                                        <h4 id="modal-evaluasi-akhir-title" class="text-base font-bold text-slate-800 leading-tight">Konfirmasi Mulai Evaluasi</h4>
-                                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">{{ $evaluasiAkhirTitle }}</p>
+                                                        <h4 id="modal-evaluasi-akhir-title" class="text-lg sm:text-xl font-medium tracking-wide text-slate-900 leading-snug" style="font-family: 'Oswald', sans-serif;">Konfirmasi Mulai Evaluasi</h4>
+                                                        <p class="text-xs text-slate-500 mt-0.5 truncate">{{ $evaluasiAkhirTitle }}</p>
                                                     </div>
                                                     <button type="button" x-ref="closeEvaluasiBtn" @click="closeEvaluasiModal()"
                                                         aria-label="Tutup dialog"
-                                                        class="w-11 h-11 -mr-2 -mt-2 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer shrink-0">
+                                                        class="w-11 h-11 -mr-2 -mt-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] flex items-center justify-center transition-colors cursor-pointer shrink-0">
                                                         <i class="fas fa-times text-base" aria-hidden="true"></i>
                                                     </button>
                                                 </div>
 
-                                                <div class="bg-slate-50 border border-slate-200 rounded-md divide-y divide-slate-200/80 text-xs sm:text-[13px]">
-                                                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                                                        <span class="text-slate-600 font-medium flex items-center gap-2">
-                                                            <i class="fas fa-list-ol text-slate-500 w-4 text-center" aria-hidden="true"></i>
-                                                            Bentuk &amp; Jumlah Soal
-                                                        </span>
-                                                        <span class="font-bold text-slate-800 text-right">
-                                                            {{ $isCbtPostTest ? 'Pilihan Ganda • ' . $evaluasiQuestionsCount . ' Soal' : 'Penugasan Berkas / Portofolio' }}
-                                                        </span>
+                                                <dl class="divide-y divide-slate-100 border-y border-slate-200/80 text-xs sm:text-sm">
+                                                    <div class="flex items-baseline justify-between gap-4 py-2.5">
+                                                        <dt class="text-slate-500">Bentuk &amp; Jumlah Soal</dt>
+                                                        <dd class="font-semibold text-slate-900 text-right tabular-nums">
+                                                            {{ $isCbtPostTest ? 'Pilihan Ganda (' . $evaluasiQuestionsCount . ' Soal)' : 'Penugasan Berkas / Portofolio' }}
+                                                        </dd>
                                                     </div>
-                                                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                                                        <span class="text-slate-600 font-medium flex items-center gap-2">
-                                                            <i class="fas fa-stopwatch text-slate-500 w-4 text-center" aria-hidden="true"></i>
-                                                            Waktu Pengerjaan
-                                                        </span>
-                                                        <span class="font-bold text-slate-800 text-right">
+                                                    <div class="flex items-baseline justify-between gap-4 py-2.5">
+                                                        <dt class="text-slate-500">Waktu Pengerjaan</dt>
+                                                        <dd class="font-semibold text-slate-900 text-right tabular-nums">
                                                             {{ data_get($evaluasiAkhir, 'duration', 0) > 0 ? data_get($evaluasiAkhir, 'duration') . ' Menit' : 'Tanpa Batas Waktu' }}
-                                                        </span>
+                                                        </dd>
                                                     </div>
-                                                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                                                        <span class="text-slate-600 font-medium flex items-center gap-2">
-                                                            <i class="fas fa-bullseye text-slate-500 w-4 text-center" aria-hidden="true"></i>
-                                                            Ambang Batas (KKM)
-                                                        </span>
-                                                        <span class="font-bold text-slate-800 text-right">
+                                                    <div class="flex items-baseline justify-between gap-4 py-2.5">
+                                                        <dt class="text-slate-500">Ambang Batas (KKM)</dt>
+                                                        <dd class="font-semibold text-slate-900 text-right tabular-nums">
                                                             {{ data_get($evaluasiAkhir, 'passing_score', 0) > 0 ? data_get($evaluasiAkhir, 'passing_score') . ' Poin' : '-' }}
-                                                        </span>
+                                                        </dd>
                                                     </div>
-                                                </div>
+                                                </dl>
 
-                                                <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
-                                                    Apakah Anda yakin ingin memulai pengerjaan evaluasi sekarang? Pastikan koneksi internet stabil sebelum melanjutkan.
+                                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                                    Pastikan koneksi internet stabil sebelum memulai pengerjaan evaluasi.
                                                 </p>
 
                                                 <div class="pt-1 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
                                                     <button type="button" @click="closeEvaluasiModal()"
-                                                        class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-md text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors cursor-pointer">
+                                                        class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] transition-colors cursor-pointer">
                                                         Batal
                                                     </button>
                                                     <a href="{{ route('user.course.test.show', ['slug' => $courseSlug, 'postTestId' => $evaluasiAkhir->id]) }}"
-                                                        class="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-md text-xs sm:text-sm font-bold bg-[#0B5CFF] hover:bg-[#094EE0] text-white shadow-sm transition-all">
+                                                        class="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#0B5CFF] hover:bg-[#094EE0] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] focus-visible:ring-offset-2 transition-colors">
                                                         <i class="fas fa-play text-xs" aria-hidden="true"></i>
                                                         <span>Ya, Kerjakan Sekarang</span>
                                                     </a>
@@ -808,59 +803,50 @@
 
                                                 <div class="sm:hidden w-12 h-1.5 bg-slate-300 rounded-full mx-auto -mt-2 mb-2" aria-hidden="true"></div>
 
-                                                <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+                                                <div class="flex items-start justify-between gap-3">
                                                     <div class="min-w-0">
-                                                        <h4 id="modal-evaluasi-narasumber-title" class="text-base font-bold text-slate-800 leading-tight">Konfirmasi Kuesioner Evaluasi</h4>
-                                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">Evaluasi Narasumber</p>
+                                                        <h4 id="modal-evaluasi-narasumber-title" class="text-lg sm:text-xl font-medium tracking-wide text-slate-900 leading-snug" style="font-family: 'Oswald', sans-serif;">Konfirmasi Kuesioner Evaluasi</h4>
+                                                        <p class="text-xs text-slate-500 mt-0.5 truncate">Evaluasi Narasumber</p>
                                                     </div>
                                                     <button type="button" x-ref="closeNarasumberBtn" @click="closeNarasumberModal()"
                                                         aria-label="Tutup dialog"
-                                                        class="w-11 h-11 -mr-2 -mt-2 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer shrink-0">
+                                                        class="w-11 h-11 -mr-2 -mt-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] flex items-center justify-center transition-colors cursor-pointer shrink-0">
                                                         <i class="fas fa-times text-base" aria-hidden="true"></i>
                                                     </button>
                                                 </div>
 
-                                                <div class="bg-slate-50 border border-slate-200 rounded-md divide-y divide-slate-200/80 text-xs sm:text-[13px]">
-                                                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                                                        <span class="text-slate-600 font-medium flex items-center gap-2">
-                                                            <i class="fas fa-list-ol text-slate-500 w-4 text-center" aria-hidden="true"></i>
-                                                            Jumlah Pertanyaan
-                                                        </span>
-                                                        <span class="font-bold text-slate-800 text-right">
+                                                <dl class="divide-y divide-slate-100 border-y border-slate-200/80 text-xs sm:text-sm">
+                                                    <div class="flex items-baseline justify-between gap-4 py-2.5">
+                                                        <dt class="text-slate-500">Jumlah Pertanyaan</dt>
+                                                        <dd class="font-semibold text-slate-900 text-right tabular-nums">
                                                             {{ $narasumberQuestionsCount }} Pertanyaan
-                                                        </span>
+                                                        </dd>
                                                     </div>
-                                                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                                                        <span class="text-slate-600 font-medium flex items-center gap-2">
-                                                            <i class="fas fa-sliders-h text-slate-500 w-4 text-center" aria-hidden="true"></i>
-                                                            Bentuk Evaluasi
-                                                        </span>
-                                                        <span class="font-bold text-slate-800 text-right">
+                                                    <div class="flex items-baseline justify-between gap-4 py-2.5">
+                                                        <dt class="text-slate-500">Bentuk Evaluasi</dt>
+                                                        <dd class="font-semibold text-slate-900 text-right">
                                                             {{ $narasumberFormTypeLabel }}
-                                                        </span>
+                                                        </dd>
                                                     </div>
-                                                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                                                        <span class="text-slate-600 font-medium flex items-center gap-2">
-                                                            <i class="fas fa-stopwatch text-slate-500 w-4 text-center" aria-hidden="true"></i>
-                                                            Waktu Pengerjaan
-                                                        </span>
-                                                        <span class="font-bold text-slate-800 text-right">
+                                                    <div class="flex items-baseline justify-between gap-4 py-2.5">
+                                                        <dt class="text-slate-500">Waktu Pengerjaan</dt>
+                                                        <dd class="font-semibold text-slate-900 text-right">
                                                             Tanpa Batas Waktu
-                                                        </span>
+                                                        </dd>
                                                     </div>
-                                                </div>
+                                                </dl>
 
-                                                <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
-                                                    Mohon berikan penilaian objektif terhadap pemateri dan penyelenggaraan bimtek. Lanjutkan untuk membuka lembar kuesioner?
+                                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                                    Berikan penilaian objektif terhadap pemateri dan penyelenggaraan bimbingan teknis.
                                                 </p>
 
                                                 <div class="pt-1 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
                                                     <button type="button" @click="closeNarasumberModal()"
-                                                        class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-md text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors cursor-pointer">
+                                                        class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] transition-colors cursor-pointer">
                                                         Batal
                                                     </button>
                                                     <a href="{{ route('user.course.my-course.evaluasi-narasumber', ['slug' => $courseSlug]) }}"
-                                                        class="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-md text-xs sm:text-sm font-bold bg-[#0B5CFF] hover:bg-[#094EE0] text-white shadow-sm transition-all">
+                                                        class="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#0B5CFF] hover:bg-[#094EE0] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] focus-visible:ring-offset-2 transition-colors">
                                                         <i class="fas fa-pen-alt text-xs" aria-hidden="true"></i>
                                                         <span>Ya, Isi Kuesioner Sekarang</span>
                                                     </a>
@@ -1227,61 +1213,91 @@
                 </div>
             </div>
 
+            @php
+                $safeExecPeriod = $formattedPeriod ?? null;
+                $safeEvalPeriod = $formattedEvaluationPeriod ?? null;
+                $courseTimelineSteps = collect($timelineSteps)
+                    ->reject(fn ($step) => (int) ($step['step'] ?? 0) === 1 || str_contains(strtolower((string) ($step['title'] ?? '')), 'pendaftaran'))
+                    ->values()
+                    ->map(function ($step, $idx) use ($safeExecPeriod, $safeEvalPeriod) {
+                        $title = (string) ($step['title'] ?? '');
+                        $lowerTitle = strtolower($title);
+                        $cleanRange = $step['date_range'] ?? '-';
+                        if (str_contains($lowerTitle, 'pelaksanaan') && !empty($safeExecPeriod)) {
+                            $cleanRange = $safeExecPeriod;
+                        } elseif (str_contains($lowerTitle, 'evaluasi') && !empty($safeEvalPeriod)) {
+                            $cleanRange = $safeEvalPeriod;
+                        }
+
+                        return array_merge($step, [
+                            'display_step' => $idx + 1,
+                            'clean_date_range' => $cleanRange,
+                        ]);
+                    })
+                    ->all();
+            @endphp
+
             <div class="order-1 lg:order-2 lg:col-span-1 lg:sticky lg:top-24 lg:self-start"
                  x-data="{ mobileOpen: false }">
-                <div class="bg-white rounded-none sm:rounded-lg shadow-none sm:shadow-sm border-y border-x-0 sm:border border-slate-200 p-4 sm:p-6">
+                <aside aria-label="Informasi Timeline" class="bg-white rounded-none sm:rounded-xl border-y border-x-0 sm:border border-slate-200 p-4 sm:p-6">
                     <button type="button"
                         @click="mobileOpen = !mobileOpen"
                         class="w-full min-h-[44px] flex items-center justify-between gap-3 text-left cursor-pointer lg:cursor-default"
                         :aria-expanded="mobileOpen ? 'true' : 'false'">
-                        <h3 class="text-base md:text-lg font-bold text-slate-800 leading-snug">Informasi Timeline</h3>
+                        <h3 class="text-base sm:text-lg font-medium text-slate-900 tracking-wide leading-snug" style="font-family: 'Oswald', sans-serif;">
+                            Informasi Timeline
+                        </h3>
                         <span class="lg:hidden w-8 h-8 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 transition-transform duration-200"
                               :class="{ 'rotate-180': mobileOpen }" aria-hidden="true">
                             <i class="fas fa-chevron-down text-xs"></i>
                         </span>
                     </button>
 
-                    <div class="mt-4 pt-5 border-t border-slate-100"
+                    <div class="mt-3.5 pt-4 border-t border-slate-100"
                          :class="mobileOpen ? 'block' : 'hidden lg:block'">
 
-                        @if ($isBimtekEvent && !empty($timelineSteps))
-                            <div class="space-y-7 py-1">
-                                @foreach ($timelineSteps as $step)
+                        @if ($isBimtekEvent && !empty($courseTimelineSteps))
+                            <ol class="space-y-5">
+                                @foreach ($courseTimelineSteps as $step)
                                     @php
                                         $stepStatus = $step['status'] ?? 'upcoming';
                                         $isStepCompleted = $stepStatus === 'completed';
                                         $isStepActive = $stepStatus === 'active';
                                     @endphp
-                                    <div class="relative pl-10">
+                                    <li class="relative pl-8">
                                         @if (!$loop->last)
-                                            <div class="absolute left-[13px] top-[30px] -bottom-[30px] w-0.5 {{ $isStepCompleted ? 'bg-emerald-200' : 'bg-slate-200' }}" aria-hidden="true"></div>
+                                            <span class="absolute left-[10px] top-6 -bottom-5 w-px {{ $isStepCompleted ? 'bg-emerald-300' : 'bg-slate-200' }}" aria-hidden="true"></span>
                                         @endif
 
-                                        <div class="absolute left-0 top-0.5 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold z-10 {{ $isStepCompleted ? 'bg-emerald-700 text-white' : ($isStepActive ? 'bg-[#0B5CFF] text-white ring-4 ring-blue-50' : 'bg-slate-100 text-slate-600 border border-slate-200') }}">
+                                        <span class="absolute left-0 top-0.5 w-[21px] h-[21px] rounded-full flex items-center justify-center text-[11px] font-semibold tabular-nums z-10 {{ $isStepCompleted ? 'bg-emerald-700 text-white' : ($isStepActive ? 'bg-[#0B5CFF] text-white' : 'bg-white text-slate-500 border border-slate-300') }}" aria-hidden="true">
                                             @if ($isStepCompleted)
-                                                <i class="fas fa-check text-[10px]" aria-hidden="true"></i>
+                                                <i class="fas fa-check text-[9px]"></i>
                                             @else
-                                                <span>{{ $step['step'] }}</span>
+                                                <span>{{ $step['display_step'] }}</span>
                                             @endif
-                                        </div>
+                                        </span>
 
-                                        <div class="min-w-0 py-0.5">
-                                            <div class="flex flex-wrap items-center gap-2">
-                                                <h4 class="text-sm font-semibold leading-snug {{ $isStepActive ? 'text-[#13416B]' : ($isStepCompleted ? 'text-slate-800' : 'text-slate-600') }}">
+                                        <div class="min-w-0">
+                                            <div class="flex items-baseline justify-between gap-2">
+                                                <h4 class="text-sm font-semibold leading-snug {{ $isStepActive ? 'text-slate-900' : ($isStepCompleted ? 'text-slate-800' : 'text-slate-600') }}">
                                                     {{ $step['title'] }}
                                                 </h4>
-                                                @if ($isStepActive)
-                                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-[#0B5CFF]">
-                                                        Berlangsung
-                                                    </span>
-                                                @endif
+                                                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium shrink-0 {{ $isStepActive ? 'text-[#0B5CFF]' : ($isStepCompleted ? 'text-emerald-700' : 'text-slate-500') }}">
+                                                    <span class="w-1.5 h-1.5 rounded-full {{ $isStepActive ? 'bg-[#0B5CFF]' : ($isStepCompleted ? 'bg-emerald-600' : 'bg-slate-300') }}" aria-hidden="true"></span>
+                                                    {{ $isStepActive ? 'Berlangsung' : ($isStepCompleted ? 'Selesai' : 'Akan Datang') }}
+                                                </span>
                                             </div>
-                                            <p class="mt-1.5 text-xs text-slate-500 tabular-nums leading-relaxed">
-                                                {{ $step['date_range'] ?? '-' }}
+                                            <p class="mt-1 text-xs text-slate-600 tabular-nums leading-relaxed">
+                                                {{ $step['clean_date_range'] }}
                                             </p>
                                         </div>
-                                    </div>
+                                    </li>
                                 @endforeach
+                            </ol>
+
+                            <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                                <span class="text-slate-500 font-medium">Total Durasi</span>
+                                <span class="font-semibold text-slate-900 tabular-nums">{{ $totalBimtekDays }} Hari</span>
                             </div>
                         @else
                             <div class="py-1 text-xs text-slate-600 leading-relaxed">
@@ -1290,7 +1306,7 @@
                             </div>
                         @endif
                     </div>
-                </div>
+                </aside>
             </div>
         </div>
     </div>

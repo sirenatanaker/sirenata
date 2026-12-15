@@ -28,27 +28,27 @@
     <div class="px-0 py-2 sm:px-8 sm:py-7 lg:px-10 lg:py-9 xl:px-12 xl:py-10 max-w-full mx-auto scroll-smooth">
 
         <nav class="flex mb-2 sm:mb-4" aria-label="Breadcrumb">
-            <ol class="inline-flex items-center flex-wrap gap-y-1 gap-x-1.5 sm:gap-x-2">
-                <li>
+            <ol class="flex items-center flex-wrap gap-y-1 gap-x-1.5 sm:gap-x-2 min-w-0 max-w-full">
+                <li class="shrink-0">
                     <a href="{{ route('user.course.my-course') }}"
                         class="inline-flex items-center min-h-[44px] py-2 text-xs sm:text-sm font-medium text-slate-600 hover:text-[#13416B] transition-colors whitespace-nowrap">
                         Kursus Saya
                     </a>
                 </li>
-                <li>
-                    <div class="flex items-center gap-1.5 sm:gap-2">
-                        <i class="fas fa-chevron-right text-slate-500 text-[9px] sm:text-[10px]" aria-hidden="true"></i>
+                <li class="min-w-0">
+                    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                        <i class="fas fa-chevron-right text-slate-500 text-[9px] sm:text-[10px] shrink-0" aria-hidden="true"></i>
                         <a href="{{ route('user.course.my-course.detail', $courseSlug) }}"
-                            class="inline-flex items-center min-h-[44px] py-2 text-xs sm:text-sm font-medium text-slate-600 hover:text-[#13416B] transition-colors truncate max-w-40 sm:max-w-xs"
+                            class="inline-flex items-center min-h-[44px] py-2 text-xs sm:text-sm font-medium text-slate-600 hover:text-[#13416B] transition-colors min-w-0"
                             title="{{ $courseName }}">
-                            {{ $courseName }}
+                            <span class="block truncate max-w-[150px] sm:max-w-[260px] md:max-w-[360px]">{{ $courseName }}</span>
                         </a>
                     </div>
                 </li>
-                <li>
+                <li class="shrink-0">
                     <div class="flex items-center gap-1.5 sm:gap-2">
-                        <i class="fas fa-chevron-right text-slate-500 text-[9px] sm:text-[10px]" aria-hidden="true"></i>
-                        <span class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug truncate max-w-50 sm:max-w-none">
+                        <i class="fas fa-chevron-right text-slate-500 text-[9px] sm:text-[10px] shrink-0" aria-hidden="true"></i>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug whitespace-nowrap">
                             {{ $isBimtekEvent ? 'Agenda ke-' . ($sectionIndex + 1) : 'Modul ' . ($sectionIndex + 1) }}
                         </span>
                     </div>
@@ -60,20 +60,20 @@
             
             <div class="flex items-center justify-between gap-3.5 sm:gap-4 pb-5 sm:pb-6 border-b border-slate-100">
                 <div class="flex items-start gap-3.5 sm:gap-4 min-w-0 flex-1">
-                    <div class="flex flex-col items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-md bg-[#13416B] text-white border border-[#13416B] border-r-2 border-b-2 border-r-[#092035] border-b-[#092035] shadow-2xs shrink-0">
-                        <span class="text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wide sm:tracking-wider text-slate-300 leading-none">
-                            {{ $isBimtekEvent ? 'AGENDA' : 'MODUL' }}
+                    <div class="flex flex-col items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-[#13416B] text-white shrink-0">
+                        <span class="text-[9px] font-semibold uppercase tracking-wider text-slate-200 leading-none">
+                            {{ $isBimtekEvent ? 'Agenda' : 'Modul' }}
                         </span>
-                        <span class="text-base sm:text-lg font-black leading-tight mt-0.5">{{ $sectionIndex + 1 }}</span>
+                        <span class="text-base sm:text-lg font-bold leading-tight mt-0.5 tabular-nums">{{ $sectionIndex + 1 }}</span>
                     </div>
 
                     <div class="space-y-1 min-w-0 flex-1">
                         <div>
-                            <span class="text-xs font-bold text-[#13416B]">
+                            <span class="text-xs font-semibold text-[#13416B]">
                                 {{ $isBimtekEvent ? 'Agenda ke-' . ($sectionIndex + 1) : 'Modul Pembelajaran ' . ($sectionIndex + 1) }}
                             </span>
                         </div>
-                        <h1 class="text-base sm:text-lg lg:text-xl font-medium text-slate-800 tracking-wide leading-tight wrap-break-word" style="font-family: 'Oswald', sans-serif;">
+                        <h1 class="text-lg sm:text-xl lg:text-2xl font-medium text-slate-900 tracking-wide leading-tight wrap-break-word" style="font-family: 'Oswald', sans-serif;">
                             {{ $sectionName }}
                         </h1>
                     </div>
@@ -85,25 +85,30 @@
                 <div class="flex-1 min-w-0 w-full order-2 lg:order-1">
 
                     <div class="relative flex items-stretch gap-3.5 sm:gap-5 pb-6 sm:pb-8">
-                        <div class="relative w-8 sm:w-10 shrink-0 flex flex-col items-center select-none">
+                        <div class="relative w-8 shrink-0 flex flex-col items-center select-none">
                             @if ($isMateriDone)
-                                <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-emerald-700 text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-xs ring-4 ring-white shrink-0" title="Tahap 1 Selesai">
+                                <div class="relative z-10 w-8 h-8 rounded-full bg-emerald-700 text-white flex items-center justify-center font-bold text-xs shrink-0" title="Tahap 1 Selesai">
                                     <i class="fas fa-check" aria-hidden="true"></i>
                                 </div>
                             @else
-                                <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#13416B] text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-md ring-4 ring-blue-100 ring-offset-2 ring-offset-white shrink-0" title="Tahap 1">
+                                <div class="relative z-10 w-8 h-8 rounded-full bg-[#0B5CFF] text-white flex items-center justify-center font-bold text-xs tabular-nums shrink-0" title="Tahap 1">
                                     1
                                 </div>
                             @endif
-                            <div data-scroll-timeline-track class="absolute top-4 sm:top-5 -bottom-8 sm:-bottom-10 left-1/2 -translate-x-1/2 w-0.5 bg-slate-200 z-0 overflow-hidden rounded-full pointer-events-none" aria-hidden="true">
-                                <div data-scroll-timeline-fill class="w-full bg-[#547996] rounded-full transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
+                            <div data-scroll-timeline-track class="absolute top-8 -bottom-8 left-1/2 -translate-x-1/2 w-px bg-slate-200 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
+                                <div data-scroll-timeline-fill class="w-full bg-[#13416B] transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
                             </div>
                         </div>
 
                         <div id="pembelajaran-mandiri" data-tour="pembelajaran-mandiri" class="flex-1 min-w-0 scroll-mt-6 rounded-md border border-slate-200 bg-slate-50/40 p-4 sm:p-5 lg:p-6 shadow-2xs transition-all">
-                            <div class="pb-3.5 mb-4 border-b border-slate-200/80">
-                                <h2 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">Pembelajaran Mandiri</h2>
-                                <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Pelajari seluruh materi secara mandiri dan bertahap hingga selesai.</p>
+                            <div class="pb-3.5 mb-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h2 class="text-base sm:text-lg font-semibold text-slate-900 leading-tight">Pembelajaran Mandiri</h2>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Pelajari seluruh materi secara mandiri dan bertahap hingga selesai.</p>
+                                </div>
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded tabular-nums {{ $isMateriDone ? 'bg-emerald-50 text-emerald-800' : 'bg-[#EEF5FC] text-[#0B5CFF]' }}">
+                                    {{ $isMateriDone ? 'Selesai' : $completedContentsCount . '/' . $totalCount . ' selesai' }}
+                                </span>
                             </div>
 
                             <div class="space-y-3">
@@ -122,13 +127,14 @@
                                                 {{ $loop->iteration }}
                                             </div>
 
-                                            <div class="flex items-center gap-2 min-w-0 flex-1">
-                                                <p class="text-xs sm:text-[13.5px] font-semibold {{ $isContentLocked ? 'text-slate-600' : 'text-slate-800' }} leading-snug wrap-break-word line-clamp-2" title="{{ $contentName }}">
+                                            <div class="min-w-0 flex-1">
+                                                <p class="text-xs sm:text-sm font-semibold {{ $isContentLocked ? 'text-slate-600' : 'text-slate-900' }} leading-snug wrap-break-word line-clamp-2" title="{{ $contentName }}">
                                                     {{ $contentName }}
                                                 </p>
                                                 @if ($isContentItemCompleted)
-                                                    <span class="w-4 h-4 rounded-full bg-emerald-700 text-white inline-flex items-center justify-center text-[8px] font-bold shrink-0 shadow-2xs" title="Selesai">
-                                                        <i class="fas fa-check" aria-hidden="true"></i>
+                                                    <span class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 mt-0.5">
+                                                        <i class="fas fa-check-circle text-[10px]" aria-hidden="true"></i>
+                                                        <span>Selesai dipelajari</span>
                                                     </span>
                                                 @endif
                                             </div>
@@ -171,43 +177,48 @@
 
                 @if ($hasZoom)
                     <div class="relative flex items-stretch gap-3.5 sm:gap-5 pb-6 sm:pb-8">
-                        <div class="relative w-8 sm:w-10 shrink-0 flex flex-col items-center select-none">
+                        <div class="relative w-8 shrink-0 flex flex-col items-center select-none">
                             @if ($isZoomDone)
-                                <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-emerald-700 text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-xs ring-4 ring-white shrink-0" title="Tahap 2 Selesai">
+                                <div class="relative z-10 w-8 h-8 rounded-full bg-emerald-700 text-white flex items-center justify-center font-bold text-xs shrink-0" title="Tahap 2 Selesai">
                                     <i class="fas fa-check" aria-hidden="true"></i>
                                 </div>
                             @elseif ($isMateriDone)
-                                <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#13416B] text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-md ring-4 ring-blue-100 ring-offset-2 ring-offset-white shrink-0" title="Tahap 2">
+                                <div class="relative z-10 w-8 h-8 rounded-full bg-[#0B5CFF] text-white flex items-center justify-center font-bold text-xs tabular-nums shrink-0" title="Tahap 2">
                                     2
                                 </div>
                             @else
-                                <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white text-slate-600 border-2 border-slate-300 flex items-center justify-center font-bold text-xs sm:text-sm shadow-2xs ring-4 ring-white shrink-0" title="Tahap 2">
+                                <div class="relative z-10 w-8 h-8 rounded-full bg-slate-100 text-slate-600 border border-slate-300 flex items-center justify-center font-bold text-xs tabular-nums shrink-0" title="Tahap 2">
                                     2
                                 </div>
                             @endif
-                            <div data-scroll-timeline-track class="absolute top-4 sm:top-5 -bottom-8 sm:-bottom-10 left-1/2 -translate-x-1/2 w-0.5 bg-slate-200 z-0 overflow-hidden rounded-full pointer-events-none" aria-hidden="true">
-                                <div data-scroll-timeline-fill class="w-full bg-[#547996] rounded-full transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
+                            <div data-scroll-timeline-track class="absolute top-8 -bottom-8 left-1/2 -translate-x-1/2 w-px bg-slate-200 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
+                                <div data-scroll-timeline-fill class="w-full bg-[#13416B] transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
                             </div>
                         </div>
 
                         <div id="sesi-zoom" data-tour="zoom"
                             class="flex-1 min-w-0 scroll-mt-6 rounded-md border border-slate-200 bg-slate-50/40 p-4 sm:p-5 lg:p-6 shadow-2xs transition-all space-y-4">
-                            <div>
-                                <h2 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">
-                                    Sesi Tatap Muka Online
-                                </h2>
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <h2 class="text-base sm:text-lg font-semibold text-slate-900 leading-tight">
+                                        Sesi Tatap Muka Online
+                                    </h2>
 
-                                <p class="text-sm sm:text-[15px] text-slate-600 mt-1 leading-relaxed">
-                                    @if ($isZoomAttended)
-                                        Terima kasih, Anda telah mengisi presensi kehadiran sesi tatap muka online.
-                                    @elseif ($isPresensiOpen)
-                                        Silakan masuk ke ruang tatap muka, lalu klik tombol Konfirmasi Kehadiran setelah Anda bergabung.
-                                    @elseif ($isZoomEnded)
-                                        Sesi tatap muka online dan batas waktu konfirmasi kehadiran telah berakhir.
-                                    @else
-                                        Bergabunglah ke ruang tatap muka sesuai jadwal. Tombol konfirmasi akan aktif saat presensi dibuka oleh panitia.
-                                    @endif
-                                </p>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                                        @if ($isZoomAttended)
+                                            Terima kasih, Anda telah mengisi presensi kehadiran sesi tatap muka online.
+                                        @elseif ($isPresensiOpen)
+                                            Silakan masuk ke ruang tatap muka, lalu klik tombol Konfirmasi Kehadiran setelah Anda bergabung.
+                                        @elseif ($isZoomEnded)
+                                            Sesi tatap muka online dan batas waktu konfirmasi kehadiran telah berakhir.
+                                        @else
+                                            Bergabunglah ke ruang tatap muka sesuai jadwal. Tombol konfirmasi akan aktif saat presensi dibuka oleh panitia.
+                                        @endif
+                                    </p>
+                                </div>
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded shrink-0 {{ $isZoomDone ? 'bg-emerald-50 text-emerald-800' : ($isPresensiOpen ? 'bg-[#EEF5FC] text-[#0B5CFF]' : 'bg-slate-100 text-slate-600') }}">
+                                    {{ $isZoomDone ? 'Sudah Presensi' : ($isPresensiOpen ? 'Presensi Dibuka' : ($isZoomEnded ? 'Berakhir' : 'Terjadwal')) }}
+                                </span>
                             </div>
 
                             @if ($sessionSchedule || $sessionMeetingId || $sessionPasscode || $sessionAttendanceSchedule)
@@ -351,30 +362,26 @@
                                         </a>
                                     @endif
 
-                                    @if ($isZoomAttended)
-                                        <button type="button" disabled
-                                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm bg-emerald-700 text-white shadow-sm select-none cursor-default text-center">
-                                            <i class="fas fa-check-circle text-xs" aria-hidden="true"></i>
-                                            <span>Sudah Presensi</span>
-                                        </button>
-                                    @elseif ($isPresensiOpen)
-                                        <form action="{{ route('user.course.my-course.attend-zoom', $courseSlug) }}" method="POST" class="w-full sm:w-auto inline-flex">
-                                            @csrf
-                                            @if ($activeSessionId)
-                                                <input type="hidden" name="session_id" value="{{ $activeSessionId }}">
-                                            @endif
-                                            <button type="submit"
-                                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition-all cursor-pointer text-center">
-                                                <i class="fas fa-user-check text-xs" aria-hidden="true"></i>
-                                                <span>Konfirmasi Kehadiran</span>
+                                    @if (!$isZoomAttended)
+                                        @if ($isPresensiOpen)
+                                            <form action="{{ route('user.course.my-course.attend-zoom', $courseSlug) }}" method="POST" class="w-full sm:w-auto inline-flex">
+                                                @csrf
+                                                @if ($activeSessionId)
+                                                    <input type="hidden" name="session_id" value="{{ $activeSessionId }}">
+                                                @endif
+                                                <button type="submit"
+                                                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition-all cursor-pointer text-center">
+                                                    <i class="fas fa-user-check text-xs" aria-hidden="true"></i>
+                                                    <span>Konfirmasi Kehadiran</span>
+                                                </button>
+                                            </form>
+                                        @else
+                                            <button type="button" disabled title="{{ $presensiLockReason }}"
+                                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm border border-slate-300 bg-slate-100 text-slate-600 cursor-not-allowed select-none text-center">
+                                                <i class="fas fa-lock text-xs" aria-hidden="true"></i>
+                                                <span>{{ ($isPresensiEnded ?? $isZoomEnded) ? 'Presensi Berakhir' : 'Presensi Belum Dibuka' }}</span>
                                             </button>
-                                        </form>
-                                    @else
-                                        <button type="button" disabled title="{{ $presensiLockReason }}"
-                                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-md font-bold text-xs sm:text-sm border border-slate-300 bg-slate-100 text-slate-600 cursor-not-allowed select-none text-center">
-                                            <i class="fas fa-lock text-xs" aria-hidden="true"></i>
-                                            <span>{{ ($isPresensiEnded ?? $isZoomEnded) ? 'Presensi Berakhir' : 'Presensi Belum Dibuka' }}</span>
-                                        </button>
+                                        @endif
                                     @endif
                                 @endif
                             </div>
@@ -382,22 +389,22 @@
                     </div>
 
                     <div class="relative flex items-stretch gap-3.5 sm:gap-5 pb-6 sm:pb-8">
-                        <div class="relative w-8 sm:w-10 shrink-0 flex flex-col items-center select-none">
+                        <div class="relative w-8 shrink-0 flex flex-col items-center select-none">
                             @if ($hasProof)
-                                <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-emerald-700 text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-xs ring-4 ring-white shrink-0" title="Tahap 3 Selesai">
+                                <div class="relative z-10 w-8 h-8 rounded-full bg-emerald-700 text-white flex items-center justify-center font-bold text-xs shrink-0" title="Tahap 3 Selesai">
                                     <i class="fas fa-check" aria-hidden="true"></i>
                                 </div>
                             @elseif ($isMateriDone && $isZoomDone)
-                                <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#13416B] text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-md ring-4 ring-blue-100 ring-offset-2 ring-offset-white shrink-0" title="Tahap 3">
+                                <div class="relative z-10 w-8 h-8 rounded-full bg-[#0B5CFF] text-white flex items-center justify-center font-bold text-xs tabular-nums shrink-0" title="Tahap 3">
                                     3
                                 </div>
                             @else
-                                <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white text-slate-600 border-2 border-slate-300 flex items-center justify-center font-bold text-xs sm:text-sm shadow-2xs ring-4 ring-white shrink-0" title="Tahap 3 Terkunci">
+                                <div class="relative z-10 w-8 h-8 rounded-full bg-slate-100 text-slate-600 border border-slate-300 flex items-center justify-center font-bold text-xs tabular-nums shrink-0" title="Tahap 3 Terkunci">
                                     3
                                 </div>
                             @endif
-                            <div data-scroll-timeline-track class="absolute top-4 sm:top-5 -bottom-8 sm:-bottom-10 left-1/2 -translate-x-1/2 w-0.5 bg-slate-200 z-0 overflow-hidden rounded-full pointer-events-none" aria-hidden="true">
-                                <div data-scroll-timeline-fill class="w-full bg-[#547996] rounded-full transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
+                            <div data-scroll-timeline-track class="absolute top-8 -bottom-8 left-1/2 -translate-x-1/2 w-px bg-slate-200 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
+                                <div data-scroll-timeline-fill class="w-full bg-[#13416B] transition-[height] duration-75 ease-out will-change-[height]" style="height: 0%;"></div>
                             </div>
                         </div>
 
@@ -489,14 +496,19 @@
                                 }
                             }"
                             class="flex-1 min-w-0 scroll-mt-6 rounded-md border border-slate-200 bg-slate-50/40 p-4 sm:p-5 lg:p-6 shadow-2xs transition-all space-y-4">
-                            <div class="pb-3.5 border-b border-slate-200/80">
-                                <h2 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">
-                                    Bukti Pendukung Presensi
-                                </h2>
+                            <div class="pb-3.5 border-b border-slate-200/80 flex flex-wrap items-start justify-between gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <h2 class="text-base sm:text-lg font-semibold text-slate-900 leading-tight">
+                                        Bukti Pendukung Presensi
+                                    </h2>
 
-                                <p class="text-sm sm:text-[15px] text-slate-600 mt-1 leading-relaxed">
-                                    Unggah tangkapan layar (screenshot) saat mengikuti sesi tatap muka Zoom.
-                                </p>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                                        Unggah tangkapan layar (screenshot) saat mengikuti sesi tatap muka Zoom.
+                                    </p>
+                                </div>
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded shrink-0 {{ $hasProof ? 'bg-emerald-50 text-emerald-800' : (!empty($isProofStageLocked) ? 'bg-slate-100 text-slate-600' : 'bg-[#EEF5FC] text-[#0B5CFF]') }}">
+                                    {{ $hasProof ? 'Terkumpul' : (!empty($isProofStageLocked) ? 'Terkunci' : 'Belum Unggah') }}
+                                </span>
                             </div>
 
                             <div class="space-y-4">
@@ -670,17 +682,17 @@
                 @endphp
 
                 <div class="relative flex items-start gap-3.5 sm:gap-5">
-                    <div class="relative w-8 sm:w-10 shrink-0 flex flex-col items-center select-none">
+                    <div class="relative w-8 shrink-0 flex flex-col items-center select-none">
                         @if ($isEvaluasiDone)
-                            <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-emerald-700 text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-xs ring-4 ring-white shrink-0" title="Evaluasi Selesai">
+                            <div class="relative z-10 w-8 h-8 rounded-full bg-emerald-700 text-white flex items-center justify-center font-bold text-xs shrink-0" title="Evaluasi Selesai">
                                 <i class="fas fa-check" aria-hidden="true"></i>
                             </div>
                         @elseif (!$isPostTestBabLocked)
-                            <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#13416B] text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-md ring-4 ring-blue-100 ring-offset-2 ring-offset-white shrink-0" title="Tahap Evaluasi (Saat Ini)">
+                            <div class="relative z-10 w-8 h-8 rounded-full bg-[#0B5CFF] text-white flex items-center justify-center font-bold text-xs tabular-nums shrink-0" title="Tahap Evaluasi (Saat Ini)">
                                 {{ $hasZoom ? 4 : 2 }}
                             </div>
                         @else
-                            <div class="relative z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white text-slate-600 border-2 border-slate-300 flex items-center justify-center font-bold text-xs sm:text-sm shadow-2xs ring-4 ring-white shrink-0" title="{{ $evaluasiLockReason ?? 'Tahap Terkunci' }}">
+                            <div class="relative z-10 w-8 h-8 rounded-full bg-slate-100 text-slate-600 border border-slate-300 flex items-center justify-center font-bold text-xs tabular-nums shrink-0" title="{{ $evaluasiLockReason ?? 'Tahap Terkunci' }}">
                                 {{ $hasZoom ? 4 : 2 }}
                             </div>
                         @endif
@@ -814,84 +826,65 @@
 
                                 <div class="sm:hidden w-12 h-1.5 bg-slate-300 rounded-full mx-auto -mt-2 mb-2" aria-hidden="true"></div>
 
-                                <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+                                <div class="flex items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <h4 id="modal-evaluasi-modul-title" class="text-base font-bold text-slate-800 leading-tight">Konfirmasi Mulai Evaluasi</h4>
-                                        <p class="text-[11px] text-slate-500 mt-0.5 truncate">
+                                        <h4 id="modal-evaluasi-modul-title" class="text-lg sm:text-xl font-medium tracking-wide text-slate-900 leading-snug" style="font-family: 'Oswald', sans-serif;">Konfirmasi Mulai Evaluasi</h4>
+                                        <p class="text-xs text-slate-500 mt-0.5 truncate">
                                             {{ $isBimtekEvent ? 'Evaluasi Hari ke-' . ($sectionIndex + 1) : 'Evaluasi Modul ' . ($sectionIndex + 1) }}: {{ $sectionName }}
                                         </p>
                                     </div>
                                     <button type="button" x-ref="closeEvalBtn" @click="closeEvalModal()"
                                         aria-label="Tutup dialog"
-                                        class="w-11 h-11 -mr-2 -mt-2 rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer shrink-0">
+                                        class="w-11 h-11 -mr-2 -mt-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] flex items-center justify-center transition-colors cursor-pointer shrink-0">
                                         <i class="fas fa-times text-base" aria-hidden="true"></i>
                                     </button>
                                 </div>
 
-                                <div class="bg-slate-50 border border-slate-200 rounded-md divide-y divide-slate-200/80 text-xs sm:text-[13px]">
-                                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                                        <span class="text-slate-600 font-medium flex items-center gap-2">
-                                            <i class="fas fa-tags text-slate-500 w-4 text-center" aria-hidden="true"></i>
-                                            Jenis Soal
-                                        </span>
-                                        <span class="font-bold text-slate-800 text-right">
+                                <dl class="divide-y divide-slate-100 border-y border-slate-200/80 text-xs sm:text-sm">
+                                    <div class="flex items-baseline justify-between gap-4 py-2.5">
+                                        <dt class="text-slate-500">Jenis Soal</dt>
+                                        <dd class="font-semibold text-slate-900 text-right">
                                             {{ $currentEvalType === 'uraian' ? 'Soal Uraian / Esai' : ($currentEvalType === 'upload' ? 'Penugasan Berkas Mandiri' : 'Pilihan Ganda (CBT)') }}
-                                        </span>
+                                        </dd>
                                     </div>
-                                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                                        <span class="text-slate-600 font-medium flex items-center gap-2">
-                                            <i class="fas fa-list-ol text-slate-500 w-4 text-center" aria-hidden="true"></i>
-                                            Jumlah Soal
-                                        </span>
-                                        <span class="font-bold text-slate-800 text-right">
+                                    <div class="flex items-baseline justify-between gap-4 py-2.5">
+                                        <dt class="text-slate-500">Jumlah Soal</dt>
+                                        <dd class="font-semibold text-slate-900 text-right tabular-nums">
                                             {{ $currentEvalType === 'uraian' ? ($postTestQuestionsCount ?: 2) . ' Soal Uraian' : ($currentEvalType === 'upload' ? '1 Berkas Penugasan' : $postTestQuestionsCount . ' Butir Soal') }}
-                                        </span>
+                                        </dd>
                                     </div>
-                                    <div class="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                                        <span class="text-slate-600 font-medium flex items-center gap-2">
-                                            <i class="fas fa-stopwatch text-slate-500 w-4 text-center" aria-hidden="true"></i>
-                                            Waktu Pengerjaan
-                                        </span>
-                                        <span class="font-bold text-slate-800 text-right">
+                                    <div class="flex items-baseline justify-between gap-4 py-2.5">
+                                        <dt class="text-slate-500">Waktu Pengerjaan</dt>
+                                        <dd class="font-semibold text-slate-900 text-right tabular-nums">
                                             {{ ($currentEvalType === 'pilgan' || data_get($postTestBab, 'duration', 0) > 0) ? (data_get($postTestBab, 'duration', 15) ?: 15) . ' Menit' : 'Tanpa Batas Waktu' }}
-                                        </span>
+                                        </dd>
                                     </div>
                                     @if (in_array($currentEvalType, ['uraian', 'upload']))
-                                        <div class="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                                            <span class="text-slate-600 font-medium flex items-center gap-2">
-                                                <i class="fas fa-user-check text-slate-500 w-4 text-center" aria-hidden="true"></i>
-                                                Metode Penilaian
-                                            </span>
-                                            <span class="font-bold text-slate-800 text-right">
-                                                Penilaian Panitia
-                                            </span>
+                                        <div class="flex items-baseline justify-between gap-4 py-2.5">
+                                            <dt class="text-slate-500">Metode Penilaian</dt>
+                                            <dd class="font-semibold text-slate-900 text-right">Penilaian Panitia</dd>
                                         </div>
                                     @elseif (data_get($postTestBab, 'passing_score', 0) > 0)
-                                        <div class="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                                            <span class="text-slate-600 font-medium flex items-center gap-2">
-                                                <i class="fas fa-bullseye text-slate-500 w-4 text-center" aria-hidden="true"></i>
-                                                Ambang Batas (KKM)
-                                            </span>
-                                            <span class="font-bold text-slate-800 text-right">
-                                                {{ data_get($postTestBab, 'passing_score') }} Poin
-                                            </span>
+                                        <div class="flex items-baseline justify-between gap-4 py-2.5">
+                                            <dt class="text-slate-500">Ambang Batas (KKM)</dt>
+                                            <dd class="font-semibold text-slate-900 text-right tabular-nums">{{ data_get($postTestBab, 'passing_score') }} Poin</dd>
                                         </div>
                                     @endif
-                                </div>
+                                </dl>
 
-                                <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
                                     {{ $currentEvalType === 'upload'
                                         ? 'Anda akan diarahkan ke halaman penugasan berkas untuk mengunduh berkas soal dan mengunggah hasil pengerjaan Anda.'
-                                        : 'Apakah Anda yakin ingin memulai pengerjaan evaluasi sekarang? Pastikan koneksi internet stabil sebelum melanjutkan.' }}
+                                        : 'Pastikan koneksi internet stabil sebelum memulai pengerjaan evaluasi.' }}
                                 </p>
 
                                 <div class="pt-1 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
                                     <button type="button" @click="closeEvalModal()"
-                                        class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-md text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors cursor-pointer">
+                                        class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] transition-colors cursor-pointer">
                                         Batal
                                     </button>
                                     <a href="{{ $postTestBab ? route('user.course.test.show', ['slug' => $courseSlug, 'postTestId' => $postTestBab->id]) : '#' }}"
-                                        class="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-md text-xs sm:text-sm font-bold bg-[#0B5CFF] hover:bg-[#094EE0] text-white shadow-sm transition-all">
+                                        class="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#0B5CFF] hover:bg-[#094EE0] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] focus-visible:ring-offset-2 transition-colors">
                                         <i class="fas {{ $currentEvalType === 'upload' ? 'fa-file-alt' : 'fa-play' }} text-xs" aria-hidden="true"></i>
                                         <span>{{ $currentEvalType === 'upload' ? 'Ya, Buka Lembar Tugas' : 'Ya, Kerjakan Sekarang' }}</span>
                                     </a>
@@ -905,43 +898,40 @@
             </div>
 
             <div class="w-full lg:w-72 xl:w-80 shrink-0 order-1 lg:order-2">
-                <div class="lg:sticky lg:top-6 rounded-md border border-slate-200 bg-slate-50/70 p-4 sm:p-5 shadow-2xs">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-200/90">
-                        <div class="flex items-center gap-2">
-                            <i class="fas fa-list-check text-[#13416B] text-xs" aria-hidden="true"></i>
-                            <span class="text-xs font-bold uppercase tracking-wider text-slate-700">On This Page</span>
-                        </div>
+                <div class="lg:sticky lg:top-6 rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Tahapan Agenda</span>
                         <button type="button" onclick="window.startSectionTour && window.startSectionTour()"
-                            class="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 hover:text-[#13416B] border border-slate-200 rounded-md transition-all shadow-2xs cursor-pointer shrink-0">
+                            class="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 hover:text-[#13416B] border border-slate-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] transition-colors cursor-pointer shrink-0">
                             <i class="fas fa-route text-[#13416B] text-xs" aria-hidden="true"></i>
                             <span>Panduan</span>
                         </button>
                     </div>
 
-                    <div class="py-3 border-b border-slate-200/70">
-                        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600 mb-1.5">
+                    <div class="py-3 border-b border-slate-100">
+                        <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-1.5">
                             <span>Progres Agenda</span>
-                            <span class="font-bold {{ $progressPercent === 100 ? 'text-emerald-700' : 'text-[#13416B]' }}">{{ $progressPercent }}%</span>
+                            <span class="font-semibold tabular-nums {{ $progressPercent === 100 ? 'text-emerald-700' : 'text-[#0B5CFF]' }}">{{ $progressPercent }}%</span>
                         </div>
-                        <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                            <div class="h-full {{ $progressPercent === 100 ? 'bg-emerald-700' : 'bg-[#13416B]' }} transition-all duration-300 rounded-full"
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full {{ $progressPercent === 100 ? 'bg-emerald-600' : 'bg-[#0B5CFF]' }} transition-all duration-300 rounded-full"
                                 style="width: {{ $progressPercent }}%"></div>
                         </div>
                     </div>
 
-                    <nav aria-label="Daftar aktivitas agenda" class="space-y-1.5 pt-3">
+                    <nav aria-label="Daftar aktivitas agenda" class="space-y-1 pt-3">
                         <a href="#pembelajaran-mandiri"
-                            class="group flex items-start gap-2.5 min-h-[44px] p-2.5 rounded-md hover:bg-white hover:shadow-2xs transition-all border border-transparent hover:border-slate-200">
+                            class="group flex items-start gap-2.5 min-h-[44px] p-2 rounded-lg hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]">
                             <div class="mt-0.5 shrink-0">
-                                <div class="w-5 h-5 rounded-full {{ $isMateriDone ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700' }} flex items-center justify-center text-[10px] font-bold">
+                                <div class="w-5 h-5 rounded-full {{ $isMateriDone ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-700' }} flex items-center justify-center text-[10px] font-bold tabular-nums">
                                     1
                                 </div>
                             </div>
                             <div class="min-w-0 flex-1">
-                                <p class="font-bold text-xs text-slate-800 group-hover:text-[#13416B] transition-colors leading-snug">
+                                <p class="font-semibold text-xs text-slate-900 group-hover:text-[#0B5CFF] transition-colors leading-snug">
                                     Pembelajaran Mandiri
                                 </p>
-                                <p class="text-[11px] {{ $isMateriDone ? 'text-emerald-700 font-semibold' : 'text-slate-600' }} mt-0.5">
+                                <p class="text-[11px] tabular-nums {{ $isMateriDone ? 'text-emerald-700 font-medium' : 'text-slate-500' }} mt-0.5">
                                     {{ $completedContentsCount }}/{{ $totalCount }} materi selesai
                                 </p>
                             </div>
