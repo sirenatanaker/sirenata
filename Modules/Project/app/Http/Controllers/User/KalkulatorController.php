@@ -16,34 +16,12 @@ class KalkulatorController extends Controller
             abort(403, 'Layanan Penghitung RTK tidak tersedia untuk sektor Swasta.');
         }
 
-        return redirect()->away('https://pusren.kemnaker.go.id/demo/mesin-rtk-makro/');
+        return redirect()->route('user.rtk-calculator.sandbox');
     }
 
     public function project($projectId)
     {
-        $project = Project::with('participants')->findOrFail($projectId);
-        $user = Auth::user();
-
-        if (! $user || ! $user->can('viewProjection', $project)) {
-            if ($user && $project->hasParticipant($user)) {
-                abort(403, 'Lembar kerja proyeksi hanya dapat dibuka ketika proyek berstatus On Progress atau Selesai.');
-            }
-
-            abort(403, 'Anda bukan anggota proyek ini.');
-        }
-
-        $projectRole = $project->roleFor($user);
-        $canEdit = $user->can('editProjection', $project);
-
-        return view('project::kalkulator.index', [
-            'mode'        => 'project',
-            'projectId'   => $project->id,
-            'project'     => $project,
-            'projectRole' => $projectRole,
-            'isLeader'    => $project->isLeader($user),
-            'canEdit'     => $canEdit,
-            'isReadOnly'  => ! $canEdit,
-        ]);
+        return redirect()->route('user.rtk-calculator.project', ['projectId' => $projectId]);
     }
 
     public function save(Request $request)
