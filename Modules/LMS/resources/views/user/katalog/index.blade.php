@@ -432,20 +432,24 @@
                                         <div class="w-12 h-1.5 bg-white/40 rounded-full"></div>
                                     </div>
 
-                                    <div class="px-4 sm:px-6 pt-3 sm:pt-5 pb-5 sm:pb-6">
+                                    <div class="px-5 sm:px-6 pt-3.5 sm:pt-6 pb-5 sm:pb-6">
                                         <div class="flex items-start justify-between gap-3 sm:gap-4">
                                             <div class="flex-1 min-w-0">
                                                 <template x-if="selected.isEvent && selected.bimtekBatchName">
-                                                    <div class="flex items-center gap-2 text-xs sm:text-sm mb-1 sm:mb-1.5">
-                                                        <span class="font-semibold text-sky-200 tracking-wide truncate" :title="selected.bimtekBatchName" x-text="selected.bimtekBatchName"></span>
-                                                    </div>
+                                                    <p class="text-xs sm:text-sm font-bold text-slate-200 leading-none mb-2 truncate"
+                                                       style="font-family: 'Kalam', cursive;"
+                                                       :title="selected.bimtekBatchName"
+                                                       x-text="selected.bimtekBatchName"></p>
                                                 </template>
 
-                                                <h3 id="enroll-title" class="text-base sm:text-lg font-bold text-white leading-snug line-clamp-3"
-                                                    :title="selected.name" x-text="selected.name"></h3>
+                                                <h3 id="enroll-title"
+                                                    class="text-lg sm:text-2xl font-medium tracking-wide text-white leading-snug line-clamp-3"
+                                                    style="font-family: 'Oswald', sans-serif;"
+                                                    :title="selected.name"
+                                                    x-text="selected.name"></h3>
                                             </div>
                                             <button type="button" x-ref="detailCloseBtn" @click="close()" aria-label="Tutup"
-                                                    class="shrink-0 w-11 h-11 -mr-2 -mt-1.5 rounded-md flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+                                                    class="shrink-0 w-11 h-11 -mr-2 -mt-1.5 rounded-lg flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer">
                                                 <i class="fas fa-times text-base" aria-hidden="true"></i>
                                             </button>
                                         </div>
@@ -480,28 +484,24 @@
                                     </div>
                                 </template>
 
-                                <div x-ref="modalBody" @scroll.passive="updateTimelineProgress()" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 sm:py-5 custom-scrollbar bg-slate-50/40">
+                                <div x-ref="modalBody" @scroll.passive="updateTimelineProgress()" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-6 py-5 custom-scrollbar bg-white">
 
                                     <template x-if="selected && selected.isEvent && selected.timelineSteps && activeTab === 'timeline'">
-                                        <div class="space-y-3.5 sm:space-y-4">
-                                            {{-- Banner Notifikasi Jika Pendaftaran Gelombang Ini Ditutup (Kuota Penuh atau Sedang Berlangsung) --}}
+                                        <div class="space-y-5">
+                                            {{-- Banner Notifikasi Jika Pendaftaran Gelombang Ini Ditutup --}}
                                             <template x-if="!selected.isEnrolledInThisBimtek && (!selected.isRegistrationOpen || selected.isQuotaFull || selected.bimtekStatus !== 'open_registration')">
-                                                <div class="p-3 sm:p-3.5 rounded-md border flex items-start gap-2.5 shadow-2xs"
+                                                <div class="p-3.5 rounded-lg border flex items-start gap-3"
                                                      :class="selected.isQuotaFull && selected.bimtekStatus === 'open_registration'
-                                                         ? 'bg-rose-50 border-rose-200/90 text-rose-900'
-                                                         : 'bg-amber-50 border-amber-200/90 text-amber-900'">
-                                                    <div class="w-7 h-7 rounded-md border flex items-center justify-center shrink-0 mt-0.5"
-                                                         :class="selected.isQuotaFull && selected.bimtekStatus === 'open_registration'
-                                                             ? 'bg-rose-100/80 border-rose-200 text-rose-700'
-                                                             : 'bg-amber-100/80 border-amber-200 text-amber-700'">
-                                                        <i class="text-xs" aria-hidden="true" :class="selected.isQuotaFull && selected.bimtekStatus === 'open_registration' ? 'fas fa-lock' : 'fas fa-calendar-times'"></i>
-                                                    </div>
+                                                         ? 'bg-rose-50/70 border-rose-200 text-rose-900'
+                                                         : 'bg-amber-50/70 border-amber-200 text-amber-900'">
+                                                    <i class="text-sm mt-0.5 shrink-0" aria-hidden="true"
+                                                       :class="selected.isQuotaFull && selected.bimtekStatus === 'open_registration' ? 'fas fa-lock text-rose-700' : 'fas fa-calendar-times text-amber-700'"></i>
                                                     <div class="flex-1 min-w-0">
-                                                        <h5 class="text-xs sm:text-sm font-bold mb-0.5"
+                                                        <h4 class="text-xs sm:text-sm font-semibold mb-0.5"
                                                             x-text="selected.isQuotaFull && selected.bimtekStatus === 'open_registration'
-                                                                ? 'Pendaftaran Ditutup · Kuota Terpenuhi'
-                                                                : 'Pendaftaran Gelombang Ini Telah Ditutup'"></h5>
-                                                        <p class="text-xs leading-relaxed opacity-90"
+                                                                ? 'Pendaftaran Ditutup (Kuota Terpenuhi)'
+                                                                : 'Pendaftaran Gelombang Ini Telah Ditutup'"></h4>
+                                                        <p class="text-xs leading-relaxed text-slate-700"
                                                            x-text="selected.isQuotaFull && selected.bimtekStatus === 'open_registration'
                                                                ? 'Kuota peserta gelombang ini telah penuh sehingga pendaftaran ditutup otomatis. Silakan nantikan gelombang berikutnya.'
                                                                : 'Pelatihan sedang berlangsung atau masa pendaftaran telah berakhir. Anda dapat mengikuti gelombang berikutnya.'"></p>
@@ -509,189 +509,212 @@
                                                 </div>
                                             </template>
 
-                                            {{-- Stepper 3 Tahap Beralur (Garis Timeline Berwarna Mengikuti Scroll) --}}
-                                            <div class="relative pl-8 sm:pl-10 space-y-3.5 sm:space-y-4">
-                                                {{-- Track Garis Timeline + Fill Berwarna Dinamis --}}
-                                                <div class="absolute left-[11px] sm:left-[13px] top-4 bottom-4 w-0.5 bg-slate-200 rounded-full overflow-hidden pointer-events-none z-0">
-                                                    <div class="w-full bg-gradient-to-b from-[#0B5CFF] via-[#13416B] to-[#547996] rounded-full transition-[height] duration-100 ease-out will-change-[height]"
-                                                         :style="'height: ' + timelineFillPct + '%'"></div>
-                                                </div>
-
+                                            {{-- Alur 3 Tahap Pelaksanaan (Tanpa Nested Card & Tanpa Gradient Scroll) --}}
+                                            <ol class="relative space-y-5">
                                                 <template x-for="(step, idx) in selected.timelineSteps" :key="idx">
-                                                    <div class="relative">
-                                                        {{-- Dot / Icon Step --}}
-                                                        <div class="absolute z-10 -left-8 sm:-left-10 top-3.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold transition-all shadow-2xs"
-                                                             :class="{
-                                                                 'bg-emerald-700 text-white ring-3 ring-emerald-50': step.status === 'completed' && !(step.step === 1 && selected.isQuotaFull),
-                                                                 'bg-rose-600 text-white ring-3 ring-rose-50': step.step === 1 && selected.isQuotaFull,
-                                                                 'bg-[#0B5CFF] text-white ring-3 ring-blue-100': step.status === 'active',
-                                                                 'bg-white text-slate-600 border-2 border-slate-300': step.status === 'upcoming'
-                                                             }">
+                                                    <li class="relative pl-9 sm:pl-10 pb-5 border-b border-slate-100 last:border-b-0 last:pb-0">
+                                                        {{-- Garis penghubung antar tahap --}}
+                                                        <span x-show="idx < selected.timelineSteps.length - 1"
+                                                              class="absolute left-[11px] sm:left-[12px] top-7 bottom-0 w-px bg-slate-200"
+                                                              aria-hidden="true"></span>
+
+                                                        {{-- Penanda nomor / status tahap --}}
+                                                        <span class="absolute left-0 top-0.5 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold tabular-nums"
+                                                              :class="{
+                                                                  'bg-emerald-700 text-white': step.status === 'completed' && !(step.step === 1 && selected.isQuotaFull),
+                                                                  'bg-rose-600 text-white': step.step === 1 && selected.isQuotaFull,
+                                                                  'bg-[#0B5CFF] text-white': step.status === 'active',
+                                                                  'bg-slate-100 text-slate-600 border border-slate-300': step.status === 'upcoming'
+                                                              }"
+                                                              aria-hidden="true">
                                                             <template x-if="step.step === 1 && selected.isQuotaFull">
-                                                                <i class="fas fa-lock text-[10px] sm:text-xs" aria-hidden="true"></i>
+                                                                <i class="fas fa-lock text-[10px]"></i>
                                                             </template>
                                                             <template x-if="!(step.step === 1 && selected.isQuotaFull) && step.status === 'completed'">
-                                                                <i class="fas fa-check text-[10px] sm:text-xs" aria-hidden="true"></i>
+                                                                <i class="fas fa-check text-[10px]"></i>
                                                             </template>
                                                             <template x-if="!(step.step === 1 && selected.isQuotaFull) && step.status !== 'completed'">
                                                                 <span x-text="step.step"></span>
                                                             </template>
+                                                        </span>
+
+                                                        {{-- Kepala Tahap: Judul + Label Status Eksplisit --}}
+                                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                                            <h4 class="font-semibold text-sm sm:text-base text-slate-900 leading-snug" x-text="step.title"></h4>
+                                                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded"
+                                                                  :class="{
+                                                                      'bg-rose-50 text-rose-700': step.step === 1 && selected.isQuotaFull,
+                                                                      'bg-emerald-50 text-emerald-800': step.status === 'completed' && !(step.step === 1 && selected.isQuotaFull),
+                                                                      'bg-[#EEF5FC] text-[#0B5CFF]': step.status === 'active' && !(step.step === 1 && selected.isQuotaFull),
+                                                                      'bg-slate-100 text-slate-600': step.status === 'upcoming'
+                                                                  }"
+                                                                  x-text="(step.step === 1 && selected.isQuotaFull)
+                                                                      ? 'Kuota Penuh'
+                                                                      : (step.status === 'active'
+                                                                          ? 'Berlangsung'
+                                                                          : (step.status === 'completed' ? 'Selesai' : 'Akan Datang'))"></span>
                                                         </div>
 
-                                                        {{-- Card Timeline Beralur --}}
-                                                        <div class="p-3.5 sm:p-4 rounded-md border transition-all"
-                                                             :class="{
-                                                                 'bg-white border-[#0B5CFF]/35 shadow-xs': step.status === 'active',
-                                                                 'bg-slate-50/80 border-slate-200/80': step.status === 'completed',
-                                                                 'bg-white border-slate-200/70': step.status === 'upcoming'
-                                                             }">
-                                                            <div class="font-bold text-sm sm:text-base text-slate-800 leading-snug" x-text="step.title"></div>
+                                                        {{-- Detail Jadwal & Informasi Tahap --}}
+                                                        <dl class="mt-2.5 space-y-1.5 text-xs sm:text-sm">
+                                                            <div class="flex items-baseline gap-3">
+                                                                <dt class="w-20 sm:w-24 shrink-0 text-slate-500">Jadwal</dt>
+                                                                <dd class="font-semibold text-slate-800 tabular-nums min-w-0" x-text="step.date_range"></dd>
+                                                            </div>
 
-                                                            <dl class="mt-2.5 space-y-1.5 text-xs sm:text-sm">
-                                                                <div class="flex items-baseline gap-2">
-                                                                    <dt class="w-24 sm:w-28 shrink-0 text-slate-500">Jadwal</dt>
-                                                                    <dd class="font-semibold text-slate-800 min-w-0" x-text="step.date_range"></dd>
-                                                                </div>
-
-                                                                <template x-if="step.step === 1">
-                                                                    <div class="flex items-baseline gap-2">
-                                                                        <dt class="w-24 sm:w-28 shrink-0 text-slate-500">Kuota</dt>
-                                                                        <dd class="font-semibold min-w-0"
-                                                                            :class="selected.isQuotaFull ? 'text-rose-600' : 'text-slate-800'">
-                                                                            <template x-if="selected.bimtekQuota > 0">
-                                                                                <span x-text="selected.isQuotaFull
-                                                                                    ? 'Penuh (' + selected.bimtekParticipants + '/' + selected.bimtekQuota + ' Peserta)'
-                                                                                    : selected.bimtekParticipants + ' / ' + selected.bimtekQuota + ' Peserta'"></span>
-                                                                            </template>
-                                                                            <template x-if="selected.bimtekQuota <= 0">
-                                                                                <span x-text="'Tanpa Batas (' + (selected.bimtekParticipants || 0) + ' terdaftar)'"></span>
-                                                                            </template>
-                                                                        </dd>
-                                                                    </div>
-                                                                </template>
-
-                                                                <template x-if="step.step === 2">
-                                                                    <div class="pt-0.5">
-                                                                        <dt class="text-slate-500 mb-1.5">Sesi Zoom</dt>
-                                                                        <dd class="pl-6 sm:pl-7 mb-1">
-                                                                            <template x-if="step.zoom_sessions && step.zoom_sessions.length > 0">
-                                                                                <ul class="space-y-1.5 list-disc pl-4 marker:text-slate-400">
-                                                                                    <template x-for="zs in step.zoom_sessions" :key="zs.number">
-                                                                                        <li>
-                                                                                            <span class="font-medium text-slate-500" x-text="zs.label + ':'"></span>
-                                                                                            <span class="font-semibold text-[#13416B] ml-1" x-text="zs.schedule"></span>
-                                                                                        </li>
-                                                                                    </template>
-                                                                                </ul>
-                                                                            </template>
-                                                                            <template x-if="!step.zoom_sessions || step.zoom_sessions.length === 0">
-                                                                                <span class="font-semibold text-[#13416B]" x-text="step.zoom_time || (selected.bimtekExecutionLabel || 'Daring (Zoom)')"></span>
-                                                                            </template>
-                                                                        </dd>
-                                                                    </div>
-                                                                </template>
-
-                                                                <template x-if="step.step === 3">
-                                                                    <div class="flex items-baseline gap-2">
-                                                                        <dt class="w-24 sm:w-28 shrink-0 text-slate-500">Kegiatan</dt>
-                                                                        <dd class="font-semibold text-slate-800 min-w-0">Evaluasi Akhir &amp; Evaluasi Narasumber</dd>
-                                                                    </div>
-                                                                </template>
-                                                            </dl>
-
-                                                            <template x-if="step.step === 1 && selected.bimtekQuota > 0 && (selected.isRegistrationOpen || selected.isQuotaFull)">
-                                                                <div class="mt-3 pt-2.5 border-t border-slate-100">
-                                                                    <div class="flex items-center justify-between gap-2 text-xs mb-1.5">
-                                                                        <span class="font-semibold"
-                                                                              :class="selected.isQuotaFull ? 'text-rose-600' : 'text-slate-600'"
-                                                                              x-text="selected.isQuotaFull ? 'Kuota Terpenuhi' : 'Keterisian Kuota'"></span>
-                                                                        <span class="font-bold tabular-nums"
-                                                                              :class="selected.isQuotaFull ? 'text-rose-600' : (selected.bimtekQuotaPct >= 85 ? 'text-amber-700' : 'text-[#0B5CFF]')"
-                                                                              x-text="selected.bimtekQuotaPct + '%'"></span>
-                                                                    </div>
-                                                                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                                                                        <div class="h-full rounded-full transition-all duration-300"
-                                                                             :class="selected.isQuotaFull ? 'bg-rose-500' : (selected.bimtekQuotaPct >= 85 ? 'bg-amber-500' : 'bg-[#0B5CFF]')"
-                                                                             :style="'width: ' + selected.bimtekQuotaPct + '%'"></div>
-                                                                    </div>
+                                                            <template x-if="step.step === 1">
+                                                                <div class="flex items-baseline gap-3">
+                                                                    <dt class="w-20 sm:w-24 shrink-0 text-slate-500">Kuota</dt>
+                                                                    <dd class="font-semibold tabular-nums min-w-0"
+                                                                        :class="selected.isQuotaFull ? 'text-rose-700' : 'text-slate-800'">
+                                                                        <template x-if="selected.bimtekQuota > 0">
+                                                                            <span x-text="selected.isQuotaFull
+                                                                                ? 'Penuh (' + selected.bimtekParticipants + '/' + selected.bimtekQuota + ' Peserta)'
+                                                                                : selected.bimtekParticipants + ' / ' + selected.bimtekQuota + ' Peserta'"></span>
+                                                                        </template>
+                                                                        <template x-if="selected.bimtekQuota <= 0">
+                                                                            <span x-text="'Tanpa Batas (' + (selected.bimtekParticipants || 0) + ' terdaftar)'"></span>
+                                                                        </template>
+                                                                    </dd>
                                                                 </div>
                                                             </template>
-                                                        </div>
-                                                    </div>
+
+                                                            <template x-if="step.step === 2 && (!step.zoom_sessions || step.zoom_sessions.length === 0)">
+                                                                <div class="flex items-baseline gap-3">
+                                                                    <dt class="w-20 sm:w-24 shrink-0 text-slate-500">Sesi Zoom</dt>
+                                                                    <dd class="font-semibold text-slate-800 min-w-0" x-text="step.zoom_time || (selected.bimtekExecutionLabel || 'Daring (Zoom)')"></dd>
+                                                                </div>
+                                                            </template>
+
+                                                            <template x-if="step.step === 3">
+                                                                <div class="flex items-baseline gap-3">
+                                                                    <dt class="w-20 sm:w-24 shrink-0 text-slate-500">Kegiatan</dt>
+                                                                    <dd class="font-semibold text-slate-800 min-w-0">Evaluasi Akhir &amp; Evaluasi Narasumber</dd>
+                                                                </div>
+                                                            </template>
+                                                        </dl>
+
+                                                        {{-- Daftar Sesi Zoom --}}
+                                                        <template x-if="step.step === 2 && step.zoom_sessions && step.zoom_sessions.length > 0">
+                                                            <div class="mt-3 pt-2.5 border-t border-slate-100">
+                                                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                                                    <span class="text-xs font-semibold text-slate-600">Sesi Zoom</span>
+                                                                    <span class="text-xs font-medium text-slate-500 tabular-nums" x-text="step.zoom_sessions.length + ' sesi'"></span>
+                                                                </div>
+                                                                <ol class="divide-y divide-slate-100 text-xs sm:text-sm">
+                                                                    <template x-for="zs in step.zoom_sessions" :key="zs.number">
+                                                                        <li class="py-2 first:pt-0.5 last:pb-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4">
+                                                                            <div class="flex items-center gap-2.5 min-w-0">
+                                                                                <span class="w-5 h-5 rounded-full bg-[#EEF5FC] text-[#13416B] text-[11px] font-bold inline-flex items-center justify-center tabular-nums shrink-0" x-text="zs.number" aria-hidden="true"></span>
+                                                                                <span class="font-medium text-slate-700 truncate" x-text="zs.label"></span>
+                                                                            </div>
+                                                                            <span class="font-semibold text-slate-900 tabular-nums pl-7 sm:pl-0 sm:text-right shrink-0" x-text="zs.schedule"></span>
+                                                                        </li>
+                                                                    </template>
+                                                                </ol>
+                                                            </div>
+                                                        </template>
+
+                                                        {{-- Bar Keterisian Kuota --}}
+                                                        <template x-if="step.step === 1 && selected.bimtekQuota > 0 && (selected.isRegistrationOpen || selected.isQuotaFull)">
+                                                            <div class="mt-3 pt-2.5 border-t border-slate-100">
+                                                                <div class="flex items-center justify-between gap-2 text-xs mb-1.5">
+                                                                    <span class="font-medium"
+                                                                          :class="selected.isQuotaFull ? 'text-rose-700' : 'text-slate-600'"
+                                                                          x-text="selected.isQuotaFull ? 'Kuota Terpenuhi' : 'Keterisian Kuota'"></span>
+                                                                    <span class="font-semibold tabular-nums"
+                                                                          :class="selected.isQuotaFull ? 'text-rose-700' : (selected.bimtekQuotaPct >= 85 ? 'text-amber-700' : 'text-[#0B5CFF]')"
+                                                                          x-text="selected.bimtekQuotaPct + '%'"></span>
+                                                                </div>
+                                                                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                                                    <div class="h-full rounded-full transition-all duration-300"
+                                                                         :class="selected.isQuotaFull ? 'bg-rose-600' : (selected.bimtekQuotaPct >= 85 ? 'bg-amber-600' : 'bg-[#0B5CFF]')"
+                                                                         :style="'width: ' + selected.bimtekQuotaPct + '%'"></div>
+                                                                </div>
+                                                            </div>
+                                                        </template>
+                                                    </li>
                                                 </template>
-                                            </div>
+                                            </ol>
                                         </div>
                                     </template>
 
                                     <template x-if="activeTab === 'curriculum' || !(selected && selected.isEvent && selected.timelineSteps && selected.timelineSteps.length > 0)">
-                                        <div class="space-y-4">
+                                        <div class="space-y-5">
                                             <template x-if="selected && selected.description">
-                                                <div class="pb-3.5 border-b border-slate-200/80">
-                                                    <h4 class="text-xs sm:text-sm font-bold text-slate-800 mb-1">Deskripsi</h4>
-                                                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" x-text="selected.description"></p>
+                                                <div class="pb-4 border-b border-slate-100">
+                                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Tentang Pelatihan</h4>
+                                                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed" x-text="selected.description"></p>
                                                 </div>
                                             </template>
 
-                                            <div class="space-y-2.5">
-                                                <template x-for="(section, i) in selected.sections" :key="i">
-                                                    <div class="bg-white rounded-md border transition-all duration-200 overflow-hidden"
-                                                         :class="isExpanded(i) ? 'border-slate-300 shadow-xs' : 'border-slate-200/80 hover:border-slate-300'">
+                                            <template x-if="selected.sections.length > 0">
+                                                <div>
+                                                    <div class="flex items-center justify-between gap-2 mb-2">
+                                                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Daftar Modul</h4>
+                                                        <span class="text-xs font-medium text-slate-500 tabular-nums"
+                                                              x-text="selected.sections.length + ' modul'"></span>
+                                                    </div>
 
-                                                        <button type="button"
-                                                                @click="toggleSection(i)"
-                                                                class="w-full flex items-center gap-3 px-3.5 sm:px-4 py-3 text-left transition-colors cursor-pointer select-none"
-                                                                :class="isExpanded(i) ? 'bg-slate-50/70' : 'hover:bg-slate-50/40'"
-                                                                :aria-expanded="isExpanded(i)">
+                                                    <div class="divide-y divide-slate-200/80 border-y border-slate-200/80">
+                                                        <template x-for="(section, i) in selected.sections" :key="i">
+                                                            <div>
+                                                                <button type="button"
+                                                                        @click="toggleSection(i)"
+                                                                        class="w-full min-h-[48px] flex items-center gap-3 py-3 px-1 text-left transition-colors cursor-pointer select-none hover:bg-slate-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] focus-visible:ring-inset"
+                                                                        :aria-expanded="isExpanded(i)">
 
-                                                            <span class="shrink-0 w-6 h-6 sm:w-7 sm:h-7 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center transition-colors"
-                                                                  :class="isExpanded(i) ? 'bg-[#0B5CFF] text-white shadow-xs' : 'bg-slate-100 text-slate-600'"
-                                                                  x-text="i + 1"></span>
+                                                                    <span class="shrink-0 w-6 h-6 rounded-full text-xs font-bold tabular-nums flex items-center justify-center transition-colors"
+                                                                          :class="isExpanded(i) ? 'bg-[#0B5CFF] text-white' : 'bg-slate-100 text-slate-700'"
+                                                                          x-text="i + 1"
+                                                                          aria-hidden="true"></span>
 
-                                                            <span class="flex-1 min-w-0 text-sm sm:text-base font-semibold text-slate-800 leading-snug line-clamp-2 wrap-break-word"
-                                                                  :title="section.name"
-                                                                  x-text="section.name"></span>
+                                                                    <span class="flex-1 min-w-0 text-sm sm:text-[15px] font-semibold text-slate-900 leading-snug line-clamp-2 wrap-break-word"
+                                                                          :title="section.name"
+                                                                          x-text="section.name"></span>
 
-                                                            <div class="shrink-0 flex items-center gap-2">
-                                                                <span class="text-xs sm:text-[13px] font-medium text-slate-500"
-                                                                      x-text="section.contents.length + ' materi'"></span>
-                                                                <i class="fas fa-chevron-down text-xs text-slate-500 transition-transform duration-200"
-                                                                   aria-hidden="true"
-                                                                   :class="{ 'rotate-180 text-slate-700': isExpanded(i) }"></i>
-                                                            </div>
-                                                        </button>
+                                                                    <div class="shrink-0 flex items-center gap-2.5 pl-2">
+                                                                        <span class="text-xs font-medium text-slate-600 tabular-nums"
+                                                                              x-text="section.contents.length + ' materi'"></span>
+                                                                        <i class="fas fa-chevron-down text-[11px] text-slate-500 transition-transform duration-200"
+                                                                           aria-hidden="true"
+                                                                           :class="{ 'rotate-180 text-[#0B5CFF]': isExpanded(i) }"></i>
+                                                                    </div>
+                                                                </button>
 
-                                                        <div x-show="isExpanded(i)"
-                                                             x-collapse
-                                                             x-cloak
-                                                             class="border-t border-slate-100 divide-y divide-slate-100 bg-slate-50/50">
+                                                                <div x-show="isExpanded(i)"
+                                                                     x-collapse
+                                                                     x-cloak
+                                                                     class="bg-slate-50/70 border-t border-slate-100">
 
-                                                            <!-- Daftar Materi Konten -->
-                                                            <template x-for="(content, j) in section.contents" :key="j">
-                                                                <div class="flex items-start gap-2 pl-9 sm:pl-12 pr-3.5 sm:pr-4 py-2.5 text-xs sm:text-sm">
-                                                                    <span class="font-semibold text-slate-500 shrink-0 leading-snug"
-                                                                          x-text="(content.letter || topicLetter(j)) + '.'">
-                                                                    </span>
+                                                                    <ol x-show="section.contents.length > 0" class="divide-y divide-slate-100">
+                                                                        <template x-for="(content, j) in section.contents" :key="j">
+                                                                            <li class="flex items-start gap-2.5 pl-10 pr-2 py-2.5 text-xs sm:text-sm">
+                                                                                <span class="font-semibold text-slate-500 tabular-nums shrink-0 leading-snug"
+                                                                                      x-text="(content.letter || topicLetter(j)) + '.'"></span>
+                                                                                <span class="flex-1 min-w-0 font-medium text-slate-700 leading-snug line-clamp-2 wrap-break-word"
+                                                                                      :title="content.name"
+                                                                                      x-text="content.name"></span>
+                                                                            </li>
+                                                                        </template>
+                                                                    </ol>
 
-                                                                    <span class="flex-1 min-w-0 font-medium text-slate-700 leading-snug line-clamp-2 wrap-break-word"
-                                                                          :title="content.name"
-                                                                          x-text="content.name"></span>
+                                                                    <p x-show="section.contents.length === 0" class="py-3 pl-10 pr-2 text-xs sm:text-sm text-slate-500">
+                                                                        Belum ada topik materi pada modul ini.
+                                                                    </p>
                                                                 </div>
-                                                            </template>
-
-                                                            <div x-show="section.contents.length === 0" class="py-3 text-center text-xs sm:text-sm italic text-slate-600">
-                                                                Belum ada topik materi pada bagian ini.
                                                             </div>
-                                                        </div>
+                                                        </template>
                                                     </div>
-                                                </template>
-
-                                                <div x-show="selected.sections.length === 0" class="py-10 text-center bg-white rounded-md border border-dashed border-slate-200">
-                                                    <div class="w-11 h-11 mx-auto mb-2.5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center" aria-hidden="true">
-                                                        <i class="fas fa-book-open text-base"></i>
-                                                    </div>
-                                                    <p class="text-sm sm:text-base font-semibold text-slate-700">Kurikulum Belum Tersedia</p>
-                                                    <p class="text-xs sm:text-sm text-slate-600 mt-1">Materi untuk kursus ini sedang dalam tahap penyusunan.</p>
                                                 </div>
+                                            </template>
+
+                                            <div x-show="selected.sections.length === 0" class="py-10 text-center">
+                                                <div class="w-11 h-11 mx-auto mb-2.5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center" aria-hidden="true">
+                                                    <i class="fas fa-book-open text-base"></i>
+                                                </div>
+                                                <p class="text-sm sm:text-base font-semibold text-slate-800">Kurikulum Belum Tersedia</p>
+                                                <p class="text-xs sm:text-sm text-slate-600 mt-1">Materi untuk pelatihan ini sedang dalam tahap penyusunan.</p>
                                             </div>
                                         </div>
                                     </template>
@@ -755,56 +778,70 @@
                          x-transition:leave="transition ease-in duration-150"
                          x-transition:leave-start="opacity-100 scale-100"
                          x-transition:leave-end="opacity-0 scale-95"
-                         class="relative w-full max-w-sm sm:max-w-md max-h-[90dvh] overflow-y-auto bg-white rounded-md shadow-2xl p-4 sm:p-6 text-center">
+                         class="relative w-full max-w-md max-h-[90dvh] overflow-y-auto bg-white rounded-xl shadow-2xl ring-1 ring-slate-900/10 p-5 sm:p-6 text-left">
 
                         <template x-if="selected && selected.isEvent">
                             <div>
-                                <div class="w-10 h-10 sm:w-11 sm:h-11 mx-auto mb-2.5 sm:mb-3 rounded-full bg-blue-50 text-[#13416B] border border-blue-100 flex items-center justify-center text-base sm:text-lg" aria-hidden="true">
-                                    <i class="fas fa-calendar-check"></i>
-                                </div>
-
-                                <h3 id="confirm-title" class="text-base sm:text-lg font-extrabold text-slate-800 mb-1">
-                                    Daftar ke Pelatihan Ini?
-                                </h3>
-                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3 sm:mb-4">
-                                    Anda akan mendaftar ke gelombang pelatihan daring berikut ini.
-                                </p>
-
-                                <div class="p-3 sm:p-3.5 rounded-md bg-slate-50 border border-slate-200 text-left text-xs sm:text-sm space-y-2 mb-4">
-                                    <div>
-                                        <span class="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider block">Nama Kegiatan</span>
-                                        <p class="font-bold text-slate-900 mt-0.5 line-clamp-3 leading-snug" :title="selected.name" x-text="selected.name"></p>
-                                    </div>
-                                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/80">
-                                        <div>
-                                            <span class="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider block">Gelombang</span>
-                                            <p class="font-bold text-[#13416B] mt-0.5 line-clamp-2 leading-snug" :title="selected.bimtekBatchName" x-text="selected.bimtekBatchName"></p>
-                                        </div>
-                                        <div>
-                                            <span class="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider block">Kuota</span>
-                                            <p class="font-bold text-slate-800 mt-0.5" x-text="selected.bimtekQuota > 0 ? selected.bimtekQuota + ' Peserta' : 'Tanpa Batasan'"></p>
-                                        </div>
-                                    </div>
-                                    <div class="pt-2 border-t border-slate-200/80">
-                                        <span class="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider block">Jadwal Pelaksanaan</span>
-                                        <p class="font-semibold text-slate-800 mt-0.5 leading-snug">
-                                            <span x-text="selected.bimtekDates"></span> (<span x-text="selected.bimtekTime"></span>)
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <h3 id="confirm-title"
+                                            class="text-lg sm:text-xl font-medium tracking-wide text-slate-900 leading-snug"
+                                            style="font-family: 'Oswald', sans-serif;">
+                                            Daftar ke Pelatihan Ini?
+                                        </h3>
+                                        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                                            Periksa kembali rincian gelombang pelatihan sebelum melanjutkan pendaftaran.
                                         </p>
                                     </div>
+                                    <button type="button" @click="cancelConfirm()" :disabled="submitting" aria-label="Tutup"
+                                            class="shrink-0 w-10 h-10 -mr-2 -mt-1.5 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] transition-colors cursor-pointer disabled:opacity-50">
+                                        <i class="fas fa-times text-sm" aria-hidden="true"></i>
+                                    </button>
                                 </div>
+
+                                <dl class="my-4 divide-y divide-slate-100 border-y border-slate-200/80 text-xs sm:text-sm">
+                                    <div class="py-2.5 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+                                        <dt class="sm:w-24 shrink-0 text-slate-500">Pelatihan</dt>
+                                        <dd class="font-semibold text-slate-900 leading-snug min-w-0" :title="selected.name" x-text="selected.name"></dd>
+                                    </div>
+                                    <div class="py-2.5 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+                                        <dt class="sm:w-24 shrink-0 text-slate-500">Gelombang</dt>
+                                        <dd class="font-semibold text-[#13416B] leading-snug min-w-0" :title="selected.bimtekBatchName" x-text="selected.bimtekBatchName"></dd>
+                                    </div>
+                                    <div class="py-2.5 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+                                        <dt class="sm:w-24 shrink-0 text-slate-500">Jadwal</dt>
+                                        <dd class="font-semibold text-slate-800 tabular-nums leading-snug min-w-0">
+                                            <span x-text="selected.bimtekDates"></span>
+                                            <template x-if="selected.bimtekTime">
+                                                <span class="font-normal text-slate-600" x-text="' (' + selected.bimtekTime + ')'"></span>
+                                            </template>
+                                        </dd>
+                                    </div>
+                                    <div class="py-2.5 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+                                        <dt class="sm:w-24 shrink-0 text-slate-500">Kuota</dt>
+                                        <dd class="font-semibold text-slate-800 tabular-nums min-w-0"
+                                            x-text="selected.bimtekQuota > 0 ? selected.bimtekQuota + ' Peserta' : 'Tanpa Batas'"></dd>
+                                    </div>
+                                </dl>
                             </div>
                         </template>
 
                         <template x-if="selected && !selected.isEvent">
-                            <div>
-                                <div class="w-10 h-10 sm:w-11 sm:h-11 mx-auto mb-2.5 sm:mb-3 rounded-full bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center text-base sm:text-lg" aria-hidden="true">
-                                    <i class="fas fa-question"></i>
+                            <div class="mb-5">
+                                <div class="flex items-start justify-between gap-3">
+                                    <h3 id="confirm-title"
+                                        class="text-lg sm:text-xl font-medium tracking-wide text-slate-900 leading-snug"
+                                        style="font-family: 'Oswald', sans-serif;">
+                                        Daftar ke Kursus Ini?
+                                    </h3>
+                                    <button type="button" @click="cancelConfirm()" :disabled="submitting" aria-label="Tutup"
+                                            class="shrink-0 w-10 h-10 -mr-2 -mt-1.5 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] transition-colors cursor-pointer disabled:opacity-50">
+                                        <i class="fas fa-times text-sm" aria-hidden="true"></i>
+                                    </button>
                                 </div>
-
-                                <h3 id="confirm-title" class="text-base sm:text-lg font-bold text-slate-800 mb-1">Daftar ke kursus ini?</h3>
-                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-2">
                                     Anda akan mendaftar ke
-                                    <span class="font-semibold text-slate-800" x-text="selected ? selected.name : ''"></span>
+                                    <span class="font-semibold text-slate-900" x-text="selected ? selected.name : ''"></span>
                                     dan kursus ini akan langsung masuk ke daftar Kursus Saya.
                                 </p>
                             </div>
@@ -814,13 +851,17 @@
                             <form :action="selected.enrollUrl" method="POST" @submit="submitting = true">
                                 @csrf
                                 <input type="hidden" name="bimtek_event_id" :value="selected.bimtekId">
-                                <div class="grid grid-cols-2 gap-2">
+                                <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
+                                    <button x-show="!open && !submitting" type="button" @click="openFromConfirm()"
+                                            class="min-h-[44px] sm:mr-auto px-1 inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold text-[#13416B] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] rounded cursor-pointer">
+                                        <span>Lihat detail dulu</span>
+                                    </button>
                                     <button type="button" x-ref="confirmCancelBtn" @click="cancelConfirm()" :disabled="submitting"
-                                            class="min-h-[44px] px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold rounded-md text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors disabled:opacity-50 cursor-pointer">
+                                            class="min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] transition-colors disabled:opacity-50 cursor-pointer">
                                         Batal
                                     </button>
                                     <button type="submit" :disabled="submitting"
-                                            class="min-h-[44px] px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold rounded-md text-white bg-[#0B5CFF] hover:bg-[#094EE0] shadow-sm transition-colors inline-flex items-center justify-center gap-1.5 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer">
+                                            class="min-h-[44px] px-5 py-2 text-xs sm:text-sm font-semibold rounded-lg text-white bg-[#0B5CFF] hover:bg-[#094EE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] focus-visible:ring-offset-2 transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer">
                                         <svg x-show="submitting" class="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
@@ -830,13 +871,6 @@
                                 </div>
                             </form>
                         </template>
-
-                        <div x-show="!open && !submitting" class="mt-3 pt-3 border-t border-slate-100">
-                            <button type="button" @click="openFromConfirm()"
-                                    class="min-h-[44px] px-3 inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold text-[#13416B] hover:underline cursor-pointer">
-                                <i class="fas fa-list-ul text-[11px] sm:text-xs" aria-hidden="true"></i> Lihat detail dulu
-                            </button>
-                        </div>
                     </div>
                 </div>
             </div>
