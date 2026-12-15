@@ -1,0 +1,11 @@
+{
+    "name": "RTKCalculator",
+    "alias": "rtkcalculator",
+    "description": "Modul Mesin Hitung Proyeksi RTK Makro dengan kolaborasi tim kerja",
+    "keywords": ["rtk", "proyeksi", "kalkulator"],
+    "priority": 0,
+    "providers": [
+        "Modules\\RTKCalculator\\Providers\\RTKCalculatorServiceProvider"
+    ],
+    "files": []
+}

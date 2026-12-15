@@ -1,0 +1,22 @@
+{
+    "name": "nwidart/rtkcalculator",
+    "description": "Modul Mesin Hitung Proyeksi RTK Makro SIRENATA",
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\RTKCalculator\\": "app/",
+            "Modules\\RTKCalculator\\Database\\Factories\\": "database/factories/",
+            "Modules\\RTKCalculator\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\RTKCalculator\\Tests\\": "tests/"
+        }
+    }
+}

@@ -6,6 +6,7 @@
     "Dashboard": true,
     "LandingPage": true,
     "RTK": true,
+    "RTKCalculator": true,
     "MasterData": true,
     "Proyek": true,
     "Project": true,
