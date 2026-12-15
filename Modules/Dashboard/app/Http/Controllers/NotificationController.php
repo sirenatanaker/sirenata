@@ -5,7 +5,6 @@ namespace Modules\Dashboard\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 use Modules\Dashboard\Models\Notification;
 use Modules\Dashboard\Services\NotificationService;
 
@@ -17,25 +16,6 @@ class NotificationController extends Controller
     public function __construct(
         private NotificationService $notificationService
     ) {}
-
-    /**
-     * Halaman "Lihat Semua Notifikasi".
-     */
-    public function index(Request $request): View
-    {
-        $userId = $request->user()->id;
-        $filter = $request->string('filter')->toString();
-        $perPage = max(5, (int) config('dashboard.notifications.per_page', 15));
-
-        $notifications = $this->notificationService->getPaginatedNotifications($userId, $filter, $perPage);
-        $unreadCount = $this->notificationService->getUnreadCount($userId);
-
-        return view('dashboard::pages.notifications.index', [
-            'notifications' => $notifications,
-            'unreadCount'   => $unreadCount,
-            'filter'        => $filter,
-        ]);
-    }
 
     /**
      * Snapshot notifikasi terbaru untuk dropdown navbar.

@@ -206,10 +206,9 @@ class NotificationService
 
             $scheduleLabel = null;
             if ($isOpenReg && $regEnd) {
-                $scheduleLabel = 'Pendaftaran s/d ' . $regEnd->copy()->locale('id')->translatedFormat('d M Y');
-            } elseif ($execStart && $execEnd) {
-                $scheduleLabel = 'Pelaksanaan ' . $execStart->copy()->locale('id')->translatedFormat('d M')
-                    . ' – ' . $execEnd->copy()->locale('id')->translatedFormat('d M Y');
+                $scheduleLabel = 'Daftar s.d. ' . $regEnd->copy()->translatedFormat('d M Y');
+            } elseif ($execEnd) {
+                $scheduleLabel = 'Berlangsung s.d. ' . $execEnd->copy()->translatedFormat('d M Y');
             }
 
             $quota = (int) ($event->quota ?? 0);

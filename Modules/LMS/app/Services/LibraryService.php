@@ -18,7 +18,22 @@ class LibraryService
         ?string $libraryCategoryName = null
     ) {
         return Library::with(['libraryCategory', 'creator'])
-            ->when($search, fn($query) => $query->where('title', 'like', "%{$search}%"))
+            ->when($search, function ($query) use ($search) {
+                $normalized = preg_replace('/[\-\–\—\_\/\\\|:;,.\(\)\[\]\{\}&]+/u', ' ', trim((string) $search));
+                $tokens = preg_split('/\s+/u', trim((string) $normalized), -1, PREG_SPLIT_NO_EMPTY);
+                if (empty($tokens)) {
+                    $tokens = [trim((string) $search)];
+                }
+
+                foreach (array_slice(array_unique($tokens), 0, 8) as $token) {
+                    $like = '%' . $token . '%';
+                    $query->where(function ($sub) use ($like) {
+                        $sub->where('title', 'like', $like)
+                            ->orWhere('description', 'like', $like)
+                            ->orWhereHas('libraryCategory', fn ($cq) => $cq->where('name', 'like', $like));
+                    });
+                }
+            })
             ->when($libraryCategoryId, fn($query) => $query->where('library_category_id', $libraryCategoryId))
             ->when($libraryCategoryName, fn($query) => $query->whereHas('libraryCategory', function ($q) use ($libraryCategoryName) {
                 $q->where('name', $libraryCategoryName);

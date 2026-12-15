@@ -70,39 +70,84 @@
             </div>
         </div>
 
-        <div class="mb-6 sm:mb-8">
-            <div class="flex items-center justify-between gap-3 mb-3">
-                <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-600">
-                    <i class="fas fa-filter text-[#13416B] text-xs" aria-hidden="true"></i>
-                    <span>Kategori Pustaka</span>
-                </span>
-                @if ($type)
+        @php
+            $visibleCategoryLimit = 4;
+            $primaryCategories = $libraryCategories->take($visibleCategoryLimit);
+            $overflowCategories = $libraryCategories->slice($visibleCategoryLimit)->values();
+            $activeOverflowCategory = $overflowCategories->first(fn ($cat) => $type == $cat->name);
+        @endphp
+
+        <div class="mb-6 sm:mb-8 border-b border-slate-200 flex items-center justify-between gap-3 sm:gap-4"
+            x-data="{ openMore: false }"
+            @keydown.escape.window="openMore = false">
+            <div class="flex items-center gap-5 sm:gap-7 min-w-0 flex-1">
+                <nav aria-label="Filter kategori perpustakaan"
+                    class="flex items-center gap-5 sm:gap-7 overflow-x-auto -mb-px scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                     <a href="{{ route('user.library.index', ['search' => $search]) }}"
-                        class="min-h-[44px] sm:min-h-[32px] px-2.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-[#13416B] hover:bg-slate-200/60 inline-flex items-center gap-1.5 transition-colors">
-                        <i class="fas fa-rotate-left text-[10px]" aria-hidden="true"></i>
-                        <span>Reset Filter</span>
+                        @if (!$type) aria-current="page" @endif
+                        class="shrink-0 min-h-[44px] py-2.5 sm:py-3 px-0.5 border-b-2 text-xs sm:text-sm whitespace-nowrap inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:text-[#13416B] {{ !$type ? 'border-[#13416B] text-[#13416B] font-semibold' : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 font-medium' }}">
+                        <span>Semua Koleksi</span>
+                        <span class="text-xs tabular-nums {{ !$type ? 'text-[#13416B]/80 font-semibold' : 'text-slate-400 font-normal' }}">{{ $totalKoleksi ?? 0 }}</span>
                     </a>
+
+                    @foreach ($primaryCategories as $libraryCategory)
+                        @php $isActiveCat = ($type == $libraryCategory->name); @endphp
+                        <a href="{{ route('user.library.index', ['type' => $libraryCategory->name, 'search' => $search]) }}"
+                            @if ($isActiveCat) aria-current="page" @endif
+                            class="shrink-0 min-h-[44px] py-2.5 sm:py-3 px-0.5 border-b-2 text-xs sm:text-sm whitespace-nowrap inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:text-[#13416B] {{ $isActiveCat ? 'border-[#13416B] text-[#13416B] font-semibold' : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 font-medium' }}">
+                            <span>{{ $libraryCategory->name }}</span>
+                            <span class="text-xs tabular-nums {{ $isActiveCat ? 'text-[#13416B]/80 font-semibold' : 'text-slate-400 font-normal' }}">{{ $libraryCategory->libraries_count ?? 0 }}</span>
+                        </a>
+                    @endforeach
+                </nav>
+
+                @if ($overflowCategories->isNotEmpty())
+                    <div class="relative shrink-0 -mb-px" @click.outside="openMore = false">
+                        <button type="button"
+                            @click="openMore = !openMore"
+                            aria-haspopup="true"
+                            :aria-expanded="openMore ? 'true' : 'false'"
+                            class="min-h-[44px] py-2.5 sm:py-3 px-0.5 border-b-2 text-xs sm:text-sm whitespace-nowrap inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[#13416B] {{ $activeOverflowCategory ? 'border-[#13416B] text-[#13416B] font-semibold' : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 font-medium' }}">
+                            <span class="max-w-[140px] truncate">
+                                {{ $activeOverflowCategory ? $activeOverflowCategory->name : 'Lainnya' }}
+                            </span>
+                            @if ($activeOverflowCategory)
+                                <span class="text-xs tabular-nums text-[#13416B]/80 font-semibold">{{ $activeOverflowCategory->libraries_count ?? 0 }}</span>
+                            @else
+                                <span class="text-xs tabular-nums text-slate-400 font-normal">({{ $overflowCategories->count() }})</span>
+                            @endif
+                            <i class="fas fa-chevron-down text-[10px] transition-transform duration-150" :class="openMore ? 'rotate-180' : ''" aria-hidden="true"></i>
+                        </button>
+
+                        <div x-show="openMore" x-cloak
+                            x-transition:enter="transition ease-out duration-150"
+                            x-transition:enter-start="opacity-0 translate-y-1"
+                            x-transition:enter-end="opacity-100 translate-y-0"
+                            x-transition:leave="transition ease-in duration-100"
+                            x-transition:leave-start="opacity-100 translate-y-0"
+                            x-transition:leave-end="opacity-0 translate-y-1"
+                            class="absolute right-0 sm:left-0 sm:right-auto mt-1.5 w-64 max-h-72 overflow-y-auto bg-white rounded-xl border border-slate-200 shadow-lg py-1.5 z-30">
+                            @foreach ($overflowCategories as $overflowCat)
+                                @php $isOverflowActive = ($type == $overflowCat->name); @endphp
+                                <a href="{{ route('user.library.index', ['type' => $overflowCat->name, 'search' => $search]) }}"
+                                    @if ($isOverflowActive) aria-current="page" @endif
+                                    class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs sm:text-sm transition-colors {{ $isOverflowActive ? 'bg-[#EEF5FC] text-[#13416B] font-semibold' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium' }}">
+                                    <span class="truncate">{{ $overflowCat->name }}</span>
+                                    <span class="text-xs tabular-nums shrink-0 {{ $isOverflowActive ? 'text-[#13416B] font-semibold' : 'text-slate-400' }}">{{ $overflowCat->libraries_count ?? 0 }}</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
                 @endif
             </div>
 
-            <nav aria-label="Filter kategori perpustakaan"
-                class="flex items-center gap-2 sm:gap-2.5 overflow-x-auto pb-1 sm:flex-wrap sm:pb-0 scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+            @if ($type)
                 <a href="{{ route('user.library.index', ['search' => $search]) }}"
-                    @if (!$type) aria-current="page" @endif
-                    class="shrink-0 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-full text-xs sm:text-[13px] font-semibold transition-all duration-200 border inline-flex items-center gap-2 {{ !$type ? 'bg-[#13416B] text-white border-[#13416B] shadow-sm shadow-[#13416B]/20' : 'bg-white text-slate-700 border-slate-200/90 hover:border-[#13416B]/40 hover:text-[#13416B] hover:bg-white shadow-2xs' }}">
-                    <span>Semua Koleksi</span>
-                    <span class="text-xs font-semibold tabular-nums {{ !$type ? 'text-blue-200' : 'text-slate-500' }}">{{ $totalKoleksi ?? 0 }}</span>
+                    class="hidden sm:inline-flex shrink-0 items-center gap-1.5 min-h-[36px] px-2.5 text-xs font-medium text-slate-500 hover:text-[#13416B] transition-colors whitespace-nowrap">
+                    <i class="fas fa-rotate-left text-[10px]" aria-hidden="true"></i>
+                    <span>Reset</span>
                 </a>
-
-                @foreach ($libraryCategories as $libraryCategory)
-                    <a href="{{ route('user.library.index', ['type' => $libraryCategory->name, 'search' => $search]) }}"
-                        @if ($type == $libraryCategory->name) aria-current="page" @endif
-                        class="shrink-0 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-full text-xs sm:text-[13px] font-semibold transition-all duration-200 border inline-flex items-center gap-2 {{ $type == $libraryCategory->name ? 'bg-[#13416B] text-white border-[#13416B] shadow-sm shadow-[#13416B]/20' : 'bg-white text-slate-700 border-slate-200/90 hover:border-[#13416B]/40 hover:text-[#13416B] hover:bg-white shadow-2xs' }}">
-                        <span>{{ $libraryCategory->name }}</span>
-                        <span class="text-xs font-semibold tabular-nums {{ $type == $libraryCategory->name ? 'text-blue-200' : 'text-slate-500' }}">{{ $libraryCategory->libraries_count ?? 0 }}</span>
-                    </a>
-                @endforeach
-            </nav>
+            @endif
         </div>
 
         <div id="library-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-y-6 gap-x-3 sm:gap-6 lg:gap-8">

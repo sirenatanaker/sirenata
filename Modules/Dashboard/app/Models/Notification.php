@@ -268,25 +268,52 @@ class Notification extends Model
             default                                => 'Buka tabel',
         };
 
+        $rawThumb = $this->thumbnail_url;
+        $isDefaultThumb = empty($rawThumb) || str_contains((string) $rawThumb, 'ui-avatars.com');
+        $thumbBg = '#13416B';
+        if ($isDefaultThumb && !empty($rawThumb) && preg_match('/background=([0-9A-Fa-f]{6})/', (string) $rawThumb, $m)) {
+            $thumbBg = '#' . strtoupper($m[1]);
+        }
+
+        $batchName = isset($this->meta['batch_name']) ? trim((string) $this->meta['batch_name']) : null;
+        $waveLabel = $batchName;
+        $waveYear = null;
+        if ($batchName && preg_match('/^(.*?)\s*(?:tahun\s+)?(20\d{2})$/i', $batchName, $wm)) {
+            $waveLabel = trim($wm[1]) ?: $batchName;
+            $waveYear = $wm[2];
+        }
+
+        $description = $this->description;
+        if (in_array($this->type, ['bimtek.published', 'course.published'], true) && $description !== '') {
+            $description = preg_replace('/^Pendaftaran\s+s\/d\s+/i', 'Daftar s.d. ', $description);
+            $description = preg_replace('/^Pelaksanaan\s+s\/d\s+/i', 'Berlangsung s.d. ', $description);
+            $description = preg_replace('/^Evaluasi\s+s\/d\s+/i', 'Evaluasi s.d. ', $description);
+            $description = preg_replace('/\bs\/d\b/i', 's.d.', $description);
+        }
+
         return [
-            'id'           => $this->id,
-            'type'         => $this->type,
-            'section'      => $section,
-            'group'        => $this->meta['group'] ?? $meta['label'],
-            'icon'         => $this->meta['icon'] ?? $meta['icon'],
-            'tile'         => $this->meta['tile'] ?? $meta['tile'],
-            'batch_name'   => $this->meta['batch_name'] ?? null,
-            'quota_label'  => $this->meta['quota_label'] ?? null,
-            'status_badge' => $this->meta['status_badge'] ?? null,
-            'action_label' => $actionLabel,
-            'title'        => $title,
-            'description'  => $this->description,
-            'message'      => $this->message,
-            'thumbnail'    => $this->thumbnail_url,
-            'link'         => $this->link,
-            'time'         => $this->time_ago,
-            'read'         => $this->read_at !== null,
-            'created'      => $this->created_at?->toIso8601String(),
+            'id'               => $this->id,
+            'type'             => $this->type,
+            'section'          => $section,
+            'group'            => $this->meta['group'] ?? $meta['label'],
+            'icon'             => $this->meta['icon'] ?? $meta['icon'],
+            'tile'             => $this->meta['tile'] ?? $meta['tile'],
+            'batch_name'       => $batchName,
+            'wave_label'       => $waveLabel,
+            'wave_year'        => $waveYear,
+            'quota_label'      => $this->meta['quota_label'] ?? null,
+            'status_badge'     => $this->meta['status_badge'] ?? null,
+            'action_label'     => $actionLabel,
+            'title'            => $title,
+            'description'      => $description,
+            'message'          => $this->message,
+            'thumbnail'        => $isDefaultThumb ? null : $rawThumb,
+            'thumb_is_default' => $isDefaultThumb,
+            'thumb_bg'         => $thumbBg,
+            'link'             => $this->link,
+            'time'             => $this->time_ago,
+            'read'             => $this->read_at !== null,
+            'created'          => $this->created_at?->toIso8601String(),
         ];
     }
 

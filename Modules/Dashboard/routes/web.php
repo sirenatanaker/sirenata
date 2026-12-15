@@ -68,7 +68,6 @@ Route::prefix('notifications')
     ->name('notifications.')
     ->middleware(['auth', 'role:user|admin-province|admin-kab-kota'])
     ->group(function () {
-        Route::get('/', [NotificationController::class, 'index'])->name('index');
         Route::get('/latest', [NotificationController::class, 'latest'])->name('latest');
         Route::post('/read-all', [NotificationController::class, 'readAll'])->name('read-all');
         Route::delete('/{notification}', [NotificationController::class, 'destroy'])->name('destroy');

@@ -1427,11 +1427,36 @@ class UserDashboardService
     }
 
     /**
+     * Normalize and tokenize a search keyword so hyphens, punctuation, and
+     * extra whitespace never prevent matching (e.g. "undang - undang" matches "Undang-Undang").
+     *
+     * @return list<string>
+     */
+    private function tokenizeSearchKeyword(?string $keyword): array
+    {
+        $clean = trim((string) $keyword);
+        if ($clean === '') {
+            return [];
+        }
+
+        $normalized = preg_replace('/[\-\–\—\_\/\\\|:;,.\(\)\[\]\{\}&]+/u', ' ', $clean);
+        $parts = preg_split('/\s+/u', trim((string) $normalized), -1, PREG_SPLIT_NO_EMPTY);
+
+        if (empty($parts)) {
+            return [$clean];
+        }
+
+        return array_values(array_unique(array_slice($parts, 0, 8)));
+    }
+
+    /**
      * Search suggestions for user global search bar.
      */
     public function getSearchSuggestions(User $user, ?string $keyword): array
     {
-        if (empty($keyword)) {
+        $tokens = $this->tokenizeSearchKeyword($keyword);
+
+        if (empty($tokens)) {
             return [
                 'enrolled_courses' => [],
                 'available_catalogs' => [],
@@ -1440,83 +1465,140 @@ class UserDashboardService
             ];
         }
 
-        $getInitials = function ($name) {
-            $words = explode(' ', trim($name));
+        $getInitials = function (string $name): string {
+            $words = preg_split('/\s+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY);
             $initials = '';
-            foreach (array_slice($words, 0, 2) as $w) {
-                if (!empty($w)) {
-                    $initials .= strtoupper(substr($w, 0, 1));
-                }
+            foreach (array_slice($words ?: [], 0, 2) as $w) {
+                $initials .= strtoupper(mb_substr($w, 0, 1));
             }
             return strlen($initials) < 1 ? 'S' : (strlen($initials) > 2 ? substr($initials, 0, 2) : $initials);
         };
 
+        $applyCourseSearch = function ($query) use ($tokens): void {
+            foreach ($tokens as $token) {
+                $like = '%' . $token . '%';
+                $query->where(function ($sub) use ($like) {
+                    $sub->where('name', 'like', $like)
+                        ->orWhere('description', 'like', $like)
+                        ->orWhereHas('bimtekEvents', function ($eq) use ($like) {
+                            $eq->where('batch_name', 'like', $like)
+                                ->orWhere('batch_code', 'like', $like)
+                                ->orWhere('description', 'like', $like);
+                        });
+                });
+            }
+        };
+
+        $formatCourseThumb = function ($item, $activeEvent): array {
+            $rawThumb = $item->thumbnail
+                ? (str_starts_with($item->thumbnail, 'http') ? $item->thumbnail : asset('storage/' . $item->thumbnail))
+                : null;
+            $isDefault = empty($rawThumb) || str_contains((string) $rawThumb, 'ui-avatars.com');
+            $bgHex = '13416B';
+            if ($isDefault && !empty($rawThumb) && preg_match('/background=([0-9A-Fa-f]{6})/', (string) $rawThumb, $m)) {
+                $bgHex = strtoupper($m[1]);
+            }
+
+            return [
+                'cover' => $isDefault ? null : $rawThumb,
+                'bg_hex' => '#' . $bgHex,
+                'wave_label' => $activeEvent?->wave_number_label ?: ($activeEvent?->formatted_wave_subtitle ?: null),
+                'wave_year' => $activeEvent?->wave_year_label ?: null,
+            ];
+        };
+
         $enrolledCourseIds = $user->enrolledCourses()->pluck('course_id')->toArray();
 
-        $enrolledCourses = Course::whereIn('id', $enrolledCourseIds)
-            ->where(function ($query) use ($keyword) {
-                $query->where('name', 'like', "%{$keyword}%")
-                    ->orWhere('description', 'like', "%{$keyword}%");
-            })
-            ->limit(4)
-            ->get()
-            ->map(function ($item) use ($getInitials) {
-                return [
-                    'title' => $item->name,
-                    'subtitle' => 'Kursus Saya',
-                    'url' => route('user.course.my-course.detail', $item->slug),
-                    'initials' => $getInitials($item->name),
-                    'cover' => $item->thumbnail
-                        ? (str_starts_with($item->thumbnail, 'http') ? $item->thumbnail : asset('storage/' . $item->thumbnail))
-                        : null,
-                    'color' => 'bg-[#184A78]',
-                ];
-            });
+        $enrolledCourses = empty($enrolledCourseIds)
+            ? collect()
+            : Course::whereIn('id', $enrolledCourseIds)
+                ->with(['bimtekEvents' => fn ($q) => $q->latest()])
+                ->where($applyCourseSearch)
+                ->limit(4)
+                ->get()
+                ->map(function ($item) use ($getInitials, $formatCourseThumb) {
+                    $activeEvent = $item->bimtekEvents->first();
+                    $displayTitle = $activeEvent?->display_event_name ?: $item->name;
+                    $waveLabel = $activeEvent?->formatted_wave_subtitle;
+                    $subtitle = $displayTitle !== $item->name
+                        ? $item->name
+                        : ($waveLabel ?: 'Kursus Saya');
+                    $thumb = $formatCourseThumb($item, $activeEvent);
 
-        $availableCatalogs = Course::whereNotIn('id', $enrolledCourseIds)
+                    return [
+                        'title' => $displayTitle,
+                        'subtitle' => $subtitle,
+                        'url' => route('user.course.my-course.detail', $item->slug),
+                        'initials' => $getInitials($displayTitle),
+                        'cover' => $thumb['cover'],
+                        'bg_hex' => $thumb['bg_hex'],
+                        'wave_label' => $thumb['wave_label'],
+                        'wave_year' => $thumb['wave_year'],
+                        'color' => 'bg-[#13416B]',
+                    ];
+                });
+
+        $availableCatalogs = Course::query()
+            ->when(!empty($enrolledCourseIds), fn ($q) => $q->whereNotIn('id', $enrolledCourseIds))
             ->when($user->isSwastaUser(), fn ($q) => $q->where('audience', 'swasta'))
-            ->where(function ($query) use ($keyword) {
-                $query->where('name', 'like', "%{$keyword}%")
-                    ->orWhere('description', 'like', "%{$keyword}%");
-            })
+            ->with(['bimtekEvents' => fn ($q) => $q->latest()])
+            ->where($applyCourseSearch)
             ->limit(4)
             ->get()
-            ->map(function ($item) use ($getInitials) {
+            ->map(function ($item) use ($getInitials, $formatCourseThumb) {
+                $activeEvent = $item->bimtekEvents->first();
+                $displayTitle = $activeEvent?->display_event_name ?: $item->name;
+                $waveLabel = $activeEvent?->formatted_wave_subtitle;
+                $subtitle = $displayTitle !== $item->name
+                    ? $item->name
+                    : ($waveLabel ?: 'Katalog Pelatihan');
+                $thumb = $formatCourseThumb($item, $activeEvent);
+
                 return [
-                    'title' => $item->name,
-                    'subtitle' => 'Katalog Pelatihan',
-                    'url' => route('user.course.index', $item->slug),
-                    'initials' => $getInitials($item->name),
-                    'cover' => $item->thumbnail
-                        ? (str_starts_with($item->thumbnail, 'http') ? $item->thumbnail : asset('storage/' . $item->thumbnail))
-                        : null,
-                    'color' => 'bg-emerald-600',
+                    'title' => $displayTitle,
+                    'subtitle' => $subtitle,
+                    'url' => route('user.catalog.index', ['search' => $displayTitle]),
+                    'initials' => $getInitials($displayTitle),
+                    'cover' => $thumb['cover'],
+                    'bg_hex' => $thumb['bg_hex'],
+                    'wave_label' => $thumb['wave_label'],
+                    'wave_year' => $thumb['wave_year'],
+                    'color' => 'bg-[#13416B]',
                 ];
             });
 
         $catalogCategories = [];
 
-        $libraries = Library::where('title', 'like', "%{$keyword}%")
-            ->orWhere('description', 'like', "%{$keyword}%")
+        $libraries = Library::query()
+            ->where(function ($query) use ($tokens) {
+                foreach ($tokens as $token) {
+                    $like = '%' . $token . '%';
+                    $query->where(function ($sub) use ($like) {
+                        $sub->where('title', 'like', $like)
+                            ->orWhere('description', 'like', $like)
+                            ->orWhereHas('libraryCategory', fn ($cq) => $cq->where('name', 'like', $like));
+                    });
+                }
+            })
             ->with('libraryCategory')
-            ->limit(3)
+            ->limit(4)
             ->get()
             ->map(function ($item) use ($getInitials) {
                 return [
                     'title' => $item->title,
-                    'subtitle' => $item->libraryCategory->name ?? 'Dokumen Perpustakaan',
-                    'url' => route('user.library.index') . '?search=' . urlencode($item->title),
+                    'subtitle' => $item->libraryCategory->name ?? 'Koleksi Perpustakaan',
+                    'url' => route('user.library.index', ['search' => $item->title]),
                     'initials' => $getInitials($item->title),
                     'cover' => $item->cover_image_url,
-                    'color' => 'bg-amber-600',
+                    'color' => 'bg-[#13416B]',
                 ];
             });
 
         return [
-            'enrolled_courses' => $enrolledCourses,
-            'available_catalogs' => $availableCatalogs,
+            'enrolled_courses' => $enrolledCourses->values(),
+            'available_catalogs' => $availableCatalogs->values(),
             'catalog_categories' => $catalogCategories,
-            'libraries' => $libraries,
+            'libraries' => $libraries->values(),
         ];
     }
 }

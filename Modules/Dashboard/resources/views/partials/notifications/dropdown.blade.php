@@ -53,180 +53,151 @@
 <div class="relative" x-data="notificationBell()" x-init="boot()"
     @keydown.escape.window="open = false" @click.outside="open = false">
 
-    <!-- ===================== LONCENG ===================== -->
     <button type="button" @click="toggle()" :aria-expanded="open" aria-haspopup="true" aria-label="Notifikasi"
-        class="relative inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-slate-600 dark:text-slate-300 transition-colors duration-150 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#13416B]/30 cursor-pointer">
+        class="relative inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 transition-colors duration-150 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] cursor-pointer">
 
-        <!-- Outline Bell Icon (Ukuran diperkecil di mobile) -->
-        <svg class="w-4.5 h-4.5 sm:w-5 sm:h-5 shrink-0 transition-transform duration-150 hover:scale-105" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
         </svg>
 
-        <!-- Angka notifikasi (kanan atas) -->
         <span x-show="unreadCount > 0" x-cloak
-            class="absolute -top-0.5 -right-0.5 grid h-4 min-w-[16px] sm:h-[18px] sm:min-w-[18px] place-items-center rounded-full bg-rose-600 px-0.5 sm:px-1 text-[8px] sm:text-[10px] font-bold leading-none text-white ring-1.5 sm:ring-2 ring-white dark:ring-slate-800"
+            class="absolute top-0.5 right-0.5 grid h-4 min-w-[16px] sm:h-[18px] sm:min-w-[18px] place-items-center rounded-full bg-rose-600 px-1 text-[10px] font-semibold leading-none text-white tabular-nums ring-2 ring-white dark:ring-slate-800"
             x-text="badgeLabel"></span>
     </button>
 
-    <!-- Overlay Transparan di Mobile saat Notifikasi Terbuka (Deteksi Klik Luar Tanpa Efek Blank/Gelap di Layar) -->
     <div x-show="open" @click="open = false" x-cloak
         class="fixed inset-0 z-40 bg-transparent sm:hidden" aria-hidden="true">
     </div>
 
-    <!-- ===================== DAFTAR (RESPONSIF MOBILE & DESKTOP) ===================== -->
     <div x-show="open" x-transition:enter="transition ease-out duration-150"
-        x-transition:enter-start="opacity-0 translate-y-1 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-        x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 scale-100"
-        x-transition:leave-end="opacity-0 scale-95" x-cloak
-        class="fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 top-[68px] sm:top-full z-50 sm:mt-2 w-auto sm:w-[25rem] md:w-[27rem] max-w-full sm:max-w-[calc(100vw-2rem)] origin-top-right overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-2xl">
+        x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0" x-cloak
+        class="fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 top-[68px] sm:top-full z-50 sm:mt-2 w-auto sm:w-[25rem] md:w-[27rem] max-w-full sm:max-w-[calc(100vw-2rem)] origin-top-right overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-lg">
 
-        <!-- Kepala: YouTube Style -->
         <div class="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700/60 px-4 py-3 bg-white dark:bg-slate-800">
             <div class="flex items-baseline gap-2">
-                <h3 class="text-sm font-bold text-slate-800 dark:text-white">Notifikasi</h3>
-                <span class="text-[11px] font-medium text-slate-400 dark:text-slate-400">
-                    <span x-text="unreadCount"></span> belum dibaca
+                <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Notifikasi</h3>
+                <span x-show="unreadCount > 0" x-cloak class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                    <span x-text="unreadCount"></span> baru
                 </span>
             </div>
 
-            <div class="flex items-center gap-3">
-                {{-- Tombol buang semua (X) --}}
-                <button type="button" @click="clearAll" :disabled="items.length === 0 || busy" aria-label="Buang semua notifikasi"
-                    class="grid h-6 w-6 cursor-pointer place-items-center rounded-md text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-600 dark:hover:text-white transition-colors disabled:cursor-not-allowed disabled:opacity-40">
+            <div class="flex items-center gap-2">
+                <button type="button" x-show="unreadCount > 0" x-cloak @click="markAll" :disabled="busy"
+                    class="text-xs font-medium text-[#0B5CFF] hover:text-[#094EE0] dark:text-blue-400 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                    Tandai dibaca
+                </button>
+                <button type="button" @click="open = false" aria-label="Tutup notifikasi"
+                    class="sm:hidden grid h-7 w-7 cursor-pointer place-items-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors">
                     <i class="fas fa-times text-xs" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
 
         @if (auth()->user()->hasRole('user'))
-            <!-- Section Filter Tabs (YouTube Style: Semua, Katalog, Perpustakaan) -->
-            <div class="flex items-center gap-1.5 px-4 py-2 bg-slate-50/60 dark:bg-slate-900/40 border-b border-slate-100 dark:border-slate-700/60">
+            <div class="flex items-center gap-5 px-4 border-b border-slate-100 dark:border-slate-700/60 bg-white dark:bg-slate-800">
                 <button type="button" @click="activeTab = 'semua'"
-                    class="px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer"
-                    :class="activeTab === 'semua' ? 'bg-[#13416B] text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-600'">
+                    class="py-2.5 -mb-px border-b-2 text-xs transition-colors cursor-pointer"
+                    :class="activeTab === 'semua' ? 'border-[#13416B] text-[#13416B] dark:border-white dark:text-white font-semibold' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium'">
                     Semua
                 </button>
                 <button type="button" @click="activeTab = 'katalog'"
-                    class="px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer"
-                    :class="activeTab === 'katalog' ? 'bg-[#13416B] text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-600'">
+                    class="py-2.5 -mb-px border-b-2 text-xs transition-colors cursor-pointer"
+                    :class="activeTab === 'katalog' ? 'border-[#13416B] text-[#13416B] dark:border-white dark:text-white font-semibold' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium'">
                     Katalog
                 </button>
                 <button type="button" @click="activeTab = 'perpustakaan'"
-                    class="px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer"
-                    :class="activeTab === 'perpustakaan' ? 'bg-[#13416B] text-white dark:bg-white dark:text-slate-900 shadow-xs' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-600'">
+                    class="py-2.5 -mb-px border-b-2 text-xs transition-colors cursor-pointer"
+                    :class="activeTab === 'perpustakaan' ? 'border-[#13416B] text-[#13416B] dark:border-white dark:text-white font-semibold' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium'">
                     Perpustakaan
                 </button>
             </div>
         @endif
 
-        <!-- Isi -->
-        <div class="notif-scroll max-h-[60vh] sm:max-h-[24rem] overflow-y-auto">
+        <div class="notif-scroll max-h-[60vh] sm:max-h-[24rem] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700/60">
 
-            <!-- Kosong -->
-            <div x-show="filteredItems.length === 0" x-cloak class="px-6 py-10 text-center">
-                <div class="mx-auto w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-400 dark:text-slate-300 mb-3">
-                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                    </svg>
-                </div>
-                <p class="text-[13px] font-semibold text-slate-700 dark:text-slate-200"
+            <div x-show="filteredItems.length === 0" x-cloak class="px-6 py-9 text-center">
+                <p class="text-sm font-semibold text-slate-800 dark:text-slate-200"
                    x-text="activeTab === 'semua' ? 'Belum ada notifikasi' : (activeTab === 'katalog' ? 'Belum ada notifikasi katalog' : 'Belum ada notifikasi perpustakaan')"></p>
-                <p class="mx-auto mt-1 max-w-[14rem] text-[11px] leading-relaxed text-slate-400 dark:text-slate-400">
-                    {{ auth()->user()->hasRole('user') ? 'Pemberitahuan gelombang pelatihan baru di katalog dan koleksi perpustakaan akan muncul di sini.' : 'Pemberitahuan persetujuan proyek dan status RTKD akan muncul di sini.' }}
+                <p class="mx-auto mt-1 max-w-[16rem] text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                    {{ auth()->user()->hasRole('user') ? 'Pemberitahuan gelombang pelatihan baru dan koleksi perpustakaan akan muncul di sini.' : 'Pemberitahuan persetujuan proyek dan status RTKD akan muncul di sini.' }}
                 </p>
             </div>
 
-            <!-- Baris notifikasi (YouTube Style: Thumbnail rounded-md, Judul, Waktu) -->
             <template x-for="(item, index) in filteredItems" :key="item.id">
                 <div>
-                    <!-- Pemisah Garis Bagian Koleksi Perpustakaan -->
                     <template x-if="isFirstOfSection(item, index)">
-                        <div class="flex items-center gap-2.5 px-3.5 py-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400"
-                             :class="!item.read ? 'bg-slate-50/60 dark:bg-slate-900/30' : 'bg-white dark:bg-slate-800'">
-                            <span>Koleksi Perpustakaan</span>
-                            <div class="flex-1 h-px bg-slate-200/70 dark:bg-slate-700/60"></div>
+                        <div class="px-4 py-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-50/80 dark:bg-slate-900/40 border-b border-slate-100 dark:border-slate-700/60">
+                            Koleksi Perpustakaan
                         </div>
                     </template>
 
-                    <div class="notif-fade group relative flex items-start gap-3 px-3.5 py-3 hover:bg-slate-50/90 dark:hover:bg-slate-700/50 transition-colors cursor-pointer"
-                         :class="!item.read ? 'bg-slate-50/60 dark:bg-slate-900/40' : 'bg-white dark:bg-slate-800'"
+                    <div class="notif-fade group relative flex items-start gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-colors cursor-pointer"
+                         :class="!item.read ? 'bg-[#F7FAFE] dark:bg-slate-900/40' : 'bg-white dark:bg-slate-800'"
                          @click="openItem(item)">
 
-                        <!-- 1. THUMBNAIL KURSUS: Persegi Panjang Horizontal 16:9 (rounded-md) -->
                         <template x-if="item.section !== 'perpustakaan' && item.type !== 'library.published'">
-                            <div class="shrink-0">
-                                <template x-if="item.thumbnail">
-                                    <div class="relative w-20 sm:w-28 aspect-video rounded-md overflow-hidden bg-slate-100 dark:bg-slate-700 shadow-xs">
-                                        <img :src="item.thumbnail" :alt="item.title" class="w-full h-full object-cover">
+                            <div class="shrink-0 mt-0.5">
+                                <template x-if="item.section === 'katalog' || item.type === 'bimtek.published' || item.type === 'course.published' || item.thumbnail || item.wave_label">
+                                    <div class="relative w-22 sm:w-28 aspect-[16/10] rounded-md overflow-hidden border border-slate-200/80 dark:border-slate-700"
+                                        :style="!item.thumbnail ? `background-color: ${item.thumb_bg || '#13416B'}` : ''">
+                                        <img x-show="item.thumbnail" :src="item.thumbnail" :alt="item.title" class="w-full h-full object-cover" loading="lazy">
+                                        <div class="absolute inset-0 pointer-events-none"
+                                            style="background: linear-gradient(to top, rgba(15, 23, 42, 0.85) 0%, rgba(15, 23, 42, 0.25) 55%, rgba(15, 23, 42, 0) 100%);"></div>
+                                        <template x-if="item.wave_label">
+                                            <div class="absolute inset-0 flex flex-col justify-end p-1.5 pointer-events-none" style="font-family: 'Oswald', sans-serif;">
+                                                <span class="text-[10px] font-semibold text-white leading-tight truncate" x-text="item.wave_label"></span>
+                                                <span x-show="item.wave_year" class="text-[8px] text-white/85 leading-tight tabular-nums" x-text="item.wave_year"></span>
+                                            </div>
+                                        </template>
                                     </div>
                                 </template>
-                                <template x-if="!item.thumbnail">
-                                    <div class="w-10 sm:w-12 h-9 sm:h-10 shrink-0 rounded-md bg-slate-50 dark:bg-slate-700 text-slate-400 dark:text-slate-300 flex items-center justify-center">
-                                        <i class="fa-regular fa-bell text-sm sm:text-base" aria-hidden="true"></i>
+                                <template x-if="!(item.section === 'katalog' || item.type === 'bimtek.published' || item.type === 'course.published' || item.thumbnail || item.wave_label)">
+                                    <div class="w-9 h-9 shrink-0 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center">
+                                        <i class="fa-regular fa-bell text-sm" aria-hidden="true"></i>
                                     </div>
                                 </template>
                             </div>
                         </template>
 
-                        <!-- 2. THUMBNAIL KOLEKSI: Persegi Panjang Vertikal 3:4 (rounded-md) -->
                         <template x-if="item.section === 'perpustakaan' || item.type === 'library.published'">
-                            <div class="shrink-0">
+                            <div class="shrink-0 mt-0.5">
                                 <template x-if="item.thumbnail">
-                                    <div class="relative w-12 sm:w-16 aspect-[3/4] rounded-md overflow-hidden bg-slate-100 dark:bg-slate-700 shadow-xs">
-                                        <img :src="item.thumbnail" :alt="item.title" class="w-full h-full object-cover">
+                                    <div class="relative w-12 sm:w-14 aspect-[4/5] rounded overflow-hidden bg-[#13416B] border border-slate-200/80 dark:border-slate-700">
+                                        <img :src="item.thumbnail" :alt="item.title" class="w-full h-full object-cover" loading="lazy">
                                     </div>
                                 </template>
                                 <template x-if="!item.thumbnail">
-                                    <div class="w-12 sm:w-16 aspect-[3/4] shrink-0 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center">
-                                        <i class="fa-regular fa-bookmark text-sm sm:text-base" aria-hidden="true"></i>
+                                    <div class="w-12 sm:w-14 aspect-[4/5] shrink-0 rounded bg-[#13416B] text-white/85 flex items-center justify-center">
+                                        <i class="fa-regular fa-bookmark text-sm" aria-hidden="true"></i>
                                     </div>
                                 </template>
                             </div>
                         </template>
 
-                        <!-- Isi: Gelombang (untuk Katalog Event), Judul, Deskripsi & Waktu -->
                         <div class="min-w-0 flex-1 pr-1">
-                            <template x-if="item.batch_name">
-                                <p class="text-[11px] font-semibold text-[#547996] truncate mb-0.5" x-text="item.batch_name"></p>
-                            </template>
-
-                            <p class="text-xs sm:text-[13px] leading-snug line-clamp-2 break-words text-slate-800 dark:text-white group-hover:text-[#13416B] dark:group-hover:text-slate-200 transition-colors"
-                               :class="!item.read ? 'font-bold' : 'font-medium'"
+                            <p class="text-[13px] leading-snug line-clamp-2 break-words text-slate-900 dark:text-white group-hover:text-[#13416B] dark:group-hover:text-slate-200 transition-colors"
+                               :class="!item.read ? 'font-semibold' : 'font-medium text-slate-700'"
                                x-text="item.title"></p>
 
                             <template x-if="item.description || item.message">
-                                <p class="mt-1 text-[11px] sm:text-xs leading-relaxed text-slate-500 dark:text-slate-300 line-clamp-2 break-words"
+                                <p class="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-300 line-clamp-2 break-words"
                                    x-text="item.description || item.message"></p>
                             </template>
-
-                            <template x-if="item.quota_label">
-                                <p class="mt-0.5 text-[11px] sm:text-xs leading-snug text-slate-500 dark:text-slate-400 truncate"
-                                   x-text="item.quota_label"></p>
-                            </template>
                             
-                            <p class="mt-1.5 text-[11px] font-medium text-slate-400 dark:text-slate-400 flex items-center gap-1.5">
-                                <i class="far fa-clock text-[10px]" aria-hidden="true"></i>
-                                <span x-text="item.time"></span>
-                            </p>
+                            <p class="mt-1.5 text-[11px] text-slate-400 dark:text-slate-400" x-text="item.time"></p>
                         </div>
 
-                        <!-- Tombol Hapus (X) -->
                         <button type="button" @click.stop="dismiss(item)" :disabled="busy" aria-label="Hapus notifikasi"
-                            class="grid h-6 w-6 shrink-0 cursor-pointer place-items-center rounded-md text-slate-300 dark:text-slate-500 opacity-70 sm:opacity-0 transition-all hover:bg-slate-200/60 dark:hover:bg-slate-700 hover:text-slate-600 dark:hover:text-white group-hover:opacity-100 disabled:cursor-not-allowed">
-                            <i class="fas fa-times text-xs" aria-hidden="true"></i>
+                            class="grid h-6 w-6 shrink-0 cursor-pointer place-items-center rounded-md text-slate-400 dark:text-slate-500 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 transition-opacity hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-white disabled:cursor-not-allowed">
+                            <i class="fas fa-times text-[11px]" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
             </template>
         </div>
-
-        <!-- Kaki -->
-        <a href="{{ route('notifications.index') }}"
-            class="block border-t border-slate-100 dark:border-slate-700/60 px-4 py-2.5 text-center text-[12px] font-semibold text-slate-500 dark:text-slate-400 transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/40 hover:text-[#13416B] dark:hover:text-white">
-            Lihat semua notifikasi
-        </a>
     </div>
 </div>
 

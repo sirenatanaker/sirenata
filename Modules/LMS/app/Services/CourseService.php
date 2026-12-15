@@ -1538,7 +1538,25 @@ class CourseService
                 ->orderBy('position'),
         ])
             ->withCount(['sections', 'students'])
-            ->when($search, fn($q) => $q->where('name', 'like', "%{$search}%"));
+            ->when($search, function ($q) use ($search) {
+                $normalized = preg_replace('/[\-\–\—\_\/\\\|:;,.\(\)\[\]\{\}&]+/u', ' ', trim((string) $search));
+                $tokens = preg_split('/\s+/u', trim((string) $normalized), -1, PREG_SPLIT_NO_EMPTY);
+                if (empty($tokens)) {
+                    $tokens = [trim((string) $search)];
+                }
+
+                foreach (array_slice(array_unique($tokens), 0, 8) as $token) {
+                    $like = '%' . $token . '%';
+                    $q->where(function ($sub) use ($like) {
+                        $sub->where('name', 'like', $like)
+                            ->orWhere('description', 'like', $like)
+                            ->orWhereHas('bimtekEvents', function ($eq) use ($like) {
+                                $eq->where('batch_name', 'like', $like)
+                                    ->orWhere('batch_code', 'like', $like);
+                            });
+                    });
+                }
+            });
 
         // Filter akses kursus berdasarkan sektor:
         // - Instansi / Lembaga: dapat mengakses kursus Instansi & Swasta (semua).
