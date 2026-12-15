@@ -6,7 +6,7 @@
             rel="stylesheet">
     @endpush
 
-    <div class="p-0 sm:px-8 sm:py-8 lg:px-14 lg:py-10 xl:px-16 xl:py-12 max-w-full mx-auto bg-slate-50 min-h-screen">
+    <div class="p-0 sm:px-8 sm:py-8 lg:px-10 lg:py-10 xl:px-16 xl:py-12 max-w-full mx-auto bg-slate-50 min-h-screen">
         <div
             class="relative bg-[#13416B] rounded-lg px-5 py-7 sm:p-8 lg:p-10 mb-6 sm:mb-8 flex items-center justify-between border border-blue-900/20 shadow-lg overflow-hidden min-h-[200px] sm:min-h-[280px] lg:min-h-[320px]">
 
@@ -48,26 +48,23 @@
                 </svg>
 
                 <img src="{{ asset('images/Library.webp') }}" alt="" width="1080" height="848" decoding="async" fetchpriority="high"
-                    class="w-52 sm:w-64 lg:w-72 -mb-8 sm:-mb-10 lg:-mb-10 lg:mr-2 relative z-20 drop-shadow-[0_15px_25px_rgba(0,0,0,0.4)] pointer-events-none object-contain transition-transform duration-500 hover:scale-105"
+                    class="w-52 sm:w-64 lg:w-72 -mb-8 sm:-mb-10 lg:-mb-10 lg:mr-2 relative z-20 drop-shadow-[0_15px_25px_rgba(0,0,0,0.4)] pointer-events-none object-contain"
                     onerror="this.style.display='none'">
 
                 <div
-                    class="relative z-10 bg-white rounded-2xl shadow-[0_20px_40px_-10px_rgba(0,0,0,0.4)] pt-8 pb-5 px-6 sm:px-8 w-full max-w-[240px] sm:max-w-[280px] text-center mx-auto border-b-4 border-amber-400 ring-1 ring-slate-900/5">
+                    class="relative z-10 bg-white rounded-2xl shadow-[0_20px_40px_-10px_rgba(0,0,0,0.4)] pt-7 pb-5 px-6 sm:px-8 w-full max-w-[240px] sm:max-w-[280px] text-center mx-auto border-b-4 border-amber-400 ring-1 ring-slate-900/5">
 
                     <div
-                        class="absolute -top-3.5 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-widest px-6 py-1.5 rounded-full shadow-md whitespace-nowrap">
+                        class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] sm:text-[11px] font-semibold tracking-wide px-8 py-1.5 rounded-full shadow-sm whitespace-nowrap">
                         Statistik Update
                     </div>
 
-                    <h2 class="text-xs sm:text-sm font-extrabold text-slate-600 uppercase tracking-widest mb-1">
-                        Total Koleksi
-                    </h2>
-
-                    <p
-                        class="text-[11px] sm:text-xs font-bold text-slate-800 m-0 flex items-center justify-center gap-1.5">
+                    <p class="m-0 flex items-baseline justify-center gap-1.5 text-xs sm:text-[13px] font-medium text-slate-600">
+                        <span>Tersedia</span>
                         <span
-                            class="text-xl sm:text-2xl font-black text-[#13416B] leading-none tabular-nums">{{ $libraries->total() ?? 0 }}</span>
-                        <span class="pt-1 uppercase">Tersedia</span>
+                            class="text-xl sm:text-2xl font-semibold text-[#13416B] leading-none tabular-nums"
+                            style="font-family: 'Oswald', sans-serif;">{{ $libraries->total() ?? 0 }}</span>
+                        <span>koleksi</span>
                     </p>
                 </div>
             </div>
@@ -135,95 +132,70 @@
                 @endphp
 
                 <article id="library-card-{{ $library->id }}"
-                    class="group flex flex-col bg-transparent sm:bg-white rounded-none sm:rounded-xl border-0 sm:border border-slate-200 shadow-none sm:shadow-sm hover:shadow-xl hover:border-[#13416B]/30 transition-all duration-300 hover:-translate-y-1 overflow-hidden">
+                    class="group relative flex flex-col h-full bg-transparent sm:bg-white rounded-none sm:rounded-xl border-0 sm:border sm:border-slate-200 hover:sm:border-slate-300 transition-colors duration-200 overflow-hidden">
 
-                    <div class="relative aspect-[4/5] overflow-hidden bg-slate-100 rounded-t-md sm:rounded-t-none">
-                        <div class="absolute left-0 top-0 bottom-0 w-3 bg-gradient-to-r from-black/25 via-black/10 to-transparent pointer-events-none z-10" aria-hidden="true"></div>
-                        <div class="absolute left-3 top-0 bottom-0 w-[1px] bg-white/20 pointer-events-none z-10" aria-hidden="true"></div>
+                    <div class="relative aspect-[4/5] overflow-hidden bg-slate-100 rounded-xl sm:rounded-b-none sm:rounded-t-xl">
+                        <div class="absolute left-0 top-0 bottom-0 w-2.5 bg-gradient-to-r from-black/20 via-black/5 to-transparent pointer-events-none z-10" aria-hidden="true"></div>
+                        <div class="absolute left-2.5 top-0 bottom-0 w-px bg-white/20 pointer-events-none z-10" aria-hidden="true"></div>
 
                         @if ($library->cover_image)
                             <img src="{{ $library->cover_image_url }}" alt="{{ $library->title }}"
                                 width="400" height="500" loading="lazy" decoding="async"
-                                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                                class="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]">
                         @else
                             @php
-                               
                                 $brandColors = [
-                                    '13416B', // Base Navy
-                                    '547996', // Slate Blue
-                                    '8BB1CC', // Light Blue
-                                    '79A736', // Muted Green
-                                    'E58A18', // Muted Orange
-                                    '6E4B82', // Muted Purple
+                                    '13416B',
+                                    '1E4D78',
+                                    '3D6280',
+                                    '2F5D50',
+                                    '7A4924',
+                                    '4E3A63',
                                 ];
                                 $colorHex = $brandColors[abs(crc32($library->id)) % count($brandColors)];
 
-                                // Ambil inisial 2 kata pertama dari judul perpustakaan
                                 $words = explode(' ', trim($library->title));
                                 $initials = strtoupper(
                                     substr($words[0], 0, 1) . (isset($words[1]) ? substr($words[1], 0, 1) : ''),
                                 );
                             @endphp
 
-                            <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center relative overflow-hidden transition-transform duration-300 group-hover:scale-105"
+                            <div class="w-full h-full flex flex-col items-center justify-center p-5 text-center relative overflow-hidden transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                                 style="background-color: #{{ $colorHex }};">
-
-                                <!-- Efek Watermark Lingkaran Transparan di Background -->
-                                <div
-                                    class="absolute -right-6 -bottom-6 w-32 h-32 bg-white/10 rounded-full blur-xl pointer-events-none">
-                                </div>
-                                <div
-                                    class="absolute -left-6 -top-6 w-24 h-24 bg-black/10 rounded-full blur-lg pointer-events-none">
-                                </div>
-
-                                <!-- Menampilkan Inisial Judul di Tengah -->
                                 <span
-                                    class="text-4xl sm:text-5xl font-black text-white tracking-widest drop-shadow-md relative z-10 font-sans">
+                                    class="text-4xl sm:text-5xl font-semibold text-white tracking-widest leading-none"
+                                    style="font-family: 'Oswald', sans-serif;">
                                     {{ $initials }}
                                 </span>
-
-                                <!-- Subtitle kecil penanda tipe dokumen -->
                                 <span
-                                    class="mt-2 text-[10px] uppercase font-bold text-white/70 tracking-wider relative z-10 px-2 py-0.5 bg-black/15 rounded-md">
+                                    class="mt-2.5 text-[10px] sm:text-[11px] uppercase font-semibold text-white/85 tracking-wider px-2.5 py-0.5 bg-black/20 rounded">
                                     {{ $library->libraryCategory->name ?? 'Pustaka' }}
                                 </span>
                             </div>
                         @endif
-
-                        <div
-                            class="hidden lg:flex absolute inset-0 bg-slate-900/45 opacity-0 group-hover:opacity-100 transition-opacity duration-300 items-center justify-center z-10">
-                            <button type="button" x-data
-                                @click="$dispatch('open-modal', 'library-modal-{{ $library->id }}'); window.recordLibraryHistory('{{ $library->id }}')"
-                                class="min-h-[44px] bg-white text-[#13416B] font-bold text-sm px-6 py-3 rounded-full shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 hover:bg-slate-50 hover:scale-105 cursor-pointer">
-                                <i class="fas {{ $isVideo ? 'fa-play' : 'fa-book-reader' }} mr-2" aria-hidden="true"></i> Buka Koleksi
-                            </button>
-                        </div>
                     </div>
 
-                    <div class="p-0 pt-2.5 sm:p-5 flex flex-col flex-1 bg-transparent sm:bg-white">
-                        <h3 class="font-bold text-slate-800 text-xs sm:text-sm leading-snug line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem] mb-2 group-hover:text-[#13416B] transition-colors"
-                            title="{{ $library->title }}">
-                            {{ $library->title }}
-                        </h3>
+                    <div class="px-0 pt-3 pb-0 sm:p-4 lg:p-5 flex flex-col flex-1 bg-transparent sm:bg-white">
+                        @if ($library->libraryCategory?->name)
+                            <p class="text-[11px] sm:text-xs font-medium text-slate-500 truncate mb-1">
+                                {{ $library->libraryCategory->name }}
+                            </p>
+                        @endif
 
-                        @php
-                            $isLinkAction = ($buttonLabel === 'Buka Tautan');
-                            $isVideoAction = ($buttonLabel === 'Tonton Video');
-                        @endphp
-                        <div class="mt-auto pt-2.5 sm:pt-3.5 border-t border-slate-100 flex items-center justify-start">
+                        <h3 class="font-semibold text-slate-900 text-xs sm:text-sm lg:text-[15px] leading-snug min-h-[2.25rem] sm:min-h-[2.625rem] group-hover:text-[#13416B] transition-colors">
                             <button type="button" x-data
                                 @click="$dispatch('open-modal', 'library-modal-{{ $library->id }}'); window.recordLibraryHistory('{{ $library->id }}')"
-                                class="min-h-[44px] sm:min-h-[40px] py-1.5 sm:py-2.5 pl-3 sm:pl-5 pr-3.5 sm:pr-6 rounded-l-none rounded-r-xl text-[11px] sm:text-xs lg:text-sm font-bold transition-all duration-200 inline-flex items-center gap-2 shadow-xs hover:shadow-md hover:translate-x-1 -ml-0 sm:-ml-5 bg-[#13416B] hover:bg-[#0f3354] text-white cursor-pointer">
-                                @if ($isLinkAction)
-                                    <i class="fas fa-arrow-up-right-from-square text-[10px] sm:text-xs text-blue-200" aria-hidden="true"></i>
-                                    <span>{{ $buttonLabel }}</span>
-                                @elseif ($isVideoAction)
-                                    <i class="fas fa-play text-[9px] sm:text-[11px] text-white" aria-hidden="true"></i>
-                                    <span>{{ $buttonLabel }}</span>
-                                @else
-                                    <span>{{ $buttonLabel }}</span>
-                                    <i class="fas fa-chevron-right text-[9px] sm:text-[10px] opacity-80 group-hover:translate-x-1 transition-transform" aria-hidden="true"></i>
-                                @endif
+                                class="text-left line-clamp-2 w-full cursor-pointer after:content-[''] after:absolute after:inset-0 after:z-0 focus-visible:outline-none focus-visible:underline"
+                                title="{{ $library->title }}">
+                                {{ $library->title }}
+                            </button>
+                        </h3>
+
+                        <div class="relative z-10 mt-auto pt-3.5 sm:pt-4">
+                            <button type="button" x-data
+                                @click="$dispatch('open-modal', 'library-modal-{{ $library->id }}'); window.recordLibraryHistory('{{ $library->id }}')"
+                                class="w-full min-h-[44px] sm:min-h-[40px] px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors duration-200 inline-flex items-center justify-center gap-1.5 bg-[#0B5CFF] hover:bg-[#094EE0] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] focus-visible:ring-offset-2 cursor-pointer">
+                                <span>{{ $buttonLabel }}</span>
                             </button>
                         </div>
                     </div>
