@@ -19,8 +19,16 @@ class ProjectRtkData extends Model
         'tahun_proj_akhir',
         'jml_sheet',
         'data',
+        'computed_data',
         'size_bytes',
+        'revision',
         'updated_by',
+        'last_edited_at',
+    ];
+
+    protected $casts = [
+        'revision' => 'integer',
+        'last_edited_at' => 'datetime',
     ];
 
     public function project(): BelongsTo
