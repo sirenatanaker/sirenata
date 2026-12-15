@@ -30,25 +30,23 @@
         height="360"
         loading="lazy"
         decoding="async"
-        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        class="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]" />
 
-    {{-- Blur slate gelap lembut yang menyatu halus ke gambar (tanpa batas garis tegas) --}}
-    <div class="absolute inset-x-0 bottom-0 h-[72%] z-[4] pointer-events-none"
-        style="backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); mask-image: linear-gradient(to top, black 0%, black 38%, transparent 100%); -webkit-mask-image: linear-gradient(to top, black 0%, black 38%, transparent 100%);"></div>
     <div class="absolute inset-0 z-[5] pointer-events-none"
-        style="background: linear-gradient(to top, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.56) 36%, rgba(15, 23, 42, 0.18) 62%, rgba(15, 23, 42, 0) 100%);"></div>
+        style="background: linear-gradient(to top, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.72) 32%, rgba(15, 23, 42, 0.22) 60%, rgba(15, 23, 42, 0) 85%);"></div>
 @endif
 
-{{-- Overlay Teks Gelombang (Atas) & Tahun (Bawah) dengan Font Oswald --}}
 @if ($primaryLabel)
-    <div class="absolute inset-0 z-[6] flex flex-col justify-end p-2.5 sm:p-4 pointer-events-none"
+    <div class="absolute inset-0 z-[6] flex flex-col justify-end p-3 sm:p-4 pointer-events-none"
         style="font-family: 'Oswald', sans-serif;">
-        <p class="text-sm sm:text-xl lg:text-[22px] font-semibold tracking-wide text-white leading-tight drop-shadow-xs truncate"
+        <p class="text-sm sm:text-xl lg:text-[22px] font-semibold tracking-wide text-white leading-tight truncate"
+            style="text-shadow: 0 1px 2px rgba(15, 23, 42, 0.55);"
             title="{{ $waveSubtitle ?? $primaryLabel }}">
             {{ $primaryLabel }}
         </p>
         @if ($secondaryYear)
-            <p class="text-[11px] sm:text-sm font-normal tracking-wider text-white/85 leading-snug mt-0.5 tabular-nums drop-shadow-xs">
+            <p class="text-[11px] sm:text-sm font-normal tracking-wider text-white/90 leading-snug mt-0.5 tabular-nums"
+                style="text-shadow: 0 1px 2px rgba(15, 23, 42, 0.55);">
                 {{ $secondaryYear }}
             </p>
         @endif
