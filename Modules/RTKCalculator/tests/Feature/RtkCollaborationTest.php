@@ -93,12 +93,12 @@ it('enforces role-based workspace access for leader, member, and non-member', fu
     $this->actingAs($leader)
         ->get(route('user.rtk-calculator.project', ['projectId' => $project->id]))
         ->assertOk()
-        ->assertSee('Mode Edit (Ketua Tim)', false);
+        ->assertSee('Ketua Tim · Edit', false);
 
     $this->actingAs($member)
         ->get(route('user.rtk-calculator.project', ['projectId' => $project->id]))
         ->assertOk()
-        ->assertSee('Hanya Lihat &amp; Komentar (Anggota)', false);
+        ->assertSee('Anggota · Komentar', false);
 
     $this->actingAs($outsider)
         ->get(route('user.rtk-calculator.project', ['projectId' => $project->id]))

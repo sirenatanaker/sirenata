@@ -18,6 +18,7 @@
     let lastSavedDataStr = null;
     let saveTimer = null;
     let saving = false;
+    let pendingSave = false;
     let hydrating = false;
     let commentsCache = [];
     let commentFilter = 'open';
@@ -122,7 +123,7 @@
         const icon = el.querySelector('i');
         if (icon) {
             if (state === 'saving' || state === 'pending') {
-                icon.className = 'fas fa-rotate';
+                icon.className = 'fas fa-rotate fa-spin';
             } else if (state === 'err') {
                 icon.className = 'fas fa-triangle-exclamation';
             } else if (state === 'saved') {
@@ -204,6 +205,7 @@
                 target: targetObj,
                 xtab: typeof XTAB !== 'undefined' ? XTAB : { awal: 'dasar', stab: null },
                 pelatihan: typeof PELATIHAN !== 'undefined' ? PELATIHAN : [],
+                catatan: typeof CATATAN !== 'undefined' ? CATATAN : {},
                 asalIsian: typeof ASAL_ISIAN !== 'undefined' ? ASAL_ISIAN : null,
                 odd: typeof ODD !== 'undefined' ? ODD : null,
                 berkas: {
@@ -262,6 +264,9 @@
             if (typeof PELATIHAN !== 'undefined' && Array.isArray(parsed.pelatihan)) {
                 PELATIHAN.length = 0;
                 parsed.pelatihan.forEach((x) => PELATIHAN.push(x));
+            }
+            if (typeof CATATAN !== 'undefined') {
+                CATATAN = (parsed.catatan && typeof parsed.catatan === 'object') ? parsed.catatan : {};
             }
             if (typeof ASAL_ISIAN !== 'undefined' && parsed.asalIsian && typeof parsed.asalIsian === 'object') {
                 ASAL_ISIAN = parsed.asalIsian;
@@ -350,7 +355,11 @@
     }
 
     async function saveToProject(manual = false) {
-        if (!isProject || !canEdit || hydrating || saving) return;
+        if (!isProject || !canEdit || hydrating) return;
+        if (saving) {
+            pendingSave = true;
+            return;
+        }
         if (isReplacingOrUncalculated()) {
             if (manual) {
                 showCollabToast('Tekan tombol Hitung terlebih dahulu untuk memproses berkas sebelum menyimpan ke proyek.', 'err');
@@ -367,6 +376,7 @@
         }
 
         saving = true;
+        pendingSave = false;
         setSyncBadge('Menyimpan...', 'saving');
         try {
             const res = await fetch(cfg.urls.save, {
@@ -403,6 +413,10 @@
             if (manual) showCollabToast(err.message || 'Gagal menyimpan ke server. Perubahan diamankan sementara di perangkat ini.', 'err');
         } finally {
             saving = false;
+            if (pendingSave) {
+                pendingSave = false;
+                saveToProject(false);
+            }
         }
     }
 
@@ -438,7 +452,7 @@
         saveTimer = setTimeout(() => {
             saveTimer = null;
             saveToProject(false);
-        }, 2500);
+        }, 1400);
     }
 
     /* ── 3. Smart Polling Sync & Presence (Opsi 1) ────────────────── */
@@ -953,15 +967,59 @@
         activePopoverCommentIds = [];
     }
 
-    async function handleCommentAction(action, id) {
+    async function handleCommentAction(action, id, btn) {
         if (action === 'retry-comments') {
             await loadComments(true);
             return;
         }
         if (action === 'resolve') {
-            const url = cfg.urls.commentsResolve.replace('__ID__', id);
-            const res = await fetch(url, { method: 'PATCH', headers: headers(false) });
-            if (res.ok) await loadComments(true);
+            if (btn && btn.disabled) return;
+            const prevHtml = btn ? btn.innerHTML : '';
+            const card = btn ? btn.closest('.sirenata-comment-card') : null;
+            if (btn) {
+                btn.disabled = true;
+                btn.setAttribute('aria-busy', 'true');
+                btn.innerHTML = '<i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i>';
+            }
+            if (card) card.style.opacity = '0.6';
+
+            try {
+                const url = cfg.urls.commentsResolve.replace('__ID__', id);
+                const res = await fetch(url, { method: 'PATCH', headers: headers(false) });
+                if (!res.ok) {
+                    throw new Error('Gagal memperbarui status komentar.');
+                }
+                const json = await res.json().catch(() => null);
+                const updated = json?.comment || null;
+                if (updated && updated.id) {
+                    const idx = commentsCache.findIndex((c) => Number(c.id) === Number(updated.id));
+                    if (idx !== -1) commentsCache[idx] = updated;
+                    const openCount = commentsCache.filter((c) => c.status === 'open').length;
+                    updateCommentCountBadge(openCount);
+                    renderCommentDrawer();
+                    decorateCommentIndicators();
+                    refreshOpenPopover();
+                    if (typeof window.notify === 'function') {
+                        window.notify(
+                            'ok',
+                            updated.status === 'resolved' ? 'Komentar ditandai selesai' : 'Komentar dibuka kembali',
+                            updated.status === 'resolved' ? 'Pindah ke tab Selesai.' : 'Kembali tampil di tab Terbuka.'
+                        );
+                    }
+                } else {
+                    await loadComments(true);
+                }
+            } catch (err) {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.removeAttribute('aria-busy');
+                    btn.innerHTML = prevHtml;
+                }
+                if (card) card.style.opacity = '';
+                if (typeof window.notify === 'function') {
+                    window.notify('err', 'Gagal mengubah status komentar', 'Periksa koneksi Anda lalu coba lagi.');
+                }
+            }
         }
     }
 
@@ -1123,7 +1181,7 @@
                 const btn = e.target.closest('[data-action]');
                 if (btn) {
                     e.stopPropagation();
-                    await handleCommentAction(btn.getAttribute('data-action'), btn.getAttribute('data-id'));
+                    await handleCommentAction(btn.getAttribute('data-action'), btn.getAttribute('data-id'), btn);
                     return;
                 }
                 if (e.target.closest('form, input, button')) return;
@@ -1160,7 +1218,7 @@
                 const btn = e.target.closest('[data-action]');
                 if (!btn) return;
                 e.stopPropagation();
-                await handleCommentAction(btn.getAttribute('data-action'), btn.getAttribute('data-id'));
+                await handleCommentAction(btn.getAttribute('data-action'), btn.getAttribute('data-id'), btn);
             });
 
             popBody.addEventListener('submit', async (e) => {
@@ -1258,6 +1316,15 @@
         // Otomatis coba simpan ulang begitu koneksi internet kembali tersambung
         window.addEventListener('online', () => {
             if (canEdit && readOfflineDraft() && !saving) {
+                saveToProject(false);
+            }
+        });
+
+        // Segera kirim perubahan yang masih menunggu debounce bila tab disembunyikan atau ditutup
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden' && saveTimer && canEdit) {
+                clearTimeout(saveTimer);
+                saveTimer = null;
                 saveToProject(false);
             }
         });

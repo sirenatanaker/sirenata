@@ -3987,14 +3987,15 @@ function selIsian(bucket, lab, i, nKolom, id, idBawah, des) {
   inp.title = fmtFull(lama) + ' — klik untuk mengubah';
   inp.setAttribute('aria-label', lab + ', kolom ' + (i + 1));
   inp.onfocus = () => { inp.value = String(lama).replace('.', ','); if (inp.select) inp.select(); };
-  inp.onblur = () => {
-    const v = angkaIsian(inp.value);
-    if (v === null || Math.abs(v - lama) < 1e-12) inp.value = fmtLaju(lama, des);
-  };
   // Enter juga memicu 'change' sesudah keydown; tanpa penanda ini kotak lama menyimpan
   // & menggambar ulang sekali lagi, sehingga fokus di baris bawah hilang.
   let selesai = false;
+  let ketikTimer = null;
+  const batalKetikTimer = () => {
+    if (ketikTimer) { clearTimeout(ketikTimer); ketikTimer = null; }
+  };
   const simpan = pindah => {
+    batalKetikTimer();
     if (selesai) return;
     const v = angkaIsian(inp.value);
     if (v === null) {
@@ -4005,7 +4006,7 @@ function selIsian(bucket, lab, i, nKolom, id, idBawah, des) {
       notify('warn', 'Isian tidak dipakai', '<code>' + ketikan + '</code> bukan angka — nilai lama dipertahankan.');
       return;
     }
-    if (Math.abs(v - lama) < 1e-12) {
+    if (v === lama) {
       if (pindah && idBawah) { fokusBerikut = idBawah; selesai = true; render(); }
       return;
     }
@@ -4017,12 +4018,13 @@ function selIsian(bucket, lab, i, nKolom, id, idBawah, des) {
     render();
   };
   /**
- * Naikkan/turunkan isian ±0,01 lewat tombol ▲▼ di sel atau tombol ↑/↓ keyboard,
+   * Naikkan/turunkan isian ±0,01 lewat tombol ▲▼ di sel atau tombol ↑/↓ keyboard,
    * lalu langsung dihitung ulang. Dasarnya angka yang sedang tertulis (bila sah), bila tidak nilai tersimpan.
    * toPrecision(12) membuang sisa pembulatan biner (0,433 + 0,01 = 0,443, bukan 0,44300000000000006).
    */
   const LANGKAH_ISIAN = 0.01;
   const geser = arah => {
+    batalKetikTimer();
     if (selesai) return;
     // Kotak yang belum diketik menampilkan angka berpembulatan (fmtLaju) atau nilai penuh (saat fokus):
     // keduanya berarti "nilai tersimpan", jadi dasarnya `lama` yang penuh — bukan angka tampilan yang dibulatkan.
@@ -4036,9 +4038,31 @@ function selIsian(bucket, lab, i, nKolom, id, idBawah, des) {
     hitungUlang();
     render();
   };
+  inp.oninput = () => {
+    batalKetikTimer();
+    if (selesai) return;
+    const raw = String(inp.value || '').trim();
+    if (!raw || /[.,eE+-]$/.test(raw)) return;
+    const v = angkaIsian(raw);
+    if (v === null || v === lama) return;
+    ketikTimer = setTimeout(() => {
+      ketikTimer = null;
+      simpan(false);
+    }, 1000);
+  };
+  inp.onblur = () => {
+    batalKetikTimer();
+    if (selesai) return;
+    const v = angkaIsian(inp.value);
+    if (v === null || v === lama) {
+      inp.value = fmtLaju(lama, des);
+      return;
+    }
+    simpan(false);
+  };
   inp.onkeydown = e => {
     if (e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); simpan(true); }
-    else if (e.key === 'Escape') { inp.value = String(lama).replace('.', ','); if (inp.blur) inp.blur(); }
+    else if (e.key === 'Escape') { batalKetikTimer(); inp.value = String(lama).replace('.', ','); if (inp.blur) inp.blur(); }
     else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { if (e.preventDefault) e.preventDefault(); geser(e.key === 'ArrowUp' ? 1 : -1); }
   };
   inp.onchange = () => simpan(false);

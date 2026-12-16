@@ -42,7 +42,8 @@ class RtkCollaborationController extends Controller
             'summary' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $existing = ProjectRtkData::where('project_id', $project->id)
+        $existing = ProjectRtkData::select(['id', 'project_id', 'revision'])
+            ->where('project_id', $project->id)
             ->orderByDesc('updated_at')
             ->first();
 
@@ -89,7 +90,12 @@ class RtkCollaborationController extends Controller
                 'updated_by' => $user->id,
                 'last_edited_at' => now(),
             ]);
-            $record = $existing->fresh();
+            $record = $existing;
+            $record->revision = $nextRevision;
+            $record->nama_daerah = trim($validated['nama_daerah']);
+            $record->tahun_proj_awal = (int) $validated['pA'];
+            $record->tahun_proj_akhir = (int) $validated['pZ'];
+            $record->last_edited_at = now();
         } else {
             $record = ProjectRtkData::create([
                 'project_id' => $project->id,
@@ -140,6 +146,8 @@ class RtkCollaborationController extends Controller
             ]);
         }
 
+        $this->forgetSyncMeta($project->id);
+
         return response()->json([
             'success' => true,
             'rtk_data_id' => $record->id,
@@ -169,48 +177,42 @@ class RtkCollaborationController extends Controller
         );
 
         $sinceRevision = (int) $request->query('since_revision', 0);
-        $record = ProjectRtkData::with('updater')
-            ->where('project_id', $project->id)
-            ->orderByDesc('updated_at')
-            ->first();
+        $meta = $this->getSyncMeta($project->id);
 
-        $openCommentsCount = RtkComment::where('project_id', $project->id)
-            ->whereNull('parent_id')
-            ->where('status', 'open')
-            ->count();
-
-        $latestCommentAt = RtkComment::where('project_id', $project->id)
-            ->max('updated_at');
-
-        if (! $record) {
+        if (! $meta['rtk_data_id']) {
             return response()->json([
                 'success' => true,
                 'changed' => false,
                 'revision' => 0,
                 'presence' => $presence,
-                'open_comments_count' => $openCommentsCount,
-                'latest_comment_at' => $latestCommentAt,
+                'open_comments_count' => $meta['open_comments_count'],
+                'latest_comment_at' => $meta['latest_comment_at'],
             ]);
         }
 
-        $changed = (int) $record->revision > $sinceRevision;
+        $changed = (int) $meta['revision'] > $sinceRevision;
 
         $payload = [
             'success' => true,
             'changed' => $changed,
-            'rtk_data_id' => $record->id,
-            'revision' => (int) $record->revision,
-            'nama_daerah' => $record->nama_daerah,
-            'updated_by_name' => $record->updater?->name,
-            'last_edited_at' => $record->last_edited_at?->toIso8601String() ?? $record->updated_at?->toIso8601String(),
+            'rtk_data_id' => $meta['rtk_data_id'],
+            'revision' => (int) $meta['revision'],
+            'nama_daerah' => $meta['nama_daerah'],
+            'updated_by_name' => $meta['updated_by_name'],
+            'last_edited_at' => $meta['last_edited_at'],
             'presence' => $presence,
-            'open_comments_count' => $openCommentsCount,
-            'latest_comment_at' => $latestCommentAt,
+            'open_comments_count' => $meta['open_comments_count'],
+            'latest_comment_at' => $meta['latest_comment_at'],
         ];
 
+        // Muat payload JSON besar (data & computed_data) hanya ketika revisi benar-benar berubah
         if ($changed) {
-            $payload['data'] = $record->data;
-            $payload['computed_data'] = $record->computed_data;
+            $blob = ProjectRtkData::select(['id', 'data', 'computed_data'])
+                ->find($meta['rtk_data_id']);
+            if ($blob) {
+                $payload['data'] = $blob->data;
+                $payload['computed_data'] = $blob->computed_data;
+            }
         }
 
         return response()->json($payload);
@@ -241,7 +243,8 @@ class RtkCollaborationController extends Controller
             $query->where('indicator_id', $indicator);
         }
 
-        $comments = $query->get()->map(fn (RtkComment $c) => $this->formatComment($c, $project));
+        $leaderIds = $this->resolveLeaderIds($project);
+        $comments = $query->get()->map(fn (RtkComment $c) => $this->formatComment($c, $leaderIds));
 
         return response()->json([
             'success' => true,
@@ -278,11 +281,13 @@ class RtkCollaborationController extends Controller
             }
         }
 
-        $rtkRecord = ProjectRtkData::where('project_id', $project->id)->orderByDesc('updated_at')->first();
+        $rtkRecordId = ProjectRtkData::where('project_id', $project->id)
+            ->orderByDesc('updated_at')
+            ->value('id');
 
         $comment = RtkComment::create([
             'project_id' => $project->id,
-            'rtk_data_id' => $rtkRecord?->id,
+            'rtk_data_id' => $rtkRecordId,
             'user_id' => $user->id,
             'parent_id' => $parentId,
             'indicator_id' => $validated['indicator_id'] ?? 'general',
@@ -299,10 +304,12 @@ class RtkCollaborationController extends Controller
         }
 
         $comment->load(['author.profile', 'resolver', 'replies.author.profile']);
+        $this->forgetSyncMeta($project->id);
+        $leaderIds = $this->resolveLeaderIds($project);
 
         return response()->json([
             'success' => true,
-            'comment' => $this->formatComment($comment, $project),
+            'comment' => $this->formatComment($comment, $leaderIds),
         ], 201);
     }
 
@@ -331,10 +338,12 @@ class RtkCollaborationController extends Controller
         ]);
 
         $comment->load(['author.profile', 'resolver', 'replies.author.profile']);
+        $this->forgetSyncMeta($project->id);
+        $leaderIds = $this->resolveLeaderIds($project);
 
         return response()->json([
             'success' => true,
-            'comment' => $this->formatComment($comment, $project),
+            'comment' => $this->formatComment($comment, $leaderIds),
         ]);
     }
 
@@ -354,6 +363,7 @@ class RtkCollaborationController extends Controller
         }
 
         $comment->delete();
+        $this->forgetSyncMeta($project->id);
 
         return response()->json(['success' => true, 'deleted_id' => $commentId]);
     }
@@ -386,9 +396,76 @@ class RtkCollaborationController extends Controller
         return array_values($active);
     }
 
-    private function formatComment(RtkComment $c, Project $project): array
+    private function getSyncMeta(int $projectId): array
     {
-        $authorRole = $c->author ? ($project->isLeader($c->author) ? 'leader' : 'member') : 'member';
+        return Cache::remember("rtk_sync_meta:{$projectId}", 30, function () use ($projectId) {
+            $record = ProjectRtkData::select([
+                'id',
+                'project_id',
+                'nama_daerah',
+                'revision',
+                'updated_by',
+                'last_edited_at',
+                'updated_at',
+            ])
+                ->with('updater:id,name')
+                ->where('project_id', $projectId)
+                ->orderByDesc('updated_at')
+                ->first();
+
+            $openCommentsCount = RtkComment::where('project_id', $projectId)
+                ->whereNull('parent_id')
+                ->where('status', 'open')
+                ->count();
+
+            $latestCommentAt = RtkComment::where('project_id', $projectId)
+                ->max('updated_at');
+
+            return [
+                'rtk_data_id' => $record?->id,
+                'revision' => (int) ($record?->revision ?? 0),
+                'nama_daerah' => $record?->nama_daerah,
+                'updated_by_name' => $record?->updater?->name,
+                'last_edited_at' => $record?->last_edited_at?->toIso8601String() ?? $record?->updated_at?->toIso8601String(),
+                'open_comments_count' => $openCommentsCount,
+                'latest_comment_at' => $latestCommentAt,
+            ];
+        });
+    }
+
+    private function forgetSyncMeta(int $projectId): void
+    {
+        Cache::forget("rtk_sync_meta:{$projectId}");
+    }
+
+    /**
+     * Ambil daftar ID Ketua Tim proyek sekali di awal agar formatComment() tidak memicu query per komentar.
+     *
+     * @return array<int, string>
+     */
+    private function resolveLeaderIds(Project $project): array
+    {
+        $ids = [];
+        if ($project->team_leader) {
+            $ids[] = (string) $project->team_leader;
+        }
+
+        $pivotLeaderIds = $project->participants()
+            ->wherePivot('role', Project::ROLE_LEADER)
+            ->pluck('users.id')
+            ->map(fn ($id) => (string) $id)
+            ->all();
+
+        return array_values(array_unique(array_merge($ids, $pivotLeaderIds)));
+    }
+
+    /**
+     * @param  array<int, string>  $leaderIds
+     */
+    private function formatComment(RtkComment $c, array $leaderIds): array
+    {
+        $authorId = $c->author?->id ?? $c->user_id;
+        $authorRole = ($authorId && in_array((string) $authorId, $leaderIds, true)) ? 'leader' : 'member';
 
         return [
             'id' => $c->id,
@@ -411,7 +488,7 @@ class RtkCollaborationController extends Controller
             'created_at' => $c->created_at?->toIso8601String(),
             'created_human' => $c->created_at?->copy()->locale('id')->diffForHumans(),
             'replies' => $c->relationLoaded('replies')
-                ? $c->replies->map(fn (RtkComment $r) => $this->formatComment($r, $project))->values()->all()
+                ? $c->replies->map(fn (RtkComment $r) => $this->formatComment($r, $leaderIds))->values()->all()
                 : [],
         ];
     }

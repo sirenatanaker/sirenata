@@ -369,6 +369,20 @@
             display: flex;
             flex-direction: column;
         }
+        .toast-wrap { z-index: 160 !important; }
+        .toast-wrap.toast-samping,
+        :root[data-tampilan="lembar"] .toast-wrap.toast-samping {
+            left: 18px;
+            right: auto;
+            align-items: flex-start;
+        }
+        @media (max-width: 560px) {
+            .toast-wrap.toast-samping,
+            :root[data-tampilan="lembar"] .toast-wrap.toast-samping {
+                left: 14px;
+                right: 14px;
+            }
+        }
         .sirenata-drawer[hidden] { display: none; }
         .sirenata-drawer-head {
             padding: 12px 16px;
@@ -1025,8 +1039,8 @@
 <script src="wilayah-indonesia.js?v=1"></script>
 <script src="unduh-template.js?v=12"></script>
 <script src="unduh-word.js?v=8"></script>
-<script src="app.js?v=181"></script>
-<script src="collab-bridge.js?v=12"></script>
+<script src="app.js?v=183"></script>
+<script src="collab-bridge.js?v=16"></script>
 
 <script>
 (function(){
