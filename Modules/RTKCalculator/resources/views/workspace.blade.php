@@ -19,7 +19,7 @@
             top: 0;
             z-index: 80;
             margin-inline: calc(-1 * clamp(16px, 3vw, 48px));
-            padding: 10px clamp(16px, 3vw, 48px);
+            padding: 8px clamp(16px, 3vw, 48px);
             background: #13416B;
             color: #fff;
             display: flex;
@@ -27,7 +27,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px 16px;
-            border-bottom: 1px solid rgba(255, 255, 255, .14);
+            border-bottom: 1px solid rgba(255, 255, 255, .12);
             font-size: 13px;
         }
         .sirenata-collab-left, .sirenata-collab-right {
@@ -35,6 +35,12 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 10px;
+        }
+        .sirenata-bar-sep {
+            width: 1px;
+            height: 16px;
+            background: rgba(255, 255, 255, .18);
+            flex-shrink: 0;
         }
         .sirenata-breadcrumb {
             display: flex;
@@ -75,7 +81,7 @@
         [data-theme="dark"] .sirenata-breadcrumb a:hover { color: #F8FAFC; }
         [data-theme="dark"] .sirenata-bc-sep { color: #64748B; }
         [data-theme="dark"] .sirenata-bc-current { color: #F1F5F9; }
-        .sirenata-proj-name { font-weight: 700; font-size: 14px; color: #fff; }
+        .sirenata-proj-name { font-weight: 600; font-size: 14px; color: #fff; letter-spacing: -0.01em; }
         .sr-only {
             position: absolute;
             width: 1px;
@@ -91,29 +97,39 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 4px 10px;
-            border-radius: 999px;
+            padding: 3px 9px;
+            border-radius: 6px;
             font-size: 11.5px;
-            font-weight: 700;
+            font-weight: 500;
+            background: rgba(255, 255, 255, .10);
+            border: 1px solid rgba(255, 255, 255, .14);
+            color: #E2E8F0;
         }
-        .sirenata-role-pill.is-leader { background: #047857; color: #fff; }
-        .sirenata-role-pill.is-member { background: #F59E0B; color: #0F172A; }
-        .sirenata-role-pill.is-sandbox { background: rgba(255, 255, 255, .16); color: #fff; }
+        .sirenata-role-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+        .sirenata-role-pill.is-leader .sirenata-role-dot { background: #34D399; }
+        .sirenata-role-pill.is-member .sirenata-role-dot { background: #FBBF24; }
+        .sirenata-role-pill.is-sandbox .sirenata-role-dot { background: #94A3B8; }
         .sirenata-sync-status {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            font-size: 12.5px;
-            color: #E2E8F0;
+            font-size: 12px;
+            color: rgba(226, 232, 240, .88);
             font-weight: 500;
+            font-variant-numeric: tabular-nums;
         }
-        .sirenata-sync-status i { font-size: 13px; color: #93C5FD; }
+        .sirenata-sync-status i { font-size: 12px; color: #93C5FD; }
         .sirenata-presence-wrap { position: relative; display: inline-flex; align-items: center; }
         .sirenata-presence-btn {
             display: inline-flex;
             align-items: center;
-            padding: 4px 6px;
-            min-height: 44px;
+            padding: 3px 5px;
+            min-height: 36px;
             border-radius: 999px;
             border: 1px solid transparent;
             background: transparent;
@@ -121,56 +137,55 @@
             transition: background-color .15s ease, border-color .15s ease;
         }
         .sirenata-presence-btn:hover {
-            background: rgba(255, 255, 255, .12);
-            border-color: rgba(255, 255, 255, .18);
+            background: rgba(255, 255, 255, .10);
+            border-color: rgba(255, 255, 255, .16);
         }
         .sirenata-presence-btn:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
         .sirenata-presence-stack { display: inline-flex; align-items: center; }
         .sirenata-avatar {
-            width: 30px;
-            height: 30px;
+            width: 28px;
+            height: 28px;
             border-radius: 999px;
             background: #475569;
             color: #F8FAFC;
             border: 2px solid #13416B;
-            font-size: 11px;
-            font-weight: 700;
+            font-size: 10.5px;
+            font-weight: 600;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, .25);
         }
-        .sirenata-avatar + .sirenata-avatar { margin-left: -7px; }
+        .sirenata-avatar + .sirenata-avatar { margin-left: -6px; }
         .sirenata-avatar.is-leader { background: #2563EB; }
         .sirenata-avatar.is-me { background: #047857; }
+        .sirenata-avatar.is-img,
+        .sirenata-c-avatar.is-img { object-fit: cover; background: #E2E8F0; }
         .sirenata-presence-pop {
             position: absolute;
             top: calc(100% + 8px);
             right: 0;
-            width: min(290px, calc(100vw - 24px));
+            width: min(280px, calc(100vw - 24px));
             background: #FFFFFF;
             color: #0F172A;
-            border: 1px solid #DADCE0;
+            border: 1px solid #E2E8F0;
             border-radius: 12px;
-            box-shadow: 0 10px 28px rgba(15, 23, 42, .22);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, .14);
             z-index: 135;
             overflow: hidden;
         }
         .sirenata-presence-pop[hidden] { display: none; }
         .sirenata-presence-pop-head {
             padding: 10px 14px;
-            background: #F8FAFC;
-            border-bottom: 1px solid #E2E8F0;
-            font-size: 11.5px;
-            font-weight: 700;
+            background: #FFFFFF;
+            border-bottom: 1px solid #F1F5F9;
+            font-size: 12px;
+            font-weight: 600;
             color: #475569;
-            text-transform: uppercase;
-            letter-spacing: .04em;
         }
         .sirenata-presence-list {
             list-style: none;
             margin: 0;
-            padding: 6px 0;
+            padding: 4px 0;
             max-height: 240px;
             overflow-y: auto;
         }
@@ -181,10 +196,9 @@
             padding: 8px 14px;
         }
         .sirenata-presence-item .sirenata-avatar {
-            width: 32px;
-            height: 32px;
+            width: 30px;
+            height: 30px;
             border: none;
-            box-shadow: none;
             margin-left: 0;
             flex-shrink: 0;
         }
@@ -208,7 +222,7 @@
             color: #F1F5F9;
         }
         [data-theme="dark"] .sirenata-presence-pop-head {
-            background: #0F172A;
+            background: #1E293B;
             border-bottom-color: #334155;
             color: #94A3B8;
         }
@@ -218,27 +232,29 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 8px 14px;
+            padding: 7px 12px;
             border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, .25);
-            background: rgba(255, 255, 255, .12);
+            border: 1px solid rgba(255, 255, 255, .18);
+            background: rgba(255, 255, 255, .08);
             color: #fff;
             font-size: 12.5px;
-            font-weight: 700;
+            font-weight: 600;
             cursor: pointer;
-            min-height: 44px;
+            min-height: 36px;
+            transition: background-color .15s ease, border-color .15s ease;
         }
-        .sirenata-bar-btn:hover { background: rgba(255, 255, 255, .22); }
+        .sirenata-bar-btn:hover { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .28); }
         .sirenata-bar-btn:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
         .sirenata-bar-btn.is-primary { background: #0B5CFF; border-color: #0B5CFF; }
-        .sirenata-bar-btn.is-primary:hover { background: #094EE0; }
+        .sirenata-bar-btn.is-primary:hover { background: #094EE0; border-color: #094EE0; }
         .sirenata-count-badge {
-            background: #F59E0B;
-            color: #0F172A;
+            background: rgba(255, 255, 255, .20);
+            color: #FFFFFF;
             font-size: 11px;
-            font-weight: 800;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
             padding: 1px 6px;
-            border-radius: 999px;
+            border-radius: 6px;
         }
 
         /* Google Sheets amber corner triangle on commented rows/cells */
@@ -268,7 +284,6 @@
             transition: background-color .4s ease;
         }
 
-        /* Google Sheets Floating Cell Comment Popover */
         .sirenata-popover {
             position: fixed;
             z-index: 140;
@@ -276,9 +291,9 @@
             max-height: min(460px, calc(100vh - 32px));
             background: #fff;
             color: #1F2937;
-            border: 1px solid #DADCE0;
-            border-radius: 14px;
-            box-shadow: 0 12px 32px rgba(15, 23, 42, .20), 0 2px 6px rgba(15, 23, 42, .08);
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, .14);
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -286,35 +301,35 @@
         .sirenata-popover[hidden] { display: none; }
         .sirenata-pop-head {
             padding: 10px 14px;
-            background: #F8FAFC;
-            border-bottom: 1px solid #E2E8F0;
+            background: #FFFFFF;
+            border-bottom: 1px solid #F1F5F9;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
         }
         .sirenata-pop-title {
-            font-size: 11.5px;
-            font-weight: 700;
+            font-size: 12px;
+            font-weight: 600;
             color: #13416B;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
         .sirenata-pop-close {
-            width: 44px;
-            height: 44px;
-            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
             border: none;
             background: transparent;
-            color: #475569;
+            color: #64748B;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
         }
-        .sirenata-pop-close:hover { background: #E2E8F0; color: #0F172A; }
+        .sirenata-pop-close:hover { background: #F1F5F9; color: #0F172A; }
         .sirenata-pop-close:focus-visible { outline: 2px solid #0B5CFF; outline-offset: 2px; }
         .sirenata-pop-body {
             overflow-y: auto;
@@ -332,45 +347,44 @@
             cursor: default;
         }
         .sirenata-pop-body .sirenata-comment-card:hover {
-            border-color: transparent;
+            background: transparent;
             box-shadow: none;
         }
         .sirenata-pop-body .sirenata-comment-card + .sirenata-comment-card {
             padding-top: 12px;
-            border-top: 1px solid #E2E8F0;
+            border-top: 1px solid #F1F5F9;
         }
 
-        /* Slide-over Comment Drawer (Google Sheets Style) */
         .sirenata-drawer {
             position: fixed;
             top: 0;
             right: 0;
             bottom: 0;
-            width: min(410px, 92vw);
-            background: #F8FAFC;
+            width: min(400px, 92vw);
+            background: #FFFFFF;
             color: #0F172A;
             z-index: 120;
-            box-shadow: -8px 0 30px rgba(15, 23, 42, .18);
+            box-shadow: -4px 0 20px rgba(15, 23, 42, .10);
             border-left: 1px solid #E2E8F0;
             display: flex;
             flex-direction: column;
         }
         .sirenata-drawer[hidden] { display: none; }
         .sirenata-drawer-head {
-            padding: 14px 16px;
-            border-bottom: 1px solid #E2E8F0;
+            padding: 12px 16px;
+            border-bottom: 1px solid #F1F5F9;
             display: flex;
             align-items: center;
             justify-content: space-between;
             background: #fff;
         }
-        .sirenata-drawer-head h2 { margin: 0; font-size: 15px; font-weight: 700; color: #0F172A; }
+        .sirenata-drawer-head h2 { margin: 0; font-size: 15px; font-weight: 600; color: #0F172A; }
         .sirenata-drawer-close {
-            width: 44px; height: 44px;
+            width: 36px; height: 36px;
             border-radius: 8px;
             border: none;
             background: transparent;
-            color: #475569;
+            color: #64748B;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -380,67 +394,68 @@
         .sirenata-drawer-close:focus-visible { outline: 2px solid #0B5CFF; outline-offset: 2px; }
         .sirenata-drawer-tabs {
             display: flex;
-            gap: 6px;
-            padding: 10px 16px;
+            gap: 20px;
+            padding: 0 16px;
             background: #fff;
             border-bottom: 1px solid #E2E8F0;
         }
         .sirenata-dtab {
-            min-height: 44px;
-            padding: 6px 14px;
-            border-radius: 8px;
-            border: 1px solid #E2E8F0;
-            background: #fff;
-            color: #475569;
-            font-size: 12px;
-            font-weight: 600;
+            min-height: 40px;
+            padding: 8px 2px;
+            margin-bottom: -1px;
+            border: none;
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+            background: transparent;
+            color: #64748B;
+            font-size: 12.5px;
+            font-weight: 500;
             cursor: pointer;
-            transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+            transition: color .15s ease, border-color .15s ease;
         }
-        .sirenata-dtab:hover { background: #F1F5F9; color: #0F172A; }
-        .sirenata-dtab:focus-visible { outline: 2px solid #0B5CFF; outline-offset: 2px; }
+        .sirenata-dtab:hover { color: #0F172A; }
+        .sirenata-dtab:focus-visible { outline: 2px solid #0B5CFF; outline-offset: -2px; }
         .sirenata-dtab.is-active {
-            background: #E8F0FE;
-            border-color: #0B5CFF;
-            color: #0B5CFF;
+            border-bottom-color: #13416B;
+            color: #13416B;
+            font-weight: 600;
         }
         .sirenata-comment-list {
             flex: 1;
             overflow-y: auto;
-            padding: 14px 16px;
+            padding: 0;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 0;
         }
         .sirenata-empty-comments {
             text-align: center;
             color: #64748B;
             font-size: 13px;
-            padding: 28px 14px;
+            padding: 36px 20px;
             line-height: 1.5;
         }
 
-        /* Google Sheets Comment Card (tanpa border-l) */
         .sirenata-comment-card {
-            border: 1px solid #DADCE0;
-            border-radius: 12px;
-            padding: 12px 14px;
+            border: none;
+            border-bottom: 1px solid #F1F5F9;
+            border-radius: 0;
+            padding: 14px 16px;
             background: #fff;
-            box-shadow: 0 1px 2px rgba(60, 64, 67, .08);
-            transition: box-shadow .16s ease, border-color .16s ease;
+            box-shadow: none;
+            transition: background-color .15s ease;
             cursor: pointer;
         }
         .sirenata-comment-card:hover {
-            border-color: #CBD5E1;
-            box-shadow: 0 4px 12px rgba(60, 64, 67, .12);
+            background: #F8FAFC;
         }
         .sirenata-comment-card.is-active {
-            border-color: #0B5CFF;
-            box-shadow: 0 4px 14px rgba(11, 92, 255, .14);
+            background: #F4F8FE;
+            box-shadow: inset 3px 0 0 #0B5CFF;
         }
         .sirenata-comment-card.is-resolved {
-            background: #F8FAFC;
-            opacity: .84;
+            background: #FAFAFB;
+            opacity: .78;
         }
         .sirenata-c-top {
             display: flex;
@@ -455,35 +470,35 @@
             min-width: 0;
         }
         .sirenata-c-avatar {
-            width: 30px;
-            height: 30px;
+            width: 28px;
+            height: 28px;
             border-radius: 999px;
-            background: #475569;
-            color: #fff;
+            background: #E2E8F0;
+            color: #334155;
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 600;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
         }
-        .sirenata-c-avatar.is-leader { background: #13416B; }
+        .sirenata-c-avatar.is-leader { background: #13416B; color: #fff; }
         .sirenata-c-meta { min-width: 0; }
         .sirenata-c-name-line {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
             flex-wrap: wrap;
         }
         .sirenata-c-name {
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 600;
             color: #0F172A;
             line-height: 1.25;
         }
         .sirenata-c-role {
-            font-size: 10px;
-            font-weight: 700;
+            font-size: 10.5px;
+            font-weight: 600;
             padding: 1px 6px;
             border-radius: 4px;
             background: #F1F5F9;
@@ -493,43 +508,42 @@
         .sirenata-c-time { font-size: 11px; color: #64748B; display: block; margin-top: 1px; }
         .sirenata-comment-card:focus-visible {
             outline: 2px solid #0B5CFF;
-            outline-offset: 2px;
+            outline-offset: -2px;
         }
         .sirenata-c-resolve-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 8px;
-            border: 1px solid #E2E8F0;
-            background: #fff;
-            color: #0B5CFF;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #64748B;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            transition: background-color .15s ease, border-color .15s ease;
+            transition: background-color .15s ease, color .15s ease;
         }
         .sirenata-c-resolve-icon:hover {
-            background: #E8F0FE;
-            border-color: #0B5CFF;
+            background: #EEF5FC;
+            color: #0B5CFF;
         }
         .sirenata-c-resolve-icon:focus-visible { outline: 2px solid #0B5CFF; outline-offset: 2px; }
         .sirenata-c-resolve-icon.is-resolved {
             background: #ECFDF5;
-            border-color: #10B981;
-            color: #059669;
+            color: #047857;
         }
         .sirenata-c-anchor {
             display: inline-flex;
             align-items: center;
             gap: 5px;
             margin-top: 8px;
-            padding: 3px 8px;
-            border-radius: 6px;
+            padding: 2px 7px;
+            border-radius: 5px;
             background: #F1F5F9;
-            color: #13416B;
+            color: #334155;
             font-size: 11px;
-            font-weight: 600;
+            font-weight: 500;
             max-width: 100%;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -613,12 +627,12 @@
         .sirenata-drawer-form {
             padding: 12px 16px;
             border-top: 1px solid #E2E8F0;
-            background: #fff;
+            background: #F8FAFC;
         }
         .sirenata-anchor-pill {
             font-size: 11.5px;
-            font-weight: 600;
-            color: #13416B;
+            font-weight: 500;
+            color: #475569;
             margin-bottom: 8px;
             display: flex;
             align-items: center;
@@ -644,14 +658,15 @@
         .sirenata-drawer-form button[type="submit"] {
             margin-top: 8px;
             width: 100%;
-            min-height: 44px;
+            min-height: 40px;
             border: none;
             border-radius: 8px;
             background: #0B5CFF;
             color: #fff;
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 600;
             cursor: pointer;
+            transition: background-color .15s ease;
         }
         .sirenata-drawer-form button[type="submit"]:hover { background: #094EE0; }
         .sirenata-drawer-form button[type="submit"]:focus-visible { outline: 2px solid #0B5CFF; outline-offset: 2px; }
@@ -697,14 +712,14 @@
         [data-theme="dark"] .sirenata-drawer-close:hover,
         [data-theme="dark"] .sirenata-pop-close:hover { background: #334155; color: #FFFFFF; }
         [data-theme="dark"] .sirenata-dtab {
-            background: #0F172A;
-            border-color: #334155;
-            color: #CBD5E1;
+            background: transparent;
+            border-bottom-color: transparent;
+            color: #94A3B8;
         }
-        [data-theme="dark"] .sirenata-dtab:hover { background: #334155; color: #FFFFFF; }
+        [data-theme="dark"] .sirenata-dtab:hover { color: #FFFFFF; }
         [data-theme="dark"] .sirenata-dtab.is-active {
-            background: #1E3A5F;
-            border-color: #60A5FA;
+            background: transparent;
+            border-bottom-color: #60A5FA;
             color: #93C5FD;
         }
         [data-theme="dark"] .sirenata-comment-card,
@@ -713,15 +728,21 @@
             border-color: #334155;
             color: #F1F5F9;
         }
+        [data-theme="dark"] .sirenata-comment-card:hover { background: #263449; }
         [data-theme="dark"] .sirenata-comment-card.is-resolved { background: #0F172A; }
-        [data-theme="dark"] .sirenata-comment-card.is-active { border-color: #60A5FA; }
+        [data-theme="dark"] .sirenata-comment-card.is-active {
+            background: #1E3A5F;
+            box-shadow: inset 3px 0 0 #60A5FA;
+        }
+        [data-theme="dark"] .sirenata-c-avatar { background: #334155; color: #E2E8F0; }
+        [data-theme="dark"] .sirenata-c-avatar.is-leader { background: #2563EB; color: #FFFFFF; }
         [data-theme="dark"] .sirenata-c-body { color: #E2E8F0; }
         [data-theme="dark"] .sirenata-c-time,
         [data-theme="dark"] .sirenata-empty-comments { color: #94A3B8; }
         [data-theme="dark"] .sirenata-c-role { background: #334155; color: #E2E8F0; }
         [data-theme="dark"] .sirenata-c-role.is-leader { background: #1E3A5F; color: #93C5FD; }
-        [data-theme="dark"] .sirenata-c-anchor,
-        [data-theme="dark"] .sirenata-anchor-pill { background: #0F172A; color: #93C5FD; }
+        [data-theme="dark"] .sirenata-c-anchor { background: #0F172A; color: #93C5FD; }
+        [data-theme="dark"] .sirenata-anchor-pill { background: transparent; color: #94A3B8; }
         [data-theme="dark"] .sirenata-replies,
         [data-theme="dark"] .sirenata-pop-body .sirenata-comment-card + .sirenata-comment-card { border-top-color: #334155; }
         [data-theme="dark"] .sirenata-c-resolve-icon {
@@ -827,13 +848,18 @@
         <div class="sirenata-collab-left">
             @if ($project)
                 <span class="sirenata-proj-name">{{ $project->name }}</span>
+                <span class="sirenata-bar-sep" aria-hidden="true"></span>
                 <span class="sirenata-role-pill {{ $canEdit ? 'is-leader' : 'is-member' }}">
-                    <i class="fas {{ $canEdit ? 'fa-pen' : 'fa-eye' }}" aria-hidden="true"></i>
-                    <span>{{ $canEdit ? 'Mode Edit (Ketua Tim)' : 'Hanya Lihat & Komentar (Anggota)' }}</span>
+                    <span class="sirenata-role-dot" aria-hidden="true"></span>
+                    <span>{{ $canEdit ? 'Ketua Tim · Edit' : 'Anggota · Komentar' }}</span>
                 </span>
             @else
                 <span class="sirenata-proj-name">Mode Simulasi Mandiri</span>
-                <span class="sirenata-role-pill is-sandbox">Sandbox</span>
+                <span class="sirenata-bar-sep" aria-hidden="true"></span>
+                <span class="sirenata-role-pill is-sandbox">
+                    <span class="sirenata-role-dot" aria-hidden="true"></span>
+                    <span>Sandbox</span>
+                </span>
             @endif
         </div>
 
@@ -953,7 +979,7 @@
 @if ($project)
     <aside id="rtkCommentDrawer" class="sirenata-drawer" role="dialog" aria-label="Komentar proyeksi RTK" hidden>
         <div class="sirenata-drawer-head">
-            <h2>Komentar &amp; Diskusi Tim</h2>
+            <h2>Komentar</h2>
             <button type="button" id="rtkCommentClose" class="sirenata-drawer-close" aria-label="Tutup panel komentar">
                 <i class="fas fa-times" aria-hidden="true"></i>
             </button>
@@ -969,8 +995,8 @@
 
         <form id="rtkCommentForm" class="sirenata-drawer-form">
             <div class="sirenata-anchor-pill">
-                <i class="fas fa-map-pin" aria-hidden="true"></i>
-                <span id="rtkAnchorLabel">Umum</span>
+                <span>Lokasi:</span>
+                <strong id="rtkAnchorLabel" style="font-weight: 600; color: inherit;">Umum</strong>
             </div>
             <label for="rtkCommentBody" class="sr-only">Tulis komentar atau catatan proyek</label>
             <textarea id="rtkCommentBody" placeholder="Tulis catatan atau masukan (Alt+Klik sel untuk menandai baris/tahun)..." maxlength="2000" required></textarea>
@@ -1000,7 +1026,7 @@
 <script src="unduh-template.js?v=12"></script>
 <script src="unduh-word.js?v=8"></script>
 <script src="app.js?v=181"></script>
-<script src="collab-bridge.js?v=11"></script>
+<script src="collab-bridge.js?v=12"></script>
 
 <script>
 (function(){

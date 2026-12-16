@@ -20,6 +20,11 @@
                 savedFeedback: false,
                 feedbackTimer: null,
                 showScrollTop: false,
+                avatarUrl: @js($user->avatar_url),
+                avatarUploading: false,
+                avatarMessage: '',
+                avatarError: '',
+                avatarTimer: null,
 
                 init() {
                     this.scrollToActiveTab();
@@ -185,28 +190,148 @@
                     this.feedbackTimer = setTimeout(() => {
                         this.savedFeedback = false;
                     }, 2000);
+                },
+
+                async compressAvatarFile(file) {
+                    const maxBytes = 500 * 1024;
+                    const allowedTypes = ['image/jpeg', 'image/png'];
+                    const ext = (file.name.split('.').pop() || '').toLowerCase();
+                    if (!allowedTypes.includes(file.type) && !['jpg', 'jpeg', 'png'].includes(ext)) {
+                        throw new Error('Format foto harus JPG, JPEG, atau PNG.');
+                    }
+
+                    const img = await new Promise((resolve, reject) => {
+                        const url = URL.createObjectURL(file);
+                        const image = new Image();
+                        image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+                        image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Gagal membaca berkas gambar.')); };
+                        image.src = url;
+                    });
+
+                    const side = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+                    const sx = Math.floor(((img.naturalWidth || img.width) - side) / 2);
+                    const sy = Math.floor(((img.naturalHeight || img.height) - side) / 2);
+
+                    const renderBlob = (dim, mime, quality) => new Promise((resolve, reject) => {
+                        const targetDim = Math.min(side, dim);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = targetDim;
+                        canvas.height = targetDim;
+                        const ctx = canvas.getContext('2d');
+                        if (!ctx) { reject(new Error('Browser tidak mendukung kompresi gambar.')); return; }
+                        if (mime === 'image/jpeg') {
+                            ctx.fillStyle = '#FFFFFF';
+                            ctx.fillRect(0, 0, targetDim, targetDim);
+                        }
+                        ctx.drawImage(img, sx, sy, side, side, 0, 0, targetDim, targetDim);
+                        canvas.toBlob(
+                            (blob) => blob ? resolve(blob) : reject(new Error('Gagal mengompres gambar.')),
+                            mime,
+                            quality
+                        );
+                    });
+
+                    // Pertahankan PNG jika ukurannya sudah ringan setelah crop 512px
+                    if (file.type === 'image/png' || ext === 'png') {
+                        const pngBlob = await renderBlob(512, 'image/png');
+                        if (pngBlob.size <= maxBytes) {
+                            return new File([pngBlob], 'avatar.png', { type: 'image/png' });
+                        }
+                    }
+
+                    const dims = [512, 384, 256];
+                    const qualities = [0.85, 0.75, 0.65, 0.55, 0.45, 0.35];
+                    for (const dim of dims) {
+                        for (const q of qualities) {
+                            const blob = await renderBlob(dim, 'image/jpeg', q);
+                            if (blob.size <= maxBytes) {
+                                return new File([blob], 'avatar.jpg', { type: 'image/jpeg' });
+                            }
+                        }
+                    }
+
+                    throw new Error('Ukuran gambar masih melebihi 500 KB setelah kompresi. Pilih foto lain.');
+                },
+
+                async handleAvatarSelected(event) {
+                    const file = event.target.files?.[0];
+                    event.target.value = '';
+                    if (!file || this.avatarUploading) return;
+
+                    this.avatarError = '';
+                    this.avatarMessage = '';
+                    this.avatarUploading = true;
+
+                    try {
+                        const compressedFile = await this.compressAvatarFile(file);
+                        const formData = new FormData();
+                        formData.append('avatar', compressedFile);
+
+                        const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+                        const response = await fetch(@js(route('user.profile.avatar')), {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrf,
+                                'X-Requested-With': 'XMLHttpRequest',
+                            },
+                            body: formData,
+                        });
+
+                        const data = await response.json().catch(() => ({}));
+                        if (!response.ok || !data.success) {
+                            const errMsg = data?.errors?.avatar?.[0] || data?.message || 'Gagal memperbarui foto profil.';
+                            throw new Error(errMsg);
+                        }
+
+                        this.avatarUrl = data.avatar_url;
+                        this.avatarMessage = 'Foto profil berhasil diperbarui.';
+                        window.dispatchEvent(new CustomEvent('avatar-updated', { detail: { url: data.avatar_url } }));
+
+                        if (this.avatarTimer) clearTimeout(this.avatarTimer);
+                        this.avatarTimer = setTimeout(() => {
+                            this.avatarMessage = '';
+                        }, 3000);
+                    } catch (err) {
+                        this.avatarError = err?.message || 'Gagal mengunggah foto profil.';
+                    } finally {
+                        this.avatarUploading = false;
+                    }
                 }
             };
         }
     </script>
 
-    <div class="p-0 sm:p-4 md:p-6" x-data="userProfilePage()" @dark-mode-toggled.window="isDark = $event.detail.isDark" x-on:switch-profile-tab.window="handleTabSwitch($event.detail.tab)">
-        <div class="mb-3 px-3 sm:px-0">
-            <x-breadcrumb :items="[['label' => 'Profil Saya']]" />
-        </div>
-
+    <div class="p-0 sm:px-8 sm:py-8 lg:px-10 lg:py-10 max-w-full mx-auto" x-data="userProfilePage()" @dark-mode-toggled.window="isDark = $event.detail.isDark" x-on:switch-profile-tab.window="handleTabSwitch($event.detail.tab)">
         <div class="px-3 sm:px-0">
             <x-validation-errors class="mb-2" />
         </div>
 
-        <div class="bg-white dark:bg-slate-800 rounded-md shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden mb-4 sm:mb-6">
+        <div class="bg-white dark:bg-slate-800 rounded-none sm:rounded-xl border-y border-x-0 sm:border border-slate-200 dark:border-slate-700 overflow-hidden mb-5 sm:mb-6">
             <div class="relative h-36 sm:h-44 md:h-48">
                 <img src="{{ asset('images/login.jpg') }}" alt="" width="2256" height="1160" decoding="async" fetchpriority="high" class="w-full h-full object-cover">
                 <div class="absolute inset-0 bg-black/10 dark:bg-black/30" aria-hidden="true"></div>
                 <div class="absolute -bottom-12 sm:-bottom-16 md:-bottom-20 left-4 sm:left-6 md:left-10">
                     <div class="relative">
-                        <img src="https://ui-avatars.com/api/?name={{ urlencode($user->profile?->full_name ?? $user->name) }}&background=13416b&color=fff&size=160"
-                            alt="Foto profil {{ $user->profile?->full_name ?? $user->name }}" width="160" height="160" decoding="async" class="w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-full border-4 border-white dark:border-slate-800 shadow-md object-cover">
+                        <img :src="avatarUrl"
+                            src="{{ $user->avatar_url }}"
+                            alt="Foto profil {{ $user->profile?->full_name ?? $user->name }}" width="160" height="160" decoding="async"
+                            class="w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-full border-4 border-white dark:border-slate-800 shadow-sm object-cover bg-slate-100">
+
+                        <input type="file" x-ref="avatarInput"
+                            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                            class="hidden"
+                            @change="handleAvatarSelected($event)">
+
+                        <button type="button"
+                            @click="$refs.avatarInput.click()"
+                            :disabled="avatarUploading"
+                            aria-label="Ubah foto profil (JPG, JPEG, PNG maks 500 KB)"
+                            title="Ubah foto profil (JPG, JPEG, PNG maks 500 KB)"
+                            class="absolute bottom-0.5 right-0.5 sm:bottom-1 sm:right-1 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-[#13416B] hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-600 shadow-sm flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]">
+                            <i x-show="!avatarUploading" class="fas fa-camera text-xs sm:text-[13px]" aria-hidden="true"></i>
+                            <i x-show="avatarUploading" x-cloak class="fas fa-circle-notch fa-spin text-xs text-[#13416B] dark:text-white" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -221,32 +346,41 @@
                         <i class="fas fa-envelope text-slate-500 text-xs" aria-hidden="true"></i>
                         <span>{{ $user->email }}</span>
                     </span>
-                    <span class="hidden sm:inline text-slate-300 dark:text-slate-600" aria-hidden="true">•</span>
+                    <span class="hidden sm:inline text-slate-300 dark:text-slate-600" aria-hidden="true">|</span>
                     <span class="inline-flex items-center gap-2">
                         <i class="fas fa-calendar text-slate-500 text-xs" aria-hidden="true"></i>
                         <span>Bergabung sejak {{ $user->created_at->translatedFormat('M Y') }}</span>
                     </span>
                 </div>
+
+                <p x-show="avatarMessage" x-cloak role="status" aria-live="polite"
+                    class="mt-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-400" x-text="avatarMessage"></p>
+                <p x-show="avatarError" x-cloak role="alert"
+                    class="mt-2.5 text-xs font-medium text-rose-700 dark:text-rose-400" x-text="avatarError"></p>
             </div>
         </div>
 
-        <div id="profile-tabs-section" class="scroll-mt-20 sm:scroll-mt-24 bg-white dark:bg-slate-800 rounded-md shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
-            <div x-ref="tabContainer" role="tablist" aria-label="Navigasi profil" class="flex gap-2 px-4 sm:px-7 pt-3 sm:pt-4 border-b border-slate-200 dark:border-slate-700 overflow-x-auto hide-scrollbar scroll-smooth">
+        <div id="profile-tabs-section" class="scroll-mt-20 sm:scroll-mt-24 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div x-ref="tabContainer" role="tablist" aria-label="Navigasi profil"
+                class="flex gap-5 sm:gap-7 px-4 sm:px-7 pt-2 sm:pt-3 border-b border-slate-200 dark:border-slate-700 overflow-x-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 <button type="button" role="tab" :aria-selected="tab === 'personal'" data-tab="personal" @click="tab = 'personal'; window.location.hash = 'personal'"
-                    :class="tab === 'personal' ? 'text-[#13416B] dark:text-white border-[#13416B] dark:border-white' : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-800 dark:hover:text-white'"
-                    class="min-h-[44px] flex items-center gap-2 px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer">
-                    <i class="fas fa-user text-xs sm:text-sm" aria-hidden="true"></i> Informasi Saya
+                    :class="tab === 'personal' ? 'text-[#13416B] dark:text-white border-[#13416B] dark:border-white font-semibold' : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-white font-medium'"
+                    class="shrink-0 min-h-[44px] inline-flex items-center gap-2 py-2.5 px-0.5 text-xs sm:text-sm border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer">
+                    <i class="fas fa-user text-xs" aria-hidden="true"></i>
+                    <span>Informasi Saya</span>
                 </button>
                 <button type="button" role="tab" :aria-selected="tab === 'certificates'" data-tab="certificates" @click="tab = 'certificates'; window.location.hash = 'certificates'"
-                    :class="tab === 'certificates' ? 'text-[#13416B] dark:text-white border-[#13416B] dark:border-white' : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-800 dark:hover:text-white'"
-                    class="min-h-[44px] flex items-center gap-2 px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer">
-                    <i class="fas fa-award text-xs sm:text-sm" aria-hidden="true"></i> Sertifikat Saya
-                    <span class="text-[10px] sm:text-xs font-bold bg-[#13416B]/10 dark:bg-white/10 text-[#13416B] dark:text-white rounded-full px-1.5 sm:px-2 py-0.5">{{ $stats['certificates'] }}</span>
+                    :class="tab === 'certificates' ? 'text-[#13416B] dark:text-white border-[#13416B] dark:border-white font-semibold' : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-white font-medium'"
+                    class="shrink-0 min-h-[44px] inline-flex items-center gap-2 py-2.5 px-0.5 text-xs sm:text-sm border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer">
+                    <i class="fas fa-award text-xs" aria-hidden="true"></i>
+                    <span>Sertifikat Saya</span>
+                    <span class="text-xs tabular-nums" :class="tab === 'certificates' ? 'text-[#13416B]/80 dark:text-slate-300 font-semibold' : 'text-slate-400 font-normal'">{{ $stats['certificates'] }}</span>
                 </button>
                 <button type="button" role="tab" :aria-selected="tab === 'settings'" data-tab="settings" @click="tab = 'settings'; window.location.hash = 'pengaturan'"
-                    :class="tab === 'settings' ? 'text-[#13416B] dark:text-white border-[#13416B] dark:border-white' : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-800 dark:hover:text-white'"
-                    class="min-h-[44px] flex items-center gap-2 px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer">
-                    <i class="fas fa-gear text-xs sm:text-sm" aria-hidden="true"></i> Pengaturan
+                    :class="tab === 'settings' ? 'text-[#13416B] dark:text-white border-[#13416B] dark:border-white font-semibold' : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-white font-medium'"
+                    class="shrink-0 min-h-[44px] inline-flex items-center gap-2 py-2.5 px-0.5 text-xs sm:text-sm border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer">
+                    <i class="fas fa-gear text-xs" aria-hidden="true"></i>
+                    <span>Pengaturan</span>
                 </button>
             </div>
 
@@ -261,10 +395,14 @@
                             $typeStr = 'kab_kota';
                         }
 
-                        $initialSector = old('sector', $typeStr === 'swasta' ? 'swasta' : 'instansi');
-                        $initialAsal = old('asal_instansi', in_array($typeStr, ['pusat', 'provinsi', 'kab_kota'], true) ? $typeStr : '');
                         $initialProvince = old('province_code', $user->scopeArea?->province_code ?? '');
                         $initialRegency = old('regency_code', $user->scopeArea?->regency_code ?? '');
+                        $derivedAsal = in_array($typeStr, ['pusat', 'provinsi', 'kab_kota'], true)
+                            ? $typeStr
+                            : (!empty($initialRegency) ? 'kab_kota' : (!empty($initialProvince) ? 'provinsi' : ''));
+
+                        $initialSector = old('sector', $typeStr === 'swasta' ? 'swasta' : 'instansi');
+                        $initialAsal = old('asal_instansi', $derivedAsal);
                         $initialInstansi = old('instansi', $user->profile?->instansi ?? '');
                         $initialUnitKerja = old('unit_kerja', $user->profile?->unit_kerja ?? '');
 
@@ -509,51 +647,51 @@
                 </div>
 
                 <div x-show="tab === 'certificates'" x-cloak>
-                    <div class="mb-4 sm:mb-5">
-                        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Sertifikat Saya</h3>
-                    </div>
-
                     @if ($certificates->count() > 0)
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             @foreach ($certificates as $certificate)
-                            <div class="flex flex-col p-3.5 sm:p-4 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#13416B]/40 hover:shadow-md transition-all">
-                                <div class="flex items-start gap-2.5 sm:gap-3 mb-3">
-                                    <div class="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-md bg-[#13416B]/10 dark:bg-white/10 text-[#13416B] dark:text-white" aria-hidden="true">
-                                        <i class="fas fa-award text-base sm:text-lg"></i>
-                                    </div>
-                                    <div class="min-w-0">
-                                        <h4 class="font-bold text-xs sm:text-sm text-slate-800 dark:text-white leading-snug line-clamp-2">{{ $certificate->name }}</h4>
-                                        <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 font-mono">{{ $certificate->pivot->certificate_code }}</p>
-                                    </div>
-                                </div>
-                                <p class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 mb-3">
-                                    <i class="fas fa-calendar-check mr-1" aria-hidden="true"></i>
-                                    Diterbitkan {{ \Carbon\Carbon::parse($certificate->pivot->certificate_issued_at)->locale('id')->translatedFormat('d M Y') }}
-                                </p>
-                                <div class="mt-auto flex gap-2">
-                                    @if ($certificate->pivot->certificate_file)
-                                        <a href="{{ Storage::url($certificate->pivot->certificate_file) }}" target="_blank" rel="noopener noreferrer" download
-                                            class="flex-1 min-h-[44px] sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-[#13416B] rounded-md hover:bg-[#0f3354] transition-colors">
-                                            <i class="fas fa-download text-xs" aria-hidden="true"></i> Unduh
+                                <article class="flex flex-col p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 transition-colors">
+                                    <h3 class="font-semibold text-sm sm:text-[15px] text-slate-900 dark:text-white leading-snug line-clamp-2 min-h-[2.5rem]" title="{{ $certificate->name }}">
+                                        {{ $certificate->name }}
+                                    </h3>
+
+                                    <dl class="mt-3.5 py-2.5 border-y border-slate-100 dark:border-slate-700/60 space-y-1.5 text-xs">
+                                        <div class="flex items-baseline justify-between gap-3">
+                                            <dt class="text-slate-500 dark:text-slate-400 shrink-0">Kode Sertifikat</dt>
+                                            <dd class="font-mono font-medium text-slate-800 dark:text-slate-200 truncate text-right">{{ $certificate->pivot->certificate_code }}</dd>
+                                        </div>
+                                        <div class="flex items-baseline justify-between gap-3">
+                                            <dt class="text-slate-500 dark:text-slate-400 shrink-0">Tanggal Terbit</dt>
+                                            <dd class="font-medium text-slate-700 dark:text-slate-300 tabular-nums text-right">
+                                                {{ \Carbon\Carbon::parse($certificate->pivot->certificate_issued_at)->locale('id')->translatedFormat('d M Y') }}
+                                            </dd>
+                                        </div>
+                                    </dl>
+
+                                    <div class="mt-auto pt-4 grid {{ $certificate->pivot->certificate_file ? 'grid-cols-2' : 'grid-cols-1' }} gap-2.5">
+                                        @if ($certificate->pivot->certificate_file)
+                                            <a href="{{ Storage::url($certificate->pivot->certificate_file) }}" target="_blank" rel="noopener noreferrer" download
+                                                class="w-full min-h-[44px] sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-white bg-[#0B5CFF] hover:bg-[#094EE0] rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] focus-visible:ring-offset-2">
+                                                <i class="fas fa-download text-xs" aria-hidden="true"></i>
+                                                <span>Unduh</span>
+                                            </a>
+                                        @endif
+                                        <a href="{{ route('user.course.my-course.detail', $certificate->slug) }}"
+                                            class="w-full min-h-[44px] sm:min-h-[40px] inline-flex items-center justify-center px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]">
+                                            Lihat Kursus
                                         </a>
-                                    @endif
-                                    <a href="{{ route('user.course.my-course.detail', $certificate->slug) }}"
-                                        class="flex-1 min-h-[44px] sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-[#13416B] dark:text-white border border-[#13416B]/30 dark:border-white/30 rounded-md hover:bg-[#13416B]/5 dark:hover:bg-white/5 transition-colors">
-                                        Lihat Kursus
-                                    </a>
-                                </div>
-                            </div>
+                                    </div>
+                                </article>
                             @endforeach
                         </div>
                     @else
-                        <div class="flex flex-col items-center justify-center py-10 sm:py-12 px-4 text-center bg-slate-50 dark:bg-slate-700/30 rounded-md border border-dashed border-slate-200 dark:border-slate-700">
-                            <div class="w-12 h-12 sm:w-14 sm:h-14 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full flex items-center justify-center mx-auto mb-3 shadow-xs text-slate-400 dark:text-slate-500" aria-hidden="true">
-                                <i class="fas fa-award text-lg sm:text-xl"></i>
-                            </div>
-                            <h4 class="font-bold text-xs sm:text-sm md:text-base text-slate-800 dark:text-white">Belum ada sertifikat</h4>
-                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-sm">Selesaikan kursus dan lulus evaluasinya untuk mendapatkan sertifikat kelulusan di sini.</p>
+                        <div class="py-10 sm:py-12 px-5 text-center bg-slate-50/70 dark:bg-slate-700/30 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <h3 class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white">Belum ada sertifikat</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-sm mx-auto leading-relaxed">
+                                Selesaikan pelatihan dan lulus evaluasi akhir untuk mengunduh e-Sertifikat di sini.
+                            </p>
                             <a href="{{ route('user.course.my-course') }}"
-                                class="mt-4 min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold text-white bg-[#13416B] rounded-md hover:bg-[#0f3354] transition-colors">
+                                class="mt-4 min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#0B5CFF] hover:bg-[#094EE0] rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] focus-visible:ring-offset-2">
                                 Lihat Kursus Saya
                             </a>
                         </div>
@@ -561,276 +699,187 @@
                 </div>
 
                 <div x-show="tab === 'settings'" x-cloak>
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start">
-                        <div class="lg:col-span-7 space-y-8 sm:space-y-6">
-                            <div>
-                                <div class="flex items-center justify-between mb-2.5 mt-2">
-                                    <span id="dark-mode-label" class="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">Mode Tampilan (Tema Aplikasi)</span>
-                                    <span class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full transition-colors border"
-                                        :class="isDark
-                                            ? 'bg-slate-700/60 text-slate-200 border-slate-600'
-                                            : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:border-slate-600'">
-                                        <span x-text="isDark ? 'Mode Gelap Aktif' : 'Mode Terang Aktif'"></span>
-                                    </span>
-                                </div>
-
-                                <button type="button"
-                                    role="switch"
-                                    aria-labelledby="dark-mode-label"
-                                    :aria-checked="isDark.toString()"
-                                    @click="setDarkMode(!isDark)"
-                                    class="w-full text-left p-3 sm:p-3.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-between gap-3.5 transition-all duration-200 hover:border-slate-300 dark:hover:border-slate-600 shadow-xs cursor-pointer group select-none">
-
-                                    <div class="flex items-center gap-3 min-w-0">
-                                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-md flex items-center justify-center shrink-0 transition-colors border"
-                                            :class="isDark
-                                                ? 'bg-slate-700/50 border-slate-600/80 text-slate-200'
-                                                : 'bg-slate-100 border-slate-200 text-slate-600'" aria-hidden="true">
-                                            <i class="fas fa-moon text-xs sm:text-sm transition-transform duration-300" x-show="isDark"></i>
-                                            <svg x-show="!isDark" class="w-4 h-4 sm:w-4.5 sm:h-4.5 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <circle cx="12" cy="12" r="4"></circle>
-                                                <path d="M12 2v2"></path>
-                                                <path d="M12 20v2"></path>
-                                                <path d="m4.93 4.93 1.41 1.41"></path>
-                                                <path d="m17.66 17.66 1.41 1.41"></path>
-                                                <path d="M2 12h2"></path>
-                                                <path d="M20 12h2"></path>
-                                                <path d="m6.34 17.66-1.41 1.41"></path>
-                                                <path d="m19.07 4.93-1.41 1.41"></path>
-                                            </svg>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <p class="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-snug">
-                                                <span x-text="isDark ? 'Mode Gelap (Dark Mode)' : 'Mode Terang (Light Mode)'"></span>
-                                            </p>
-                                            <p class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 mt-0.5 truncate">
-                                                <span x-show="!isDark">Latar putih kontras bersih untuk penggunaan di siang hari.</span>
-                                                <span x-show="isDark">Latar redup ramah mata untuk kenyamanan di malam hari.</span>
-                                            </p>
-                                        </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                        <div class="lg:col-span-7 divide-y divide-slate-100 dark:divide-slate-700/60">
+                            <div class="pb-5">
+                                <div class="flex items-center justify-between gap-4">
+                                    <div class="min-w-0">
+                                        <span id="dark-mode-label" class="block text-sm font-semibold text-slate-900 dark:text-white">Tema Aplikasi</span>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                            <span x-show="!isDark">Mode terang dengan latar putih untuk penggunaan siang hari.</span>
+                                            <span x-show="isDark">Mode gelap dengan latar redup untuk kenyamanan di malam hari.</span>
+                                        </p>
                                     </div>
 
-                                    <span aria-hidden="true"
-                                        class="relative inline-flex h-6 w-11 sm:h-7 sm:w-12 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out"
-                                        :class="isDark ? 'bg-[#13416B] dark:bg-slate-600' : 'bg-slate-200 dark:bg-slate-700'">
-                                        <span class="pointer-events-none flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full bg-white shadow-sm transform ring-0 transition duration-200 ease-in-out"
-                                            :class="isDark ? 'translate-x-5' : 'translate-x-0'">
-                                            <i class="fas fa-moon text-[9px] sm:text-[10px] text-[#13416B] dark:text-slate-800" x-show="isDark"></i>
-                                            <svg x-show="!isDark" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <circle cx="12" cy="12" r="4"></circle>
-                                                <path d="M12 2v2"></path>
-                                                <path d="M12 20v2"></path>
-                                                <path d="m4.93 4.93 1.41 1.41"></path>
-                                                <path d="m17.66 17.66 1.41 1.41"></path>
-                                                <path d="M2 12h2"></path>
-                                                <path d="M20 12h2"></path>
-                                                <path d="m6.34 17.66-1.41 1.41"></path>
-                                                <path d="m19.07 4.93-1.41 1.41"></path>
-                                            </svg>
-                                        </span>
-                                    </span>
-                                </button>
+                                    <button type="button"
+                                        role="switch"
+                                        aria-labelledby="dark-mode-label"
+                                        :aria-checked="isDark.toString()"
+                                        @click="setDarkMode(!isDark)"
+                                        class="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border-2 border-transparent transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] focus-visible:ring-offset-2"
+                                        :class="isDark ? 'bg-[#13416B]' : 'bg-slate-200 dark:bg-slate-700'">
+                                        <span class="pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-xs transform transition duration-200"
+                                            :class="isDark ? 'translate-x-5' : 'translate-x-0.5'"></span>
+                                    </button>
+                                </div>
                             </div>
 
-                            <!-- 2. Ukuran Huruf (Font Size) -->
-                            <div>
-                                <div class="flex items-center justify-between mb-2.5">
-                                    <label class="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">Ukuran Huruf</label>
-                                    <span class="text-[11px] sm:text-xs font-semibold text-[#13416B] dark:text-white" x-text="{ 'sm': 'Kecil (14px)', 'normal': 'Standar (16px)', 'lg': 'Besar (18px)', 'xl': 'Sangat Besar (20px)' }[readerPrefs.fontSize]"></span>
+                            <div class="py-5">
+                                <div class="flex items-baseline justify-between gap-2 mb-3">
+                                    <span class="text-sm font-semibold text-slate-900 dark:text-white">Ukuran Huruf</span>
+                                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums" x-text="{ 'sm': '14px', 'normal': '16px', 'lg': '18px', 'xl': '20px' }[readerPrefs.fontSize]"></span>
                                 </div>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-100 dark:bg-slate-700/50 p-1.5 rounded-md border border-slate-200 dark:border-slate-700">
-                                    <!-- Sm -->
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                     <button type="button" @click="updatePref('fontSize', 'sm')"
-                                        class="p-2 sm:p-2.5 rounded-md font-bold text-center transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer"
-                                        :class="readerPrefs.fontSize === 'sm' ? 'bg-white dark:bg-slate-800 text-[#13416B] dark:text-white shadow-xs ring-1 ring-slate-200 dark:ring-slate-600' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'">
-                                        <span class="text-xs">Aa</span>
-                                        <span class="text-[10px] sm:text-[11px] font-medium">Kecil (14px)</span>
+                                        class="min-h-[54px] px-3 py-2 rounded-lg border text-center transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]"
+                                        :class="readerPrefs.fontSize === 'sm' ? 'border-[#13416B] bg-[#EEF5FC]/70 text-[#13416B] dark:border-white dark:bg-slate-700/60 dark:text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300'">
+                                        <span class="text-xs font-semibold">Aa</span>
+                                        <span class="text-[11px] text-slate-500 dark:text-slate-400">Kecil</span>
                                     </button>
 
-                                    <!-- Normal -->
                                     <button type="button" @click="updatePref('fontSize', 'normal')"
-                                        class="p-2 sm:p-2.5 rounded-md font-bold text-center transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer"
-                                        :class="readerPrefs.fontSize === 'normal' ? 'bg-white dark:bg-slate-800 text-[#13416B] dark:text-white shadow-xs ring-1 ring-slate-200 dark:ring-slate-600' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'">
-                                        <span class="text-xs sm:text-sm">Aa</span>
-                                        <span class="text-[10px] sm:text-[11px] font-medium">Standar (16px)</span>
+                                        class="min-h-[54px] px-3 py-2 rounded-lg border text-center transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]"
+                                        :class="readerPrefs.fontSize === 'normal' ? 'border-[#13416B] bg-[#EEF5FC]/70 text-[#13416B] dark:border-white dark:bg-slate-700/60 dark:text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300'">
+                                        <span class="text-sm font-semibold">Aa</span>
+                                        <span class="text-[11px] text-slate-500 dark:text-slate-400">Standar</span>
                                     </button>
 
-                                    <!-- Lg -->
                                     <button type="button" @click="updatePref('fontSize', 'lg')"
-                                        class="p-2 sm:p-2.5 rounded-md font-bold text-center transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer"
-                                        :class="readerPrefs.fontSize === 'lg' ? 'bg-white dark:bg-slate-800 text-[#13416B] dark:text-white shadow-xs ring-1 ring-slate-200 dark:ring-slate-600' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'">
-                                        <span class="text-sm sm:text-base">Aa</span>
-                                        <span class="text-[10px] sm:text-[11px] font-medium">Besar (18px)</span>
+                                        class="min-h-[54px] px-3 py-2 rounded-lg border text-center transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]"
+                                        :class="readerPrefs.fontSize === 'lg' ? 'border-[#13416B] bg-[#EEF5FC]/70 text-[#13416B] dark:border-white dark:bg-slate-700/60 dark:text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300'">
+                                        <span class="text-base font-semibold">Aa</span>
+                                        <span class="text-[11px] text-slate-500 dark:text-slate-400">Besar</span>
                                     </button>
 
-                                    <!-- Xl -->
                                     <button type="button" @click="updatePref('fontSize', 'xl')"
-                                        class="p-2 sm:p-2.5 rounded-md font-bold text-center transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer"
-                                        :class="readerPrefs.fontSize === 'xl' ? 'bg-white dark:bg-slate-800 text-[#13416B] dark:text-white shadow-xs ring-1 ring-slate-200 dark:ring-slate-600' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'">
-                                        <span class="text-base sm:text-lg">Aa</span>
-                                        <span class="text-[10px] sm:text-[11px] font-medium">Ekstra (20px)</span>
+                                        class="min-h-[54px] px-3 py-2 rounded-lg border text-center transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]"
+                                        :class="readerPrefs.fontSize === 'xl' ? 'border-[#13416B] bg-[#EEF5FC]/70 text-[#13416B] dark:border-white dark:bg-slate-700/60 dark:text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300'">
+                                        <span class="text-lg font-semibold leading-none">Aa</span>
+                                        <span class="text-[11px] text-slate-500 dark:text-slate-400">Ekstra</span>
                                     </button>
                                 </div>
                             </div>
 
-                            <!-- 3. Jenis Huruf (Font Family) -->
-                            <div>
-                                <label class="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 mb-2.5">Jenis Huruf (Font Family)</label>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-                                    <!-- Sans -->
+                            <div class="py-5">
+                                <span class="block text-sm font-semibold text-slate-900 dark:text-white mb-3">Jenis Huruf</span>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                     <button type="button" @click="updatePref('fontFamily', 'sans')"
-                                        class="text-left p-3 sm:p-3.5 rounded-md border-2 transition-all flex flex-col justify-between font-sans cursor-pointer"
-                                        :class="readerPrefs.fontFamily === 'sans' ? 'border-[#13416B] bg-[#13416B]/5 ring-1.5 ring-[#13416B]/20 dark:border-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600'">
-                                        <div class="flex items-center justify-between mb-2">
-                                            <span class="text-base sm:text-lg font-bold text-slate-800 dark:text-white">Aa Bb Gg 123</span>
-                                            <i class="fas fa-check-circle text-xs sm:text-sm text-[#13416B] dark:text-white" x-show="readerPrefs.fontFamily === 'sans'"></i>
+                                        class="text-left p-3.5 rounded-lg border transition-colors font-sans cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]"
+                                        :class="readerPrefs.fontFamily === 'sans' ? 'border-[#13416B] bg-[#EEF5FC]/70 dark:border-white dark:bg-slate-700/60' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-slate-300'">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-base font-semibold text-slate-900 dark:text-white">Aa Bb 123</span>
+                                            <span x-show="readerPrefs.fontFamily === 'sans'" class="text-xs font-semibold text-[#13416B] dark:text-white">Aktif</span>
                                         </div>
-                                        <div>
-                                            <p class="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100">Sans-Serif (Modern)</p>
-                                            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">Karakter bersih, tajam dan ramah layar digital.</p>
-                                        </div>
+                                        <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 mt-1.5">Sans-Serif</p>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ringkas dan tajam untuk bacaan layar.</p>
                                     </button>
 
-                                    <!-- Serif -->
                                     <button type="button" @click="updatePref('fontFamily', 'serif')"
-                                        class="text-left p-3 sm:p-3.5 rounded-md border-2 transition-all flex flex-col justify-between font-serif cursor-pointer"
-                                        :class="readerPrefs.fontFamily === 'serif' ? 'border-[#13416B] bg-[#13416B]/5 ring-1.5 ring-[#13416B]/20 dark:border-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600'">
-                                        <div class="flex items-center justify-between mb-2">
-                                            <span class="text-base sm:text-lg font-bold text-slate-800 dark:text-white">Aa Bb Gg 123</span>
-                                            <i class="fas fa-check-circle text-xs sm:text-sm text-[#13416B] dark:text-white" x-show="readerPrefs.fontFamily === 'serif'"></i>
+                                        class="text-left p-3.5 rounded-lg border transition-colors font-serif cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]"
+                                        :class="readerPrefs.fontFamily === 'serif' ? 'border-[#13416B] bg-[#EEF5FC]/70 dark:border-white dark:bg-slate-700/60' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-slate-300'">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-base font-semibold text-slate-900 dark:text-white">Aa Bb 123</span>
+                                            <span x-show="readerPrefs.fontFamily === 'serif'" class="text-xs font-semibold text-[#13416B] dark:text-white font-sans">Aktif</span>
                                         </div>
-                                        <div>
-                                            <p class="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100">Serif (Buku & Naskah)</p>
-                                            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">Karakter berkait ala buku fisik dan naskah regulasi.</p>
-                                        </div>
+                                        <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 mt-1.5 font-sans">Serif</p>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-sans">Nyaman untuk naskah panjang dan regulasi.</p>
                                     </button>
                                 </div>
                             </div>
 
-                            <!-- 4. Jarak Baris & Mode Lebar -->
-                            <div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-                                    <!-- Line Height -->
-                                    <div>
-                                        <label class="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 mb-2">Jarak Baris Paragraf</label>
-                                        <div class="grid grid-cols-5 gap-1 bg-slate-100 dark:bg-slate-700/50 p-1 sm:p-1.5 rounded-md border border-slate-200 dark:border-slate-700">
-                                            <button type="button" @click="updatePref('lineHeight', '1.0')"
-                                                class="min-h-[44px] py-1.5 sm:py-2 px-1 rounded-md text-[11px] sm:text-xs font-bold text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5"
-                                                :class="(readerPrefs.lineHeight === '1.0' || readerPrefs.lineHeight === '1') ? 'bg-white dark:bg-slate-800 text-[#13416B] dark:text-white shadow-xs ring-1 ring-slate-200 dark:ring-slate-600' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'"
-                                                title="Rapat (1.0)">
-                                                <span>1.0</span>
-                                                <span class="text-[9px] font-medium hidden sm:inline opacity-75">Rapat</span>
+                            <div class="py-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <span class="block text-sm font-semibold text-slate-900 dark:text-white mb-2.5">Jarak Baris</span>
+                                    <div class="grid grid-cols-5 gap-1.5">
+                                        @foreach (['1.0' => 'Rapat (1.0)', '1.2' => 'Normal (1.2)', '1.5' => 'Sedang (1.5)', '2.0' => 'Lebar (2.0)', '2.5' => 'Sangat Lebar (2.5)'] as $lhVal => $lhTitle)
+                                            <button type="button" @click="updatePref('lineHeight', '{{ $lhVal }}')"
+                                                title="{{ $lhTitle }}"
+                                                class="min-h-[44px] py-2 px-1 rounded-lg border text-xs font-semibold tabular-nums text-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]"
+                                                :class="{{ $lhVal === '1.5' ? "(readerPrefs.lineHeight === '1.5' || readerPrefs.lineHeight === 'normal' || !readerPrefs.lineHeight)" : ($lhVal === '1.0' ? "(readerPrefs.lineHeight === '1.0' || readerPrefs.lineHeight === '1')" : ($lhVal === '2.0' ? "(readerPrefs.lineHeight === '2.0' || readerPrefs.lineHeight === '2' || readerPrefs.lineHeight === 'loose')" : "readerPrefs.lineHeight === '{$lhVal}'")) }} ? 'border-[#13416B] bg-[#EEF5FC]/70 text-[#13416B] dark:border-white dark:bg-slate-700/60 dark:text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300'">
+                                                {{ $lhVal }}
                                             </button>
-                                            <button type="button" @click="updatePref('lineHeight', '1.2')"
-                                                class="min-h-[44px] py-1.5 sm:py-2 px-1 rounded-md text-[11px] sm:text-xs font-bold text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5"
-                                                :class="readerPrefs.lineHeight === '1.2' ? 'bg-white dark:bg-slate-800 text-[#13416B] dark:text-white shadow-xs ring-1 ring-slate-200 dark:ring-slate-600' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'"
-                                                title="Normal (1.2)">
-                                                <span>1.2</span>
-                                                <span class="text-[9px] font-medium hidden sm:inline opacity-75">Normal</span>
-                                            </button>
-                                            <button type="button" @click="updatePref('lineHeight', '1.5')"
-                                                class="min-h-[44px] py-1.5 sm:py-2 px-1 rounded-md text-[11px] sm:text-xs font-bold text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5"
-                                                :class="(readerPrefs.lineHeight === '1.5' || readerPrefs.lineHeight === 'normal' || !readerPrefs.lineHeight) ? 'bg-white dark:bg-slate-800 text-[#13416B] dark:text-white shadow-xs ring-1 ring-slate-200 dark:ring-slate-600' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'"
-                                                title="Sedang (1.5)">
-                                                <span>1.5</span>
-                                                <span class="text-[9px] font-medium hidden sm:inline opacity-75">Sedang</span>
-                                            </button>
-                                            <button type="button" @click="updatePref('lineHeight', '2.0')"
-                                                class="min-h-[44px] py-1.5 sm:py-2 px-1 rounded-md text-[11px] sm:text-xs font-bold text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5"
-                                                :class="(readerPrefs.lineHeight === '2.0' || readerPrefs.lineHeight === '2' || readerPrefs.lineHeight === 'loose') ? 'bg-white dark:bg-slate-800 text-[#13416B] dark:text-white shadow-xs ring-1 ring-slate-200 dark:ring-slate-600' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'"
-                                                title="Lebar (2.0)">
-                                                <span>2.0</span>
-                                                <span class="text-[9px] font-medium hidden sm:inline opacity-75">Lebar</span>
-                                            </button>
-                                            <button type="button" @click="updatePref('lineHeight', '2.5')"
-                                                class="min-h-[44px] py-1.5 sm:py-2 px-1 rounded-md text-[11px] sm:text-xs font-bold text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5"
-                                                :class="readerPrefs.lineHeight === '2.5' ? 'bg-white dark:bg-slate-800 text-[#13416B] dark:text-white shadow-xs ring-1 ring-slate-200 dark:ring-slate-600' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'"
-                                                title="Sangat Lebar (2.5)">
-                                                <span>2.5</span>
-                                                <span class="text-[9px] font-medium hidden sm:inline opacity-75 truncate max-w-full">S.Lebar</span>
-                                            </button>
-                                        </div>
+                                        @endforeach
                                     </div>
+                                </div>
 
-                                    <div>
-                                        <span class="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 mb-2">Perataan Teks Paragraf</span>
-                                        <div class="grid grid-cols-2 gap-2">
-                                            <button type="button" @click="updatePref('textAlign', 'left')"
-                                                class="min-h-[44px] py-2 px-2.5 sm:py-2.5 sm:px-3 rounded-md border-2 text-[11px] sm:text-xs font-bold text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                                                :class="(readerPrefs.textAlign === 'left' || !readerPrefs.textAlign) ? 'border-[#13416B] bg-[#13416B]/5 text-[#13416B] dark:border-white dark:text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'">
-                                                <i class="fas fa-align-left text-xs" aria-hidden="true"></i> Rata Kiri
-                                            </button>
-                                            <button type="button" @click="updatePref('textAlign', 'justify')"
-                                                class="min-h-[44px] py-2 px-2.5 sm:py-2.5 sm:px-3 rounded-md border-2 text-[11px] sm:text-xs font-bold text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                                                :class="readerPrefs.textAlign === 'justify' ? 'border-[#13416B] bg-[#13416B]/5 text-[#13416B] dark:border-white dark:text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'">
-                                                <i class="fas fa-align-justify text-xs" aria-hidden="true"></i> Rata Kiri-Kanan
-                                            </button>
-                                        </div>
+                                <div>
+                                    <span class="block text-sm font-semibold text-slate-900 dark:text-white mb-2.5">Perataan Teks</span>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" @click="updatePref('textAlign', 'left')"
+                                            class="min-h-[44px] py-2 px-3 rounded-lg border text-xs font-semibold text-center transition-colors flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]"
+                                            :class="(readerPrefs.textAlign === 'left' || !readerPrefs.textAlign) ? 'border-[#13416B] bg-[#EEF5FC]/70 text-[#13416B] dark:border-white dark:bg-slate-700/60 dark:text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300'">
+                                            <i class="fas fa-align-left text-xs" aria-hidden="true"></i>
+                                            <span>Rata Kiri</span>
+                                        </button>
+                                        <button type="button" @click="updatePref('textAlign', 'justify')"
+                                            class="min-h-[44px] py-2 px-3 rounded-lg border text-xs font-semibold text-center transition-colors flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]"
+                                            :class="readerPrefs.textAlign === 'justify' ? 'border-[#13416B] bg-[#EEF5FC]/70 text-[#13416B] dark:border-white dark:bg-slate-700/60 dark:text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300'">
+                                            <i class="fas fa-align-justify text-xs" aria-hidden="true"></i>
+                                            <span>Rata Kanan-Kiri</span>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
 
-                            <div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-                                    <div>
-                                        <span class="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 mb-2">Warna Kertas Baca</span>
-                                        <div class="grid grid-cols-2 gap-2">
-                                            <button type="button" @click="selectPaperTheme('white')"
-                                                class="min-h-[44px] py-2 px-2.5 sm:py-2.5 sm:px-3 rounded-md border-2 text-[11px] sm:text-xs font-bold text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                                                :class="(readerPrefs.paperTheme === 'white' || !readerPrefs.paperTheme) ? 'border-[#13416B] bg-[#13416B]/5 text-[#13416B] dark:border-white dark:text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'">
-                                                <span class="w-3.5 h-3.5 rounded-full bg-white border border-slate-300 shadow-2xs shrink-0" aria-hidden="true"></span>
-                                                <span>Putih Bersih</span>
-                                            </button>
-                                            <button type="button" @click="selectPaperTheme('sepia')"
-                                                class="min-h-[44px] py-2 px-2.5 sm:py-2.5 sm:px-3 rounded-md border-2 text-[11px] sm:text-xs font-bold text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                                                :class="readerPrefs.paperTheme === 'sepia' ? 'border-[#8C531B] bg-[#F8F1E5] text-[#4A3B2C] ring-1 ring-[#8C531B]/30' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'">
-                                                <span class="w-3.5 h-3.5 rounded-full bg-[#F8F1E5] border border-[#D5C2A5] shadow-2xs shrink-0" aria-hidden="true"></span>
-                                                <span>Krem Sepia</span>
-                                            </button>
-                                        </div>
+                            <div class="pt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <span class="block text-sm font-semibold text-slate-900 dark:text-white mb-2.5">Warna Kertas Baca</span>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" @click="selectPaperTheme('white')"
+                                            class="min-h-[44px] py-2 px-3 rounded-lg border text-xs font-semibold text-center transition-colors flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]"
+                                            :class="(readerPrefs.paperTheme === 'white' || !readerPrefs.paperTheme) ? 'border-[#13416B] bg-[#EEF5FC]/70 text-[#13416B] dark:border-white dark:bg-slate-700/60 dark:text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300'">
+                                            <span class="w-3.5 h-3.5 rounded-full bg-white border border-slate-300 shrink-0" aria-hidden="true"></span>
+                                            <span>Putih</span>
+                                        </button>
+                                        <button type="button" @click="selectPaperTheme('sepia')"
+                                            class="min-h-[44px] py-2 px-3 rounded-lg border text-xs font-semibold text-center transition-colors flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]"
+                                            :class="readerPrefs.paperTheme === 'sepia' ? 'border-[#8C531B] bg-[#F8F1E5] text-[#4A3B2C]' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300'">
+                                            <span class="w-3.5 h-3.5 rounded-full bg-[#F8F1E5] border border-[#D5C2A5] shrink-0" aria-hidden="true"></span>
+                                            <span>Sepia</span>
+                                        </button>
                                     </div>
+                                </div>
 
-                                    <div>
-                                        <span class="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 mb-2">Ketebalan Huruf</span>
-                                        <div class="grid grid-cols-2 gap-2">
-                                            <button type="button" @click="updatePref('fontWeight', 'normal')"
-                                                class="min-h-[44px] py-2 px-2.5 sm:py-2.5 sm:px-3 rounded-md border-2 text-[11px] sm:text-xs font-normal text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                                                :class="(readerPrefs.fontWeight === 'normal' || !readerPrefs.fontWeight) ? 'border-[#13416B] bg-[#13416B]/5 text-[#13416B] font-bold dark:border-white dark:text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'">
-                                                <i class="fas fa-font text-xs" aria-hidden="true"></i> Standar (400)
-                                            </button>
-                                            <button type="button" @click="updatePref('fontWeight', 'medium')"
-                                                class="min-h-[44px] py-2 px-2.5 sm:py-2.5 sm:px-3 rounded-md border-2 text-[11px] sm:text-xs font-semibold text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                                                :class="readerPrefs.fontWeight === 'medium' ? 'border-[#13416B] bg-[#13416B]/5 text-[#13416B] font-bold dark:border-white dark:text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'">
-                                                <i class="fas fa-bold text-xs" aria-hidden="true"></i> Lebih Pekat (500)
-                                            </button>
-                                        </div>
+                                <div>
+                                    <span class="block text-sm font-semibold text-slate-900 dark:text-white mb-2.5">Ketebalan Huruf</span>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" @click="updatePref('fontWeight', 'normal')"
+                                            class="min-h-[44px] py-2 px-3 rounded-lg border text-xs text-center transition-colors flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]"
+                                            :class="(readerPrefs.fontWeight === 'normal' || !readerPrefs.fontWeight) ? 'border-[#13416B] bg-[#EEF5FC]/70 text-[#13416B] font-semibold dark:border-white dark:bg-slate-700/60 dark:text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300 font-normal'">
+                                            Standar
+                                        </button>
+                                        <button type="button" @click="updatePref('fontWeight', 'medium')"
+                                            class="min-h-[44px] py-2 px-3 rounded-lg border text-xs font-semibold text-center transition-colors flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]"
+                                            :class="readerPrefs.fontWeight === 'medium' ? 'border-[#13416B] bg-[#EEF5FC]/70 text-[#13416B] dark:border-white dark:bg-slate-700/60 dark:text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300'">
+                                            Lebih Pekat
+                                        </button>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <div class="lg:col-span-5" id="preview-section">
-                            <div class="sticky top-20">
-                                <div class="flex items-center justify-between mb-2">
-                                    <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-                                        <i class="fas fa-eye text-[#13416B] dark:text-white" aria-hidden="true"></i> Pratinjau Langsung
+                            <div class="sticky top-24">
+                                <div class="flex items-center justify-between gap-2 mb-2.5">
+                                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                        Pratinjau Materi
                                     </span>
-                                    <div class="flex items-center gap-1.5 sm:gap-2">
-                                        <span x-show="savedFeedback" x-transition.opacity.duration.300ms
+                                    <div class="flex items-center gap-2.5">
+                                        <span x-show="savedFeedback" x-transition.opacity.duration.200ms
                                             role="status" aria-live="polite"
-                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800 shadow-xs">
-                                            <i class="fas fa-check-circle text-emerald-700 dark:text-emerald-400 text-xs" aria-hidden="true"></i> Tersimpan
+                                            class="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                                            Tersimpan
                                         </span>
                                         <button type="button" @click="resetPrefs()"
-                                            class="min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-md transition-colors cursor-pointer"
+                                            class="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]"
                                             title="Kembalikan semua preferensi ke standar">
-                                            <i class="fas fa-undo-alt text-xs" aria-hidden="true"></i> Reset Bawaan
+                                            <i class="fas fa-rotate-left text-[11px]" aria-hidden="true"></i>
+                                            <span>Reset</span>
                                         </button>
                                     </div>
                                 </div>
 
-                                <!-- Live Reader Card Mockup -->
-                                <div class="rounded-md border shadow-sm overflow-hidden transition-all duration-300 reader-container"
+                                <div class="rounded-xl border overflow-hidden transition-colors duration-200 reader-container"
                                     :class="{
                                         'reader-theme-dark-sepia': isDark && readerPrefs.paperTheme === 'sepia',
                                         'reader-theme-dark': isDark && readerPrefs.paperTheme !== 'sepia',
@@ -838,18 +887,17 @@
                                         'bg-white border-slate-200 text-slate-800': !isDark && readerPrefs.paperTheme !== 'sepia'
                                     }">
 
-                                    <!-- Body Mock Content -->
-                                    <div class="p-3.5 sm:p-4 lg:p-5 transition-all duration-300">
-                                        <h4 class="font-extrabold leading-tight mb-2 sm:mb-3"
+                                    <div class="p-4 sm:p-5 transition-all duration-200">
+                                        <h4 class="font-bold leading-snug mb-2.5"
                                             :class="{
-                                                'text-sm sm:text-base lg:text-lg': readerPrefs.fontSize === 'sm',
-                                                'text-base sm:text-lg lg:text-xl': readerPrefs.fontSize === 'normal',
-                                                'text-lg sm:text-xl lg:text-2xl': readerPrefs.fontSize === 'lg',
-                                                'text-xl sm:text-2xl lg:text-3xl': readerPrefs.fontSize === 'xl',
+                                                'text-sm sm:text-base': readerPrefs.fontSize === 'sm',
+                                                'text-base sm:text-lg': readerPrefs.fontSize === 'normal',
+                                                'text-lg sm:text-xl': readerPrefs.fontSize === 'lg',
+                                                'text-xl sm:text-2xl': readerPrefs.fontSize === 'xl',
                                                 'font-serif': readerPrefs.fontFamily === 'serif',
                                                 'font-sans': readerPrefs.fontFamily === 'sans'
                                             }">
-                                            Prinsip Ergonomi & Keselamatan Kerja
+                                            Prinsip Ergonomi &amp; Keselamatan Kerja
                                         </h4>
 
                                         <div class="quill-content-render"
@@ -860,33 +908,32 @@
                                                 readerPrefs.textAlign === 'justify' ? 'reader-align-justify' : 'reader-align-left',
                                                 readerPrefs.fontWeight === 'medium' ? 'reader-weight-medium' : ''
                                             ]">
-                                            <p class="mb-2 sm:mb-2.5">
-                                                Penerapan standar ergonomi dan kenyamanan visual di lingkungan belajar digital terbukti dapat menjaga fokus serta mengurangi ketegangan mata secara signifikan saat membaca materi berdurasi panjang.
+                                            <p class="mb-2.5">
+                                                Penerapan standar ergonomi dan kenyamanan visual di lingkungan belajar digital terbukti menjaga fokus serta mengurangi ketegangan mata saat membaca materi berdurasi panjang.
                                             </p>
 
-                                            <blockquote class="my-2 sm:my-2.5">
-                                                Kenyamanan membaca adalah fondasi utama keberhasilan penyerapan materi pelatihan teknis.
+                                            <blockquote class="my-2.5">
+                                                Kenyamanan membaca adalah fondasi utama penyerapan materi pelatihan teknis.
                                             </blockquote>
 
                                             <p class="mb-2">
-                                                Langkah-langkah yang dianjurkan dalam sesi belajar daring:
+                                                Langkah yang dianjurkan dalam sesi belajar daring:
                                             </p>
-                                            <ul class="list-disc pl-5 space-y-1 mb-2.5">
+                                            <ul class="list-disc pl-5 space-y-1 mb-2">
                                                 <li>Gunakan pencahayaan ruangan yang cukup dan hindari silau layar.</li>
-                                                <li>Sesuaikan ukuran huruf agar tidak perlu mendekatkan wajah ke monitor.</li>
-                                                <li>Lakukan peregangan mata secara berkala dengan aturan 20-20-20.</li>
+                                                <li>Sesuaikan ukuran huruf agar nyaman dibaca tanpa mencondongkan badan.</li>
+                                                <li>Istirahatkan mata secara berkala dengan aturan 20-20-20.</li>
                                             </ul>
                                         </div>
                                     </div>
 
-                                    <div class="px-3.5 sm:px-4 py-2.5 border-t text-left text-[10px] sm:text-[11px] reader-card-footer flex items-center gap-2"
+                                    <div class="px-4 sm:px-5 py-2.5 border-t text-left text-xs reader-card-footer"
                                         :class="{
                                             'border-[#263346] bg-[#131A26] text-slate-300': isDark,
                                             'border-[#E6D9C5] bg-[#F3E8D7] text-[#4A3B2C]': !isDark && readerPrefs.paperTheme === 'sepia',
-                                            'border-slate-100 bg-slate-50 text-slate-600': !isDark && readerPrefs.paperTheme !== 'sepia'
+                                            'border-slate-100 bg-slate-50 text-slate-500': !isDark && readerPrefs.paperTheme !== 'sepia'
                                         }">
-                                        <i class="fas fa-circle-info shrink-0 text-xs" aria-hidden="true"></i>
-                                        <span>Tampilan materi kursus akan otomatis mengikuti format ini.</span>
+                                        Tampilan materi kursus akan otomatis mengikuti pengaturan ini.
                                     </div>
                                 </div>
                             </div>

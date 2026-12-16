@@ -25,6 +25,7 @@ Route::prefix('user')->middleware(['auth', 'role:user'])->name('user.')->group(f
 
     Route::get('/profile', [UserDashboardController::class, 'profile'])->name('profile');
     Route::post('/profile', [UserDashboardController::class, 'storeOrUpdateProfile'])->name('profile.update');
+    Route::post('/profile/avatar', [UserDashboardController::class, 'updateAvatar'])->name('profile.avatar');
     
     Route::get('/search', [UserDashboardController::class, 'search'])->name('search');
     Route::get('/search-suggest', [UserDashboardController::class, 'searchSuggest'])->name('search.suggest');

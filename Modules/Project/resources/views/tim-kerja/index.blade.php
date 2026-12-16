@@ -237,7 +237,7 @@
                                     @if ($project->start_date && $project->end_date)
                                         <p class="inline-flex items-center gap-1.5 text-xs sm:text-sm text-slate-600 tabular-nums">
                                             <i class="far fa-calendar text-slate-400 text-xs" aria-hidden="true"></i>
-                                            <span>{{ $project->start_date->translatedFormat('d M Y') }} s/d {{ $project->end_date->translatedFormat('d M Y') }}</span>
+                                            <span>{{ $project->start_date->translatedFormat('d M Y') }} s.d. {{ $project->end_date->translatedFormat('d M Y') }}</span>
                                         </p>
                                     @endif
                                 </div>
@@ -276,19 +276,17 @@
                                 </div>
                             </div>
 
-                            {{-- Baris Progres Sejajar 2 Kolom --}}
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-4 border-t border-slate-100">
-                                {{-- Progres Waktu Proyek --}}
                                 <div class="space-y-2">
                                     <div class="flex items-center justify-between gap-2 text-xs">
-                                        <span class="font-bold uppercase tracking-wider text-slate-500 text-[11px]">Progres Waktu Proyek</span>
+                                        <span class="font-semibold text-slate-500">Progres Waktu Proyek</span>
                                         <span class="font-semibold text-slate-900 tabular-nums">
                                             {{ $progress }}%
                                             <span class="font-normal text-slate-500 ml-1">({{ $timeNote }})</span>
                                         </span>
                                     </div>
                                     <div
-                                        class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden"
+                                        class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"
                                         role="progressbar"
                                         aria-valuenow="{{ $progress }}"
                                         aria-valuemin="0"
@@ -299,9 +297,8 @@
                                     </div>
                                 </div>
 
-                                {{-- Status Data Proyeksi RTK --}}
                                 <div class="md:border-l md:border-slate-100 md:pl-5">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                    <p class="text-xs font-semibold text-slate-500 mb-1.5">
                                         Status Data Proyeksi RTK
                                     </p>
 
@@ -345,94 +342,127 @@
                             </div>
                         </div>
 
-                        {{-- Bagian Bawah: Susunan Tim Proyek (Ketua & Anggota beserta Email) dalam Grid 3 Kolom --}}
-                        <div class="px-5 py-4 sm:px-6 sm:py-5 border-t border-slate-200 bg-slate-50/60">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700">
-                                    Tim Proyek
-                                </h3>
-                                <span class="text-xs sm:text-sm font-medium text-slate-600 tabular-nums">
-                                    {{ $totalTeamCount }} orang ({{ $leaderUser ? '1 Ketua' : 'Belum ada Ketua' }}, {{ $members->count() }} Anggota)
+                        <div class="px-5 py-5 sm:px-6 border-t border-slate-100 bg-white">
+                            <div class="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-slate-100">
+                                <div class="flex items-baseline gap-2.5">
+                                    <h3 class="text-sm sm:text-base font-semibold text-slate-900">
+                                        Tim Proyek
+                                    </h3>
+                                    <span class="text-xs font-medium text-slate-400 tabular-nums">
+                                        {{ $totalTeamCount }} orang
+                                    </span>
+                                </div>
+                                <span class="text-xs text-slate-500 tabular-nums">
+                                    {{ $leaderUser ? '1 Ketua' : 'Belum ada Ketua' }} <span class="text-slate-300 mx-1" aria-hidden="true">|</span> {{ $members->count() }} Anggota
                                 </span>
                             </div>
 
-                            <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
-                                {{-- Ketua Tim --}}
-                                <li class="flex items-center gap-3.5 min-w-0 py-1">
-                                    <span
-                                        class="w-10 h-10 rounded-full bg-[#13416B] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center shrink-0"
-                                        aria-hidden="true"
-                                    >
-                                        {{ $initialsOf($leaderName) }}
-                                    </span>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="flex items-center gap-1.5 min-w-0">
-                                            <p class="text-sm sm:text-base font-semibold text-slate-900 truncate">
-                                                {{ $leaderName }}
-                                            </p>
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded bg-[#EEF5FC] text-[#13416B] text-[11px] font-bold uppercase tracking-wide shrink-0">
-                                                Ketua
+                            @php
+                                $leaderInstansi = trim((string) ($leaderUser?->profile?->instansi ?? ''));
+                                $leaderUnitKerja = trim((string) ($leaderUser?->profile?->unit_kerja ?? ''));
+                                $leaderMetaParts = array_values(array_filter([$leaderEmail, $leaderInstansi, $leaderUnitKerja], fn ($v) => $v !== ''));
+                                $leaderHasAvatar = !empty($leaderUser?->profile?->avatar);
+                                $leaderAccessLabel = $project->status === 'On Progress' ? 'Edit & Komentar' : ($project->status === 'Completed' ? 'Hanya Lihat' : 'Menunggu Aktif');
+                                $memberAccessLabel = $project->status === 'On Progress' ? 'Lihat & Komentar' : ($project->status === 'Completed' ? 'Hanya Lihat' : 'Menunggu Aktif');
+                            @endphp
+
+                            <ul class="grid grid-cols-1 md:grid-cols-2 md:gap-x-8 divide-y divide-slate-100 md:divide-y-0">
+                                <li class="flex items-start gap-3.5 min-w-0 py-4 md:border-b md:border-slate-100">
+                                    @if ($leaderHasAvatar)
+                                        <img src="{{ $leaderUser->avatar_url }}" alt="{{ $leaderName }}" width="40" height="40" loading="lazy"
+                                            class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0 mt-0.5">
+                                    @else
+                                        <span
+                                            class="w-10 h-10 rounded-full bg-[#13416B] text-white text-xs font-semibold inline-flex items-center justify-center shrink-0 mt-0.5"
+                                            aria-hidden="true"
+                                        >
+                                            {{ $initialsOf($leaderName) }}
+                                        </span>
+                                    @endif
+                                    <div class="min-w-0 flex-1 max-w-[92%] space-y-1.5">
+                                        <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                                            <div class="flex items-center gap-1.5 min-w-0">
+                                                <p class="text-sm sm:text-[15px] font-semibold text-slate-900 truncate">
+                                                    {{ $leaderName }}
+                                                </p>
+                                                <span class="text-xs font-semibold text-[#13416B] bg-[#EEF5FC] px-1.5 py-0.5 rounded shrink-0">
+                                                    Ketua
+                                                </span>
+                                                @if ($leaderIsMe)
+                                                    <span class="text-xs font-semibold text-[#0B5CFF] shrink-0">(Anda)</span>
+                                                @endif
+                                            </div>
+                                            <span class="text-xs font-medium {{ $project->status === 'On Progress' ? 'text-[#13416B]' : 'text-slate-500' }} shrink-0">
+                                                {{ $leaderAccessLabel }}
                                             </span>
-                                            @if ($leaderIsMe)
-                                                <span class="text-xs font-semibold text-[#0B5CFF] shrink-0">(Anda)</span>
-                                            @endif
                                         </div>
-                                        @if ($leaderEmail !== '')
-                                            <p class="text-xs sm:text-sm text-slate-600 truncate" title="{{ $leaderEmail }}">{{ $leaderEmail }}</p>
+                                        @if (!empty($leaderMetaParts))
+                                            <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed break-words" title="{{ implode(' | ', $leaderMetaParts) }}">
+                                                @foreach ($leaderMetaParts as $partIdx => $part)
+                                                    @if ($partIdx > 0)<span class="text-slate-300 mx-1.5" aria-hidden="true">|</span>@endif<span class="{{ $partIdx === 1 ? 'font-medium text-slate-700' : 'text-slate-500' }}">{{ $part }}</span>
+                                                @endforeach
+                                            </p>
                                         @endif
-                                        <p class="text-xs font-medium {{ $project->status === 'On Progress' ? 'text-[#13416B]' : 'text-slate-500' }} mt-0.5">
-                                            {{ $project->status === 'On Progress' ? 'Akses: Edit & Komentar' : ($project->status === 'Completed' ? 'Akses: Hanya Lihat' : 'Akses: Menunggu Aktif') }}
-                                        </p>
                                     </div>
                                 </li>
 
-                                {{-- Anggota Tim --}}
                                 @foreach ($members as $member)
                                     @php
                                         $memberName = trim((string) ($member->profile?->full_name ?: $member->name ?: 'Anggota'));
                                         $memberEmail = trim((string) ($member->email ?? ''));
+                                        $memberInstansi = trim((string) ($member->profile?->instansi ?? ''));
+                                        $memberUnitKerja = trim((string) ($member->profile?->unit_kerja ?? ''));
+                                        $memberMetaParts = array_values(array_filter([$memberEmail, $memberInstansi, $memberUnitKerja], fn ($v) => $v !== ''));
+                                        $memberHasAvatar = !empty($member->profile?->avatar);
                                         $memberIsMe = (string) $member->id === $currentUserId;
                                     @endphp
-                                    <li class="flex items-center gap-3.5 min-w-0 py-1">
-                                        <span
-                                            class="w-10 h-10 rounded-full {{ $memberIsMe ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700' }} text-xs sm:text-sm font-bold inline-flex items-center justify-center shrink-0"
-                                            aria-hidden="true"
-                                        >
-                                            {{ $initialsOf($memberName) }}
-                                        </span>
-                                        <div class="min-w-0 flex-1">
-                                            <div class="flex items-center gap-1.5 min-w-0">
-                                                <p class="text-sm sm:text-base {{ $memberIsMe ? 'font-semibold text-slate-900' : 'font-medium text-slate-800' }} truncate">
-                                                    {{ $memberName }}
-                                                </p>
-                                                @if ($memberIsMe)
-                                                    <span class="text-xs font-semibold text-emerald-700 shrink-0">(Anda)</span>
-                                                @endif
+                                    <li class="flex items-start gap-3.5 min-w-0 py-4 md:border-b md:border-slate-100">
+                                        @if ($memberHasAvatar)
+                                            <img src="{{ $member->avatar_url }}" alt="{{ $memberName }}" width="40" height="40" loading="lazy"
+                                                class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0 mt-0.5">
+                                        @else
+                                            <span
+                                                class="w-10 h-10 rounded-full {{ $memberIsMe ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-700 border border-slate-200' }} text-xs font-semibold inline-flex items-center justify-center shrink-0 mt-0.5"
+                                                aria-hidden="true"
+                                            >
+                                                {{ $initialsOf($memberName) }}
+                                            </span>
+                                        @endif
+                                        <div class="min-w-0 flex-1 max-w-[92%] space-y-1.5">
+                                            <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                                                <div class="flex items-center gap-1.5 min-w-0">
+                                                    <p class="text-sm sm:text-[15px] {{ $memberIsMe ? 'font-semibold text-slate-900' : 'font-medium text-slate-800' }} truncate">
+                                                        {{ $memberName }}
+                                                    </p>
+                                                    @if ($memberIsMe)
+                                                        <span class="text-xs font-semibold text-emerald-700 shrink-0">(Anda)</span>
+                                                    @endif
+                                                </div>
+                                                <span class="text-xs text-slate-500 shrink-0">
+                                                    {{ $memberAccessLabel }}
+                                                </span>
                                             </div>
-                                            @if ($memberEmail !== '')
-                                                <p class="text-xs sm:text-sm text-slate-600 truncate" title="{{ $memberEmail }}">{{ $memberEmail }}</p>
+                                            @if (!empty($memberMetaParts))
+                                                <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed break-words" title="{{ implode(' | ', $memberMetaParts) }}">
+                                                    @foreach ($memberMetaParts as $partIdx => $part)
+                                                        @if ($partIdx > 0)<span class="text-slate-300 mx-1.5" aria-hidden="true">|</span>@endif<span class="{{ $partIdx === 1 ? 'font-medium text-slate-700' : 'text-slate-500' }}">{{ $part }}</span>
+                                                    @endforeach
+                                                </p>
                                             @endif
-                                            <p class="text-xs font-medium text-slate-500 mt-0.5">
-                                                {{ $project->status === 'On Progress' ? 'Akses: Lihat & Komentar' : ($project->status === 'Completed' ? 'Akses: Hanya Lihat' : 'Akses: Menunggu Aktif') }}
-                                            </p>
                                         </div>
                                     </li>
                                 @endforeach
                             </ul>
 
                             @if ($members->isEmpty())
-                                <p class="text-xs text-slate-500 mt-2">Belum ada anggota tim yang terdaftar pada proyek ini.</p>
+                                <p class="text-xs text-slate-500 mt-3">Belum ada anggota tim yang terdaftar pada proyek ini.</p>
                             @endif
                         </div>
                     </article>
                 @endforeach
             </section>
         @else
-            {{-- Empty State --}}
             <section class="bg-white rounded-xl border border-slate-200 px-6 py-12 text-center">
-                <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-[#EEF5FC] text-[#0B5CFF] flex items-center justify-center" aria-hidden="true">
-                    <i class="fas fa-users text-lg"></i>
-                </div>
                 <h2 class="text-base sm:text-lg font-medium text-slate-900" style="font-family: 'Oswald', sans-serif;">
                     Belum Ada Proyek Tim Kerja
                 </h2>

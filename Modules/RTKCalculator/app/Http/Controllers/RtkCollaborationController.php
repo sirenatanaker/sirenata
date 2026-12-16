@@ -164,7 +164,8 @@ class RtkCollaborationController extends Controller
             (string) $user->id,
             $user->profile?->full_name ?? $user->name,
             $project->roleFor($user) ?? 'member',
-            (string) $request->query('indicator', '')
+            (string) $request->query('indicator', ''),
+            ! empty($user->profile?->avatar) ? $user->avatar_url : null
         );
 
         $sinceRevision = (int) $request->query('since_revision', 0);
@@ -224,7 +225,7 @@ class RtkCollaborationController extends Controller
             return response()->json(['success' => false, 'error' => 'Akses ditolak'], 403);
         }
 
-        $query = RtkComment::with(['author', 'resolver', 'replies.author'])
+        $query = RtkComment::with(['author.profile', 'resolver', 'replies.author.profile'])
             ->where('project_id', $project->id)
             ->whereNull('parent_id')
             ->orderByRaw("CASE WHEN status = 'open' THEN 0 ELSE 1 END")
@@ -297,7 +298,7 @@ class RtkCollaborationController extends Controller
             RtkComment::where('id', $parentId)->update(['updated_at' => now()]);
         }
 
-        $comment->load(['author', 'resolver', 'replies.author']);
+        $comment->load(['author.profile', 'resolver', 'replies.author.profile']);
 
         return response()->json([
             'success' => true,
@@ -329,7 +330,7 @@ class RtkCollaborationController extends Controller
             'resolved_at' => $isResolving ? now() : null,
         ]);
 
-        $comment->load(['author', 'resolver', 'replies.author']);
+        $comment->load(['author.profile', 'resolver', 'replies.author.profile']);
 
         return response()->json([
             'success' => true,
@@ -357,7 +358,7 @@ class RtkCollaborationController extends Controller
         return response()->json(['success' => true, 'deleted_id' => $commentId]);
     }
 
-    private function touchPresence(int $projectId, string $userId, string $name, string $role, string $indicator): array
+    private function touchPresence(int $projectId, string $userId, string $name, string $role, string $indicator, ?string $avatar = null): array
     {
         $key = "rtk_presence:{$projectId}";
         $ttl = (int) config('rtkcalculator.presence_ttl_seconds', 25);
@@ -369,6 +370,7 @@ class RtkCollaborationController extends Controller
             'name' => $name,
             'role' => $role,
             'indicator' => $indicator,
+            'avatar' => $avatar,
             'seen_at' => $now,
         ];
 
@@ -402,6 +404,7 @@ class RtkCollaborationController extends Controller
                 'id' => $c->author?->id,
                 'name' => $c->author?->profile?->full_name ?? $c->author?->name ?? 'Pengguna',
                 'role' => $authorRole,
+                'avatar' => ! empty($c->author?->profile?->avatar) ? $c->author->avatar_url : null,
             ],
             'resolver_name' => $c->resolver?->name,
             'resolved_at' => $c->resolved_at?->toIso8601String(),

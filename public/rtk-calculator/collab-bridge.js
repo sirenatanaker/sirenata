@@ -443,6 +443,15 @@
 
     /* ── 3. Smart Polling Sync & Presence (Opsi 1) ────────────────── */
 
+    function renderAvatarMarkup(avatarUrl, name, baseClass, extraClass, titleText) {
+        const cls = `${baseClass}${extraClass ? ' ' + extraClass : ''}`;
+        const titleAttr = titleText ? ` title="${escapeHtml(titleText)}"` : '';
+        if (avatarUrl) {
+            return `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(name || 'Pengguna')}" class="${cls} is-img"${titleAttr} loading="lazy">`;
+        }
+        return `<span class="${cls}"${titleAttr} aria-hidden="true">${escapeHtml(initialsOf(name || '?'))}</span>`;
+    }
+
     function renderPresence(list) {
         const wrap = $('#sirenataPresence');
         const btn = $('#sirenataPresenceBtn');
@@ -457,12 +466,11 @@
         }
         btn.hidden = false;
         wrap.innerHTML = list.map((u) => {
-            const init = initialsOf(u.name || '?');
             const isLead = u.role === 'leader';
             const isMe = String(u.user_id) === String(cfg.userId);
             const cls = isMe ? 'is-me' : (isLead ? 'is-leader' : '');
             const roleLabel = isLead ? 'Ketua Tim' : 'Anggota';
-            return `<span class="sirenata-avatar ${cls}" title="${escapeHtml(u.name)} (${roleLabel})">${escapeHtml(init)}</span>`;
+            return renderAvatarMarkup(u.avatar, u.name, 'sirenata-avatar', cls, `${u.name} (${roleLabel})`);
         }).join('');
 
         if (popHead) {
@@ -470,7 +478,6 @@
         }
         if (popList) {
             popList.innerHTML = list.map((u) => {
-                const init = initialsOf(u.name || '?');
                 const isLead = u.role === 'leader';
                 const isMe = String(u.user_id) === String(cfg.userId);
                 const cls = isMe ? 'is-me' : (isLead ? 'is-leader' : '');
@@ -478,7 +485,7 @@
                 const tabNote = u.indicator ? ` · Melihat ${String(u.indicator).toUpperCase()}` : '';
                 return `
                     <li class="sirenata-presence-item">
-                        <span class="sirenata-avatar ${cls}" aria-hidden="true">${escapeHtml(init)}</span>
+                        ${renderAvatarMarkup(u.avatar, u.name, 'sirenata-avatar', cls, '')}
                         <div class="sirenata-presence-info">
                             <div class="sirenata-presence-name">${escapeHtml(u.name || 'Pengguna')}${isMe ? ' (Anda)' : ''}</div>
                             <div class="sirenata-presence-meta">${roleLabel}${escapeHtml(tabNote)}</div>
@@ -633,7 +640,7 @@
             const rName = r.author?.name || 'Pengguna';
             return `
                 <div class="sirenata-reply">
-                    <span class="sirenata-c-avatar ${rLeader ? 'is-leader' : ''}" aria-hidden="true">${escapeHtml(initialsOf(rName))}</span>
+                    ${renderAvatarMarkup(r.author?.avatar, rName, 'sirenata-c-avatar', rLeader ? 'is-leader' : '', '')}
                     <div class="sirenata-reply-content">
                         <div class="sirenata-reply-head">
                             <strong>${escapeHtml(rName)}</strong>
@@ -649,7 +656,7 @@
             <div class="sirenata-comment-card ${isResolved ? 'is-resolved' : ''} ${isActive ? 'is-active' : ''}" data-comment-id="${c.id}" ${inPopover ? '' : 'role="button" tabindex="0" title="Klik atau tekan Enter untuk menuju sel/tab tujuan"'}>
                 <div class="sirenata-c-top">
                     <div class="sirenata-c-author-row">
-                        <span class="sirenata-c-avatar ${isLeaderAuthor ? 'is-leader' : ''}" aria-hidden="true">${escapeHtml(initialsOf(authorName))}</span>
+                        ${renderAvatarMarkup(c.author?.avatar, authorName, 'sirenata-c-avatar', isLeaderAuthor ? 'is-leader' : '', '')}
                         <div class="sirenata-c-meta">
                             <div class="sirenata-c-name-line">
                                 <span class="sirenata-c-name">${escapeHtml(authorName)}</span>

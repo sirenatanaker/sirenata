@@ -46,17 +46,17 @@
             $firstCalCourse = $hasCalCourses ? $calCourses[0] : null;
         @endphp
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-8 lg:gap-9 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-7 lg:gap-8 items-start">
 
-            <div class="lg:col-span-8 flex flex-col gap-8 sm:gap-9 min-w-0">
+            <div class="lg:col-span-8 flex flex-col gap-7 sm:gap-8 min-w-0">
 
                 <section class="flex flex-col min-w-0">
-                    <header class="relative z-20 mb-6 flex items-center sm:items-end justify-between gap-3 md:grid md:grid-cols-12 md:items-end md:gap-7 shrink-0">
+                    <header class="relative z-20 mb-4 flex items-center sm:items-end justify-between gap-3 md:grid md:grid-cols-12 md:items-end md:gap-6 shrink-0">
                         <div class="min-w-0 flex-1 md:col-span-7">
-                            <h2 class="text-base sm:text-xl font-medium tracking-wide text-slate-800 leading-snug mb-1" style="font-family: 'Oswald', sans-serif;">
+                            <h2 class="text-lg sm:text-xl font-medium tracking-wide text-slate-900 leading-snug mb-1" style="font-family: 'Oswald', sans-serif;">
                                 Agenda Pembelajaran Anda
                             </h2>
-                            <p class="max-w-[90%] text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">
+                            <p class="max-w-[92%] text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">
                                 Rangkaian jadwal agenda, tatap muka, dan evaluasi pelatihan aktif Anda
                             </p>
                         </div>
@@ -65,7 +65,7 @@
                             <div id="calCourseDropdown" data-cal-dropdown class="hidden sm:block relative shrink-0 sm:w-[270px] md:col-span-5 md:w-full">
                                 <button type="button" data-cal-dropdown-btn aria-haspopup="listbox" aria-expanded="false"
                                     aria-label="Filter pelatihan" title="Filter pelatihan"
-                                    class="w-full min-h-[44px] px-3 py-2 rounded-md border border-slate-200 bg-white shadow-2xs hover:border-slate-300 focus:ring-2 focus:ring-[#13416B]/20 focus:border-[#13416B] transition-colors flex items-center justify-between gap-2.5 text-left cursor-pointer">
+                                    class="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] transition-colors flex items-center justify-between gap-2.5 text-left cursor-pointer">
                                     <span class="block min-w-0 flex-1">
                                         <span data-cal-filter-label class="block text-xs font-semibold text-slate-800 leading-snug line-clamp-2"
                                             title="{{ $firstCalCourse['event_name'] ?? $firstCalCourse['course_name'] }}">
@@ -73,15 +73,15 @@
                                         </span>
                                     </span>
                                     <span class="inline-flex items-center shrink-0">
-                                        <i data-cal-filter-chevron class="fas fa-chevron-down text-[11px] text-slate-500 transition-transform duration-150" aria-hidden="true"></i>
+                                        <i data-cal-filter-chevron class="fas fa-chevron-down text-[11px] text-slate-400 transition-transform duration-150" aria-hidden="true"></i>
                                     </span>
                                 </button>
 
                                 <div data-cal-dropdown-menu role="listbox"
-                                    class="hidden absolute right-0 mt-1.5 w-[300px] md:w-full bg-white rounded-md border border-slate-200 shadow-lg z-40 py-1 max-h-64 overflow-y-auto custom-scrollbar">
+                                    class="hidden absolute right-0 mt-1.5 w-[300px] md:w-full bg-white rounded-xl border border-slate-200 shadow-lg z-40 py-1.5 max-h-64 overflow-y-auto custom-scrollbar">
                                     @foreach ($calCourses as $cIdx => $cOpt)
                                         <button type="button" role="option" data-cal-course-id="{{ $cOpt['id'] }}"
-                                            class="w-full min-h-[44px] px-3.5 py-2.5 text-left hover:bg-slate-50 transition-colors block cursor-pointer {{ $cIdx === 0 ? 'bg-[#F4F8FE]' : '' }}">
+                                            class="w-full min-h-[44px] px-3.5 py-2.5 text-left hover:bg-slate-50 transition-colors block cursor-pointer {{ $cIdx === 0 ? 'bg-[#EEF5FC]' : '' }}">
                                             <span class="block text-xs font-semibold text-slate-800 leading-snug line-clamp-2"
                                                 title="{{ $cOpt['event_name'] ?? $cOpt['course_name'] }}">
                                                 {{ $cOpt['event_name'] ?? $cOpt['course_name'] }}
@@ -93,13 +93,13 @@
                         @endif
                     </header>
 
-                    <div class="bg-white rounded-lg border border-slate-200 shadow-sm min-w-0">
+                    <div class="bg-white rounded-xl border border-slate-200 min-w-0">
                         @if ($hasCalCourses)
                             <div class="sm:hidden px-4 pt-4 pb-3.5 border-b border-slate-100">
                                 <div data-cal-dropdown class="relative w-full">
                                     <button type="button" data-cal-dropdown-btn aria-haspopup="listbox" aria-expanded="false"
                                         aria-label="Filter pelatihan" title="Filter pelatihan"
-                                        class="w-full min-h-[44px] px-3 py-2 rounded-md border border-slate-200 bg-white shadow-2xs hover:border-slate-300 focus:ring-2 focus:ring-[#13416B]/20 focus:border-[#13416B] transition-colors flex items-center justify-between gap-2.5 text-left cursor-pointer">
+                                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] transition-colors flex items-center justify-between gap-2.5 text-left cursor-pointer">
                                         <span class="block min-w-0 flex-1">
                                             <span data-cal-filter-label class="block text-xs font-semibold text-slate-800 leading-snug line-clamp-2"
                                                 title="{{ $firstCalCourse['event_name'] ?? $firstCalCourse['course_name'] }}">
@@ -107,15 +107,15 @@
                                             </span>
                                         </span>
                                         <span class="inline-flex items-center shrink-0">
-                                            <i data-cal-filter-chevron class="fas fa-chevron-down text-[11px] text-slate-500 transition-transform duration-150" aria-hidden="true"></i>
+                                            <i data-cal-filter-chevron class="fas fa-chevron-down text-[11px] text-slate-400 transition-transform duration-150" aria-hidden="true"></i>
                                         </span>
                                     </button>
 
                                     <div data-cal-dropdown-menu role="listbox"
-                                        class="hidden absolute left-0 right-0 mt-1.5 w-full bg-white rounded-md border border-slate-200 shadow-lg z-40 py-1 max-h-64 overflow-y-auto custom-scrollbar">
+                                        class="hidden absolute left-0 right-0 mt-1.5 w-full bg-white rounded-xl border border-slate-200 shadow-lg z-40 py-1.5 max-h-64 overflow-y-auto custom-scrollbar">
                                         @foreach ($calCourses as $cIdx => $cOpt)
                                             <button type="button" role="option" data-cal-course-id="{{ $cOpt['id'] }}"
-                                                class="w-full min-h-[44px] px-3.5 py-2.5 text-left hover:bg-slate-50 transition-colors block cursor-pointer {{ $cIdx === 0 ? 'bg-[#F4F8FE]' : '' }}">
+                                                class="w-full min-h-[44px] px-3.5 py-2.5 text-left hover:bg-slate-50 transition-colors block cursor-pointer {{ $cIdx === 0 ? 'bg-[#EEF5FC]' : '' }}">
                                                 <span class="block text-xs font-semibold text-slate-800 leading-snug line-clamp-2"
                                                     title="{{ $cOpt['event_name'] ?? $cOpt['course_name'] }}">
                                                     {{ $cOpt['event_name'] ?? $cOpt['course_name'] }}
@@ -129,31 +129,31 @@
                             <div class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-7 items-start">
                                 <div class="md:col-span-7 min-w-0">
                                     <div class="flex items-center justify-between gap-2 mb-4">
-                                        <h3 id="calMonthTitle" class="text-sm sm:text-base font-bold text-slate-800 capitalize"></h3>
+                                        <h3 id="calMonthTitle" class="text-sm sm:text-base font-semibold text-slate-900 capitalize"></h3>
                                         <div class="flex items-center gap-1.5">
                                             <button type="button" id="calTodayBtn"
-                                                class="min-h-[44px] px-3 py-2 rounded-md text-xs font-medium text-[#13416B] bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+                                                class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] transition-colors cursor-pointer">
                                                 Hari Ini
                                             </button>
                                             <button type="button" id="calPrevBtn" aria-label="Bulan sebelumnya"
-                                                class="w-11 h-11 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer">
+                                                class="w-10 h-10 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] flex items-center justify-center transition-colors cursor-pointer">
                                                 <i class="fas fa-chevron-left text-xs" aria-hidden="true"></i>
                                             </button>
                                             <button type="button" id="calNextBtn" aria-label="Bulan berikutnya"
-                                                class="w-11 h-11 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer">
+                                                class="w-10 h-10 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] flex items-center justify-center transition-colors cursor-pointer">
                                                 <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
                                             </button>
                                         </div>
                                     </div>
 
-                                    <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                                    <div class="grid grid-cols-7 gap-1 text-center text-xs font-medium text-slate-500 mb-1.5">
                                         <div class="py-1">Sen</div>
                                         <div class="py-1">Sel</div>
                                         <div class="py-1">Rab</div>
                                         <div class="py-1">Kam</div>
                                         <div class="py-1">Jum</div>
                                         <div class="py-1">Sab</div>
-                                        <div class="py-1 text-red-600">Min</div>
+                                        <div class="py-1 text-rose-600">Min</div>
                                     </div>
 
                                     <div id="calDaysGrid" class="grid grid-cols-7 gap-1"></div>
@@ -162,11 +162,11 @@
                                 <div class="md:col-span-5 md:border-l md:border-slate-100 md:pl-6 min-w-0 flex flex-col">
                                     <div class="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-slate-100">
                                         <div class="min-w-0">
-                                            <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Detail Kegiatan</p>
-                                            <h4 id="calSelectedDateLabel" class="text-sm font-semibold text-slate-800 truncate mt-0.5"></h4>
+                                            <p class="text-xs font-medium text-slate-500">Detail Kegiatan</p>
+                                            <h4 id="calSelectedDateLabel" class="text-sm font-semibold text-slate-900 truncate mt-0.5"></h4>
                                         </div>
                                         <a id="calCourseDetailLink" href="#"
-                                           class="inline-flex items-center min-h-[44px] py-2 text-xs font-semibold text-[#0B5CFF] hover:underline shrink-0">
+                                           class="inline-flex items-center min-h-[40px] py-1.5 text-xs font-semibold text-[#0B5CFF] hover:text-[#094EE0] hover:underline shrink-0">
                                             Buka Kelas
                                         </a>
                                     </div>
@@ -175,10 +175,9 @@
                                 </div>
                             </div>
                         @else
-                            <div class="py-12 px-5 text-center">
-                                <i class="far fa-calendar-alt text-3xl text-slate-400 mb-3 block" aria-hidden="true"></i>
-                                <p class="text-sm sm:text-base font-semibold text-slate-700">Belum Ada Pelatihan Aktif Terdaftar</p>
-                                <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-md mx-auto">
+                            <div class="py-10 px-5 text-center">
+                                <p class="text-sm sm:text-base font-semibold text-slate-900">Belum Ada Pelatihan Aktif Terdaftar</p>
+                                <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-md mx-auto leading-relaxed">
                                     Daftar pelatihan yang sedang dibuka agar rangkaian agenda, Live Zoom, dan jadwal evaluasi tampil di kalender ini.
                                 </p>
                             </div>
@@ -187,12 +186,12 @@
                 </section>
 
                 <section class="flex flex-col min-w-0">
-                    <header class="mb-8 flex items-center sm:items-end justify-between gap-3 shrink-0">
+                    <header class="mb-4 flex items-center sm:items-end justify-between gap-3 shrink-0">
                         <div class="min-w-0 flex-1">
-                            <h2 class="text-base sm:text-xl font-medium tracking-wide text-slate-800 leading-snug mb-1" style="font-family: 'Oswald', sans-serif;">
+                            <h2 class="text-lg sm:text-xl font-medium tracking-wide text-slate-900 leading-snug mb-1" style="font-family: 'Oswald', sans-serif;">
                                 Jadwal Pembelajaran Tersedia
                             </h2>
-                            <p class="max-w-[90%] text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">
+                            <p class="max-w-[92%] text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">
                                 Linimasa gelombang pelatihan yang pendaftarannya sedang dibuka di katalog
                             </p>
                         </div>
@@ -200,17 +199,14 @@
                         <div class="flex items-center shrink-0">
                             <a href="{{ route('user.catalog.index') }}"
                                aria-label="Jelajahi Katalog" title="Jelajahi Katalog"
-                               class="inline-flex items-center justify-center gap-1.5 w-11 h-11 sm:w-auto sm:min-h-[44px] sm:px-3.5 sm:py-2 text-xs sm:text-sm font-bold text-white bg-[#0B5CFF] hover:bg-[#094EE0] rounded-md transition-colors shadow-2xs">
-                                <span class="hidden sm:inline">Jelajahi Katalog</span>
-                                <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M7 17L17 7" />
-                                    <path d="M8 7H17V16" />
-                                </svg>
+                               class="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-[#0B5CFF] hover:bg-[#094EE0] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] focus-visible:ring-offset-2 transition-colors">
+                                <span>Jelajahi Katalog</span>
+                                <i class="fas fa-chevron-right text-[10px] shrink-0" aria-hidden="true"></i>
                             </a>
                         </div>
                     </header>
 
-                    <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden flex flex-col min-w-0">
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col min-w-0">
                         <div class="px-4 sm:px-6 py-3 sm:py-3.5 border-b border-slate-100 bg-white flex flex-wrap items-center justify-between gap-3 shrink-0">
                             <div class="hidden sm:flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600 font-medium">
                                 <span class="inline-flex items-center gap-1.5">
@@ -227,12 +223,12 @@
                                 </span>
                             </div>
 
-                            <span class="sm:hidden text-[11px] font-medium text-slate-500">
+                            <span class="sm:hidden text-xs font-medium text-slate-500 tabular-nums">
                                 Hari Ini: <span class="font-semibold text-rose-600">{{ $ganttTodayLabel }}</span>
                             </span>
 
                             @if ($ganttHasEvents)
-                                <span class="inline-flex items-center px-2.5 py-0.5 sm:py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium tabular-nums">
+                                <span class="text-xs font-medium text-slate-500 tabular-nums">
                                     {{ count($ganttEvents) }} Gelombang Dibuka
                                 </span>
                             @endif
@@ -244,32 +240,31 @@
 
                             <div id="userGanttScrollArea" class="hidden sm:block overflow-x-auto overflow-y-auto max-h-[520px] custom-scrollbar relative">
                                 <div id="userGanttInner" class="min-w-[800px] relative">
-                                    <div id="userGanttHeader" class="sticky top-0 z-30 bg-slate-50 border-b border-slate-200/90"></div>
+                                    <div id="userGanttHeader" class="sticky top-0 z-30 bg-slate-50 border-b border-slate-200"></div>
                                     <div id="userGanttRows" class="divide-y divide-slate-100 relative"></div>
                                 </div>
                             </div>
                         </div>
 
                         <div id="userGanttEmptyState"
-                             class="flex flex-col items-center justify-center py-12 px-5 text-center {{ $ganttHasEvents ? 'hidden' : '' }}">
-                            <i class="fas fa-calendar-xmark text-3xl text-slate-400 mb-3 block" aria-hidden="true"></i>
-                            <p class="text-sm sm:text-base font-semibold text-slate-700">Belum Ada Pendaftaran Dibuka</p>
-                            <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-md mx-auto">Saat ini belum ada gelombang pelatihan baru yang membuka pendaftaran.</p>
+                             class="flex flex-col items-center justify-center py-10 px-5 text-center {{ $ganttHasEvents ? 'hidden' : '' }}">
+                            <p class="text-sm sm:text-base font-semibold text-slate-900">Belum Ada Pendaftaran Dibuka</p>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-md mx-auto leading-relaxed">Saat ini belum ada gelombang pelatihan baru yang membuka pendaftaran.</p>
                         </div>
                     </div>
                 </section>
 
             </div>
 
-            <div class="lg:col-span-4 lg:sticky lg:top-24 flex flex-col gap-8 sm:gap-9 min-w-0">
+            <div class="lg:col-span-4 lg:sticky lg:top-24 flex flex-col gap-7 sm:gap-8 min-w-0">
 
                 <section class="flex flex-col shrink-0 min-w-0">
-                    <header class="mb-5">
-                        <h2 class="text-base sm:text-xl font-medium tracking-wide text-slate-800 leading-snug" style="font-family: 'Oswald', sans-serif;">Sesi Terdekat</h2>
+                    <header class="mb-4">
+                        <h2 class="text-lg sm:text-xl font-medium tracking-wide text-slate-900 leading-snug mb-1" style="font-family: 'Oswald', sans-serif;">Sesi Terdekat</h2>
                         <p class="text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">Jadwal sesi atau tenggat terdekat Anda</p>
                     </header>
 
-                    <div class="bg-white rounded-lg p-4 sm:p-5 shadow-sm border border-slate-200">
+                    <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200">
                         <div id="nsBodyContainer">
                             @if (!empty($nearestSession))
                                 @php
@@ -278,24 +273,24 @@
                                     $nsBtnCls = 'bg-[#0B5CFF] hover:bg-[#094EE0] text-white';
                                 @endphp
                                 <div class="space-y-4">
-                                    <div class="flex items-start gap-3 sm:gap-3.5">
-                                        <div class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-lg overflow-hidden border border-slate-200 bg-white shadow-2xs text-center flex flex-col">
-                                            <div class="{{ $nsCalHeaderBg }} text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider leading-none py-1.5 shrink-0">
+                                    <div class="flex items-start gap-3.5">
+                                        <div class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-lg overflow-hidden border border-slate-200 bg-white text-center flex flex-col">
+                                            <div class="{{ $nsCalHeaderBg }} text-white text-[10px] font-semibold uppercase tracking-wide leading-none py-1.5 shrink-0">
                                                 {{ $nearestSession['month_short'] ?? strtoupper(now()->locale('id')->translatedFormat('M')) }}
                                             </div>
-                                            <div class="flex-1 flex items-center justify-center text-lg sm:text-xl font-bold text-slate-800 leading-none tabular-nums">
+                                            <div class="flex-1 flex items-center justify-center text-lg sm:text-xl font-bold text-slate-900 leading-none tabular-nums">
                                                 {{ $nearestSession['day_number'] ?? now()->format('d') }}
                                             </div>
                                         </div>
 
                                         <div class="min-w-0 flex-1">
-                                            <h3 class="text-sm sm:text-base font-semibold text-slate-800 leading-snug line-clamp-3" title="{{ $nearestSession['title'] }}">
+                                            <h3 class="text-sm sm:text-[15px] font-semibold text-slate-900 leading-snug line-clamp-3" title="{{ $nearestSession['title'] }}">
                                                 {{ $nearestSession['title'] }}
                                             </h3>
-                                            <div class="mt-1 sm:mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-slate-500">
+                                            <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 tabular-nums">
                                                 <span>{{ $nearestSession['date_label'] }}</span>
                                                 @if (!empty($nearestSession['time_label']))
-                                                    <span class="text-slate-300" aria-hidden="true">&bull;</span>
+                                                    <span class="text-slate-300" aria-hidden="true">|</span>
                                                     <span class="font-medium text-slate-700">{{ $nearestSession['time_label'] }}</span>
                                                 @endif
                                             </div>
@@ -310,9 +305,9 @@
                                             default      => 'fas fa-video',
                                         };
                                     @endphp
-                                    <div class="flex justify-end">
+                                    <div class="pt-1">
                                         <a href="{{ $nearestSession['url'] }}"
-                                            class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-md font-semibold transition-colors shadow-2xs text-xs sm:text-sm {{ $nsBtnCls }}">
+                                            class="w-full inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-lg font-semibold transition-colors text-xs sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] focus-visible:ring-offset-2 {{ $nsBtnCls }}">
                                             <i class="{{ $nsBtnIcon }} text-xs" aria-hidden="true"></i>
                                             <span>{{ $nearestSession['action_label'] }}</span>
                                         </a>
@@ -320,9 +315,8 @@
                                 </div>
                             @else
                                 <div class="py-6 text-center">
-                                    <i class="far fa-calendar-check text-2xl text-slate-400 mb-2 block" aria-hidden="true"></i>
-                                    <p class="text-xs sm:text-sm font-semibold text-slate-700">Belum ada sesi terjadwal</p>
-                                    <p class="text-xs text-slate-500 mt-0.5">Jadwal sesi atau tenggat pelatihan aktif Anda akan tampil di sini.</p>
+                                    <p class="text-sm font-semibold text-slate-900">Belum ada sesi terjadwal</p>
+                                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">Jadwal sesi atau tenggat pelatihan aktif Anda akan tampil di sini.</p>
                                 </div>
                             @endif
                         </div>
@@ -330,39 +324,36 @@
                 </section>
 
                 <section class="flex flex-col shrink-0 min-w-0">
-                    <header class="mb-5">
-                        <h2 class="text-base sm:text-xl font-medium tracking-wide text-slate-800 leading-snug" style="font-family: 'Oswald', sans-serif;">Terakhir Dilihat</h2>
+                    <header class="mb-4">
+                        <h2 class="text-lg sm:text-xl font-medium tracking-wide text-slate-900 leading-snug mb-1" style="font-family: 'Oswald', sans-serif;">Terakhir Dilihat</h2>
                         <p class="text-xs sm:text-sm text-slate-500 leading-snug sm:leading-normal">Koleksi perpustakaan terakhir diakses</p>
                     </header>
 
-                    <div class="bg-white rounded-lg p-4 sm:p-5 shadow-sm border border-slate-200">
+                    <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 hover:border-slate-300 transition-colors">
                         @if (isset($lastLibrary) && $lastLibrary)
                             <a href="{{ route('user.library.index') }}?open={{ $lastLibrary->id }}"
-                                class="flex items-stretch gap-4 group">
+                                class="flex items-stretch gap-4 group focus-visible:outline-none">
 
-                                <div class="w-[84px] h-[116px] rounded-md overflow-hidden shrink-0 shadow-2xs relative bg-slate-50 border border-slate-200 flex items-center justify-center">
+                                <div class="w-[84px] h-[112px] rounded-lg overflow-hidden shrink-0 relative bg-slate-100 border border-slate-200 flex items-center justify-center">
                                     @if ($lastLibrary->cover_image)
                                         <img src="{{ $lastLibrary->cover_image_url }}"
-                                            alt="{{ $lastLibrary->title }}" width="84" height="116" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                        <div class="absolute bottom-1 right-1 w-5 h-5 bg-[#13416B] text-white rounded-full flex items-center justify-center text-[10px] shadow-sm" aria-hidden="true">
-                                            <i class="{{ $lastLibrary->icon }}"></i>
-                                        </div>
+                                            alt="{{ $lastLibrary->title }}" width="84" height="112" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300 ease-out">
                                     @else
-                                        <i class="{{ $lastLibrary->icon }} text-[#547996] text-2xl group-hover:scale-110 transition-transform" aria-hidden="true"></i>
+                                        <i class="{{ $lastLibrary->icon }} text-[#547996] text-xl" aria-hidden="true"></i>
                                     @endif
                                 </div>
 
                                 <div class="flex-1 min-w-0 flex flex-col justify-between">
                                     <div>
-                                        <h3 class="text-sm font-semibold text-slate-800 leading-snug line-clamp-2 group-hover:text-[#13416B] transition-colors">
+                                        <h3 class="text-sm font-semibold text-slate-900 leading-snug line-clamp-2 group-hover:text-[#13416B] transition-colors">
                                             {{ $lastLibrary->title }}
                                         </h3>
-                                        <p class="line-clamp-2 text-xs text-slate-500 leading-relaxed mt-1">
+                                        <p class="line-clamp-2 text-xs text-slate-500 leading-relaxed mt-1.5">
                                             {{ $lastLibrary->description ?? 'Klik untuk membuka kembali koleksi perpustakaan ini.' }}
                                         </p>
                                     </div>
                                     @if (!empty($lastLibrary->last_accessed_at))
-                                        <p class="text-[11px] text-slate-500 mt-2">
+                                        <p class="text-xs text-slate-400 mt-2">
                                             Diakses {{ \Carbon\Carbon::parse($lastLibrary->last_accessed_at)->locale('id')->diffForHumans() }}
                                         </p>
                                     @endif
@@ -370,10 +361,9 @@
                             </a>
                         @else
                             <div class="py-6 text-center">
-                                <i class="fas fa-book-reader text-2xl text-slate-400 mb-2 block" aria-hidden="true"></i>
-                                <p class="text-xs sm:text-sm font-semibold text-slate-700 mb-1">Belum ada riwayat baca</p>
+                                <p class="text-sm font-semibold text-slate-900 mb-1">Belum ada riwayat baca</p>
                                 <a href="{{ route('user.library.index') }}"
-                                    class="inline-flex items-center min-h-[44px] py-2 text-xs font-bold text-[#0B5CFF] hover:text-[#094EE0] hover:underline">
+                                    class="inline-flex items-center min-h-[40px] py-1.5 text-xs font-semibold text-[#0B5CFF] hover:text-[#094EE0] hover:underline">
                                     Jelajahi Perpustakaan
                                 </a>
                             </div>
@@ -385,7 +375,7 @@
         </div>
 
         <div id="userGanttTooltip"
-             class="fixed z-[100] hidden pointer-events-none w-[290px] bg-[#0F2544]/95 backdrop-blur-md text-white rounded-lg shadow-2xl border border-white/10 p-4 text-xs space-y-2.5">
+             class="fixed z-[100] hidden pointer-events-none w-[290px] bg-slate-900 text-white rounded-xl shadow-lg border border-slate-700 p-4 text-xs space-y-2">
         </div>
 
     </div>

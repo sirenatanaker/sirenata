@@ -472,21 +472,22 @@
                     @include('dashboard::partials.notifications.dropdown')
                 @endif
 
-                <!-- Dropdown Profil -->
                 <div class="relative shrink-0" x-data="{
                     open: false,
+                    avatarUrl: @js(auth()->user()->avatar_url),
                     isDarkMode: window.isDarkMode ? window.isDarkMode() : false,
                     toggleDarkMode() {
                         if (window.toggleDarkMode) {
                             this.isDarkMode = window.toggleDarkMode();
                         }
                     }
-                }" @dark-mode-toggled.window="isDarkMode = $event.detail.isDark">
+                }" @dark-mode-toggled.window="isDarkMode = $event.detail.isDark" @avatar-updated.window="avatarUrl = $event.detail.url">
                     <button @click="open = !open"
                         class="rounded-full overflow-hidden focus:outline-none cursor-pointer border-2 border-transparent hover:border-[#13416B] transition-colors">
                         <img class="w-9 h-9 sm:w-11 sm:h-11 rounded-full object-cover"
-                            src="https://ui-avatars.com/api/?name={{ auth()->user()->profile?->full_name ?? auth()->user()->name }}&background=13416b&color=fff"
-                            alt="user">
+                            :src="avatarUrl"
+                            src="{{ auth()->user()->avatar_url }}"
+                            alt="Foto profil {{ auth()->user()->name }}">
                     </button>
 
                     <div x-show="open" @click.outside="open = false" x-transition x-cloak

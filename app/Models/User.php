@@ -318,4 +318,24 @@ class User extends Authenticatable
     {
         return $this->hasMany(Project::class, 'team_leader');
     }
+
+    /**
+     * URL foto profil user (foto kustom di storage public atau fallback ui-avatars).
+     */
+    public function getAvatarUrlAttribute(): string
+    {
+        $avatar = $this->profile?->avatar;
+
+        if (!empty($avatar)) {
+            if (str_starts_with($avatar, 'http://') || str_starts_with($avatar, 'https://')) {
+                return $avatar;
+            }
+
+            return \Illuminate\Support\Facades\Storage::disk('public')->url($avatar);
+        }
+
+        $displayName = $this->profile?->full_name ?? $this->name ?? 'User';
+
+        return 'https://ui-avatars.com/api/?name=' . urlencode($displayName) . '&background=13416b&color=fff&size=160';
+    }
 }

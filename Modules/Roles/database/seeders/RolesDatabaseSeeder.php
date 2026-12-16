@@ -135,12 +135,12 @@ class RolesDatabaseSeeder extends Seeder
 
         // Create Dummy Users for testing — 1 per location level
         $dummyUsers = [
-            ['email' => 'user.pusat@gmail.com', 'name' => 'User Pusat', 'instansi' => 'Kementerian Pusat', 'gender' => 'male'],
-            ['email' => 'user.jabar@gmail.com', 'name' => 'User Prov Jawa Barat', 'instansi' => 'Dinas Tenaga Kerja Jabar', 'gender' => 'female'],
-            ['email' => 'user.sumut@gmail.com', 'name' => 'User Prov Sumatera Utara', 'instansi' => 'Dinas Tenaga Kerja Sumut', 'gender' => 'male'],
-            ['email' => 'user.kotabandung@gmail.com', 'name' => 'User Kota Bandung', 'instansi' => 'BLK Kota Bandung', 'gender' => 'female'],
-            ['email' => 'user.kabbandung@gmail.com', 'name' => 'User Kab Bandung', 'instansi' => 'BLK Kab Bandung', 'gender' => 'male'],
-            ['email' => 'user.kotamedan@gmail.com', 'name' => 'User Kota Medan', 'instansi' => 'BLK Kota Medan', 'gender' => 'female'],
+            ['email' => 'user.pusat@gmail.com', 'name' => 'User Pusat', 'institution_type' => 'pusat', 'instansi' => 'Kementerian Ketenagakerjaan RI', 'unit_kerja' => 'Pusat Perencanaan Ketenagakerjaan', 'gender' => 'male'],
+            ['email' => 'user.jabar@gmail.com', 'name' => 'User Prov Jawa Barat', 'institution_type' => 'provinsi', 'instansi' => 'Dinas Tenaga Kerja dan Transmigrasi Provinsi Jawa Barat', 'unit_kerja' => 'Bidang Perencanaan Tenaga Kerja', 'gender' => 'female'],
+            ['email' => 'user.sumut@gmail.com', 'name' => 'User Prov Sumatera Utara', 'institution_type' => 'provinsi', 'instansi' => 'Dinas Ketenagakerjaan Provinsi Sumatera Utara', 'unit_kerja' => 'Bidang Perencanaan Tenaga Kerja', 'gender' => 'male'],
+            ['email' => 'user.kotabandung@gmail.com', 'name' => 'User Kota Bandung', 'institution_type' => 'kab_kota', 'instansi' => 'Dinas Ketenagakerjaan Kota Bandung', 'unit_kerja' => 'Seksi Perencanaan & Informasi Pasar Kerja', 'gender' => 'female'],
+            ['email' => 'user.kabbandung@gmail.com', 'name' => 'User Kab Bandung', 'institution_type' => 'kab_kota', 'instansi' => 'Dinas Ketenagakerjaan Kabupaten Bandung', 'unit_kerja' => 'Seksi Perencanaan & Informasi Pasar Kerja', 'gender' => 'male'],
+            ['email' => 'user.kotamedan@gmail.com', 'name' => 'User Kota Medan', 'institution_type' => 'kab_kota', 'instansi' => 'Dinas Ketenagakerjaan Kota Medan', 'unit_kerja' => 'Seksi Perencanaan & Informasi Pasar Kerja', 'gender' => 'female'],
         ];
 
         foreach ($dummyUsers as $data) {
@@ -150,10 +150,27 @@ class RolesDatabaseSeeder extends Seeder
             );
             $dummyUser->assignRole('user');
 
-            \Modules\User\Models\UserProfile::firstOrCreate(
+            $profile = \Modules\User\Models\UserProfile::firstOrCreate(
                 ['user_id' => $dummyUser->id],
-                ['full_name' => $data['name'], 'instansi' => $data['instansi'], 'gender' => $data['gender']]
+                [
+                    'full_name'        => $data['name'],
+                    'institution_type' => $data['institution_type'],
+                    'instansi'         => $data['instansi'],
+                    'unit_kerja'       => $data['unit_kerja'],
+                    'gender'           => $data['gender'],
+                ]
             );
+
+            $updates = [];
+            if (empty($profile->institution_type)) {
+                $updates['institution_type'] = $data['institution_type'];
+            }
+            if (empty($profile->unit_kerja)) {
+                $updates['unit_kerja'] = $data['unit_kerja'];
+            }
+            if (!empty($updates)) {
+                $profile->update($updates);
+            }
         }
     }
 }
