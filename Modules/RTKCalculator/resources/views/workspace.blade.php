@@ -34,7 +34,7 @@
     <link rel="stylesheet" href="css/kerangka-aplikasi/89-tampilan-lembar-opsi-c.css?v=1">
     <link rel="stylesheet" href="css/kerangka-aplikasi/90-hp-notif-tengah.css?v=1">
     <link rel="stylesheet" href="css/kerangka-aplikasi/91-buta-warna-navbar-aksesibilitas.css?v=2">
-    <link rel="stylesheet" href="css/sirenata-collab.css?v=8">
+    <link rel="stylesheet" href="css/sirenata-collab.css?v=15">
 
     <script>
         window.SIRENATA_RTK = {
@@ -173,10 +173,10 @@
 <script src="js/kerangka-aplikasi/08-jendela-modal.js?v=2"></script>
 <script src="js/kerangka-aplikasi/09-tampilan-lembar-opsi-c.js?v=1"></script>
 <script src="js/kerangka-aplikasi/10-panel-uji.js?v=1"></script>
-<script src="js/kerangka-aplikasi/11-panduan-interaktif.js?v=4"></script>
+<script src="js/kerangka-aplikasi/11-panduan-interaktif.js?v=5"></script>
 <script src="js/langkah-1-unduh-template/01-kartu-unduh-template.js?v=12"></script>
 <script src="js/langkah-1-unduh-template/03-panduan-ambil-data-bps.js?v=5"></script>
-<script src="js/langkah-2-unggah-data/01-halaman-unggah.js?v=8"></script>
+<script src="js/langkah-2-unggah-data/01-halaman-unggah.js?v=12"></script>
 <script src="js/langkah-2-unggah-data/02-target.js?v=4"></script>
 <script src="js/langkah-2-unggah-data/03-baca-validasi-berkas.js?v=3"></script>
 <script src="js/langkah-2-unggah-data/04-format-berkas.js?v=1"></script>
@@ -192,7 +192,7 @@
 <script src="js/langkah-3-lembar-kerja/05-hasil-proyeksi-crosstab.js?v=1"></script>
 <script src="js/langkah-3-lembar-kerja/06-pelatihan-auto-adj.js?v=2"></script>
 <script src="js/langkah-3-lembar-kerja/07-asal-nilai-awal.js?v=1"></script>
-<script src="js/langkah-4-unduh-hasil/01-halaman-unduh-hasil.js?v=1"></script>
+<script src="js/langkah-4-unduh-hasil/01-halaman-unduh-hasil.js?v=2"></script>
 <script src="js/kerangka-aplikasi/99-mulai.js?v=1"></script>
 <script src="collab-bridge.js?v=18"></script>
 

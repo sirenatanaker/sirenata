@@ -511,3 +511,268 @@
     .modal-bps .bps-judul { font-size: 15.5px; }
 }
 
+/* Anti-AI-slop refinement for Step 1 Unduh Template page (original button colors preserved) */
+.panel-unggah .ug-grid { gap: 20px; }
+.panel-unggah .ug-kartu {
+    border-radius: 12px;
+    border: 1px solid var(--u-line);
+    box-shadow: none;
+}
+.panel-unggah .ug-pad { padding: 24px 28px; gap: 20px; }
+.panel-unggah .ug-alis {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+.panel-unggah .ug-h2 {
+    font-size: 22px;
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+.panel-unggah .ug-lede { font-size: 14px; line-height: 1.55; margin-top: 6px; }
+.panel-unggah .ug-form {
+    border-radius: 10px;
+    border: 1px solid var(--u-line);
+    box-shadow: none;
+}
+.panel-unggah .ug-form-h { padding: 14px 20px; }
+.panel-unggah .ug-l1-tpl .ug-l1-label { font-size: 14.5px; font-weight: 600; color: var(--u-ink); }
+.panel-unggah .ug-sub { font-size: 13px; line-height: 1.5; }
+.panel-unggah .ug-form-b { padding: 20px; gap: 18px 20px; }
+.panel-unggah .ug-l1-tpl-b { padding: 0 20px 20px; }
+.panel-unggah .ug-field-l { font-size: 13px; font-weight: 600; color: var(--u-ink); }
+.panel-unggah .ug-field-h { font-size: 12.5px; line-height: 1.45; }
+.panel-unggah .ug-aksi { padding: 14px 28px; border-radius: 0 0 12px 12px; }
+
+/* Keep original button colors, remove heavy glow shadows & bouncy hover lift */
+.panel-unggah .ug-btn { border-radius: 8px; font-size: 14px; min-height: 40px; padding: 8px 16px; }
+.panel-unggah .ug-btn-besar { min-height: 44px; padding: 10px 20px; font-size: 14.5px; }
+.panel-unggah .ug-btn-primer,
+.panel-unggah .ug-btn-primer:hover,
+.panel-unggah .ug-btn-primer:active,
+.panel-unggah .ug-btn-timbul,
+.panel-unggah .ug-btn-timbul:hover,
+.panel-unggah .ug-btn-timbul:active {
+    box-shadow: none;
+    transform: none;
+}
+
+/* Right sidebar Cara penggunaan: calmer editorial scale */
+.panel-unggah .ug-cek-k { padding: 20px 22px; }
+.panel-unggah .ug-cek-k .ug-h3 {
+    font-size: 16.5px;
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--u-line);
+}
+.panel-unggah .ug-cek { margin-top: 14px; gap: 12px; }
+.panel-unggah .ug-cara li {
+    font-size: 14.5px;
+    line-height: 1.55;
+    gap: 10px;
+    color: var(--u-muted);
+}
+.panel-unggah .ug-cara li b { color: var(--u-ink); font-weight: 600; }
+.panel-unggah .ug-cara-no {
+    width: 23px;
+    height: 23px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 1px;
+}
+.panel-unggah .ug-bps-btn {
+    margin-top: 8px;
+    padding: 7px 13px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 7px;
+    gap: 6px;
+}
+.panel-unggah .ug-bps-btn svg {
+    color: currentColor;
+    margin-top: 0;
+    width: 15px;
+    height: 15px;
+}
+@media (max-width: 600px) {
+    .panel-unggah .ug-pad { padding: 18px 16px; }
+    .panel-unggah .ug-aksi { padding: 12px 16px; }
+    .panel-unggah .ug-form-h,
+    .panel-unggah .ug-form-b { padding: 16px; }
+    .panel-unggah .ug-l1-tpl-b { padding: 0 16px 16px; }
+}
+
+/* Anti-AI-slop refinement for Step 2 Unggah Data (original button colors preserved) */
+.panel-unggah .ug-drop {
+    padding: 48px 32px;
+    min-height: 220px;
+    justify-content: center;
+    background: var(--u-card);
+    border: 1.5px dashed color-mix(in srgb, var(--u-line-strong) 75%, var(--u-line));
+    border-radius: 12px;
+    gap: 8px;
+    transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.panel-unggah .ug-drop:hover,
+.panel-unggah .ug-drop.is-atas {
+    border-color: var(--u-brand);
+    background: color-mix(in srgb, var(--u-brand-soft) 50%, var(--u-card));
+}
+.panel-unggah .ug-drop:focus-visible {
+    outline: none;
+    border-color: var(--u-brand);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--u-focus) 20%, transparent);
+}
+.panel-unggah .ug-drop-ic {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--u-brand) 22%, transparent);
+    background: var(--u-brand-soft);
+    color: var(--u-brand);
+    box-shadow: none;
+    margin-bottom: 4px;
+}
+.panel-unggah .ug-drop:hover .ug-drop-img,
+.panel-unggah .ug-drop.is-atas .ug-drop-img { animation: none; }
+.panel-unggah .ug-drop-j {
+    font-size: 15.5px;
+    line-height: 1.45;
+    font-weight: 500;
+    color: var(--u-ink);
+    margin: 0;
+}
+.panel-unggah .ug-drop-j span {
+    color: var(--u-brand);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.panel-unggah .ug-drop-sub {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--u-subtle);
+}
+
+/* Flat, grounded inputs & year selectors (no floating drop shadows or hover lift) */
+.panel-unggah .ug-range,
+.panel-unggah .ug-input {
+    border-radius: 8px;
+    border: 1px solid var(--u-line-strong);
+    box-shadow: none;
+    transform: none;
+    font-size: 14.5px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.panel-unggah .ug-input { height: 42px; }
+.panel-unggah .ug-range-in { height: 40px; font-size: 14.5px; }
+.panel-unggah .ug-range:hover,
+.panel-unggah .ug-input:hover,
+.panel-unggah .ug-range:focus-within,
+.panel-unggah .ug-input:focus {
+    transform: none;
+    box-shadow: none;
+}
+.panel-unggah .ug-range:focus-within,
+.panel-unggah .ug-input:focus {
+    border-color: var(--u-focus);
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--u-focus) 18%, transparent);
+}
+.panel-unggah .ug-range.is-salah,
+.panel-unggah .ug-range.is-salah:hover {
+    border-color: var(--u-danger);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--u-danger) 18%, transparent);
+}
+
+/* File bar, summary facts, notes, timeline, and target table */
+.panel-unggah .ug-filebar { border-radius: 10px; padding: 12px 16px; }
+.panel-unggah .ug-file-ic { width: 40px; height: 40px; border-radius: 8px; }
+.panel-unggah .ug-file-nama { font-size: 14.5px; }
+.panel-unggah .ug-fact { border-radius: 8px; padding: 10px 14px; }
+.panel-unggah .ug-fact dt { font-size: 12px; }
+.panel-unggah .ug-fact dd { font-size: 14.5px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.panel-unggah .ug-note {
+    border-width: 1px;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    line-height: 1.55;
+}
+.panel-unggah .ug-tl { padding: 0 20px 20px; }
+.panel-unggah .ug-tl-c { height: 8px; border-radius: 4px; }
+.panel-unggah .ug-legend { font-size: 12.5px; margin-top: 10px; }
+.panel-unggah .ug-param-cat { margin: 0 20px 20px; }
+
+.panel-unggah .tg-kartu { margin-top: 0; }
+.panel-unggah .tg-gulir { padding: 14px 20px 8px; }
+.panel-unggah .tg-tabel th { font-size: 12.5px; }
+.panel-unggah .tg-in { border-radius: 6px; padding: 6px 10px; font-size: 13.5px; }
+.panel-unggah .tg-salah { padding: 0 20px 14px; }
+
+/* Anti-AI-slop refinement for Step 4 Unduh Hasil (original button colors preserved) */
+.panel-unggah .unduh-ringkas {
+    margin-top: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--u-line);
+    border-radius: 10px;
+    background: var(--u-sunken);
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+}
+.panel-unggah .unduh-status {
+    margin-top: 0;
+    padding: 12px 16px;
+    border-radius: 10px;
+}
+.panel-unggah .unduh-status-isi p { font-size: 13.5px; line-height: 1.55; }
+.panel-unggah .unduh-status-b {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+.panel-unggah .unduh-status-b i { font-size: 11px; }
+.panel-unggah .unduh-grid { gap: 16px; margin-top: 4px; }
+.panel-unggah .unduh-kartu {
+    padding: 20px 22px;
+    gap: 14px;
+    border: 1px solid var(--u-line);
+    border-radius: 12px;
+    background: var(--u-card);
+    box-shadow: none;
+    transition: border-color .15s ease;
+}
+.panel-unggah .unduh-kartu:hover {
+    transform: none;
+    box-shadow: none;
+}
+.panel-unggah .unduh-ikon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+}
+.panel-unggah .unduh-ikon .fa-file-excel,
+.panel-unggah .unduh-ikon .fa-file-word { font-size: 20px; line-height: 1; }
+.panel-unggah .unduh-ikon.is-xlsx { color: #1D7A45; }
+[data-theme="dark"] .panel-unggah .unduh-ikon.is-xlsx { color: #6EE7B7; }
+.panel-unggah .unduh-j { font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+.panel-unggah .unduh-kartu .unduh-format { font-size: 12.5px; margin-top: 2px; }
+.panel-unggah .unduh-kartu ul {
+    list-style: none;
+    padding-left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--u-muted);
+}
+

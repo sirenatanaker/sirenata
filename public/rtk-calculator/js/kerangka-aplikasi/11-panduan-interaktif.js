@@ -52,7 +52,7 @@ const LANGKAH_TUR = {
       'Panduan singkat ini menjelaskan alur penggunaan mesin. Keterangan di bawah judul menunjukkan status data saat ini.', 'bottom'),
     langkahTur('.steps', 'Empat langkah kerja',
       '<ul class="tur-poin">' +
-      '<li>Urutan kerja: <b>Unduh Data</b> → <b>Unggah Data</b> → <b>Lembar Kerja</b> → <b>Unduh Hasil</b>.</li>' +
+      '<li>Urutan kerja: <b>Unduh Template</b> → <b>Unggah Data</b> → <b>Lembar Kerja</b> → <b>Unduh Hasil</b>.</li>' +
       '<li><b>Hijau (✓)</b> berarti langkah selesai, <b>biru</b> berarti langkah aktif.</li>' +
       '</ul>', 'bottom'),
     langkahTur('#kartuCara', 'Cara penggunaan',
@@ -452,7 +452,7 @@ let MENU_PANDUAN = false;
 
 /** Nama halaman tiap babak (judul kecil di daftar isi panduan). */
 const NAMA_BABAK = {
-  unggah: 'Unduh Data', unggahBerkas: 'Unggah Data', berkas: 'Unggah Data', hasil: 'Lembar Kerja', unduh: 'Unduh Hasil',
+  unggah: 'Unduh Template', unggahBerkas: 'Unggah Data', berkas: 'Unggah Data', hasil: 'Lembar Kerja', unduh: 'Unduh Hasil',
   hasilProyeksi: 'Hasil Proyeksi', tempel: 'Jendela Paste', lembarAwal: 'Buka berkas', lembar: 'Lembar kerja'
 };
 

@@ -39,8 +39,10 @@ const SVG_UG = {
   cekKecil: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>',
   ulang: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg>',
   hitung: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>',
-  // Panah kanan untuk tombol "Lanjut ke Langkah 2"
-  lanjut: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+  // Chevron kanan untuk tombol "Lanjut ke Langkah 2" & "Lembar Kerja"
+  lanjut: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+  serongKananAtas: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>',
+  unggah: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>'
 };
 
 /** Langkah 2 — berkas yang sedang dipegang mesin: baris berkas, catatan pemeriksaan, dan isi berkas. */
@@ -380,7 +382,7 @@ function panelUnggah() {
   // Bar 4 langkah ada di atas halaman (#langkahBar, sama dengan halaman hasil); di sini cukup judulnya.
   const kepala = el('div', 'ug-kepala');
   kepala.appendChild(el('p', 'ug-label ug-alis', 'Langkah ' + (l1 ? 1 : 2) + ' dari 4'));
-  kepala.appendChild(el('h2', 'ug-h2', MENGHITUNG ? 'Menghitung…' : l1 ? 'Unduh Data' : 'Unggah Data'));
+  kepala.appendChild(el('h2', 'ug-h2', MENGHITUNG ? 'Menghitung…' : l1 ? 'Unduh Template' : 'Unggah Data'));
   // Langkah 1 tanpa kalimat pengantar: cara penggunaan sudah ada di kartu kanan.
   if (l1Berkas) kepala.appendChild(el('p', 'ug-lede',
     'Berkas sudah diunggah. Berkas yang sedang dipakai dan tombol Reset ada di Langkah 2.'));
@@ -443,7 +445,8 @@ function panelUnggah() {
   }
   tombol.appendChild(b);
   if (sudah && !l1Berkas) {
-    const bh = el('button', 'ug-btn ug-btn-primer ug-btn-besar', 'Lembar Kerja →');
+    const bh = el('button', 'ug-btn ug-btn-primer ug-btn-besar');
+    bh.innerHTML = '<span>Lembar Kerja</span>' + SVG_UG.lanjut;
     bh.type = 'button'; bh.id = 'btnLihatHasil';
     bh.title = 'Buka Langkah 3 — Lembar Kerja tanpa menghitung ulang';
     bh.onclick = () => keHalaman('hasil');
@@ -502,13 +505,12 @@ function zonaUnggah() {
     drop.appendChild(f);
     const ik = el('span', 'ug-drop-ic');
     ik.setAttribute('aria-hidden', 'true');
-    // Ikon segaya tombol Unduh (hijau, wadah U) — panah ke atas karena ini kotak unggah.
-    ik.innerHTML = '<img class="ug-drop-img" src="assets/ikon/icons8-upload-hijau-48.png" alt="" width="26" height="26">';
+    ik.innerHTML = SVG_UG.unggah;
     drop.appendChild(ik);
     const j = el('p', 'ug-drop-j');
-    j.innerHTML = 'Tarik berkas Excel ke sini, atau <u>pilih dari komputer</u>';
+    j.innerHTML = 'Tarik berkas Excel ke sini, atau <span>pilih dari komputer</span>';
     drop.appendChild(j);
-    // 16 Des (koreksi Gilang): keterangan .xlsx / .xls · Template RTK Makro · Format resmi Aplikasi RTK dihapus.
+    drop.appendChild(el('p', 'ug-drop-sub', 'Format .xlsx atau .xls · Template RTK Makro'));
     drop.onkeydown = e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (typeof f.click === 'function') f.click(); }
     };
@@ -628,7 +630,8 @@ function kolomSampingUnggah() {
       // 15 Des (uji pengguna): tombol panduan kembali kecil di sini — kartu besar di tengah terasa redundan.
       if (i === 0) {
         // Warna sama dengan tombol "Unduh template" (biru, tulisan putih) — uji pengguna 15 Des.
-        const b = el('button', 'ug-btn ug-btn-primer ug-bps-btn', 'Lihat panduan ambil data →');
+        const b = el('button', 'ug-btn ug-btn-primer ug-bps-btn');
+        b.innerHTML = '<span>Lihat panduan ambil data</span>' + SVG_UG.serongKananAtas;
         b.type = 'button'; b.id = 'btnPanduanBps'; b.title = JUDUL_PANDUAN_DATA;
         b.onclick = () => bukaPanduanBps(0);
         isi.appendChild(el('br')); isi.appendChild(b);

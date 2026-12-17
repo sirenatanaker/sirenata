@@ -34,8 +34,8 @@ function panelUnduhHasil() {
   if (catStatus) pad.appendChild(catStatus);
   if (BERKAS && !BERKAS.diterapkan) {
     const n = el('div', 'note is-warn');
-    n.appendChild(el('p', null, 'Ada berkas atau parameter baru yang belum dihitung. Tekan Hitung di Langkah 2 — ' +
-      'Unggah Data dulu supaya unduhan memakai angka terbaru.'));
+    n.appendChild(el('p', null, 'Ada berkas atau parameter baru yang belum dihitung. Tekan Hitung di Langkah 2: ' +
+      'Unggah Data terlebih dahulu agar unduhan memakai angka terbaru.'));
     pad.appendChild(n);
   }
 
@@ -64,13 +64,13 @@ function panelUnduhHasil() {
     k.appendChild(b);
     grid.appendChild(k);
   };
-  kartu('xlsx', '<img src="assets/ikon/icons8-excel-24.png" alt="" width="26" height="26">', 'Unduh Excel', 'Data & hasil perhitungan', [
-    'Berisi seluruh data dan hasil perhitungan.',
-    'Bisa dibuka lagi di mesin ini untuk melanjutkan pekerjaan.'
+  kartu('xlsx', '<i class="fa-solid fa-file-excel"></i>', 'Unduh Excel', 'Data & hasil perhitungan (.xlsx)', [
+    'Berisi seluruh data historis dan hasil perhitungan proyeksi.',
+    'Dapat dibuka kembali di mesin ini untuk melanjutkan pekerjaan.'
   ], 'Unduh Excel', 'btnUnduhExcel', () => unduhDataTemplate());
-  kartu('docx', '<i class="fa-solid fa-file-word"></i>', 'Unduh Word', 'Laporan Rencana Tenaga Kerja Makro', [
-    'Dokumen laporan yang sudah berisi tabel hasil perhitungan.',
-    'Tinggal lengkapi bagian yang bertanda "...".'
+  kartu('docx', '<i class="fa-solid fa-file-word"></i>', 'Unduh Word', 'Laporan Rencana Tenaga Kerja Makro (.docx)', [
+    'Dokumen laporan yang sudah memuat seluruh tabel hasil perhitungan.',
+    'Lengkapi bagian bertanda "..." sebelum dokumen digunakan.'
   ], 'Unduh Word', 'btnUnduhWord', () => {
     if (typeof unduhLaporanWord === 'function') unduhLaporanWord();   // didefinisikan di unduh-word.js
     else notify('bad', 'Laporan Word belum termuat', 'Berkas <code>unduh-word.js</code> tidak termuat. Muat ulang halaman.');
@@ -106,9 +106,9 @@ function catatanStatusUnduh(st) {
   }
   const kuning = st.kuning || [];
   if (kuning.length) {
-    html += '<b>' + kuning.length + ' tabel yang perlu diisi belum lengkap</b> (menurut tenaga ahli): ' +
+    html += '<b>' + kuning.length + ' tabel yang perlu diisi belum lengkap</b>: ' +
       kuning.slice(0, 5).map(k => '<span class="unduh-status-kode">' + esc(k.kode) + '</span>').join(', ') +
-      (kuning.length > 5 ? ' dan ' + (kuning.length - 5) + ' lainnya' : '') + ' — status <b>Perlu diperiksa</b>. ';
+      (kuning.length > 5 ? ' dan ' + (kuning.length - 5) + ' lainnya' : '') + ' (status <b>Perlu diperiksa</b>). ';
   }
   html += gagal.length
     ? 'Periksa angkanya di Lembar Kerja sebelum laporan dipakai. Hasil tetap bisa diunduh.'
@@ -119,7 +119,8 @@ function catatanStatusUnduh(st) {
   const a0 = kurang[0];
   const ind = a0 ? INDIKATOR.find(i => i.label === a0.ind) : null;
   const kar = ind ? ind.kar.find(k => k.label === a0.kar && k.hist === a0.hist) || ind.kar.find(k => k.hist === a0.hist) : null;
-  const b = el('button', 'unduh-status-b', 'Lihat di Lembar Kerja →');
+  const b = el('button', 'unduh-status-b');
+  b.innerHTML = '<span>Lihat di Lembar Kerja</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>';
   b.type = 'button'; b.id = 'btnStatusLembar';
   b.onclick = () => {
     if (ind && kar) { indAktif = ind.id; karAktif = kar.id; }
