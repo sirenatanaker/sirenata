@@ -589,7 +589,7 @@ async function unduhLaporanWord() {
     const daerah = typeof slugNama === 'function' ? slugNama(P.daerah) : '';
     simpanBerkas(blob, 'RTK_' + (daerah || 'Makro') + '.docx');
     notify('ok', 'Laporan Word diunduh',
-      'Laporan Rencana Tenaga Kerja Makro sudah tersimpan. Lengkapi bagian yang bertanda "..." sebelum digunakan.');
+      'Berkas tersimpan. Lengkapi bagian bertanda "..." sebelum digunakan.');
   } catch (err) {
     notify('bad', 'Laporan Word tidak bisa diunduh', esc(String(err && err.message || err)));
   }

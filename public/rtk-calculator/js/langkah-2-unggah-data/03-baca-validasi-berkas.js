@@ -217,9 +217,8 @@ function bacaBerkas(file, selesai) {
       if (typeof selesai === 'function') { selesai(); return; }
       if (tertunda) { MEMULIHKAN = true; lanjutPulih(tertunda); return; }
       // 15 Des (Gilang): kotak unggah ada di Langkah 2 — sesudah unggah tetap di Langkah 2 (kartu berkas, parameter, Hitung).
-      notify('ok', 'Berkas sah — belum dihitung',
-        '<code>' + esc(file.name) + '</code><br>' +
-        'Tekan <b>Hitung</b> setelah memeriksa parameter.');
+      notify('ok', 'Berkas valid',
+        '<code>' + esc(file.name) + '</code> siap. Periksa parameter, lalu tekan <b>Hitung</b>.');
       render();
     } catch (err) {
       MEMULIHKAN = false;

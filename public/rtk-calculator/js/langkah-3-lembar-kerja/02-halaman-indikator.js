@@ -797,7 +797,7 @@ function resetIsian(ind, kar) {
   if (ind.pdrbMode) { P.trenSektor = {}; if (P.trenUmum) P.trenUmum.aktif = false; }
   hitungUlang();
   render();
-  notify('ok', 'Isian dikembalikan', kar.label + ' kembali ke nilai awal saat Hitung, lalu dihitung ulang.');
+  notify('ok', 'Isian dikembalikan', kar.label + ' kembali ke nilai awal.');
 }
 
 /* — Jendela Paste (dan salin manual) — */

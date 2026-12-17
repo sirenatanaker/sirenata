@@ -591,10 +591,10 @@ function perbaruiBerkas(file) {
     if (!BERKAS || BERKAS === lama) return;
     const daftar = bedaBerkas(lama, BERKAS);
     BERKAS.pembaruan = { dari: lama ? lama.nama : '', daftar };
-    notify('ok', daftar.length ? 'Berkas diperbarui — belum dihitung' : 'Berkas dimuat ulang — isinya sama',
+    notify('ok', daftar.length ? 'Berkas diperbarui' : 'Berkas dimuat ulang',
       '<code>' + esc(file.name) + '</code>' +
       (daftar.length ? '<ul class="flist">' + daftar.map(t => '<li>' + t + '</li>').join('') + '</ul>' : '<br>') +
-      'Tekan <b>' + (SIAP ? 'Hitung ulang' : 'Hitung sekarang') + '</b> untuk memakai isi berkas ini.', { kunci: 'perbarui-berkas' });
+      'Tekan <b>' + (SIAP ? 'Hitung ulang' : 'Hitung sekarang') + '</b> untuk menerapkan.', { kunci: 'perbarui-berkas' });
     jadwalSimpan();
     render();
   });

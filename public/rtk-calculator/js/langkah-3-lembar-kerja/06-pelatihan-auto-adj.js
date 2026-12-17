@@ -241,9 +241,8 @@ function goalSeek(ind, kar) {
   } else if (tercapai.length) {
     const nKunci = src.rows.filter(r => !RTK.isSkip(r.label) && terkunci(r.label)).length;
     notify(luarWajar.length ? 'warn' : 'ok', 'Auto Adj selesai',
-      sebutan + ' ' + kar.label + ' dihitung dengan faktor pengali (cara mesin mentor) sampai Selisih terhadap Target = 0 (' +
-      tercapai.join(', ') + '), lalu dihitung ulang.' +
-      (nKunci ? ' ' + nKunci + ' baris terkunci tidak digeser.' : '') +
+      sebutan + ' ' + kar.label + ' disesuaikan ke Target (' + tercapai.join(', ') + ').' +
+      (nKunci ? ' ' + nKunci + ' baris terkunci tetap.' : '') +
       ' Angka usulan ditandai <b>jingga</b> — periksa sebelum dipakai.' +
       (sudahPas.length ? ' Tahun ' + sudahPas.join(', ') + ' sudah tepat target, tidak digeser.' : '') + catWajar);
   } else if (sudahPas.length) {

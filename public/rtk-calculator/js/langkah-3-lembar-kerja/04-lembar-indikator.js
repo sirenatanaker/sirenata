@@ -296,7 +296,7 @@ function blokTrenPdrb(ind, kar) {
       u.aktif = true;
       terapkanTren(labs.filter(l => !P.trenSektor[l]));
       render();
-      notify('ok', 'Laju PDRB mengikuti tren', 'Rentang ' + u.dari + '–' + u.sampai + ' dipakai untuk sektor yang mengikuti setelan umum, lalu dihitung ulang.');
+      notify('ok', 'Laju PDRB mengikuti tren', 'Tren ' + u.dari + '-' + u.sampai + ' diterapkan dan dihitung ulang.');
     }, 'btn-tren' + (u.aktif ? ' is-aktif' : ''));
   bT.id = 'btnTrenSemua';
   alat.appendChild(bT);
@@ -304,7 +304,7 @@ function blokTrenPdrb(ind, kar) {
     u.aktif = false; P.trenSektor = {};
     terapkanTren(labs);
     render();
-    notify('ok', 'Laju PDRB kembali ke berkas', 'Semua sektor memakai laju dari berkas lagi, lalu dihitung ulang.');
+    notify('ok', 'Laju PDRB dikembalikan', 'Semua sektor kembali memakai laju awal dari berkas.');
   }, 'is-reset');
   bB.id = 'btnTrenBalik';
   alat.appendChild(bB);
@@ -460,7 +460,7 @@ function jendelaTren() {
     terapkanTren([lab]);
     MODAL = null;
     render();
-    notify('ok', 'Laju PDRB ' + lab + ' mengikuti tren', 'Rentang ' + rg.dari + '–' + rg.sampai + ', lalu dihitung ulang.');
+    notify('ok', 'Laju PDRB ' + lab + ' diperbarui', 'Tren ' + rg.dari + '-' + rg.sampai + ' diterapkan.');
   };
   bar.appendChild(bU);
   bar.appendChild(bS);

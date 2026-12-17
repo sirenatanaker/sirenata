@@ -27,8 +27,7 @@ const PANDUAN_BPS = [
     isi: noBps(1) + 'Kategori: <b>Statistik Demografi dan Sosial</b> untuk data tenaga kerja, <b>Statistik Ekonomi</b> untuk PDRB. ' +
       noBps(2) + 'Subjek: <b>Tenaga Kerja</b> atau <b>Neraca Ekonomi</b>. ' +
       noBps(3) + 'Klik judul tabel (sekali pilih maksimal 2 tabel). ' +
-      noBps(4) + 'Centang tahunnya — minimal <b>tahun awal dan tahun akhir historis</b> yang akan dipakai. ' +
-      'Pilih rentang historis <b>minimal 4 tahun</b> (mis. 2021–2024) supaya pemeriksaan konsistensi lulus.' },
+      noBps(4) + 'Centang tahunnya, minimal <b>tahun awal & akhir historis</b> (rentang minimal <b>4 tahun</b>, mis. 2021-2024).' },
   { judul: 'Pilih wilayah, Tambah, lalu Submit', gambar: 'bps-4-wilayah-submit.jpg',
     isi: noBps(1) + 'Pilih karakteristik bila ada (mis. Perkotaan+Perdesaan = total). ' +
       noBps(2) + 'Centang <b>wilayah Anda</b> saja. ' +
@@ -36,7 +35,7 @@ const PANDUAN_BPS = [
       noBps(4) + 'Klik <b>Submit</b>.' },
   { judul: 'Unduh tabel sebagai Excel', gambar: 'bps-5-unduh-xlsx.jpg',
     isi: noBps(1) + 'Klik <b>Unduh</b>. ' +
-      noBps(2) + 'Pilih <b>XLSX</b>, lalu simpan berkasnya — angkanya akan disalin ke template pada langkah 9.' },
+      noBps(2) + 'Pilih <b>XLSX</b> lalu simpan berkasnya untuk disalin ke template pada langkah 9.' },
   { judul: 'Cara cepat: lewat kotak pencarian', gambar: 'bps-6-cari-cepat.jpg',
     isi: 'Tabel juga bisa dibuka dari hasil pencarian di beranda atau dari <b>Produk → Statistik menurut Subjek</b>. ' +
       noBps(1) + 'Pastikan subjeknya Tenaga Kerja (atau Neraca Ekonomi). ' +
@@ -44,12 +43,10 @@ const PANDUAN_BPS = [
       noBps(3) + 'Klik <b>Unduh</b> → XLSX.' },
   // 15 Des (masukan mentor): di BPS hanya data PDRB; data lain (Sakernas dll.) diminta ke Pusdatik.
   { judul: 'Ambil data Sakernas & lainnya dari Pusdatik', gambar: null, pusdatik: true,
-    isi: 'Dari BPS cukup data <b>PDRB</b>. Data lainnya — raw data Sakernas dan sisa data yang dibutuhkan template — ' +
-      'diminta ke <b>Pusdatik Kemnaker</b>. ' +
-      noBps(1) + 'Hubungi pihak <b>Pusdatik</b> untuk meminta raw data / sisa data lainnya. ' +
-      noBps(2) + 'Sebutkan <b>wilayah</b> Anda dan <b>rentang tahun historis</b> yang dibutuhkan (sama dengan pilihan saat unduh template). ' +
-      noBps(3) + 'Data yang diminta: Penduduk Usia Kerja, TPAK, Angkatan Kerja, Penduduk yang Bekerja, Pengangguran, ' +
-      'dan data lain yang tidak tersedia di BPS.' },
+    isi: 'Dari BPS cukup ambil data <b>PDRB</b>. Data lainnya (Sakernas & sisa data template) diminta ke <b>Pusdatik Kemnaker</b>. ' +
+      noBps(1) + 'Hubungi <b>Pusdatik</b> untuk meminta raw data dan sisa data lainnya. ' +
+      noBps(2) + 'Sebutkan <b>wilayah</b> dan <b>rentang tahun historis</b> yang sama dengan pilihan template. ' +
+      noBps(3) + 'Minta data Penduduk Usia Kerja, TPAK, Angkatan Kerja, Penduduk Bekerja, Pengangguran, dan data lain di luar BPS.' },
   { judul: 'Salin angkanya ke template', gambar: null, tabel: true,
     // 14 Des (uji pengguna): diringkas — pengguna enggan membaca teks panjang; hanya poin penting.
     isi: 'Unduh template, lalu salin angka BPS ke sheet di bawah. Cukup <b>tahun awal &amp; akhir historis</b> ' +
@@ -93,18 +90,20 @@ function jendelaPanduanBps() {
     else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); ke(i - 1); }
   };
   const kep = el('div', 'modal-h');
-  kep.appendChild(ikonSvg('modal-ic', SVG_IKON.grafik));
-  kep.appendChild(el('div', 'modal-j', JUDUL_PANDUAN_DATA));
+  const kepTeks = el('div', 'bps-kep-t');
+  kepTeks.appendChild(el('span', 'bps-kep-kicker', 'Panduan Pengambilan Data | Langkah ' + (i + 1) + ' dari ' + n));
+  kepTeks.appendChild(el('div', 'modal-j', JUDUL_PANDUAN_DATA));
+  kep.appendChild(kepTeks);
   const x = el('button', 'modal-x', '×');
   x.type = 'button'; x.setAttribute('aria-label', 'Tutup'); x.onclick = tutup;
   kep.appendChild(x);
   m.appendChild(kep);
 
-  // Penanda langkah (titik) — bisa diklik untuk loncat.
+  // Penanda langkah (progress bar 9 segmen) — bisa diklik untuk loncat.
   const titik = el('div', 'bps-titik');
   PANDUAN_BPS.forEach((p, j) => {
     const b = el('button', 'bps-titik-b' + (j === i ? ' is-aktif' : '') + (j < i ? ' is-lewat' : ''), String(j + 1));
-    b.type = 'button'; b.title = p.judul; b.setAttribute('aria-label', 'Langkah ' + (j + 1) + ': ' + p.judul);
+    b.type = 'button'; b.title = 'Langkah ' + (j + 1) + ': ' + p.judul; b.setAttribute('aria-label', 'Langkah ' + (j + 1) + ': ' + p.judul);
     if (j === i) b.setAttribute('aria-current', 'step');
     b.onclick = () => ke(j);
     titik.appendChild(b);
@@ -112,8 +111,7 @@ function jendelaPanduanBps() {
   m.appendChild(titik);
 
   const badan = el('div', 'bps-badan');
-  badan.appendChild(el('div', 'bps-ke', 'Langkah ' + (i + 1) + ' dari ' + n));
-  badan.appendChild(el('h3', 'bps-judul', lk.judul));
+  badan.appendChild(el('h3', 'bps-judul', (i + 1) + '. ' + lk.judul));
   // Tiap butir bernomor (lencana noBps) tampil di barisnya sendiri; kalimat sebelum butir pertama jadi pembuka.
   const isi = el('p', 'bps-isi'); isi.innerHTML = susunIsiBps(lk.isi); badan.appendChild(isi);
   if (lk.gambar) {
@@ -140,18 +138,22 @@ function jendelaPanduanBps() {
       '</tbody>';
     badan.appendChild(t);
     const cat = el('div', 'tpl-ket bps-catatan');
-    cat.innerHTML = '<b>Wajib</b> keempat sheet di atas. AK, Pengangguran, dan Produktivitas sebaiknya ikut diisi. ' +
-      'Laju di Lembar Kerja tetap dicek bersama tenaga ahli.';
+    cat.innerHTML = '<b>Wajib:</b> isi keempat sheet di atas. AK, Pengangguran, dan Produktivitas sebaiknya ikut diisi, ' +
+      'lalu cek kembali laju di Lembar Kerja bersama tenaga ahli.';
     badan.appendChild(cat);
   }
   m.appendChild(badan);
 
   const bar = el('div', 'modal-bar');
-  const kiri = el('button', 'btn btn-ghost', i === 0 ? 'Tutup' : '← Sebelumnya');
+  const kiri = el('button', 'btn btn-ghost');
+  kiri.innerHTML = i === 0
+    ? 'Tutup'
+    : '<i class="fa-solid fa-chevron-left" aria-hidden="true"></i><span>Sebelumnya</span>';
   kiri.type = 'button'; kiri.onclick = i === 0 ? tutup : () => ke(i - 1);
   bar.appendChild(kiri);
   if (i < n - 1) {
-    const kanan = el('button', 'btn btn-ok is-siap', 'Berikutnya →');
+    const kanan = el('button', 'btn btn-ok is-siap');
+    kanan.innerHTML = '<span>Berikutnya</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>';
     kanan.type = 'button'; kanan.onclick = () => ke(i + 1);
     bar.appendChild(kanan);
   } else {

@@ -338,11 +338,9 @@ async function unduhTemplateKosong(provinsi, kabkota, tahun) {
     const nama = kabkota || 'Provinsi ' + provinsi;
     simpanBerkas(blob, 'T1-Template_RTK_Makro_' + slugNama(nama) + '.xlsx');
     notify('ok', 'Template Excel diunduh',
-      '<b>' + esc(nama) + '</b>' + (kabkota ? ', Provinsi ' + esc(provinsi) : '') + ' — nama wilayah' +
-      (th ? ', historis <b>' + th.hA + '–' + th.hZ + '</b>, proyeksi <b>' + th.pA + '–' + th.pZ + '</b>' +
-        (th.t0 != null ? ', dan tahun dasar <b>' + th.t0 + '</b>' : '') : '') +
-      ' sudah tertulis di template. Isi angka pada tiap sheet (lihat <b>Daftar Isi</b>), lalu unggah berkasnya ' +
-      'di kotak unggah <b>Langkah 1</b>.');
+      '<b>' + esc(nama) + '</b>' +
+      (th ? ' (historis ' + th.hA + '-' + th.hZ + ', proyeksi ' + th.pA + '-' + th.pZ + ')' : '') +
+      '. Isi sheet sesuai Daftar Isi, lalu unggah di Langkah 2.');
   } catch (err) {
     notify('bad', 'Template tidak bisa diunduh', esc(String(err && err.message || err)));
   }

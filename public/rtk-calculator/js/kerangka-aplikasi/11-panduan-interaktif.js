@@ -49,87 +49,82 @@ const langkahTur = (element, title, description, side) =>
 const LANGKAH_TUR = {
   unggah: () => [
     langkahTur('.brand', 'Selamat datang di Mesin Hitung RTK Makro',
-      'Panduan singkat ini menunjukkan cara memakai mesin. Keterangan di bawah judul ' +
-      'menunjukkan keadaan data — sekarang masih <b>menunggu berkas Excel</b>.', 'bottom'),
+      'Panduan singkat ini menjelaskan alur penggunaan mesin. Keterangan di bawah judul menunjukkan status data saat ini.', 'bottom'),
     langkahTur('.steps', 'Empat langkah kerja',
-      'Mesin selalu bekerja dengan urutan ini: <b>Unduh Data</b> → <b>Unggah Data</b> (unggah berkas, parameter & Hitung) → ' +
-      '<b>Lembar Kerja</b> → <b>Unduh Hasil</b>. Bar ini selalu ada di atas — juga di Lembar Kerja — jadi Anda tahu ' +
-      'sedang di langkah mana. Bar ini hanya penanda: langkah yang sudah selesai berwarna hijau (✓), ' +
-      'langkah yang sedang dikerjakan berwarna biru.', 'bottom'),
-    // Daftar isi panduan juga mengarah ke kartu Cara penggunaan & panduan BPS.
+      '<ul class="tur-poin">' +
+      '<li>Urutan kerja: <b>Unduh Data</b> → <b>Unggah Data</b> → <b>Lembar Kerja</b> → <b>Unduh Hasil</b>.</li>' +
+      '<li><b>Hijau (✓)</b> berarti langkah selesai, <b>biru</b> berarti langkah aktif.</li>' +
+      '</ul>', 'bottom'),
     langkahTur('#kartuCara', 'Cara penggunaan',
-      'Lima langkah memakai mesin, berurutan: <b>ambil data dari BPS & Pusdatik</b> → unduh & isi template Excel → ' +
-      'unggah berkasnya → periksa pengaturan lalu <b>Hitung</b> → lihat hasil dan unduh Excel/Word.', 'left'),
+      'Ikuti 5 tahap berurutan: ambil data dari <b>BPS & Pusdatik</b>, isi template Excel, unggah berkas, tekan <b>Hitung</b>, lalu unduh hasil Excel/Word.', 'left'),
     langkahTur('#btnPanduanBps', JUDUL_PANDUAN_DATA,
-      'Belum punya data? Tombol ini membuka panduan <b>9 langkah</b>: PDRB dari BPS (pilih BPS kabupaten/kota Anda, ' +
-      'Tabel Dinamis, tabel, tahun & wilayah, unduh Excel), data Sakernas & lainnya diminta ke <b>Pusdatik</b>, ' +
-      'lalu salin angkanya ke <b>tabel yang perlu diisi</b> di template.', 'left'),
+      'Belum punya data? Tombol ini membuka panduan <b>9 langkah</b>:' +
+      '<ul class="tur-poin">' +
+      '<li><b>PDRB dari BPS:</b> pilih BPS kabupaten/kota Anda, buka Tabel Dinamis, pilih tabel, tahun & wilayah, lalu unduh Excel.</li>' +
+      '<li><b>Data Sakernas & lainnya:</b> diminta ke <b>Pusdatik</b>.</li>' +
+      '<li>Salin angkanya ke <b>tabel yang perlu diisi</b> di template.</li>' +
+      '</ul>', 'left'),
     langkahTur('#kartuTemplate', 'Unduh template Excel',
-      'Pilih <b>provinsi</b>, lalu <b>kabupaten/kota</b> Anda (kode wilayah BPS 4 digit tampil di bawahnya), ' +
-      'rentang <b>historis</b> & <b>proyeksi</b>, dan <b>' + LABEL_TAHUN_DASAR + '</b>. Tekan <b>Unduh template</b> — ' +
-      'ringkasannya ditampilkan dulu untuk dikonfirmasi. Wilayah & tahun langsung tertulis di template dan judul kolom tabel;' +
-      'isi <b>tabel yang perlu diisi</b> pada tahun awal & akhir historis.', 'top'),
-    langkahTur('#btnPanduan', 'Panduan & daftar isinya',
-      'Ikon ⓘ di navbar ini membuka <b>daftar isi panduan</b> halaman yang sedang dibuka: putar dari awal, ' +
-      'atau pilih langsung bagian yang belum dipahami. Di sebelahnya: tombol Aksesibilitas.', 'bottom'),
+      '<ul class="tur-poin">' +
+      (typeof wilayahTerkunciSirenata === 'function' && wilayahTerkunciSirenata()
+        ? '<li>Wilayah otomatis mengikuti profil proyek/akun Anda.</li>'
+        : '<li>Pilih <b>provinsi</b> dan <b>kabupaten/kota</b> Anda.</li>') +
+      '<li>Atur rentang <b>historis</b>, <b>proyeksi</b>, dan <b>' + LABEL_TAHUN_DASAR + '</b>, lalu klik <b>Unduh template</b>.</li>' +
+      '<li>Isi tabel yang diminta pada tahun awal & akhir historis.</li>' +
+      '</ul>', 'top'),
+    langkahTur('#btnPanduan', 'Panduan & daftar isi',
+      'Buka <b>daftar isi panduan</b> untuk memutar dari awal atau langsung lompat ke bagian yang ingin dipahami.', 'bottom'),
     langkahTur('#btnAksesibilitas', 'Aksesibilitas',
-      'Satu tombol untuk <b>mode terang/gelap</b>, <b>mode buta warna</b>, dan bantuan baca (teks besar, kontras tinggi, ' +
-      'panduan baca, mode suara, dan lainnya). Pilihan ini diingat oleh browser.', 'bottom')
+      'Atur <b>mode terang/gelap</b>, <b>mode buta warna</b>, teks besar, kontras tinggi, panduan baca, dan mode suara. Pengaturan tersimpan di browser.', 'bottom')
   ],
-  // Langkah 2 sebelum berkas masuk (15 Des: kotak unggah dipindah dari Langkah 1; 16 Des: data contoh dihapus)
   unggahBerkas: () => [
     langkahTur('#kotakUnggah', 'Unggah berkas',
-      'Sesudah template diisi, pilih berkasnya (<b>.xlsx</b>) dari komputer Anda di sini. Mesin langsung memeriksa ' +
-      'isinya — belum ada rumus yang dijalankan pada tahap ini.', 'top')
+      'Pilih berkas template (<b>.xlsx</b>) yang sudah diisi dari komputer Anda. Mesin akan memeriksa kelengkapan isinya sebelum dihitung.', 'top')
   ],
   berkas: () => [
     langkahTur('#kartuBerkas', 'Berkas sudah divalidasi',
-      'Kartu ini menunjukkan nama dan ukuran berkas. Kotak <b>Isi berkas</b> merangkum nama daerah dan ' +
-      'tahun proyeksi. Salah berkas sama sekali? Tekan <b>Reset</b>.', 'bottom'),
+      'Menampilkan nama, ukuran, wilayah, dan tahun proyeksi berkas. Tekan <b>Reset</b> jika ingin mengganti berkas.', 'bottom'),
     langkahTur('#kartuParam', 'Parameter perhitungan',
-      'Nama wilayah, tahun historis, tahun proyeksi, dan tahun dasar penghitungan proyeksi PDRB terisi otomatis sesuai pilihan saat mengunduh template — umumnya ' +
-      'tidak perlu diubah. Bila perlu, klik <b>Ubah parameter</b>: isian yang salah langsung ditandai ' +
-      'merah, dan garis waktu menunjukkan rentang historis, proyeksi, serta tahun dasar.', 'top'),
+      '<ul class="tur-poin">' +
+      '<li>Wilayah, rentang tahun, dan tahun dasar PDRB terisi otomatis dari template.</li>' +
+      '<li>Klik <b>Ubah parameter</b> jika perlu penyesuaian; isian yang keliru langsung ditandai merah.</li>' +
+      '</ul>', 'top'),
     langkahTur('#btnGanti', 'Salah berkas?',
-      '<b>Reset</b> mengosongkan mesin supaya Anda bisa memasukkan berkas lain. ' +
-      'Sebelumnya Anda diminta memastikan dulu (Ya / Kembali).', 'top'),
+      '<b>Reset</b> mengosongkan mesin agar Anda bisa mengunggah berkas lain (dilengkapi konfirmasi sebelum dihapus).', 'top'),
     langkahTur('#btnHitung', 'Hitung',
-      'Tombol ini menjalankan rumus RTK Makro atas berkas Anda, lalu hasilnya langsung ditampilkan. ' +
-      'Sesudahnya, bar indikator muncul di bawah layar.', 'top')
+      'Menjalankan rumus RTK Makro atas berkas Anda dan langsung menampilkan hasil beserta bar indikator di bawah layar.', 'top')
   ],
   hasil: () => [
     langkahTur('#indBar', '11 indikator',
-      'Pindah antarindikator lewat bar ini — PUK, TPAK, AK, PDRB, KK, Penganggur, Produktivitas, ' +
-      'Pelatihan & Penempatan, Hasil Proyeksi, Crosstab, dan Data Dukung. Tombol bertanda <b>▾</b> membuka ' +
-      'daftar karakteristiknya dulu (mis. golongan umur, tingkat pendidikan, jenis kelamin, ' +
-      'kabupaten/kota); halaman baru berganti sesudah karakteristik dipilih. Bar ini menempel ' +
-      'di bawah layar seperti tab sheet Excel, jadi selalu terlihat saat halaman digulir.', 'top'),
+      '<ul class="tur-poin">' +
+      '<li>Pindah antarindikator (PUK, TPAK, AK, PDRB, KK, Penganggur, Produktivitas, hingga Data Dukung).</li>' +
+      '<li>Klik tombol bertanda <b>▾</b> untuk memilih karakteristiknya (umur, pendidikan, jenis kelamin, kab/kota).</li>' +
+      '</ul>', 'top'),
     langkahTur('.ipanel-kar', 'Karakteristik yang dibuka',
-      'Karakteristik yang sedang ditampilkan. Untuk menggantinya, klik tombol indikator bertanda ' +
-      '<b>▾</b> di bar indikator (bawah layar), lalu pilih karakteristiknya.', 'bottom'),
-    // Cukup judul blok pertama — seluruh tabel terlalu besar untuk disorot.
+      'Menampilkan karakteristik aktif. Untuk menggantinya, klik tombol indikator bertanda <b>▾</b> di bar bawah.', 'bottom'),
     langkahTur('.lt-blk', 'Tabel tiga blok',
-      'Kiri: <b>Input Data</b> dari berkas. Tengah: <b>Perubahan Laju Pertumbuhan</b> yang bisa diisi. ' +
-      'Kanan: <b>Proyeksi</b>, beserta Target dan Selisih bila ada. Geser tabel ke samping untuk ' +
-      'melihat semuanya.', 'top'),
+      '<ul class="tur-poin">' +
+      '<li><b>Kiri:</b> Input Data historis dari berkas.</li>' +
+      '<li><b>Tengah:</b> Perubahan Laju Pertumbuhan yang bisa diubah.</li>' +
+      '<li><b>Kanan:</b> Hasil Proyeksi, Target, dan Selisih.</li>' +
+      '</ul>', 'top'),
     langkahTur('.cell-isian', 'Ubah laju pertumbuhan',
-      'Sel <b>berwarna kuning</b> — seperti sel input di Excel — adalah angka yang boleh diubah. Klik, ketik, ' +
-      'lalu tekan <b>Enter</b>; mesin langsung menghitung ulang seluruh proyeksi. <b>Esc</b> membatalkan ketikan. ' +
-      'Tombol <b>▲▼</b> di sel (atau tombol panah ↑/↓) menaikkan/menurunkan angkanya 0,01.', 'bottom'),
+      '<ul class="tur-poin">' +
+      '<li>Klik sel kuning, ketik angka, lalu tekan <b>Enter</b> untuk menghitung ulang.</li>' +
+      '<li>Gunakan <b>▲▼</b> (atau panah ↑/↓) untuk menggeser ±0,01, dan <b>Esc</b> untuk membatalkan.</li>' +
+      '</ul>', 'bottom'),
     langkahTur('.alat-bar', 'Tombol bantu',
-      '<b>Rumus</b> (ikon fx) menampilkan rumus yang dipakai · <b>Paste</b> menempel angka dari Excel · ' +
-      '<b>Auto Adj</b> menghitung laju baris yang tidak dikunci dengan faktor pengali (cara mesin mentor) sampai Selisih terhadap Target = 0 · <b>Reset Laju</b> mengembalikan angka ' +
-      'saat Hitung · <b>⋯ Lainnya</b>: Copy angka dan Hapus Catatan karakteristik ini (dengan konfirmasi).', 'bottom'),
+      '<ul class="tur-poin">' +
+      '<li><b>Rumus (fx):</b> lihat rumus perhitungan · <b>Paste:</b> tempel angka dari Excel.</li>' +
+      '<li><b>Auto Adj:</b> sesuaikan laju baris tak terkunci ke Target · <b>Reset Laju:</b> kembalikan angka awal.</li>' +
+      '<li><b>⋯ Lainnya:</b> salin angka atau hapus catatan karakteristik ini.</li>' +
+      '</ul>', 'bottom'),
     ...(LENCANA_STATUS_TAMPIL ? [langkahTur('#hdStatus', 'Ringkasan perhitungan',
-      'Lencana ini merangkum hasil Hitung: hijau terverifikasi, kuning data belum lengkap, merah ada ' +
-      'cek yang gagal. Arahkan kursor atau klik untuk rinciannya — cek konsistensi dan kelengkapan data.', 'bottom')] : []),
+      'Hijau: terverifikasi · Kuning: data belum lengkap · Merah: ada cek gagal. Klik untuk melihat rinciannya.', 'bottom')] : []),
     langkahTur('.steps', 'Pindah halaman lewat langkah',
-      'Anda sedang di <b>Langkah 3 — Lembar Kerja</b>. Klik <b>Langkah 2</b> untuk memeriksa berkas atau mengubah parameter, ' +
-      'atau klik <b>Langkah 4</b> untuk mengunduh hasil dalam bentuk <b>Excel</b> atau <b>Word</b>. ' +
-      'Berkas, hasil hitung, dan laju yang sudah Anda ubah tetap ada.', 'bottom'),
-    langkahTur('#btnPanduan', 'Selesai!',
-      'Panduan ini bisa dibuka lagi kapan saja lewat ikon <b>ⓘ Panduan</b> di navbar — pilih <b>Putar dari awal</b>, ' +
-      'atau pilih langsung bagian yang belum dipahami dari daftar isinya.', 'bottom')
+      'Klik <b>Langkah 2</b> untuk cek berkas/parameter, atau <b>Langkah 4</b> untuk mengunduh hasil Excel dan Word. Perubahan Anda tetap tersimpan.', 'bottom'),
+    langkahTur('#btnPanduan', 'Panduan selesai',
+      'Panduan dapat dibuka lagi kapan saja lewat ikon <b>ⓘ Panduan</b> di navbar.', 'bottom')
   ],
   // Langkah 4 — Unduh Hasil
   unduh: () => [
@@ -471,7 +466,7 @@ const ringkasPanduan = html => String(html == null ? '' : html)
 function topikPanduan(babak) {
   return langkahBabak(babak)
     .map((s, i) => ({ i, judul: s.popover.title, ringkas: ringkasPanduan(s.popover.description) }))
-    .filter(tp => tp.judul !== 'Selesai!');
+    .filter(tp => tp.judul !== 'Selesai!' && tp.judul !== 'Panduan selesai');
 }
 
 function bukaMenuPanduan() {

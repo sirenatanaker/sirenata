@@ -297,8 +297,8 @@ async function unduhDataTemplate() {
     const blob = await zip.generateAsync({ type: 'blob', mimeType: MIME_XLSX, compression: 'DEFLATE' });
     const daerah = slugNama(P.daerah);
     simpanBerkas(blob, 'T1-Template_RTK_Makro_' + (daerah ? daerah + '_' : '') + 'Full.xlsx');
-    notify('ok', 'Data diunduh',
-      'Data dan hasil perhitungan sudah tersimpan. Berkas ini bisa dibuka lagi di mesin untuk melanjutkan pekerjaan.');
+    notify('ok', 'Excel hasil diunduh',
+      'Data dan hasil proyeksi tersimpan. Berkas dapat dibuka kembali kapan saja.');
   } catch (err) {
     notify('bad', 'Data tidak bisa diunduh', esc(String(err && err.message || err)));
   }
