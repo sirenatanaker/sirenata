@@ -4,30 +4,22 @@ namespace Modules\RTKCalculator\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Modules\RTKCalculator\Http\Requests\CalculateCrosstabRequest;
+use Modules\RTKCalculator\Http\Requests\CalculateRtkRequest;
+use Modules\RTKCalculator\Http\Requests\CalculateTrendRequest;
 use Modules\RTKCalculator\Services\RtkCalculationOrchestrator;
 
 class RtkCalculationController extends Controller
 {
     public function __construct(private readonly RtkCalculationOrchestrator $orchestrator) {}
 
-    public function calculate(Request $request): JsonResponse
+    public function calculate(CalculateRtkRequest $request): JsonResponse
     {
-        $request->validate([
-            'raw' => ['required', 'array'],
-            'params' => ['required', 'array'],
-            'params.thDasar' => ['required', 'integer'],
-            'params.hA' => ['required', 'integer'],
-            'params.hZ' => ['required', 'integer'],
-            'params.pA' => ['required', 'integer'],
-            'params.pZ' => ['required', 'integer'],
-            'target' => ['nullable', 'array'],
-        ]);
-
+        $validated = $request->validated();
         $computed = $this->orchestrator->calculate(
-            $request->input('raw'),
-            $request->input('params'),
-            $request->input('target')
+            $validated['raw'],
+            $validated['params'],
+            $validated['target'] ?? null
         );
 
         return response()->json([
@@ -37,16 +29,9 @@ class RtkCalculationController extends Controller
         ]);
     }
 
-    public function trend(Request $request): JsonResponse
+    public function trend(CalculateTrendRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'pdrb_nilai' => ['required', 'array'],
-            'dari' => ['required', 'integer'],
-            'sampai' => ['required', 'integer'],
-            'py' => ['required', 'array', 'min:1'],
-            'th_dasar' => ['required', 'integer'],
-        ]);
-
+        $validated = $request->validated();
         $trends = $this->orchestrator->pdrb()->calculateTrendRates(
             $validated['pdrb_nilai'],
             (int) $validated['dari'],
@@ -61,16 +46,11 @@ class RtkCalculationController extends Controller
         ]);
     }
 
-    public function crosstab(Request $request): JsonResponse
+    public function crosstab(CalculateCrosstabRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'baris' => ['required', 'array', 'min:1'],
-            'kolom' => ['required', 'array', 'min:2'],
-            'opsi' => ['nullable', 'array'],
-            'auto_penyetabil' => ['nullable', 'boolean'],
-        ]);
-
+        $validated = $request->validated();
         $opsi = $validated['opsi'] ?? [];
+
         if (! empty($validated['auto_penyetabil'])) {
             $opsi['penyetabil'] = $this->orchestrator->crosstab()->penyetabilCrosstab(
                 $validated['baris'],
@@ -79,16 +59,16 @@ class RtkCalculationController extends Controller
             );
         }
 
-        $result = $this->orchestrator->crosstab()->crosstab(
+        $result = $this->orchestrator->crosstab()->calculate(
             $validated['baris'],
             $validated['kolom'],
             $opsi
         );
 
         return response()->json([
-            'success' => $result !== null,
-            'penyetabil' => $opsi['penyetabil'] ?? 0.0,
-            'result' => $result,
+            'success' => true,
+            'crosstab' => $result,
+            'opsi' => $opsi,
         ]);
     }
 }

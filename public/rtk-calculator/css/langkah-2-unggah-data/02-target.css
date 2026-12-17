@@ -1,0 +1,36 @@
+/* ═══ css/langkah-2-unggah-data/02-target.css — dipindah 16 Des 2026 (pemindahan per langkah, aturan tidak diubah) dari: css/03-unduh-data-unggah.css ═══ */
+/* Langkah 2 — tabel Target yang bisa diedit (indikator × tahun proyeksi) */
+.tg-kartu{margin-top:20px}
+/* Tombol Copy · Paste · Kembalikan dari berkas di kepala kartu Target (16 Des, cara mesin mentor) */
+.tg-alat{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.tg-gulir{overflow-x:auto; padding:16px 24px 8px}
+.tg-tabel{border-collapse:separate; border-spacing:0; width:100%; font-size:14px}
+.tg-tabel th{font-weight:600; color:var(--u-subtle); text-align:right; padding:6px 8px; white-space:nowrap; font-size:13px}
+.tg-tabel th.tg-ind{text-align:left; color:var(--u-ink); position:sticky; left:0; background:var(--u-card); z-index:1; padding-right:16px}
+.tg-tabel td{padding:4px}
+.tg-sat{font-weight:400; color:var(--u-subtle); font-size:12px}
+.tg-in{width:100%; min-width:104px; box-sizing:border-box; text-align:right; font:inherit; font-variant-numeric:tabular-nums; padding:7px 10px; border:1px solid var(--u-line-strong); border-radius:10px; background:#FFFBEA; color:var(--u-ink)}
+.tg-in:focus{outline:2px solid var(--u-focus); border-color:var(--u-focus)}
+.tg-in.is-salah{border-color:var(--u-danger); background:var(--u-card)}
+.tg-salah{padding:0 24px 16px; min-height:4px}
+[data-theme="dark"] .tg-in{background:rgba(250,204,21,.10)}
+/* Target yang sudah diubah dari berkas (16 Des, meniru cell-beda-berkas mesin mentor):
+   segitiga biru di pojok kiri atas + garis bawah biru; kosongkan sel untuk kembali ke angka berkas. */
+.tg-sel{position:relative}
+.tg-sel.is-beda-berkas .tg-in{box-shadow:inset 0 -2px 0 #6366f1}
+.tg-sel.is-beda-berkas::before{content:""; position:absolute; top:6px; left:4px; width:0; height:0; pointer-events:none;
+  border-style:solid; border-width:8px 8px 0 0; border-color:#6366f1 transparent transparent transparent; border-top-left-radius:8px}
+[data-theme="dark"] .tg-sel.is-beda-berkas .tg-in{box-shadow:inset 0 -2px 0 #a5b4fc}
+[data-theme="dark"] .tg-sel.is-beda-berkas::before{border-color:#a5b4fc transparent transparent transparent}
+/* 17 Des (Gilang) — tanda Copy / Paste seperti Excel:
+   - sel terpilih (titik mulai Paste) tetap bergaris biru sesudah tombol Paste diklik;
+   - sesudah Copy: garis putus-putus di sekeliling tabel (hilang saat Paste, sel diubah, atau Esc);
+   - sel hasil Paste: garis tepi hijau tebal sampai Hitung ditekan (warna --verify ikut tema buta warna). */
+.tg-sel.is-terpilih .tg-in{border-color:var(--u-focus); box-shadow:0 0 0 1px var(--u-focus)}
+.tg-tabel.is-disalin{outline:2px dashed var(--u-focus); outline-offset:3px; border-radius:6px}
+.tg-sel.is-ditempel .tg-in{border:2px solid var(--verify); padding:6px 9px}
+.tg-sel.is-ditempel.is-beda-berkas .tg-in{box-shadow:inset 0 -2px 0 #6366f1}
+.tg-sel.is-ditempel.is-terpilih .tg-in{box-shadow:0 0 0 1px var(--u-focus)}
+.ug-field-l{font-size:15px; line-height:22px; font-weight:600; color:var(--u-ink)}
+.ug-field-h{font-size:13px; line-height:19px; color:var(--u-subtle)}
+.ug-field-err{font-size:13px; line-height:19px; color:var(--u-danger); font-weight:500}

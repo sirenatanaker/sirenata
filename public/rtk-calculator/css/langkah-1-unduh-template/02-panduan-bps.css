@@ -1,0 +1,37 @@
+/* ═══ css/langkah-1-unduh-template/02-panduan-bps.css — dipindah 16 Des 2026 (pemindahan per langkah, aturan tidak diubah) dari: css/07-popup-rumus-paste.css ═══ */
+/* Panduan ambil data BPS: satu langkah per halaman, gambar beranotasi */
+.modal-bps{width:min(1000px, 100%)}
+.bps-titik{display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 12px}
+.bps-titik-b{appearance:none; cursor:pointer; width:30px; height:30px; border-radius:50%; font:inherit; font-size:13px; font-weight:700;
+  border:1px solid var(--rule-strong); background:var(--surface); color:var(--ink-2)}
+.bps-titik-b.is-lewat{background:var(--brand-soft); border-color:var(--brand); color:var(--brand)}
+.bps-titik-b.is-aktif{background:var(--brand); border-color:var(--brand); color:var(--surface)}
+.bps-ke{font-size:12.5px; font-weight:700; color:var(--brand)}
+.bps-judul{margin:2px 0 6px; font-size:19px; color:var(--ink)}
+.bps-isi{margin:0 0 12px; font-size:14.5px; line-height:1.6; color:var(--ink-2)}
+.bps-isi a{color:var(--brand); font-weight:600}
+/* Butir bernomor: satu baris per butir; lencana merah = penanda bernomor di gambar (warna tetap, sama dengan gambar). */
+.bps-isi-p{display:block; margin-bottom:8px}
+.bps-butir{display:flex; flex-direction:column; gap:7px}
+.bps-butir-i{display:flex; align-items:flex-start; gap:10px}
+.bps-butir-t{flex:1; min-width:0}
+.bps-no{flex:none; display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; margin-top:1px;
+  border-radius:50%; background:#C2334B; color:#FFFFFF; font-size:12.5px; font-weight:700; line-height:1;
+  box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.bps-gambar{display:block; border:1px solid var(--rule); border-radius:12px; overflow:hidden; background:var(--sunk); cursor:zoom-in}
+.bps-gambar img{display:block; width:100%; height:auto; max-height:56vh; object-fit:contain}
+.bps-peta{width:100%; border-collapse:collapse; font-size:13.5px; line-height:1.45}
+.bps-peta th{text-align:left; background:var(--surface-2); color:var(--ink); padding:8px 10px; border-bottom:1px solid var(--rule)}
+.bps-peta td{vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--rule-soft); color:var(--ink-2); white-space:normal; overflow-wrap:anywhere}
+.bps-peta td:first-child{color:var(--ink); font-weight:600; width:38%}
+.bps-peta{table-layout:fixed}
+@media (max-width:600px){
+  .bps-peta, .bps-peta tbody, .bps-peta tr, .bps-peta td{display:block; width:auto}
+  .bps-peta thead{display:none}
+  .bps-peta tr{border:1px solid var(--rule); border-radius:10px; padding:4px 0; margin-bottom:8px}
+  .bps-peta td{border-bottom:0; padding:4px 12px}
+  .bps-peta td:first-child{width:auto}
+  .bps-peta td[data-label]::before{content:attr(data-label); display:block; font-size:11px; font-weight:600;
+    color:var(--ink-3, var(--ink-2))}
+}
+.bps-catatan{margin-top:12px}

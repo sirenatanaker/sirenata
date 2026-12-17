@@ -1,0 +1,310 @@
+/* ═══ css/kerangka-aplikasi/04-tombol-notifikasi-jendela.css — dipindah 16 Des 2026 (pemindahan per langkah, aturan tidak diubah) dari: css/03-unduh-data-unggah.css, css/04-tabel-isian-tombol-notifikasi.css, css/06-halaman-indikator.css, css/07-popup-rumus-paste.css ═══ */
+/* Tombol */
+.ug-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px;
+  padding:12px 16px; border-radius:12px; border:1px solid transparent;
+  font:600 15px/22px var(--sans); cursor:pointer; transition:background .15s, border-color .15s;
+}
+.ug-btn:focus-visible{outline:2px solid var(--u-focus); outline-offset:2px}
+.ug-btn-primer{background:var(--u-brand); color:var(--u-on-brand)}
+.ug-btn-primer:hover{background:var(--u-brand-strong)}
+/* Tombol utama (Hitung sekarang / Lihat hasil) timbul: bayangan bernuansa biru, naik saat disorot */
+.ug-btn-primer{
+  box-shadow:0 1px 2px rgba(20,33,61,.18), 0 6px 16px color-mix(in srgb, var(--u-brand) 35%, transparent),
+             inset 0 1px 0 rgba(255,255,255,.14);
+  transition:background .15s, border-color .15s, box-shadow .15s, transform .15s;
+}
+.ug-btn-primer:hover{
+  transform:translateY(-2px);
+  box-shadow:0 2px 4px rgba(20,33,61,.2), 0 12px 26px color-mix(in srgb, var(--u-brand) 45%, transparent),
+             inset 0 1px 0 rgba(255,255,255,.18);
+}
+.ug-btn-primer:active{transform:translateY(0); box-shadow:0 1px 3px rgba(20,33,61,.25), inset 0 1px 0 rgba(255,255,255,.1)}
+:root[data-theme="dark"] .ug-btn-primer{box-shadow:0 1px 2px rgba(0,0,0,.6), 0 6px 18px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.18)}
+:root[data-theme="dark"] .ug-btn-primer:hover{box-shadow:0 2px 4px rgba(0,0,0,.6), 0 12px 28px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.22)}
+.ug-btn.is-off,.ug-btn.is-off:hover,.ug-btn.is-off:active{transform:none; box-shadow:none}
+:root[data-theme="dark"] .ug-btn.is-off,:root[data-theme="dark"] .ug-btn.is-off:hover{transform:none; box-shadow:none}
+.ug-btn-sekunder{background:var(--u-card); color:var(--u-ink); border-color:var(--u-line-strong)}
+.ug-btn-sekunder:hover{background:var(--u-sunken)}
+/* Tombol timbul (mis. Ganti berkas): latar, garis tepi, dan bayangan supaya jelas terlihat */
+.ug-btn-timbul{
+  color:var(--u-brand); border-color:color-mix(in srgb, var(--u-brand) 35%, var(--u-line-strong));
+  box-shadow:0 1px 2px rgba(20,33,61,.10), 0 3px 8px rgba(20,33,61,.10);
+  transition:background .15s, border-color .15s, box-shadow .15s, transform .15s;
+}
+.ug-btn-timbul:hover{
+  background:var(--u-brand-soft); border-color:var(--u-brand); transform:translateY(-1px);
+  box-shadow:0 2px 4px rgba(20,33,61,.12), 0 6px 14px rgba(20,33,61,.14);
+}
+.ug-btn-timbul:active{transform:translateY(0); box-shadow:0 1px 2px rgba(20,33,61,.12)}
+:root[data-theme="dark"] .ug-btn-timbul{box-shadow:0 1px 2px rgba(0,0,0,.5), 0 3px 10px rgba(0,0,0,.45)}
+.ug-btn-ghost{background:transparent; color:var(--u-brand)}
+.ug-btn-ghost:hover{background:var(--u-brand-soft)}
+.ug-btn-besar{min-height:52px; padding:12px 24px; font-size:16px}
+.ug-btn.is-off{background:var(--u-sunken); color:var(--u-subtle); border-color:var(--u-line); cursor:not-allowed}
+
+/* Bilah aksi di bawah kartu */
+.ug-aksi{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 16px;
+  padding:16px 32px; border-top:1px solid var(--u-line); background:var(--u-card); border-radius:0 0 20px 20px;
+}
+.ug-aksi-b{display:flex; flex-wrap:wrap; gap:10px}
+
+/* Bagian yang dituju dari bar langkah berkedip sebentar */
+.is-dituju{animation:dituju 1.6s var(--ease)}
+@keyframes dituju{
+  0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--brand) 55%, transparent)}
+  30%{box-shadow:0 0 0 6px color-mix(in srgb, var(--brand) 35%, transparent)}
+  100%{box-shadow:0 0 0 0 transparent}
+}
+
+/* Tombol "i": catatan "Perlu diperhatikan" muncul saat diarahkan kursor / diklik */
+.info-wrap{position:relative; display:inline-flex}
+
+.info-pop{
+  display:none; position:absolute; top:calc(100% + 10px); right:-8px; z-index:60;
+  width:min(520px, calc(100vw - 40px));
+  padding:13px 16px; border-radius:var(--r-lg);
+  border:1px solid color-mix(in srgb, var(--warn) 40%, var(--rule));
+  background:var(--warn-bg); color:var(--ink-2);
+  font-size:14px; line-height:1.62; box-shadow:var(--sh-3);
+}
+.info-pop b{color:var(--ink)}
+.info-pop::before{
+  content:""; position:absolute; top:-6px; right:var(--panah, 16px); width:10px; height:10px; transform:rotate(45deg);
+  background:var(--warn-bg);
+  border-left:1px solid color-mix(in srgb, var(--warn) 40%, var(--rule));
+  border-top:1px solid color-mix(in srgb, var(--warn) 40%, var(--rule));
+}
+.info-pop::after{content:""; position:absolute; left:0; right:0; top:-12px; height:12px}
+.info-wrap:hover .info-pop,
+.info-wrap:has(:focus-visible) .info-pop,
+.info-wrap.is-buka .info-pop{display:block}
+
+/* Tombol yang belum punya bahan tetap bisa ditekan dan menjelaskan kenapa tidak jalan. */
+.btn.is-off{filter:grayscale(.55); opacity:.62; box-shadow:none}
+.btn.is-off:hover{filter:grayscale(.2); opacity:.85}
+
+/* ── Tombol ─────────────────────────────────────────────── */
+.btn{
+  position:relative; appearance:none; cursor:pointer;
+  border:1px solid var(--rule-strong); border-radius:var(--r);
+  background:var(--surface); background-image:var(--grad-surface);
+  color:var(--ink); font-family:var(--sans); font-size:14.5px; font-weight:600;
+  padding:10px 20px; letter-spacing:.005em;
+  box-shadow:var(--sh-1);
+  transition:transform var(--t) var(--ease), box-shadow var(--t) var(--ease),
+             border-color var(--t) var(--ease), background-color var(--t) var(--ease),
+             color var(--t) var(--ease);
+}
+.btn:hover{
+  transform:translateY(-1px); box-shadow:var(--sh-2);
+  border-color:var(--brand); color:var(--brand);
+}
+.btn:active{transform:translateY(0) scale(.985); box-shadow:var(--sh-1)}
+
+.btn-primary{
+  border-color:transparent; color:#FFFFFF;
+  background-image:var(--grad-biru);
+  box-shadow:var(--sh-2);
+}
+.btn-primary:hover{
+  color:#FFFFFF; border-color:transparent;
+  background-image:var(--grad-biru);
+  filter:brightness(1.12); box-shadow:var(--sh-3);
+}
+
+.mini{
+  appearance:none; cursor:pointer;
+  border:1px solid var(--rule-strong); border-radius:999px;
+  background:var(--surface); color:var(--ink-2);
+  font-family:var(--sans); font-size:12.5px; font-weight:500;
+  padding:5px 13px;
+  transition:border-color var(--t) var(--ease), color var(--t) var(--ease),
+             background-color var(--t) var(--ease), transform var(--t) var(--ease);
+}
+.mini:hover{
+  border-color:var(--brand); color:var(--brand);
+  background:var(--brand-soft); transform:translateY(-1px);
+}
+.mini:active{transform:translateY(0) scale(.97)}
+
+@keyframes lompat{
+  0%{transform:translateY(0)} 35%{transform:translateY(-5px)}
+  65%{transform:translateY(1px)} 100%{transform:translateY(0)}
+}
+
+.up-st{font-family:var(--mono); font-size:12.5px; color:var(--verify); line-height:1.6}
+.up-st.is-diam{color:var(--muted)}
+.up-st.is-bad{color:var(--stamp)}
+
+/* ── Uji ────────────────────────────────────────────────── */
+.usum{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:1px; background:var(--rule);
+  border:1px solid var(--rule); border-radius:var(--r-lg);
+  overflow:hidden; margin-bottom:28px; box-shadow:var(--sh-1);
+}
+.ucell{
+  position:relative; background:var(--sunk); padding:17px 19px;
+  transition:background-color var(--t) var(--ease);
+}
+.ucell::before{
+  content:""; position:absolute; inset:0 0 auto 0; height:2px;
+  background:var(--brand); opacity:0;
+  transition:opacity var(--t) var(--ease);
+}
+.ucell:hover{background:var(--surface)}
+.ucell:hover::before{opacity:1}
+.unum{
+  font-family:var(--serif); font-weight:700; font-size:31px; line-height:1;
+  color:var(--verify); font-variant-numeric:tabular-nums; letter-spacing:-.02em;
+}
+.unum.is-bad{color:var(--stamp)}
+.unum2{
+  font-family:var(--mono); font-weight:500; font-size:21.5px; line-height:1.35;
+  color:var(--ink-2); font-variant-numeric:tabular-nums;
+}
+.uslash{font-size:18.5px; color:var(--muted); font-weight:500}
+.ulabel{font-size:13.5px; color:var(--ink-2); margin-top:8px; line-height:1.5}
+
+.pil{
+  display:inline-block; font-family:var(--mono); font-size:10.5px; font-weight:500;
+  padding:3px 9px; border-radius:999px;
+}
+.pil-ok{background:var(--verify-bg); color:var(--verify)}
+.pil-bad{background:var(--stamp-bg); color:var(--stamp)}
+.pil-warn{background:var(--warn-bg); color:var(--warn)}
+
+/* ── Kaki ───────────────────────────────────────────────── */
+footer{
+  margin-top:40px; padding-top:20px; border-top:1px solid var(--rule);
+  font-family:var(--mono); font-size:11.5px; color:var(--muted); line-height:1.9;
+}
+
+/* ── Notifikasi ─────────────────────────────────────────── */
+.toast-wrap{
+  position:fixed; bottom:18px; right:18px; z-index:80;
+  display:flex; flex-direction:column; align-items:flex-end; gap:11px;
+  width:min(390px, calc(100vw - 36px));
+}
+.toast-wrap > .toast{width:100%; pointer-events:auto}
+/* Hanya kartu notifikasi yang menangkap klik */
+.toast-wrap{pointer-events:none}
+.toast{
+  position:relative; overflow:hidden;
+  background:var(--surface); background-image:var(--grad-surface);
+  border:1px solid var(--rule); border-radius:var(--r-lg);
+  padding:14px 16px;
+  box-shadow:var(--sh-3);
+  display:flex; gap:11px; align-items:flex-start;
+  animation:toastMasuk var(--t-slow) var(--ease) backwards;
+}
+.toast-ic{
+  font-family:var(--serif); font-weight:700; font-size:16px; line-height:1.4;
+  color:var(--verify); flex:0 0 auto;
+}
+.toast-ic.is-tanya{display:flex; align-items:center; padding-top:1px}
+.toast-ic-img{display:block; width:22px; height:22px; object-fit:contain}
+.toast.is-bad .toast-ic{color:var(--stamp)}
+.toast.is-warn .toast-ic{color:var(--warn)}
+.toast-body{flex:1 1 auto; min-width:0}
+.toast-t{font-weight:600; font-size:14.5px; color:var(--ink); letter-spacing:-.005em}
+.toast-d{font-size:13.5px; color:var(--ink-2); margin-top:5px; line-height:1.6}
+.toast-d code{font-size:.92em}
+.toast-x{
+  appearance:none; border:0; background:none; cursor:pointer; color:var(--muted);
+  font-size:18.5px; line-height:1; padding:0 0 0 2px; flex:0 0 auto;
+  border-radius:var(--r-sm);
+  transition:color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.toast-x:hover{color:var(--ink); transform:scale(1.15)}
+
+/* ── Animasi toast ── */
+/* Masuk: meluncur dari kanan; ikonnya "meletup" */
+.toast.toast-anim{
+  padding-bottom:17px;
+  animation:toastGeserMasuk .6s cubic-bezier(.21,1.02,.73,1) backwards;
+}
+@keyframes toastGeserMasuk{
+  0%{opacity:0; transform:translate3d(115%,0,0) scale(.96)}
+  60%{opacity:1; transform:translate3d(-8px,0,0) scale(1)}
+  80%{transform:translate3d(3px,0,0)}
+  100%{opacity:1; transform:none}
+}
+.toast-anim .toast-ic{animation:toastIkon .5s .2s cubic-bezier(.34,1.56,.64,1) backwards}
+@keyframes toastIkon{
+  from{opacity:0; transform:scale(.3) rotate(-25deg)}
+  to{opacity:1; transform:none}
+}
+/* Garis waktu menyusut sampai notifikasi hilang; berhenti saat disorot */
+.toast-waktu{
+  position:absolute; left:0; right:0; bottom:0; height:3px;
+  background:var(--verify); opacity:.6; transform-origin:left center;
+  animation:toastWaktu var(--durasi, 5000ms) linear forwards;
+}
+.toast.is-warn .toast-waktu{background:var(--warn)}
+.toast.is-bad .toast-waktu{background:var(--stamp)}
+@keyframes toastWaktu{ from{transform:scaleX(1)} to{transform:scaleX(0)} }
+.toast.is-jeda .toast-waktu{animation-play-state:paused}
+/* Notifikasi sejenis diklik lagi: tidak menumpuk, cukup berdenyut (lihat opsi.kunci di notify) */
+.toast.toast-anim.is-denyut{animation:toastDenyut .38s cubic-bezier(.34,1.56,.64,1)}
+@keyframes toastDenyut{
+  0%{transform:none} 30%{transform:translate3d(-6px,0,0) scale(1.015)}
+  60%{transform:translate3d(3px,0,0)} 100%{transform:none}
+}
+@media (prefers-reduced-motion: reduce){ .toast.toast-anim.is-denyut{animation:none} }
+/* Keluar: meluncur ke kanan, memudar, lalu menyusut */
+.toast.toast-anim.is-keluar{
+  pointer-events:none;
+  animation:toastGeserKeluar .42s cubic-bezier(.55,0,.75,.2) forwards;
+}
+@keyframes toastGeserKeluar{
+  0%{opacity:1; transform:none}
+  55%{opacity:0; transform:translate3d(110%,0,0)}
+  100%{opacity:0; transform:translate3d(110%,0,0); height:0; padding-top:0; padding-bottom:0; margin-top:-11px; border-width:0}
+}
+
+/* ═══ HALAMAN UNGGAH DATA & HALAMAN INDIKATOR ═══ */
+
+/* ── Tombol pindah halaman di kepala ────────────────────── */
+#hdAksi:empty{display:none}
+#hdAksi{position:relative; display:flex; align-items:center; gap:10px}
+
+/* Tombol "Ya" / "Kembali" pada notifikasi konfirmasi */
+
+.toast-aksi {display:flex; justify-content:flex-end; gap:8px; margin-top:10px}
+/* Tombol Ya / Kembali — menu Unggah/Unduh Data & notifikasi konfirmasi */
+.toast-aksi-b {
+  appearance:none; cursor:pointer; padding:6px 16px; border-radius:var(--r-sm);
+  font-family:var(--sans); font-size:13.5px; font-weight:600; line-height:1.3;
+  border:1px solid var(--rule-strong); background:var(--surface); color:var(--ink-2);
+  transition:transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease),
+    background-color var(--t-fast) var(--ease), filter var(--t-fast) var(--ease);
+}
+.toast-aksi-b:hover {transform:translateY(-1px)}
+.toast-aksi-b.is-kembali:hover {border-color:var(--brand); color:var(--brand)}
+.toast-aksi-b.is-ya {border-color:transparent; color:#FFFFFF; background-image:var(--grad-biru)}
+.toast-aksi-b.is-ya.is-bahaya {background-image:none; background:var(--stamp)}
+.toast-aksi-b.is-ya:hover {filter:brightness(1.1)}
+.toast-aksi-b:focus-visible {outline:2px solid var(--focus); outline-offset:2px}
+:root[data-theme="dark"] .toast-aksi-b.is-ya.is-bahaya {color:#1A0A10}
+
+/* ── Jendela Paste (dan salin manual) ───────────────────── */
+.modal-latar{
+  position:fixed; inset:0; z-index:96; padding:16px;
+  display:grid; place-items:center;
+  background:rgba(15,20,40,.38);
+  -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+}
+.modal{
+  width:min(620px, 100%); max-height:calc(100vh - 32px); overflow:auto;
+  padding:22px 26px 20px;
+  background:var(--surface); border:1px solid var(--rule); border-radius:18px; box-shadow:var(--sh-3);
+}
+.modal-h{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+.modal-ic{font-size:21.5px; line-height:1; display:inline-block; transform-origin:50% 80%}
+.modal-ic-img{display:block; width:24px; height:24px}
+/* Ikon garis SVG (pengganti emoji): ukuran sama dengan ikon gambar, warna biru utama. */
+.modal-ic svg{display:block; width:24px; height:24px; color:var(--brand)}
+.tren-info-ic svg{vertical-align:-3px; color:var(--brand)}

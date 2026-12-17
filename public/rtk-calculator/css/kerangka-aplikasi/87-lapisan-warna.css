@@ -1,0 +1,70 @@
+/* ═══ css/kerangka-aplikasi/87-lapisan-warna.css — dipindah 16 Des 2026 (pemindahan per langkah, aturan tidak diubah) dari: css/05-lapisan-warna.css ═══ */
+/* ═══ LAPISAN WARNA — murni tampilan, memakai token --a1..--a8 (ikut mode gelap/terang) ═══ */
+
+/* ── Panel: cukup bingkai & bayangan lembut ── */
+.panel{position:relative}
+
+/* ── Daftar indikator: tiap kelompok mengikuti warnanya ─── */
+
+.side{background-image:var(--grad-surface)}
+
+/* ── Pita: tiap tahapan diberi nada warna berbeda ───────── */
+
+.pita:hover{border-color:color-mix(in srgb, var(--brand) 32%, var(--rule))}
+
+/* ── Tabel ──────────────────────────────────────────────── */
+thead th{color:var(--brand)}
+tr.is-jml td{
+  background:var(--brand-soft);
+  border-top:1px solid color-mix(in srgb, var(--brand) 28%, transparent);
+  color:var(--ink);
+}
+tbody tr:hover td{background:color-mix(in srgb, var(--brand) 6%, var(--sunk))}
+tr.is-target td{color:var(--a4)}
+
+/* ── Uji: kartu ringkasan ───────────────────────────────── */
+.usum .ucell:nth-child(1)::before{background:var(--a6)}
+.usum .ucell:nth-child(2)::before{background:var(--a1)}
+.usum .ucell:nth-child(3)::before{background:var(--a2)}
+.usum .ucell:nth-child(4)::before{background:var(--a4)}
+.usum .ucell:nth-child(2) .unum{color:var(--a1)}
+.usum .ucell:nth-child(3) .unum2{color:var(--a2)}
+.usum .ucell:nth-child(4) .unum{color:var(--a4)}
+.usum .ucell:nth-child(4) .unum.is-bad{color:var(--warn)}
+
+/* ── Catatan berwarna ───────────────────────────────────── */
+.note{background:color-mix(in srgb, var(--brand) 5%, var(--sunk))}
+.note.is-warn{background:var(--warn-bg)}
+
+/* ── Tombol tema ────────────────────────────────────────── */
+.theme-toggle{color:var(--brand-2); border-color:color-mix(in srgb, var(--brand-2) 34%, var(--rule-strong))}
+.theme-toggle:hover{color:var(--brand); background:var(--brand-soft)}
+
+/* ── Bilah gulir ────────────────────────────────────────── */
+html,.tscroll,.side,.toast-wrap{scrollbar-width:thin; scrollbar-color:var(--rule-strong) transparent}
+::-webkit-scrollbar{width:11px; height:11px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{
+  background:var(--rule-strong); border-radius:999px;
+  border:3px solid transparent; background-clip:content-box;
+}
+::-webkit-scrollbar-thumb:hover{background:var(--muted); background-clip:content-box}
+/* Bilah geser tabel lebar DIBESARKAN — mudah diraih mouse.
+   Catatan: Chrome 121+ mengabaikan ::-webkit-scrollbar bila scrollbar-width/scrollbar-color diisi (scrollbar-color
+   juga diwarisi dari html), jadi di sini keduanya dikembalikan ke auto lalu bilahnya digambar sendiri.
+   Firefox (tanpa ::-webkit-scrollbar): bilah ukuran normal (bukan thin) berwarna tema. */
+.lembar-scroll,.tscroll{scrollbar-width:auto; scrollbar-color:color-mix(in srgb, var(--brand) 45%, var(--rule-strong)) var(--sunk)}
+@supports selector(::-webkit-scrollbar){
+  .lembar-scroll,.tscroll{scrollbar-width:auto; scrollbar-color:auto}
+  .lembar-scroll::-webkit-scrollbar,.tscroll::-webkit-scrollbar{height:20px}
+  .lembar-scroll::-webkit-scrollbar-track,.tscroll::-webkit-scrollbar-track{
+    background:var(--sunk); border-top:1px solid var(--rule-soft)}
+  .lembar-scroll::-webkit-scrollbar-thumb,.tscroll::-webkit-scrollbar-thumb{
+    background:color-mix(in srgb, var(--brand) 45%, var(--rule-strong)); background-clip:content-box;
+    border:4px solid transparent; border-radius:999px; min-width:60px}
+  .lembar-scroll::-webkit-scrollbar-thumb:hover,.tscroll::-webkit-scrollbar-thumb:hover{
+    background:var(--brand); background-clip:content-box; border-width:3px}
+  .lembar-scroll::-webkit-scrollbar-thumb:active,.tscroll::-webkit-scrollbar-thumb:active{
+    background:color-mix(in srgb, var(--brand) 80%, var(--ink)); background-clip:content-box; border-width:3px}
+  .lembar-scroll::-webkit-scrollbar-corner,.tscroll::-webkit-scrollbar-corner{background:transparent}
+}

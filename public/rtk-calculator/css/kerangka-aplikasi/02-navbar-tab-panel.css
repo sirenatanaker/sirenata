@@ -1,0 +1,182 @@
+/* ═══ css/kerangka-aplikasi/02-navbar-tab-panel.css — dipindah 16 Des 2026 (pemindahan per langkah, aturan tidak diubah) dari: css/02-kepala-tab-panel.css ═══ */
+/* ── Kepala ─────────────────────────────────────────────── */
+/* Navbar selebar layar (keluar dari ruang kiri-kanan body). */
+.navbar{
+  --nav-x:clamp(16px, 3vw, 48px);
+  position:relative; z-index:50;
+  margin-inline:calc(-1 * var(--nav-x)); padding:12px var(--nav-x);
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 20px;
+  background:color-mix(in srgb, var(--surface) 88%, transparent);
+  border-bottom:1px solid var(--rule);
+  box-shadow:0 1px 0 color-mix(in srgb, var(--brand) 6%, transparent), var(--sh-1);
+  -webkit-backdrop-filter:saturate(1.3) blur(8px); backdrop-filter:saturate(1.3) blur(8px);
+  animation:navTurun .45s var(--ease) backwards;
+}
+@keyframes navTurun{ from{opacity:0; transform:translate3d(0,-8px,0)} to{opacity:1; transform:none} }
+.nav-aksi{display:flex; align-items:center; gap:10px; flex:0 0 auto; margin-left:auto}
+
+.theme-toggle{
+  appearance:none; cursor:pointer;
+  display:inline-flex; align-items:center; gap:8px;
+  padding:7px 14px; border-radius:999px;
+  border:1px solid var(--rule-strong);
+  background:var(--surface); background-image:var(--grad-surface);
+  color:var(--ink-2); font-family:var(--sans); font-size:13.5px; font-weight:600;
+  letter-spacing:.01em; box-shadow:var(--sh-1);
+  transition:transform var(--t) var(--ease), box-shadow var(--t) var(--ease),
+             border-color var(--t) var(--ease), color var(--t) var(--ease);
+}
+.theme-toggle[hidden]{display:none}   /* display:inline-flex di atas mengalahkan atribut hidden */
+.theme-toggle:hover{
+  color:var(--ink); border-color:var(--brand);
+  transform:translateY(-1px); box-shadow:var(--sh-2);
+}
+.theme-toggle:active{transform:translateY(0) scale(.985)}
+.theme-toggle .tt-icon{
+  font-size:14px; line-height:1; display:inline-block;
+  transition:transform var(--t-slow) var(--ease);
+}
+.theme-toggle:hover .tt-icon{transform:rotate(-18deg) scale(1.12)}
+
+.brand{flex:1 1 260px; min-width:0; display:flex; align-items:center; gap:12px}
+.brand-t{min-width:0}
+/* Logo Kemnaker di kiri judul */
+/* Logo diam (tanpa animasi) */
+.nav-logo{flex:0 0 auto; width:38px; height:38px; object-fit:contain; display:block}
+/* Latar putih PNG logo dilebur ke navbar */
+.nav-logo{mix-blend-mode:multiply}
+/* Mode gelap: logo dijadikan putih penuh (warna dibalik, latar hitam dilebur ke navbar) */
+:root[data-theme="dark"] .nav-logo{filter:invert(1) grayscale(1) brightness(1.6); mix-blend-mode:screen}
+@media (max-width:560px){ .nav-logo{width:32px; height:32px} }
+
+h1{
+  font-family:var(--serif); font-weight:700; font-size:clamp(18px,2vw,21px);
+  line-height:1.16; margin:0; letter-spacing:-.015em;
+  color:var(--ink);
+}
+#hdTahun{
+  display:inline-block; margin-top:3px;
+  font-family:var(--mono); font-size:12px; color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.brand-sub{display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px}
+#hdStatus:empty{display:none}
+/* Penanda simpan otomatis di bawah judul navbar */
+.hd-simpan{display:inline-flex; align-items:center; gap:5px; margin-top:3px; font-size:12px; font-weight:600; color:var(--verify); cursor:help}
+.hd-simpan:empty{display:none}
+.hd-simpan.is-ok::before{content:""; width:7px; height:7px; border-radius:50%; background:currentColor; box-shadow:0 0 0 3px var(--verify-bg)}
+
+/* ── Lencana status hasil Hitung di navbar ──────────────── */
+/* Hijau: terverifikasi · kuning: data belum lengkap · merah: cek gagal. */
+.status-wrap{position:relative; display:inline-flex; margin-top:3px}
+.status-hasil{
+  appearance:none; cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px;
+  padding:2px 10px 2px 7px; border-radius:999px;
+  font-family:var(--sans); font-size:12.5px; font-weight:600; line-height:1.5;
+  border:1px solid color-mix(in srgb, var(--verify) 45%, transparent);
+  background:var(--verify-bg); color:var(--verify);
+  transition:transform var(--t) var(--ease), box-shadow var(--t) var(--ease);
+  animation:munculPop .3s var(--ease) backwards;
+}
+.status-hasil::before{
+  content:"\f00c"; font-family:"Font Awesome 6 Free"; font-weight:900; font-size:10.5px;
+  width:16px; height:16px; border-radius:999px; display:grid; place-items:center;
+  background:var(--verify); color:#FFFFFF;
+}
+.status-hasil.is-warn{border-color:color-mix(in srgb, var(--warn) 50%, transparent); background:var(--warn-bg); color:var(--warn)}
+.status-hasil.is-warn::before{content:"!"; font-family:var(--sans); font-size:12px; background:var(--warn)}
+.status-hasil.is-bad{border-color:color-mix(in srgb, var(--stamp) 50%, transparent); background:var(--stamp-bg); color:var(--stamp)}
+.status-hasil.is-bad::before{content:"\f00d"; background:var(--stamp)}
+:root[data-theme="dark"] .status-hasil::before{color:#0D1122}
+.status-hasil:hover,.status-wrap.is-buka .status-hasil{transform:translateY(-1px); box-shadow:var(--sh-2)}
+/* Rincian memakai kotak .info-pop, ditambatkan ke kiri */
+.status-wrap .info-pop{left:-8px; right:auto; top:calc(100% + 10px); z-index:70; color:var(--ink-2)}
+.status-wrap .info-pop::before{left:var(--panah-kiri, 18px); right:auto}
+.status-wrap .info-pop.is-ok{background:var(--surface); border-color:color-mix(in srgb, var(--verify) 40%, var(--rule))}
+.status-wrap .info-pop.is-ok::before{background:var(--surface); border-color:color-mix(in srgb, var(--verify) 40%, var(--rule))}
+.status-wrap .info-pop.is-bad{background:var(--stamp-bg); border-color:color-mix(in srgb, var(--stamp) 40%, var(--rule))}
+.status-wrap .info-pop.is-bad::before{background:var(--stamp-bg); border-color:color-mix(in srgb, var(--stamp) 40%, var(--rule))}
+.status-wrap .info-pop code{font-size:.92em}
+.status-j{font-weight:700; color:var(--ink); margin-bottom:4px}
+
+/* ── Tab ────────────────────────────────────────────────── */
+.tabs{
+  display:flex; gap:4px; margin-top:22px; padding:4px;
+  border-radius:var(--r-lg);
+  background:var(--surface-2);
+  border:1px solid var(--rule);
+  box-shadow:inset 0 1px 2px rgba(22,35,43,.04);
+  width:fit-content; max-width:100%;
+}
+.tab{
+  position:relative; appearance:none; cursor:pointer;
+  border:0; background:transparent; border-radius:var(--r);
+  color:var(--ink-2); font-family:var(--sans); font-size:14.5px; font-weight:600;
+  padding:8px 18px; letter-spacing:.005em; white-space:nowrap;
+  transition:color var(--t) var(--ease), background-color var(--t) var(--ease);
+}
+.tab:hover{color:var(--ink); background:var(--veil)}
+.tab[aria-selected="true"]{
+  color:#FFFFFF; background:var(--brand);
+  box-shadow:var(--sh-1);
+}
+:root[data-theme="dark"] .tab[aria-selected="true"]{color:#08131A}
+.tab[aria-selected="true"]::after{
+  content:""; position:absolute; left:14px; right:14px; bottom:5px; height:2px;
+  border-radius:2px; background:currentColor; opacity:.5;
+  transform-origin:left center; animation:tumbuh var(--t-slow) var(--ease) both;
+}
+
+#main{margin-top:24px}
+
+/* ── Panel & teks ───────────────────────────────────────── */
+.panel{
+  background:var(--surface); background-image:var(--grad-surface);
+  border:1px solid var(--rule); border-radius:var(--r-lg);
+  padding:28px; box-shadow:var(--sh-2);
+}
+
+h2{
+  font-family:var(--serif); font-weight:700; font-size:24px;
+  margin:0 0 8px; letter-spacing:-.015em; line-height:1.25;
+}
+h3{
+  font-family:var(--sans); font-weight:600; font-size:12.5px;
+  color:var(--muted); margin:30px 0 12px;
+  display:flex; align-items:center; gap:10px;
+}
+h3::after{
+  content:""; flex:1 1 auto; height:1px; background:var(--rule-soft);
+}
+p{margin:0 0 12px; max-width:100%}
+.lede{color:var(--ink-2); margin-bottom:22px; font-size:16px; line-height:1.68}
+.tcap{font-size:13.5px; color:var(--muted); margin:10px 0 0; max-width:100%; line-height:1.62}
+.kosong{font-size:14.5px; color:var(--muted); padding:16px 0}
+
+/* Catatan: ikon bulat kecil di kiri — i info, ✓ aman, ! peringatan (Font Awesome) */
+.note{
+  position:relative;
+  background:var(--sunk); border:1px solid var(--rule-soft);
+  border-radius:var(--r-lg);
+  padding:12px 16px 12px 46px;
+  font-size:14.5px; color:var(--ink-2); max-width:100%; line-height:1.64;
+}
+.note::before{
+  content:"\f129"; position:absolute; left:14px; top:12px;
+  width:22px; height:22px; border-radius:999px;
+  display:grid; place-items:center;
+  font-family:"Font Awesome 6 Free"; font-weight:900; font-style:normal; font-size:11.5px; line-height:1;
+  background:var(--brand-soft); color:var(--brand);
+}
+.note b{color:var(--ink); font-weight:600}
+.note.is-ok::before{content:"\f023"; background:var(--verify-bg); color:var(--verify)}
+.note.is-warn{background:var(--warn-bg); border-color:color-mix(in srgb, var(--warn) 25%, transparent)}
+.note.is-warn::before{content:"\f071"; background:var(--warn); color:#FFFFFF}
+:root[data-theme="dark"] .note.is-warn::before{color:#1A1405}
+.flist{margin:7px 0 0; padding-left:19px}
+.flist li{margin:3px 0}
+.flist.cek-minimum{list-style:none; padding-left:4px}
+.cek-minimum li.is-ok{color:var(--verify)}
+.cek-minimum li.is-bad{color:var(--stamp); font-weight:600}
+.tpl-minimal{margin-top:6px}

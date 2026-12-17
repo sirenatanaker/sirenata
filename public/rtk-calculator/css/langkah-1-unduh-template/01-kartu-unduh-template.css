@@ -1,0 +1,46 @@
+/* ═══ css/langkah-1-unduh-template/01-kartu-unduh-template.css — dipindah 16 Des 2026 (pemindahan per langkah, aturan tidak diubah) dari: css/03-unduh-data-unggah.css, css/07-popup-rumus-paste.css ═══ */
+/* Langkah 1 — Unduh Data (v195): 1 panduan → 2 unduh template (wilayah, kode, tahun) → 3 unggah */
+.ug-l1-label{margin:0 0 10px}
+.ug-pad > .ug-l1-label{margin-bottom:-12px}
+.ug-l1-tpl .ug-l1-label{margin:0 0 2px}
+.ug-l1-tpl-b{display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:0 24px 24px}
+.ug-l1-tpl-b .ug-field-err{margin:0}
+.ug-l1-tpl-b .ug-btn svg{flex:none}
+.ug-drop.ug-drop-kecil{flex-direction:row; align-items:center; text-align:left; gap:14px; padding:16px 18px; border-radius:16px}
+.ug-drop-kecil .ug-drop-ic{flex:none}
+.ug-drop-teks{display:flex; flex-direction:column; gap:2px; min-width:0}
+.panel-unggah .ug-drop-kecil .ug-drop-j{font-size:16px; line-height:24px}
+.ug-perubahan{margin-top:14px; padding:12px 16px; border-radius:14px; border:1px solid var(--u-line); background:var(--u-sunken)}
+.ug-perubahan .ug-h3{margin:0 0 6px}
+.ug-perubahan-daftar{margin:0; padding-left:20px; font-size:14px; line-height:22px; color:var(--u-ink)}
+.ug-perubahan-daftar li+li{margin-top:2px}
+@media (max-width:560px){ .ug-drop.ug-drop-kecil{flex-direction:column; text-align:center} }
+
+/* Belum punya berkas? */
+.ug-alt{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+/* Pilihan Unduh template / Coba data contoh: timbul supaya jelas bisa diklik */
+.ug-alt-i{
+  display:flex; gap:12px; align-items:flex-start; padding:16px; border:1px solid var(--u-line);
+  border-radius:12px; background:var(--u-card); text-align:left; font:inherit; color:inherit;
+  cursor:pointer; box-shadow:0 1px 2px rgba(20,33,61,.08), 0 4px 12px rgba(20,33,61,.08);
+  transition:border-color .15s, background .15s, box-shadow .15s, transform .15s;
+}
+.ug-alt-i:hover{
+  border-color:var(--u-brand); transform:translateY(-2px);
+  box-shadow:0 2px 4px rgba(20,33,61,.10), 0 10px 22px rgba(20,33,61,.14);
+}
+.ug-alt-i:active{transform:translateY(0); box-shadow:0 1px 2px rgba(20,33,61,.12)}
+:root[data-theme="dark"] .ug-alt-i{box-shadow:0 1px 2px rgba(0,0,0,.5), 0 4px 14px rgba(0,0,0,.45)}
+:root[data-theme="dark"] .ug-alt-i:hover{box-shadow:0 2px 4px rgba(0,0,0,.55), 0 10px 24px rgba(0,0,0,.55)}
+.ug-alt-i:focus-visible{outline:2px solid var(--u-focus); outline-offset:2px}
+.ug-alt-ic{display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:8px; background:var(--u-brand-soft); color:var(--u-brand)}
+.ug-alt-t{display:flex; flex-direction:column; min-width:0}
+.ug-alt-j{font-weight:600; font-size:15px; line-height:22px; color:var(--u-ink)}
+.ug-alt-img{display:block; width:26px; height:26px; object-fit:contain}
+.ug-alt-i:hover .ug-alt-img{animation:lompat .55s var(--ease)}
+
+/* Jendela Unduh template Excel: pilihan provinsi + pratinjau daftar kabupaten/kota */
+.modal-template{width:min(560px, 100%)}
+.tpl-ke-bps{appearance:none; background:none; border:0; padding:0; margin:-2px 0 10px; cursor:pointer;
+  color:var(--brand); font:inherit; font-size:13.5px; font-weight:600; text-align:left}
+.tpl-ke-bps:hover{text-decoration:underline}

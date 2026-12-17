@@ -1,0 +1,175 @@
+/* ═══ css/langkah-2-unggah-data/01-halaman-unggah.css — dipindah 16 Des 2026 (pemindahan per langkah, aturan tidak diubah) dari: css/03-unduh-data-unggah.css, css/07-popup-rumus-paste.css ═══ */
+/* ── Unggah Data: kartu utama + kolom samping (palet rancangan Unggah Data) ── */
+/* Palet Abu Netral Fokus: abu netral + satu biru #2F5BBF untuk langkah aktif,
+   tombol & ikon; status valid tetap hijau (--u-excel) dengan tanda ✓.
+ Palet sebelumnya — navy: brand #1f3d7a, page #f5f7fb, ink #14213d · Teal Analitis (pernah dicoba): brand #0F766E, page #F3F8F7. */
+.panel-unggah{
+  --u-page:#F4F4F5; --u-card:#FFFFFF; --u-sunken:#EFEFF1; --u-line:#E1E1E5; --u-line-strong:#8E8E96;
+  --u-ink:#18181B; --u-muted:#52525B; --u-subtle:#63636C;
+  --u-brand:#2F5BBF; --u-brand-strong:#244A9E; --u-brand-soft:#E8EEFB; --u-on-brand:#ffffff;
+  --u-excel:#167A3E; --u-excel-soft:#E6F3EB; --u-warn:#9a5600; --u-warn-soft:#fff3dc;
+  --u-danger:#b42318; --u-danger-soft:#fdecea; --u-focus:#2F5BBF;
+  --u-shadow:0 1px 2px rgba(24,24,27,.06), 0 8px 24px rgba(24,24,27,.06);
+  background:none; background-image:none; border:0; box-shadow:none; padding:0;
+  font-family:var(--sans); color:var(--u-ink); font-size:16px; line-height:26px;
+}
+:root[data-theme="dark"] .panel-unggah{
+  --u-page:#111113; --u-card:#1A1A1D; --u-sunken:#222226; --u-line:#313136; --u-line-strong:#5C5C66;
+  --u-ink:#ECECEF; --u-muted:#B4B4BC; --u-subtle:#93939C;
+  --u-brand:#8AA8F0; --u-brand-strong:#B3C7FA; --u-brand-soft:#1E2741; --u-on-brand:#0C1428;
+  --u-excel:#5BCB8A; --u-excel-soft:#12301F; --u-warn:#f0b350; --u-warn-soft:#33260e;
+  --u-danger:#f2877c; --u-danger-soft:#3a1a17; --u-focus:#8AA8F0;
+  --u-shadow:0 1px 2px rgba(0,0,0,.5);
+}
+/* Latar halaman Unggah Data abu netral (Abu Netral Fokus). Halaman hasil (<html data-indbar="bawah">) tetap latar lama. */
+:root:not([data-indbar]) body{background-color:#F4F4F5; background-image:none}
+:root[data-theme="dark"]:not([data-indbar]) body{background-color:#111113; background-image:none}
+.panel-unggah svg{flex:none}
+.ug-grid{display:grid; grid-template-columns:minmax(0, 1fr) 320px; gap:24px; align-items:start}
+.ug-grid.is-penuh{grid-template-columns:minmax(0, 1fr)}   /* Konfigurasi Awal tanpa kolom samping */
+.ug-kartu{min-width:0; background:var(--u-card); border:1px solid var(--u-line); border-radius:20px; box-shadow:var(--u-shadow)}
+.ug-pad{padding:32px; display:flex; flex-direction:column; gap:24px}
+.panel-unggah .ug-h2{font-family:var(--sans); font-size:26px; line-height:35px; font-weight:800; letter-spacing:-.01em; margin:0; color:var(--u-ink)}
+.panel-unggah .ug-lede{color:var(--u-muted); margin:4px 0 0; font-size:16px; line-height:26px}
+.ug-sub{color:var(--u-subtle); font-size:14px; line-height:22px}
+.ug-label{font-size:13px; line-height:17px; font-weight:700; color:var(--u-subtle); margin:0 0 8px}
+
+/* Parameter ringkas: chip ringkasan + "Ubah parameter"; formulir lengkap hanya bila dibuka */
+.ug-ringkas{display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:14px 20px 0}
+.ug-chip{
+  display:inline-flex; align-items:baseline; gap:6px; padding:5px 12px; border-radius:999px;
+  background:var(--u-card); border:1px solid var(--u-line); font-size:14px; color:var(--u-muted);
+}
+.ug-chip b{color:var(--u-ink); font-weight:700; font-variant-numeric:tabular-nums}
+.ug-form.is-ringkas .ug-form-b,
+.ug-form.is-ringkas .ug-tl{display:none}
+.ug-form.is-ringkas{padding-bottom:16px}
+@media (max-width:600px){
+  /* HP, halaman hasil: tetap satu baris — hanya nomor, nama langkah aktif saja yang ditulis */
+  .langkah-bar.is-ringkas .steps{flex-direction:row; gap:4px}
+  .langkah-bar.is-ringkas .step,.langkah-bar.is-ringkas .step:first-child,.langkah-bar.is-ringkas .step:last-child{
+    flex:0 0 auto; padding:6px 8px; justify-content:center}
+  .langkah-bar.is-ringkas .step .step-txt{display:none}
+  .langkah-bar.is-ringkas .step.is-now{flex:1 1 auto}
+  .langkah-bar.is-ringkas .step.is-now .step-txt{display:flex}
+}
+
+/* Area tarik-lepas berkas */
+.ug-drop{
+  display:flex; flex-direction:column; align-items:center; text-align:center; gap:12px;
+  padding:48px 24px; border:2px dashed var(--u-line-strong); border-radius:20px;
+  background:var(--u-sunken); cursor:pointer; transition:background .15s, border-color .15s;
+}
+.ug-drop:hover,.ug-drop.is-atas{border-color:var(--u-brand); background:var(--u-brand-soft)}
+.ug-drop:focus-visible{outline:2px solid var(--u-focus); outline-offset:2px}
+.ug-drop-ic{display:grid; place-items:center; width:48px; height:48px; border-radius:14px; background:var(--u-card); color:var(--u-brand); box-shadow:var(--u-shadow)}
+.panel-unggah .ug-drop-j{font-size:19.5px; line-height:28px; font-weight:700; margin:0; color:var(--u-ink)}
+.ug-drop-j u{color:var(--u-brand); text-underline-offset:3px}
+.ug-drop-img{display:block; width:26px; height:26px; object-fit:contain}
+.ug-drop:hover .ug-drop-img,.ug-drop.is-atas .ug-drop-img{animation:lompat .55s var(--ease)}
+.ug-drop-meta{display:flex; gap:8px; flex-wrap:wrap; justify-content:center}
+.ug-chip{display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; background:var(--u-card); border:1px solid var(--u-line); font-size:13px; line-height:19px; color:var(--u-muted); font-weight:500}
+.ug-zona .ug-file-in{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); border:0; opacity:0}
+.ug-zona .up-st{margin-top:10px; font-family:var(--sans); font-size:14px; line-height:22px; letter-spacing:0; word-spacing:normal; font-weight:500; color:var(--u-muted)}
+.ug-zona .up-st.is-bad{color:var(--u-danger)}
+.ug-zona .up-st:empty{display:none}
+
+/* Langkah 2 — kotak Unggah / Perbarui berkas (v190) & ringkasan perubahan */
+.ug-perbarui{margin-top:14px}
+
+/* Berkas yang sudah dimasukkan */
+.ug-file-ic{display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:12px; background:var(--u-card)}
+.ug-file-isi{flex:1 1 220px; min-width:0}
+.ug-file-nama{font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--u-ink)}
+
+/* Catatan */
+.ug-note{display:flex; gap:12px; align-items:flex-start; padding:12px 16px; border-radius:12px; background:var(--u-sunken); color:var(--u-muted); font-size:14px; line-height:22px;
+  /* Bingkai tebal supaya kotak catatan jelas terpisah dari latar */
+  border:2px solid color-mix(in srgb, var(--u-line-strong) 45%, var(--u-line))}.ug-note.is-ok{border-color:color-mix(in srgb, var(--u-excel) 35%, var(--u-line))}
+.ug-note.is-warn{border-color:color-mix(in srgb, var(--u-warn) 35%, var(--u-line))}
+.ug-note b{color:var(--u-ink); font-weight:600}
+.ug-note svg{margin-top:2px; color:var(--u-brand)}
+.ug-note.is-ok{background:var(--u-excel-soft); color:var(--u-ink)}
+.ug-note.is-ok svg{color:var(--u-excel)}
+.ug-note.is-warn{background:var(--u-warn-soft); color:var(--u-ink)}
+.ug-note.is-warn svg{color:var(--u-warn)}
+
+/* Kolom samping */
+.ug-sisi{display:flex; flex-direction:column; gap:16px}
+.ug-cek-k{padding:24px}
+.panel-unggah .ug-h3{font-family:var(--sans); font-size:17.5px; line-height:26px; font-weight:600; margin:0; color:var(--u-ink); text-transform:none; letter-spacing:0; display:block}
+.panel-unggah .ug-h3::after{display:none}
+.ug-cek{list-style:none; margin:12px 0 0; padding:0; display:flex; flex-direction:column; gap:12px}
+.ug-cek li{display:flex; gap:8px; font-size:14px; line-height:22px; color:var(--u-muted)}
+.ug-cek svg{color:var(--u-excel); margin-top:2px}
+/* "Cara penggunaan" — nomor langkah dalam lingkaran kecil */
+.ug-cara li{align-items:flex-start; gap:10px; color:var(--u-ink, var(--ink)); font-size:16px; line-height:25px}
+.ug-cek-k .ug-h3{font-size:19.5px; line-height:28px}
+.ug-cara-no{flex:0 0 auto; display:grid; place-items:center; width:24px; height:24px; margin-top:0; border-radius:50%;
+  background:var(--u-brand); color:#fff; font-size:13.5px; font-weight:700; line-height:1}
+
+/* Langkah 2 — Periksa parameter */
+.panel-unggah .is-sembunyi{display:none !important}
+.panel-unggah .ug-alis{margin:0 0 4px; color:var(--u-brand)}
+.ug-badge{display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-size:13px; line-height:17px; font-weight:600; background:var(--u-sunken); color:var(--u-muted); white-space:nowrap}
+.ug-badge.is-ok{background:var(--u-excel-soft); color:var(--u-excel)}
+.ug-badge.is-tunggu{background:var(--u-warn-soft); color:var(--u-warn)}
+/* Bingkai tebal, sewarna isinya; padding dikurangi supaya ukuran lencana tetap */
+.ug-badge{padding:2.5px 8.5px; border:1.5px solid color-mix(in srgb, var(--u-line-strong) 45%, var(--u-line))}
+.ug-badge.is-ok{border-color:color-mix(in srgb, var(--u-excel) 45%, transparent)}
+.ug-badge.is-tunggu{border-color:color-mix(in srgb, var(--u-warn) 45%, transparent)}
+.ug-filebar{display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; padding:12px 16px; border:1px solid var(--u-line); border-radius:20px; background:var(--u-card)}
+.ug-filebar .ug-file-ic{background:var(--u-excel-soft)}
+.ug-filebar-aksi{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.ug-berkas{display:flex; flex-direction:column; gap:16px}
+
+.panel-unggah .ug-h3-kecil{margin:0 0 8px}
+.ug-facts{display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin:0}
+.ug-fact{padding:12px 16px; border:1px solid var(--u-line); border-radius:12px; background:var(--u-card); min-width:0}
+.ug-fact dt{font-size:13px; line-height:17px; color:var(--u-muted); font-weight:500}
+.ug-fact dd{margin:4px 0 0; display:flex; align-items:flex-start; gap:6px; font-weight:600; font-size:16px; line-height:24px; color:var(--u-ink)}
+.ug-fact dd svg{color:var(--u-excel); margin-top:3px}
+.ug-fact.is-warn dd{color:var(--u-warn)}
+.ug-fact.is-warn dd svg{color:var(--u-warn)}
+
+.ug-form{border:1px solid var(--u-line); border-radius:20px; overflow:hidden; background:var(--u-card)}
+.ug-form-h{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 16px; padding:16px 24px; background:var(--u-sunken); border-bottom:1px solid var(--u-line)}
+.ug-form-h .ug-sub{display:block}
+.ug-form-b{display:grid; grid-template-columns:1fr 1fr 1fr; gap:24px; padding:24px}
+.ug-field{display:flex; flex-direction:column; gap:6px; min-width:0}
+.ug-field-penuh{grid-column:1 / -1}
+.ug-field-penuh .ug-input{max-width:520px}
+/* Langkah 2 — wilayah dua tahap: provinsi, lalu kabupaten/kota */
+.ug-wilayah{display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:760px}
+@media (max-width:600px){.ug-wilayah{grid-template-columns:1fr}}
+
+/* Jendela "Lihat isi berkas" (Langkah 2, 16 Des): 40 tabel template, ✓ ada isi / ✗ kosong.
+   Warna sama dengan daftar periksa data minimum (--verify / --stamp); kepala tabel tetap saat digulir. */
+.modal-isi-berkas{width:min(720px, 100%)}
+.isi-berkas-gulir{max-height:58vh; overflow:auto; border:1px solid var(--rule); border-radius:12px}
+/* 16 Des (Gilang): tabel pas selebar jendela (tanpa gulir samping) agar kolom ✓/✗ langsung terlihat; nama tabel boleh turun baris. */
+.isi-berkas-gulir{overflow-x:hidden}
+.isi-berkas-tabel{width:100%; table-layout:fixed; border-collapse:collapse; font-size:13.5px; line-height:1.45}
+.isi-berkas-tabel td:nth-child(2){white-space:normal; overflow-wrap:anywhere}
+.isi-berkas-tabel th{position:sticky; top:0; text-align:left; background:var(--surface-2); color:var(--ink);
+  padding:8px 12px; border-bottom:1px solid var(--rule)}
+.isi-berkas-tabel td{padding:7px 12px; border-bottom:1px solid var(--rule-soft); color:var(--ink-2); vertical-align:top}
+.isi-berkas-tabel tr:last-child td{border-bottom:0}
+.isi-berkas-tabel th:first-child, .isi-berkas-tabel td:first-child{white-space:nowrap; width:84px}
+.isi-berkas-tabel th:last-child, .isi-berkas-tabel .isi-tanda{text-align:center; width:56px}
+.isi-ok, .isi-x{font-weight:700; font-size:15px}
+.isi-ok{color:var(--verify)}
+.isi-x{color:var(--stamp)}
+/* Jendela "Berkas ditolak: …" (17 Des, permintaan Gilang): kepala (judul + ×) tetap, isinya — alasan + daftar
+   40 tabel — digulir sebagai satu daftar; kepala tabel tetap terlihat saat digulir. Hanya × / Esc yang menutup. */
+.modal-berkas-ditolak{width:min(720px, 100%); display:flex; flex-direction:column; overflow:hidden; padding-bottom:0}
+.modal-berkas-ditolak .modal-h{flex:0 0 auto; align-items:flex-start}
+.modal-berkas-ditolak .modal-j{color:var(--stamp)}
+.tolak-ic{flex:0 0 auto; display:grid; place-items:center; width:26px; height:26px; margin-top:1px; border-radius:50%;
+  background:var(--stamp); color:var(--surface); font-weight:800; font-size:16px; line-height:1}
+.tolak-isi{flex:1 1 auto; min-height:0; overflow:auto; padding-bottom:20px}
+.tolak-sub code{white-space:normal; overflow-wrap:anywhere}
+.tolak-alasan{font-size:14.5px; color:var(--ink-2); line-height:1.6}
+.tolak-ring{margin-top:12px}
+.modal-berkas-ditolak .isi-berkas-gulir{max-height:none; overflow:visible}
+.ug-bps-btn{margin-top:6px; padding:5px 12px; font-size:13.5px; line-height:20px; min-height:0; border-radius:8px}

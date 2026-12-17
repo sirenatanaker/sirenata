@@ -1,0 +1,47 @@
+/* ═══ css/langkah-4-unduh-hasil/01-halaman-unduh-hasil.css — dipindah 16 Des 2026 (pemindahan per langkah, aturan tidak diubah) dari: css/06-halaman-indikator.css ═══ */
+/* ── Langkah 4 — Unduh Hasil ── */
+.unduh-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin-top:18px}
+/* Kartu unduhan timbul (gaya sama dengan kartu "Unduh template Excel" di Unggah Data): garis tepi + bayangan,
+   naik sedikit saat disorot; tepi hijau (Excel) / biru (Word) saat disorot. */
+.unduh-kartu{display:flex; flex-direction:column; gap:10px; padding:20px; border:1px solid var(--u-line-strong, #8E8E96);
+  border-radius:14px; background:var(--u-card); box-shadow:0 1px 2px rgba(20,33,61,.10), 0 6px 16px rgba(20,33,61,.12);
+  transition:border-color .15s, box-shadow .15s, transform .15s}
+.unduh-kartu:hover{transform:translateY(-2px); box-shadow:0 2px 4px rgba(20,33,61,.12), 0 12px 26px rgba(20,33,61,.18)}
+.unduh-kartu.is-xlsx:hover{border-color:#1D7A45}
+.unduh-kartu.is-docx:hover{border-color:#2B579A}
+:root[data-theme="dark"] .unduh-kartu{box-shadow:0 1px 2px rgba(0,0,0,.5), 0 6px 16px rgba(0,0,0,.45)}
+:root[data-theme="dark"] .unduh-kartu:hover{box-shadow:0 2px 4px rgba(0,0,0,.55), 0 12px 26px rgba(0,0,0,.55)}
+@media (prefers-reduced-motion:reduce){.unduh-kartu:hover{transform:none}}
+.unduh-kartu-h{display:flex; align-items:center; gap:12px}
+.unduh-ikon{flex:0 0 auto; width:44px; height:44px; border-radius:12px; display:grid; place-items:center}
+.unduh-ikon img{display:block; width:26px; height:26px; object-fit:contain}
+.unduh-ikon .fa-file-word{font-size:26px; line-height:1}
+.unduh-ikon.is-xlsx{background:#E6F4EA}
+.unduh-ikon.is-docx{background:#E8EEF8; color:#2B579A}
+:root[data-theme="dark"] .unduh-ikon.is-xlsx{background:rgba(29,122,69,.22)}
+:root[data-theme="dark"] .unduh-ikon.is-docx{background:rgba(43,87,154,.28); color:#8DB0E6}
+/* Selebar halaman lain (sama dengan bar langkah) */
+.unduh-utama{margin:0}
+.unduh-kartu .ug-btn svg{flex:none}
+/* Catatan status di bawah ringkasan — tabel yang kurang / cek gagal + jalan ke Lembar Kerja */
+.unduh-status{display:flex; gap:12px; align-items:flex-start; margin-top:12px; padding:12px 16px; border-radius:12px;
+  border:1px solid color-mix(in srgb, #B45309 35%, var(--u-line)); background:color-mix(in srgb, #B45309 7%, var(--u-card))}
+.unduh-status.is-bad{border-color:color-mix(in srgb, #B42318 40%, var(--u-line)); background:color-mix(in srgb, #B42318 7%, var(--u-card))}
+.unduh-status-ik{flex:none; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; margin-top:1px;
+  background:#B45309; color:#fff; font:700 14px/1 var(--sans)}
+.unduh-status.is-bad .unduh-status-ik{background:#B42318}
+.unduh-status-isi p{margin:0 0 8px; font-size:14.5px; line-height:1.55; color:var(--u-ink, var(--ink))}
+.unduh-status-kode{font-family:var(--mono); font-size:12.5px; color:var(--u-subtle)}
+.unduh-status-b{border:0; background:none; padding:0; font:700 14.5px/1.4 var(--sans); color:var(--u-brand); cursor:pointer}
+.unduh-status-b:hover{text-decoration:underline}
+.unduh-status-b:focus-visible{outline:2px solid var(--u-focus); outline-offset:2px; border-radius:4px}
+.unduh-j{font-size:17.5px; font-weight:700; color:var(--ink)}
+.unduh-kartu .unduh-format{font-size:13px; color:var(--muted)}
+.unduh-kartu ul{margin:0; padding-left:18px; font-size:14px; line-height:1.6; color:var(--ink-2)}
+.unduh-kartu .ug-btn{align-self:flex-start; margin-top:auto}
+/* Ringkasan Daerah · Data · Proyeksi · Tahun dasar · Status dalam satu kotak bergaris */
+.unduh-ringkas{display:flex; flex-wrap:wrap; align-items:center; gap:8px 0; margin-top:10px; padding:12px 16px;
+  border:1px solid var(--u-line-strong, #8E8E96); border-radius:12px; background:var(--u-sunken, #EFEFF1); font-size:14px; color:var(--ink-2)}
+.unduh-ringkas > span{padding:0 16px; border-left:1px solid var(--u-line, #E1E1E5)}
+.unduh-ringkas > span:first-child{padding-left:0; border-left:0}
+.unduh-ringkas b{color:var(--ink)}

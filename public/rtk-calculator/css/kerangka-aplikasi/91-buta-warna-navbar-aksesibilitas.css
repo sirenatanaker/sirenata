@@ -1,0 +1,268 @@
+/* ═══ css/kerangka-aplikasi/91-buta-warna-navbar-aksesibilitas.css — dipindah 16 Des 2026 (pemindahan per langkah, aturan tidak diubah) dari: css/11-buta-warna-navbar-aksesibilitas.css ═══ */
+/* ── Mode buta warna (menu pilihan) — data-cvd di <html> ─────────────────────────
+ * Tanpa atribut = mati. "mh" = parsial merah–hijau (protan/deutan, paling umum),
+ * "bk" = parsial biru–kuning (tritan), "total" = tanpa warna (akromatopsia).
+ * Tiap mode mengganti variabel makna (--verify = BENAR/OK, --stamp = SALAH/NEGATIF, --warn).
+ * Semua mode menambah tanda bentuk: ✓/✗ di sel cek, garis putus-putus di sel isian,
+ * garis bawah pada angka negatif & isian salah — makna tidak hanya dibawa warna.
+ */
+.cvd-toggle .tt-icon{display:inline-grid; place-items:center}
+.cvd-toggle .tt-mata{display:block; width:20px; height:20px}
+:root[data-cvd] .cvd-toggle{border-color:var(--brand); color:var(--brand); background:var(--brand-soft)}
+
+/* Parsial merah–hijau: OK biru, SALAH vermilion (Okabe–Ito) */
+:root[data-cvd="mh"]{
+  --verify:#0B5FA5; --verify-bg:#E1EEFA;
+  --stamp:#B8430A; --stamp-bg:#FDEBDD;
+  --warn:#7A5800; --warn-bg:#FFF3C9;
+  --a6:#0B5FA5; --a6-soft:#E1EEFA;      /* KK hijau → biru */
+  --a8:#B8430A; --a8-soft:#FDEBDD;      /* TPT merah → vermilion */
+}
+:root[data-cvd="mh"][data-theme="dark"]{
+  --verify:#7DBDF5; --verify-bg:#10273F;
+  --stamp:#FFA366; --stamp-bg:#3A2110;
+  --warn:#F2D25C; --warn-bg:#332A0C;
+  --a6:#7DBDF5; --a6-soft:#10273F;
+  --a8:#FFA366; --a8-soft:#3A2110;
+}
+:root[data-cvd="mh"] .panel-unggah{
+  --u-excel:#0B5FA5; --u-excel-soft:#E1EEFA; --u-warn:#7A5800; --u-warn-soft:#FFF3C9;
+  --u-danger:#B8430A; --u-danger-soft:#FDEBDD;
+}
+:root[data-cvd="mh"][data-theme="dark"] .panel-unggah{
+  --u-excel:#7DBDF5; --u-excel-soft:#10273F; --u-warn:#F2D25C; --u-warn-soft:#332A0C;
+  --u-danger:#FFA366; --u-danger-soft:#3A2110;
+}
+
+/* Parsial biru–kuning: biru↔hijau & kuning↔merah muda sulit dibedakan; merah↔hijau tetap jelas.
+   OK hijau tua, SALAH merah tua (beda terang-gelap juga), PERINGATAN cokelat tua. */
+:root[data-cvd="bk"]{
+  --verify:#17703A; --verify-bg:#E2F2E7;
+  --stamp:#B3122E; --stamp-bg:#FBE3E8;
+  --warn:#5E4626; --warn-bg:#EFE7DC;
+  --a6:#17703A; --a6-soft:#E2F2E7;
+  --a8:#B3122E; --a8-soft:#FBE3E8;
+  /* Sel isian kuning sulit dikenali: diganti ungu muda yang jelas beda terang-gelapnya */
+  --isian-bg:#EDE6F5; --isian-th:#DCD0EC; --isian-ink:#3F2A63; --isian-garis:#8E78B5;
+}
+:root[data-cvd="bk"][data-theme="dark"]{
+  --verify:#74D49A; --verify-bg:#12301F;
+  --stamp:#FF8A9C; --stamp-bg:#3B1520;
+  --warn:#D8BC97; --warn-bg:#2F271C;
+  --a6:#74D49A; --a6-soft:#12301F;
+  --a8:#FF8A9C; --a8-soft:#3B1520;
+  --isian-bg:#2A2340; --isian-th:#352B52; --isian-ink:#D9CBF5; --isian-garis:#7C6AA8;
+}
+:root[data-cvd="bk"] .panel-unggah{
+  --u-excel:#17703A; --u-excel-soft:#E2F2E7; --u-warn:#5E4626; --u-warn-soft:#EFE7DC;
+  --u-danger:#B3122E; --u-danger-soft:#FBE3E8;
+}
+:root[data-cvd="bk"][data-theme="dark"] .panel-unggah{
+  --u-excel:#74D49A; --u-excel-soft:#12301F; --u-warn:#D8BC97; --u-warn-soft:#2F271C;
+  --u-danger:#FF8A9C; --u-danger-soft:#3B1520;
+}
+
+/* Total (tanpa warna): makna dibawa terang-gelap + tebal + bingkai + tanda bentuk */
+:root[data-cvd="total"]{
+  --verify:#2B2B2B; --verify-bg:#EDEDED;
+  --stamp:#000000; --stamp-bg:#D6D6D6;
+  --warn:#5C5C5C; --warn-bg:#F3F3F3;
+  --a6:#2B2B2B; --a6-soft:#EDEDED;
+  --a8:#000000; --a8-soft:#D6D6D6;
+}
+:root[data-cvd="total"][data-theme="dark"]{
+  --verify:#E6E6E6; --verify-bg:#2A2A2A;
+  --stamp:#FFFFFF; --stamp-bg:#454545;
+  --warn:#B5B5B5; --warn-bg:#202020;
+  --a6:#E6E6E6; --a6-soft:#2A2A2A;
+  --a8:#FFFFFF; --a8-soft:#454545;
+}
+:root[data-cvd="total"] .panel-unggah{
+  --u-excel:#2B2B2B; --u-excel-soft:#EDEDED; --u-warn:#5C5C5C; --u-warn-soft:#F3F3F3;
+  --u-danger:#000000; --u-danger-soft:#D6D6D6;
+}
+:root[data-cvd="total"][data-theme="dark"] .panel-unggah{
+  --u-excel:#E6E6E6; --u-excel-soft:#2A2A2A; --u-warn:#B5B5B5; --u-warn-soft:#202020;
+  --u-danger:#FFFFFF; --u-danger-soft:#454545;
+}
+:root[data-cvd="total"] td.is-neg,:root[data-cvd="total"] .ltab td.is-cek-salah,:root[data-cvd="total"] .toast.is-bad .toast-t{font-weight:700}
+:root[data-cvd="total"] .toast.is-bad{border:2px solid var(--stamp)}
+:root[data-cvd="total"] .toast.is-warn{border:2px dashed var(--warn)}
+
+/* Warna tetap (bukan variabel) yang bermakna benar/salah */
+
+:root[data-cvd="mh"] .btn-ok{background:#0B5FA5; box-shadow:0 2px 8px rgba(11,95,165,.28)}
+:root[data-cvd="mh"] .btn-ok:hover{background:#094F8A}
+:root[data-cvd="bk"] .btn-ok{background:#17703A; box-shadow:0 2px 8px rgba(23,112,58,.28)}
+:root[data-cvd="bk"] .btn-ok:hover{background:#125C2F}
+:root[data-cvd="total"] .btn-ok{background:#2B2B2B; box-shadow:0 2px 8px rgba(0,0,0,.28)}
+:root[data-cvd="total"] .btn-ok:hover{background:#000000}
+/* Tanda bentuk di samping warna — semua mode */
+:root[data-cvd] .ltab td.is-cek-ok::before{content:"\2713 "; font-family:var(--sans)}
+:root[data-cvd] .ltab td.is-cek-salah::before{content:"\2717 "; font-family:var(--sans)}
+:root[data-cvd] .ltab td.is-cek-salah{outline:2px dashed var(--stamp); outline-offset:-3px}
+:root[data-cvd] .cell-isian,:root[data-cvd] .xt-isian{border-style:dashed; border-width:1.5px}
+:root[data-cvd] td.is-neg{text-decoration:underline dotted; text-underline-offset:3px}
+:root[data-cvd] .tempel-sel.is-salah,:root[data-cvd] .ug-hint.is-salah{text-decoration:underline wavy; text-underline-offset:3px}
+:root[data-cvd] .ug-range.is-salah{border-style:dashed; border-width:2px}
+
+/* ── Navbar ringkas: Panduan, Buta warna & Mode gelap jadi tombol ikon bulat ── */
+/* Notifikasi berhasil: tombol Panduan tidak lagi mengambang, jadi turun ke dekat tepi bawah */
+.toast-wrap.toast-samping,
+:root[data-tampilan="lembar"] .toast-wrap.toast-samping{bottom:18px}
+@media (max-width:560px){ .toast-wrap.toast-samping{bottom:14px} }
+.panduan-toggle .tt-img{width:22px; height:22px}
+.panduan-toggle:hover .tt-img{animation:lompat .55s var(--ease)}
+/* Palet Abu Netral Fokus: ketiga ikon navbar (Panduan, Buta warna, Mode gelap) seragam biru utama.
+   Ikon berupa SVG currentColor (ikon PNG icons8 berwarna tetap, tidak bisa diwarnai ulang). */
+:root{--ikon-nav:#2F5BBF; --ikon-nav-soft:#E8EEFB}
+:root[data-theme="dark"]{--ikon-nav:#8AA8F0; --ikon-nav-soft:#1E2741}
+.nav-aksi .theme-toggle,
+:root[data-cvd] .nav-aksi .cvd-toggle{color:var(--ikon-nav); border-color:color-mix(in srgb, var(--ikon-nav) 40%, var(--rule-strong))}
+.nav-aksi .theme-toggle:hover,
+:root[data-cvd] .nav-aksi .cvd-toggle{background:var(--ikon-nav-soft)}
+:root[data-cvd] .nav-aksi .cvd-toggle{border-color:var(--ikon-nav)}
+.tt-info-i{stroke:var(--surface)}
+.tt-info-t{fill:var(--surface)}
+.nav-aksi{gap:8px}
+.nav-aksi .theme-toggle{
+  position:relative; width:40px; height:40px; min-width:40px; padding:0; border-radius:50%;
+  justify-content:center; gap:0;
+}
+.nav-aksi .theme-toggle .tt-label{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.nav-pisah{width:1px; height:26px; background:var(--rule-strong); margin:0 2px}
+#hdAksi:empty ~ .nav-pisah{display:none}
+@media (max-width:560px){ .nav-pisah{display:none} }
+.cvd-wrap{position:relative; display:inline-flex}
+.cvd-caret{
+  position:absolute; right:-2px; bottom:-2px; width:15px; height:15px; border-radius:50%;
+  display:grid; place-items:center; font-size:8.5px; line-height:1;
+  background:var(--surface); border:1px solid var(--rule-strong); color:var(--muted);
+}
+.cvd-menu{
+  position:fixed; z-index:70;   /* left/top dihitung skrip dari posisi tombol */ width:min(290px, calc(100vw - 24px));
+  padding:8px; border-radius:var(--r-lg); background:var(--surface); border:1px solid var(--rule);
+  box-shadow:var(--sh-3); text-align:left; animation:indMenuNaik .16s var(--ease) both;
+}
+.cvd-menu[hidden]{display:none}
+.cvd-menu-j{padding:4px 8px 6px; font-size:12px; font-weight:700; color:var(--muted)}
+.cvd-opsi{
+  appearance:none; cursor:pointer; width:100%; text-align:left; display:flex; align-items:flex-start; gap:10px;
+  margin-top:4px; padding:8px 10px; border-radius:var(--r); border:1px solid var(--rule-strong);
+  background:var(--surface-2); color:var(--ink-2); font-family:var(--sans); font-size:13.5px;
+  transition:background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.cvd-opsi:hover,.cvd-opsi:focus-visible{background:var(--surface); border-color:var(--brand); transform:translateY(-1px); outline:none}
+.cvd-opsi[aria-checked="true"]{border-color:var(--brand); background:var(--brand-soft); color:var(--brand)}
+.cvd-r{flex:0 0 auto; width:16px; height:16px; margin-top:2px; border-radius:50%; border:2px solid var(--rule-strong); display:grid; place-items:center}
+.cvd-opsi[aria-checked="true"] .cvd-r{border-color:var(--brand)}
+.cvd-opsi[aria-checked="true"] .cvd-r::after{content:""; width:8px; height:8px; border-radius:50%; background:var(--brand)}
+.cvd-opsi b{display:block; font-size:14px; font-weight:600; color:inherit}
+.cvd-opsi small{display:block; margin-top:2px; font-size:12.5px; color:var(--muted)}
+@media (prefers-reduced-motion: reduce){ .cvd-menu{animation:none} .cvd-opsi:hover{transform:none} }
+
+/* ── Aksesibilitas (8 Des 2026; dipindah ke navbar 15 Des 2026) ─────────────────────────────
+   Satu tombol di navbar (#btnAksesibilitas, gaya .theme-toggle) membuka panel di bawahnya.
+   Mode gelap/terang & mode buta warna kini ada DI DALAM panel. Warna HANYA dari token yang sudah ada. */
+.a11y-wrap{display:inline-flex}
+.a11y-toggle .fa-universal-access{font-size:21px; line-height:1}
+.a11y-toggle.is-aktif{position:relative}
+.a11y-toggle.is-aktif::after{
+  content:""; position:absolute; top:1px; right:1px; width:11px; height:11px; border-radius:50%;
+  background:var(--verify); border:2px solid var(--surface); box-shadow:var(--sh-1);
+}
+.a11y-panel{
+  /* left/top diisi skrip: tepat di bawah tombolnya, dijepit di dalam layar */
+  position:fixed; right:auto; top:64px; z-index:76;
+  width:min(370px, calc(100vw - 16px)); max-height:calc(100vh - 84px); overflow-y:auto; overscroll-behavior:contain;
+  background:var(--surface); border:1px solid var(--rule); border-radius:var(--r-lg); box-shadow:var(--sh-3);
+  font-family:var(--sans); color:var(--ink); animation:indMenuNaik .16s var(--ease) both;
+}
+.a11y-panel[hidden]{display:none}
+.a11y-kepala{
+  position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:10px; padding:14px 14px 14px 18px;
+  background:var(--ikon-nav); color:var(--surface);
+}
+.a11y-kepala .fa-universal-access{font-size:20px}
+.a11y-kepala h2{flex:1; margin:0; font:700 18px/1.2 var(--sans); color:inherit}
+.a11y-tutup{
+  width:36px; height:36px; border-radius:50%; display:grid; place-items:center; cursor:pointer; font-size:17px;
+  color:var(--surface); background:color-mix(in srgb, var(--surface) 18%, transparent);
+  border:1px solid color-mix(in srgb, var(--surface) 55%, transparent);
+}
+.a11y-tutup:hover{background:color-mix(in srgb, var(--surface) 30%, transparent)}
+.a11y-tutup:focus-visible{outline:3px solid var(--surface); outline-offset:2px}
+.a11y-isi{padding:14px 18px 18px}
+.a11y-sub{margin:4px 0 8px; font-size:12px; font-weight:700; color:var(--muted)}
+.a11y-seg{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px}
+.a11y-seg button{
+  appearance:none; cursor:pointer; padding:10px 8px; border-radius:var(--r); border:1px solid var(--rule-strong);
+  background:var(--surface-2); color:var(--ink-2); font:600 14.5px/1.2 var(--sans);
+  transition:background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.a11y-seg button .fa-solid{margin-right:4px}
+.a11y-seg button:hover{border-color:var(--ikon-nav)}
+.a11y-seg button[aria-checked="true"]{background:var(--ikon-nav); border-color:var(--ikon-nav); color:var(--surface)}
+.a11y-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px}
+.a11y-ubin{
+  appearance:none; cursor:pointer; min-height:84px; padding:12px 8px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; text-align:center;
+  border-radius:var(--r-lg); border:1px solid var(--rule-strong); background:var(--surface-2); color:var(--ink-2);
+  font:600 14px/1.25 var(--sans);
+  transition:background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.a11y-ubin .fa-solid{font-size:19px; color:var(--muted)}
+.a11y-ubin small{font-size:12px; font-weight:500; color:var(--muted)}
+.a11y-ubin:hover{border-color:var(--ikon-nav); transform:translateY(-1px)}
+/* Ubin yang menyala diwarnai penuh, sama dengan tombol Terang/Gelap yang terpilih (8 Des, permintaan Gilang),
+   supaya beda menyala/mati langsung terlihat. */
+.a11y-ubin[aria-pressed="true"]{background:var(--ikon-nav); border-color:var(--ikon-nav); color:var(--surface); box-shadow:var(--sh-2)}
+.a11y-ubin[aria-pressed="true"] .fa-solid,.a11y-ubin[aria-pressed="true"] small{color:var(--surface)}
+.a11y-ubin[aria-pressed="true"]:hover{border-color:var(--ikon-nav)}
+.a11y-seg button:focus-visible,.a11y-ubin:focus-visible,.a11y-reset:focus-visible,.a11y-cvd .cvd-opsi:focus-visible{outline:3px solid var(--focus); outline-offset:2px}
+.a11y-cvd{margin-top:10px; padding:8px; border-radius:var(--r-lg); border:1px solid var(--rule); background:var(--sunk)}
+.a11y-cvd[hidden]{display:none}
+.a11y-cvd .cvd-opsi:first-child{margin-top:0}
+.a11y-reset{
+  appearance:none; cursor:pointer; width:100%; margin-top:16px; padding:13px; border:0; border-radius:var(--r-lg);
+  background:var(--stamp); color:var(--surface); font:700 15px/1.2 var(--sans);
+}
+.a11y-reset .fa-solid{margin-right:6px}
+.a11y-reset:hover{filter:brightness(.94)}
+@media (prefers-reduced-motion: reduce){ .a11y-panel{animation:none} .a11y-ubin:hover{transform:none} }
+
+/* — Fitur — */
+/* — Fitur — */
+/* Gangguan Motorik: sasaran klik lebih besar, cincin fokus tebal, tanpa animasi */
+:root[data-a11y-motorik] *,:root[data-a11y-motorik] *::before,:root[data-a11y-motorik] *::after{
+  animation-duration:.001ms !important; animation-iteration-count:1 !important; transition:none !important; scroll-behavior:auto !important}
+:root[data-a11y-motorik] :is(button,[role="button"],[role="tab"],a,select){min-height:40px}
+:root[data-a11y-motorik] :is(button,[role="button"],[role="tab"],a,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid var(--focus) !important; outline-offset:3px !important}
+/* Disleksia: tanpa huruf baru — jarak huruf, kata, dan baris dilonggarkan; angka tabel tetap rapat */
+:root[data-a11y-disleksia] body{letter-spacing:.04em; word-spacing:.14em}
+:root[data-a11y-disleksia] :is(p,li,.hint,.toast-d,.lembar-cat,.ug-hint,small,label){line-height:1.75}
+:root[data-a11y-disleksia] :is(p,li,.hint,.lembar-cat){text-align:left}
+:root[data-a11y-disleksia] :is(td,.c-num,input,code){letter-spacing:normal; word-spacing:normal}
+/* Teks Besar: seluruh halaman diperbesar ±15% (ukuran di CSS memakai px, jadi lewat zoom). Popup app.js
+   mengoreksi posisinya (kotakCss di app.js); panduan driver.js (pustaka) dikembalikan ke skala 1 supaya
+   sorotan & kotaknya tetap pas pada elemen yang ditunjuk (1 ÷ 1,15 = 0,8696). */
+:root[data-a11y-besar]{zoom:1.15}
+:root[data-a11y-besar] :is(.driver-overlay,.driver-popover,.driver-active-element-pseudo){zoom:.8696}
+/* Kontras Tinggi: teks abu-abu memakai warna teks utama, garis memakai garis tegas (token yang sudah ada) */
+:root[data-a11y-kontras]{--muted:var(--ink-2); --ink-2:var(--ink); --rule:var(--rule-strong); --rule-soft:var(--rule-strong)}
+:root[data-a11y-kontras] .panel-unggah{--u-muted:var(--u-ink); --u-subtle:var(--u-ink); --u-line:var(--u-line-strong)}
+/* Highlight Tautan: tautan bergaris bawah tebal + bingkai; tombol diberi garis putus-putus */
+:root[data-a11y-tautan] a{text-decoration:underline !important; text-decoration-thickness:2px !important; text-underline-offset:3px;
+  background:var(--ikon-nav-soft); outline:2px solid var(--ikon-nav); outline-offset:2px; border-radius:3px}
+:root[data-a11y-tautan] :is(button,[role="button"],[role="tab"]):not(.a11y-panel *){outline:2px dashed var(--ikon-nav); outline-offset:2px}
+/* Panduan Baca: garis pemandu mengikuti kursor */
+.a11y-garis{
+  position:fixed; left:0; right:0; top:40%; height:42px; z-index:74; pointer-events:none;
+  border-top:2px solid var(--ikon-nav); border-bottom:2px solid var(--ikon-nav);
+  background:color-mix(in srgb, var(--ikon-nav) 10%, transparent);
+}
+.a11y-garis[hidden]{display:none}
+/* Mode Suara: teks yang sedang dibacakan ditandai */
+:root[data-a11y-suara] .a11y-dibaca{outline:3px solid var(--ikon-nav) !important; outline-offset:2px}
+@media print{ .a11y-panel,.a11y-garis{display:none !important} }

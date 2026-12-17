@@ -28,7 +28,7 @@
     @endphp
 
     <div
-        class="px-3 py-5 sm:px-7 sm:py-7 lg:px-10 lg:py-8 max-w-7xl mx-auto space-y-6"
+        class="px-3 py-5 sm:px-7 sm:py-7 lg:px-10 lg:py-8 max-w-full mx-auto space-y-6"
         x-data="{
             filter: 'all',
             counts: {
@@ -379,7 +379,7 @@
                                             {{ $initialsOf($leaderName) }}
                                         </span>
                                     @endif
-                                    <div class="min-w-0 flex-1 max-w-[92%] space-y-1.5">
+                                    <div class="min-w-0 flex-1 space-y-1.5">
                                         <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                                             <div class="flex items-center gap-1.5 min-w-0">
                                                 <p class="text-sm sm:text-[15px] font-semibold text-slate-900 truncate">
@@ -397,7 +397,7 @@
                                             </span>
                                         </div>
                                         @if (!empty($leaderMetaParts))
-                                            <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed break-words" title="{{ implode(' | ', $leaderMetaParts) }}">
+                                            <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed break-words max-w-[80%]" title="{{ implode(' | ', $leaderMetaParts) }}">
                                                 @foreach ($leaderMetaParts as $partIdx => $part)
                                                     @if ($partIdx > 0)<span class="text-slate-300 mx-1.5" aria-hidden="true">|</span>@endif<span class="{{ $partIdx === 1 ? 'font-medium text-slate-700' : 'text-slate-500' }}">{{ $part }}</span>
                                                 @endforeach
@@ -428,7 +428,7 @@
                                                 {{ $initialsOf($memberName) }}
                                             </span>
                                         @endif
-                                        <div class="min-w-0 flex-1 max-w-[92%] space-y-1.5">
+                                        <div class="min-w-0 flex-1 space-y-1.5">
                                             <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                                                 <div class="flex items-center gap-1.5 min-w-0">
                                                     <p class="text-sm sm:text-[15px] {{ $memberIsMe ? 'font-semibold text-slate-900' : 'font-medium text-slate-800' }} truncate">
@@ -443,7 +443,7 @@
                                                 </span>
                                             </div>
                                             @if (!empty($memberMetaParts))
-                                                <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed break-words" title="{{ implode(' | ', $memberMetaParts) }}">
+                                                <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed break-words max-w-[80%]" title="{{ implode(' | ', $memberMetaParts) }}">
                                                     @foreach ($memberMetaParts as $partIdx => $part)
                                                         @if ($partIdx > 0)<span class="text-slate-300 mx-1.5" aria-hidden="true">|</span>@endif<span class="{{ $partIdx === 1 ? 'font-medium text-slate-700' : 'text-slate-500' }}">{{ $part }}</span>
                                                     @endforeach

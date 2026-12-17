@@ -1,0 +1,85 @@
+/* ═══ css/langkah-2-unggah-data/03-isian-formulir-tahun.css — dipindah 16 Des 2026 (pemindahan per langkah, aturan tidak diubah) dari: css/03-unduh-data-unggah.css ═══ */
+.ug-range{display:flex; align-items:center; border:1px solid var(--u-line-strong); border-radius:12px; background:var(--u-card)}
+.ug-range:focus-within{outline:2px solid var(--u-focus); border-color:var(--u-focus)}
+.ug-range.is-salah{border-color:var(--u-danger)}
+.panel-unggah .ug-range-in{
+  flex:1; min-width:0; width:auto; height:42px; padding:0; border:0; background:transparent; box-shadow:none;
+  color:var(--u-ink); text-align:center; font:500 16px/22px var(--sans); font-variant-numeric:tabular-nums; outline:none;
+  -moz-appearance:textfield;
+}
+.ug-range-in::-webkit-outer-spin-button,.ug-range-in::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+.ug-range-sd{font-size:13px; color:var(--u-subtle); padding:0 4px}
+.panel-unggah .ug-input{
+  width:100%; height:44px; padding:0 36px 0 12px; border:1px solid var(--u-line-strong); border-radius:12px;
+  background-color:var(--u-card); color:var(--u-ink); font:500 16px/22px var(--sans); font-variant-numeric:tabular-nums;
+  appearance:none; -webkit-appearance:none;
+  background-image:linear-gradient(45deg, transparent 50%, var(--u-muted) 50%), linear-gradient(135deg, var(--u-muted) 50%, transparent 50%);
+  background-position:calc(100% - 18px) 19px, calc(100% - 13px) 19px; background-size:5px 5px; background-repeat:no-repeat;
+}
+.panel-unggah .ug-input:focus{outline:2px solid var(--u-focus); outline-offset:0; border-color:var(--u-focus)}
+
+/* Isian rentang tahun & tahun dasar timbul: jelas bisa diklik/diatur */
+.ug-range,.panel-unggah .ug-input{
+  box-shadow:0 1px 2px rgba(20,33,61,.08), 0 4px 10px rgba(20,33,61,.08), inset 0 1px 0 rgba(255,255,255,.6);
+  transition:border-color .15s, box-shadow .15s, transform .15s;
+}
+.ug-range:hover,.panel-unggah .ug-input:hover{
+  border-color:var(--u-brand); transform:translateY(-1px);
+  box-shadow:0 2px 4px rgba(20,33,61,.10), 0 8px 18px rgba(20,33,61,.13), inset 0 1px 0 rgba(255,255,255,.6);
+}
+.ug-range:focus-within,.panel-unggah .ug-input:focus{transform:translateY(-1px)}
+.ug-range.is-salah,.ug-range.is-salah:hover{border-color:var(--u-danger); box-shadow:0 0 0 3px color-mix(in srgb, var(--u-danger) 18%, transparent)}
+.panel-unggah .ug-range-in{cursor:text}
+/* Rentang tahun berupa dropdown (pilih, bukan ketik): panah kecil seperti isian Tahun dasar */
+.panel-unggah .ug-range-in.ug-range-pilih{
+  cursor:pointer; appearance:none; -webkit-appearance:none; padding:0 30px 0 16px; text-align:center; text-align-last:center;
+  background-image:linear-gradient(45deg, transparent 50%, var(--u-muted) 50%), linear-gradient(135deg, var(--u-muted) 50%, transparent 50%);
+  background-position:calc(100% - 18px) 19px, calc(100% - 13px) 19px; background-size:5px 5px; background-repeat:no-repeat;
+}
+.panel-unggah .ug-range-pilih option{color:var(--u-ink); background:var(--u-card)}
+.panel-unggah .ug-input{cursor:pointer}
+:root[data-theme="dark"] .ug-range,:root[data-theme="dark"] .panel-unggah .ug-input{box-shadow:0 1px 2px rgba(0,0,0,.5), 0 4px 12px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05)}
+:root[data-theme="dark"] .ug-range:hover,:root[data-theme="dark"] .panel-unggah .ug-input:hover{box-shadow:0 2px 4px rgba(0,0,0,.55), 0 8px 20px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06)}
+:root[data-theme="dark"] .ug-range.is-salah{box-shadow:0 0 0 3px color-mix(in srgb, var(--u-danger) 25%, transparent)}
+
+.ug-tl{padding:0 24px 24px}
+.ug-tl-bar{display:flex; gap:3px}
+.ug-tl-y{flex:1; text-align:center; font-size:12px; line-height:15px; color:var(--u-subtle); font-variant-numeric:tabular-nums; min-width:0}
+.ug-tl-c{height:10px; border-radius:3px; background:var(--u-sunken); margin-bottom:4px}
+.ug-tl-pdk{display:none}
+.ug-tl-y.is-hist .ug-tl-c{background:var(--u-brand)}
+.ug-tl-y.is-proj .ug-tl-c{background:var(--u-excel)}
+.ug-tl-y.is-dasar{color:var(--u-ink); font-weight:700}
+.ug-tl-y.is-dasar .ug-tl-c{box-shadow:0 0 0 2px var(--u-card), 0 0 0 4px var(--u-ink)}
+.ug-legend{display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:12px; font-size:13px; color:var(--u-muted)}
+.ug-legend i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px}
+.ug-legend i.is-hist{background:var(--u-brand)}
+.ug-legend i.is-proj{background:var(--u-excel)}
+.ug-legend i.is-dasar{background:var(--u-card); box-shadow:0 0 0 2px var(--u-ink)}
+.ug-param-cat{margin:0 24px 24px}
+.ug-param-cat .flist{margin:4px 0 0; padding-left:18px}
+
+.ug-aksi-kiri{display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; min-width:0}
+.ug-hint.is-salah{color:var(--u-danger); font-weight:500}
+
+@media (max-width:900px){
+  .ug-facts{grid-template-columns:1fr 1fr}
+  .ug-form-b{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .ug-grid{grid-template-columns:minmax(0, 1fr)}
+  .ug-pad{padding:24px}
+  .ug-alt{grid-template-columns:1fr}
+  .ug-aksi{padding:16px}
+}
+@media (max-width:480px){
+  .ug-pad{padding:18px; gap:20px}
+  .ug-form-h,.ug-form-b{padding:16px}
+  .ug-tl{padding:0 16px 16px}
+  .ug-param-cat{margin:0 16px 16px}
+  .ug-tl-y{font-size:11px}
+  .ug-tl-pjg{display:none}
+  .ug-tl-pdk{display:inline}
+  .ug-drop{padding:32px 16px}
+  .ug-aksi-b,.ug-aksi-b .ug-btn{width:100%}
+}

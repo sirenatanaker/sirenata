@@ -1,0 +1,95 @@
+/* ═══ css/langkah-3-lembar-kerja/01-bar-indikator.css — dipindah 16 Des 2026 (pemindahan per langkah, aturan tidak diubah) dari: css/03-unduh-data-unggah.css, css/06-halaman-indikator.css ═══ */
+/* Tab hasil selama mesin belum menghitung */
+.tab.is-locked{color:var(--muted)}
+.tab.is-locked[aria-selected="true"]{color:#FFFFFF}
+:root[data-theme="dark"] .tab.is-locked[aria-selected="true"]{color:#08131A}
+
+.nota-atas{max-width:none; margin-bottom:18px}
+.kosong{text-align:center}
+
+.kosong .lede{max-width:100%; margin-left:auto; margin-right:auto}
+
+code{
+  font-family:var(--mono); font-size:.87em; font-weight:500;
+  background:var(--surface-2); color:var(--ink-2);
+  padding:2px 6px; border-radius:var(--r-sm);
+  border:1px solid var(--rule-soft);
+}
+
+/* ── Bar 11 indikator ───────────────────────────────────── */
+/* Menempel di atas saat digulir */
+.indbar{
+  position:sticky; top:0; z-index:40;
+  display:flex; gap:4px; margin-top:22px; padding:5px;
+  border-radius:var(--r-lg); background:var(--surface-2);
+  border:1px solid var(--rule); box-shadow:var(--sh-2);
+  overflow-x:auto; overflow-y:hidden; scrollbar-width:thin;
+}
+.indbar.is-sembunyi{display:none}
+.ib{
+  appearance:none; cursor:pointer; flex:0 0 auto;
+  display:inline-flex; align-items:center; gap:8px;
+  border:0; background:transparent; border-radius:var(--r);
+  padding:7px 14px 7px 8px;
+  color:var(--ink-2); font-family:var(--sans); font-size:14px; font-weight:600;
+  white-space:nowrap;
+  transition:color var(--t) var(--ease), background-color var(--t) var(--ease);
+}
+.ib:hover{color:var(--ink); background:var(--veil)}
+.ib-no{
+  display:inline-grid; place-items:center; min-width:22px; height:22px; padding:0 6px;
+  border-radius:999px; border:1px solid var(--rule-strong); background:var(--surface);
+  font-family:var(--mono); font-size:11.5px; font-weight:600; color:var(--muted);
+}
+.ib.is-on{color:#FFFFFF; background-image:var(--grad-biru); box-shadow:var(--sh-1)}
+.ib.is-on .ib-no{background:rgba(255,255,255,.22); border-color:rgba(255,255,255,.5); color:#FFFFFF}
+/* Tombol indikator berdropdown: panah kecil; berputar saat dropdown terbuka */
+.ib-caret{font-size:11px; margin-left:-3px; opacity:.65; transition:transform var(--t) var(--ease)}
+.ib.is-buka .ib-caret{transform:rotate(180deg); opacity:1}
+.ib.is-buka:not(.is-on){color:var(--ink); background:var(--veil); box-shadow:inset 0 0 0 1px var(--rule-strong)}
+/* 11 indikator: di layar laptop dirapatkan sedikit supaya semuanya muat tanpa digeser */
+@media (min-width:901px) and (max-width:1535px){
+  .indbar{gap:2px}
+  .ib{gap:6px; padding:7px 9px 7px 6px; font-size:13.5px}
+}
+
+/* Dropdown karakteristik (melayang di bawah tombol indikator) */
+.ind-menu{
+  position:fixed; z-index:70; min-width:250px; max-width:calc(100vw - 16px);
+  overflow-y:auto; overscroll-behavior:contain;
+  padding:6px; border-radius:var(--r-lg);
+  background:var(--surface); border:1px solid var(--rule); box-shadow:var(--sh-3);
+  animation:indMenuMasuk .16s var(--ease) both;
+}
+@keyframes indMenuMasuk{ from{opacity:0; transform:translateY(-4px)} to{opacity:1; transform:none} }
+.ind-menu-j{
+  padding:6px 10px 8px; margin-bottom:2px; font-size:11.5px; font-weight:700;
+  color:var(--muted); border-bottom:1px solid var(--rule);
+}
+/* Tiap pilihan berbingkai sendiri supaya batasnya jelas; timbul saat disorot */
+.ind-menu-b{
+  appearance:none; cursor:pointer; width:100%;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  margin-top:5px; padding:8px 10px;
+  border:1px solid var(--rule-strong); border-radius:var(--r); background:var(--surface-2);
+  color:var(--ink-2); font-family:var(--sans); font-size:14px; font-weight:600; text-align:left;
+  transition:background-color var(--t) var(--ease), color var(--t) var(--ease), transform var(--t) var(--ease),
+    border-color var(--t) var(--ease), box-shadow var(--t) var(--ease);
+}
+.ind-menu-b:hover,.ind-menu-b:focus-visible{
+  background:var(--surface); color:var(--ink); border-color:var(--brand);
+  transform:translateY(-1px); box-shadow:var(--sh-2); outline:none;
+}
+.ind-menu-b:focus-visible{box-shadow:0 0 0 2px var(--brand-soft), var(--sh-2)}
+.ind-menu-b.is-on{color:var(--brand); border-color:var(--brand); background:var(--brand-soft)}
+.ind-menu-b.is-on .ind-menu-n::before{content:"\2713"; margin-right:6px}
+.ind-menu-l{display:flex; flex-direction:column; gap:1px}
+.ind-menu-k{font-size:12px; font-weight:500; color:var(--muted)}
+/* Status karakteristik kosong di kepala halaman indikator */
+.ipanel-status{display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px; font-size:12.5px; font-weight:600;
+  color:var(--warn, #8a5a00); background:var(--warn-bg, #fff4dc); border:1px solid color-mix(in srgb, var(--warn, #8a5a00) 35%, transparent)}
+.ind-menu-kode{
+  flex:0 0 auto; padding:1px 7px; border-radius:999px; border:1px solid var(--rule-strong);
+  font-family:var(--mono); font-size:11.5px; font-weight:600; color:var(--muted); background:var(--surface-2);
+}
+@media (prefers-reduced-motion: reduce){ .ind-menu{animation:none} .ind-menu-b:hover{transform:none} }

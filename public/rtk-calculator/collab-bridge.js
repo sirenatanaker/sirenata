@@ -158,7 +158,6 @@
             .replace(/"/g, '&quot;');
     }
 
-    /* ── 1. Packaging & Hydrating Workspace State ─────────────────── */
 
     function hasNonEmptyTarget(targetObj) {
         if (!targetObj || typeof targetObj !== 'object') return false;
@@ -206,6 +205,8 @@
                 xtab: typeof XTAB !== 'undefined' ? XTAB : { awal: 'dasar', stab: null },
                 pelatihan: typeof PELATIHAN !== 'undefined' ? PELATIHAN : [],
                 catatan: typeof CATATAN !== 'undefined' ? CATATAN : {},
+                kunci: typeof KUNCI !== 'undefined' ? KUNCI : {},
+                usulan: typeof USULAN !== 'undefined' ? USULAN : {},
                 asalIsian: typeof ASAL_ISIAN !== 'undefined' ? ASAL_ISIAN : null,
                 odd: typeof ODD !== 'undefined' ? ODD : null,
                 berkas: {
@@ -267,6 +268,12 @@
             }
             if (typeof CATATAN !== 'undefined') {
                 CATATAN = (parsed.catatan && typeof parsed.catatan === 'object') ? parsed.catatan : {};
+            }
+            if (typeof KUNCI !== 'undefined') {
+                KUNCI = (parsed.kunci && typeof parsed.kunci === 'object') ? parsed.kunci : {};
+            }
+            if (typeof USULAN !== 'undefined') {
+                USULAN = (parsed.usulan && typeof parsed.usulan === 'object') ? parsed.usulan : {};
             }
             if (typeof ASAL_ISIAN !== 'undefined' && parsed.asalIsian && typeof parsed.asalIsian === 'object') {
                 ASAL_ISIAN = parsed.asalIsian;
@@ -348,7 +355,6 @@
         }
     }
 
-    /* ── 2. Save (Ketua Tim Only) ─────────────────────────────────── */
 
     function isReplacingOrUncalculated() {
         return typeof BERKAS === 'undefined' || !BERKAS || !BERKAS.diterapkan || typeof SIAP === 'undefined' || !SIAP;
@@ -455,7 +461,6 @@
         }, 1400);
     }
 
-    /* ── 3. Smart Polling Sync & Presence (Opsi 1) ────────────────── */
 
     function renderAvatarMarkup(avatarUrl, name, baseClass, extraClass, titleText) {
         const cls = `${baseClass}${extraClass ? ' ' + extraClass : ''}`;
@@ -583,7 +588,6 @@
         }
     }
 
-    /* ── 4. Read-Only Enforcement (Anggota Tim) ───────────────────── */
 
     function applyRoleLock() {
         if (!isProject || canEdit) return;
@@ -608,7 +612,6 @@
         });
     }
 
-    /* ── 5. Google Sheets-Style Comments & Floating Cell Popover ──── */
 
     let activeCommentId = null;
     let activePopoverAnchor = null;
@@ -1113,7 +1116,6 @@
         });
     }
 
-    /* ── 6. Hook into app.js lifecycle ────────────────────────────── */
 
     function installAppHooks() {
         if (typeof window.jadwalSimpan === 'function') {

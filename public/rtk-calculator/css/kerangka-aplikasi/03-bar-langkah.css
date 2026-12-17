@@ -1,0 +1,159 @@
+/* ═══ css/kerangka-aplikasi/03-bar-langkah.css — dipindah 16 Des 2026 (pemindahan per langkah, aturan tidak diubah) dari: css/03-unduh-data-unggah.css ═══ */
+/* Bar langkah: segmen panah yang tersambung ke kanan (bisa diklik; langkah 2–4 terkunci sebelum ada berkas) */
+.panel-unggah .steps{
+  display:flex; list-style:none; margin:0; padding:0;
+  /* Timbul: bayangan mengikuti bentuk panah (box-shadow terpotong clip-path) */
+  filter:drop-shadow(0 1px 1px rgba(20,33,61,.10)) drop-shadow(0 4px 10px rgba(20,33,61,.10));
+}
+.panel-unggah .step{
+  position:relative; flex:1 1 0; min-width:0; display:flex; align-items:center; gap:10px;
+  padding:13px 18px 13px 30px; margin-left:-10px; color:var(--u-subtle); background:var(--u-card);
+  cursor:pointer; outline:none;
+  clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%, 16px 50%);
+  transition:background .15s, color .15s, transform .15s;
+}
+.panel-unggah .step:first-child{
+  margin-left:0; padding-left:16px; border-radius:12px 0 0 12px;
+  clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%);
+}
+.panel-unggah .step:last-child{border-radius:0 12px 12px 0; clip-path:polygon(0 0, 100% 0, 100% 100%, 0 100%, 16px 50%)}
+.panel-unggah .step:hover{transform:translateY(-2px); background:color-mix(in srgb, var(--u-brand) 7%, var(--u-card))}
+.panel-unggah .step:active{transform:translateY(0)}
+:root[data-theme="dark"] .panel-unggah .steps{filter:drop-shadow(0 1px 1px rgba(0,0,0,.5)) drop-shadow(0 4px 12px rgba(0,0,0,.45))}
+/* Fokus keyboard: garis luar terpotong bentuk panah, jadi penandanya cincin pada lingkaran nomor */
+.panel-unggah .step:focus-visible .step-dot{box-shadow:0 0 0 3px var(--u-focus)}
+.panel-unggah .step-dot{
+  display:grid; place-items:center; width:28px; height:28px; flex:none; border-radius:999px;
+  border:2px solid var(--u-line-strong); font-weight:700; font-size:14px;
+  line-height:1; font-variant-numeric:tabular-nums;   /* angka tepat di tengah lingkaran */
+}
+.panel-unggah .step-txt{display:flex; flex-direction:column; min-width:0}
+.panel-unggah .step-l{font-weight:600; font-size:15px; line-height:21px}
+.panel-unggah .step-sub{font-size:13px; line-height:17px}
+.panel-unggah .step.is-done{background:var(--u-excel-soft); color:var(--u-excel)}
+.panel-unggah .step.is-done:hover{background:color-mix(in srgb, var(--u-excel) 18%, var(--u-card))}
+.panel-unggah .step.is-done .step-dot{background:var(--u-excel); border-color:var(--u-excel); color:var(--u-on-brand)}
+.panel-unggah .step.is-now{background:var(--u-brand); color:var(--u-on-brand)}
+.panel-unggah .step.is-now:hover{background:var(--u-brand-strong)}
+.panel-unggah .step.is-now .step-dot{border-color:var(--u-on-brand); color:var(--u-on-brand)}
+.panel-unggah .step.is-now .step-sub{opacity:.85}
+/* Langkah bisa diklik untuk pindah halaman; langkah yang sedang dibuka tidak bergerak saat disorot */
+.panel-unggah .step[role="button"]{cursor:pointer}
+.panel-unggah .step.is-now{cursor:default}
+.panel-unggah .step.is-now:hover{transform:none; background:var(--u-brand)}   /* warna tetap */
+.panel-unggah .step[role="button"]:focus-visible{outline:none}
+.panel-unggah .step.is-terkunci{cursor:not-allowed}
+.panel-unggah .step.is-terkunci:hover{transform:none; background:var(--u-card)}
+.panel-unggah .step.is-terkunci .step-txt{opacity:.75}
+/* Langkah SIAP dibuka (biru muda + label "Siap") beda jelas dari langkah TERKUNCI (pudar + gembok) */
+.panel-unggah .step.is-siap{background:color-mix(in srgb, var(--u-brand) 9%, var(--u-card)); color:var(--u-brand)}
+.panel-unggah .step.is-siap .step-dot{border-color:var(--u-brand)}
+.panel-unggah .step.is-siap:hover{background:color-mix(in srgb, var(--u-brand) 16%, var(--u-card))}
+.panel-unggah .step-tag{margin-left:auto; flex:none; font-size:12.5px; line-height:1; font-weight:700; padding:5px 9px;
+  border-radius:999px; background:var(--u-brand); color:var(--u-on-brand); white-space:nowrap}
+.panel-unggah .step.is-terkunci{color:color-mix(in srgb, var(--u-subtle) 75%, var(--u-card))}
+.panel-unggah .step.is-terkunci .step-dot{border-style:dashed}
+.panel-unggah .step-gembok{margin-left:auto; flex:none; display:grid; place-items:center; opacity:.8}
+/* Bar langkah = penanda status saja (tidak bisa diklik): tanpa kursor tangan & tanpa efek naik/berubah warna */
+.panel-unggah .steps.is-status .step{cursor:default}
+.panel-unggah .steps.is-status .step:hover{transform:none; background:var(--u-card)}
+.panel-unggah .steps.is-status .step.is-done:hover{background:var(--u-excel-soft)}
+.panel-unggah .steps.is-status .step.is-now:hover{background:var(--u-brand)}
+.panel-unggah .steps.is-status .step:not(.is-done):not(.is-now) .step-txt{opacity:.8}
+@media (max-width:760px){
+  .panel-unggah .step-sub{display:none}
+  .panel-unggah .step{padding:12px 14px 12px 26px; gap:8px}
+  .panel-unggah .step-l{font-size:14px; line-height:18px}
+}
+/* HP: satu baris ringkas — nomor langkah saja, nama hanya pada langkah yang sedang dibuka
+   (sebelumnya 4 baris bertumpuk ±260px di atas setiap halaman) */
+@media (max-width:600px){
+  .panel-unggah .steps{flex-direction:row; align-items:center; gap:6px; filter:none}
+  .panel-unggah .step,.panel-unggah .step:first-child,.panel-unggah .step:last-child{
+    flex:0 0 auto; margin-left:0; padding:7px; border-radius:999px; clip-path:none; border:1px solid var(--u-line);
+  }
+  .panel-unggah .step .step-txt,.panel-unggah .step-tag,.panel-unggah .step-gembok{display:none}
+  .panel-unggah .step.is-now{flex:1 1 auto; padding:7px 14px 7px 7px; border-color:var(--u-brand)}
+  .panel-unggah .step.is-now .step-txt{display:flex}
+  .panel-unggah .step.is-now .step-sub{display:block}
+  .panel-unggah .step.is-done{border-color:color-mix(in srgb, var(--u-excel) 35%, var(--u-line))}
+  .panel-unggah .step.is-siap{border-color:var(--u-brand)}
+  .panel-unggah .step:hover{transform:none}
+}
+
+/* Bar langkah di luar kartu: sama di halaman Unggah Data & hasil */
+.langkah-bar{display:block; margin-top:22px}
+.langkah-bar:empty{display:none}
+/* Halaman hasil: bar langkah lebih ringkas supaya tabel tetap lega */
+.langkah-bar.is-ringkas .step{padding:8px 16px 8px 28px}
+.langkah-bar.is-ringkas .step:first-child{padding-left:14px}
+.langkah-bar.is-ringkas .step-sub{display:none}
+.langkah-bar.is-ringkas .step-dot{width:22px; height:22px; font-size:12.5px; padding-top:1.5px}
+.langkah-bar.is-ringkas .step-l{font-size:14px}
+.langkah-bar + .indbar{margin-top:12px}
+
+/* Langkah mini di navbar — halaman hasil: bar 4 langkah jadi satu pil kecil
+   di tengah navbar (✓ Berkas — ✓ Parameter — ✓ Hitung — ④ Lihat hasil). Hanya penanda status, tidak bisa diklik.
+   Palet ikut bar langkah Unggah Data (--u-*, juga mode buta warna lewat .panel-unggah). */
+.hd-langkah{display:flex; justify-content:center; flex:0 1 auto; min-width:0; margin-inline:auto; font-size:13.5px; line-height:1}
+.hd-langkah[hidden]{display:none}
+.navbar:has(.hd-langkah:not([hidden])) .brand{flex:0 1 auto}
+.navbar:has(.hd-langkah:not([hidden])) .nav-aksi{margin-left:0}
+/* Rapi: jarak teks→garis = garis→bulatan berikutnya, dihitung dari variabel:
+   --ml-pl/--ml-pr = padding kiri/kanan langkah, --ml-w = panjang garis, --ml-a/--ml-b = jarak sebelum/sesudah garis
+   (a + pr = b + pl). Warna diredam: teks langkah selesai abu tua (hanya bulatan ✓ yang hijau), satu biru untuk langkah aktif. */
+.mini-langkah{
+  --ml-h:28px; --ml-dot:18px; --ml-pl:5px; --ml-pr:10px; --ml-w:12px; --ml-a:3px; --ml-b:8px;
+  display:flex; align-items:center; list-style:none; margin:0; padding:3px;
+  border:1px solid var(--u-line); border-radius:999px; background:var(--u-card); cursor:default;
+  box-shadow:0 1px 2px rgba(24,24,27,.05);
+}
+.mini-langkah .ml{
+  position:relative; display:flex; align-items:center; gap:7px; height:var(--ml-h);
+  padding:0 var(--ml-pr) 0 var(--ml-pl); border-radius:999px;
+  font-weight:500; color:var(--u-muted); white-space:nowrap;
+}
+.mini-langkah .ml + .ml{margin-left:calc(var(--ml-a) + var(--ml-w) + var(--ml-b))}
+.mini-langkah .ml + .ml::before{
+  content:""; position:absolute; top:50%; left:calc(-1 * (var(--ml-w) + var(--ml-b))); width:var(--ml-w); height:2px;
+  margin-top:-1px; border-radius:2px; background:var(--u-line-strong)}
+.mini-langkah .ml.is-done + .ml::before{background:color-mix(in srgb, var(--u-excel) 45%, var(--u-line))}
+.mini-langkah .ml.is-now{padding-right:12px; background:var(--u-brand); color:var(--u-on-brand); font-weight:700}
+.mini-langkah .ml-dot{
+  display:inline-grid; place-items:center; width:var(--ml-dot); height:var(--ml-dot); border-radius:50%; flex:0 0 auto;
+  font-size:11px; font-weight:800; line-height:1; border:1.5px solid currentColor}
+.mini-langkah .ml.is-done .ml-dot{background:var(--u-excel); border-color:var(--u-excel); color:var(--u-on-brand)}
+/* Angka langkah tetap tampil; langkah selesai diberi lencana ✓ kecil di sudut kanan bawah lingkaran */
+.panel-unggah .step-dot,.mini-langkah .ml-dot{position:relative}
+.dot-cek{position:absolute; right:-6px; bottom:-5px; width:14px; height:14px; border-radius:50%;
+  display:grid; place-items:center; background:#fff; color:var(--u-excel); border:1.5px solid var(--u-excel);
+  font-size:9px; font-weight:900; line-height:1}
+.mini-langkah .dot-cek{right:-5px; bottom:-4px; width:11px; height:11px; font-size:7.5px; border-width:1.2px}
+/* Layar sedang: nama langkah yang tidak aktif disembunyikan (cukup ✓ / nomor; nama lengkap di keterangan kursor).
+ Batas 1680px karena nama langkah cukup panjang (Konfigurasi Awal, Lembar Kerja, Unduh Hasil). */
+@media (max-width:1680px){
+  .mini-langkah{--ml-pr:5px; --ml-w:10px; --ml-a:5px; --ml-b:5px}
+  .mini-langkah .ml:not(.is-now) .ml-l{display:none}
+}
+/* Layar sempit: langkah mini turun ke baris sendiri di bawah judul & tombol, di tengah */
+@media (max-width:900px){
+  .hd-langkah{order:3; flex:1 1 100%; margin-inline:0}
+}
+/* HP: langkah mini masuk ke baris ikon (ⓘ 👁 🌙) yang masih kosong di kanan, supaya navbar tidak bertambah tinggi.
+   .nav-aksi dijadikan display:contents HANYA saat langkah mini tampil (halaman hasil) agar isinya bisa diurutkan
+   bersama #hdLangkah: baris 1 judul · baris 2 ikon + langkah mini · baris 3 ← Unggah Data · Unduh Data.
+   Layar yang terlalu sempit: langkah mini otomatis turun ke baris sendiri. */
+@media (max-width:560px){
+  .navbar:has(.hd-langkah:not([hidden])){column-gap:6px}
+  .navbar:has(.hd-langkah:not([hidden])) .brand{flex:1 1 100%}
+  .navbar:has(.hd-langkah:not([hidden])) .nav-aksi{display:contents}
+  .navbar:has(.hd-langkah:not([hidden])) #btnPanduan,
+  .navbar:has(.hd-langkah:not([hidden])) .a11y-wrap{order:1}
+  .navbar:has(.hd-langkah:not([hidden])) .hd-langkah{order:2; flex:0 1 auto; margin-left:auto; margin-right:0}
+  .navbar:has(.hd-langkah:not([hidden])) #hdAksi{order:3}
+  .navbar:has(.hd-langkah:not([hidden])){justify-content:flex-start}
+  .mini-langkah{--ml-h:26px; --ml-dot:16px; --ml-pl:5px; --ml-pr:5px; --ml-w:6px; --ml-a:3px; --ml-b:3px}
+  .mini-langkah .ml{gap:5px; font-size:12.5px}
+  .mini-langkah .ml.is-now{padding-right:9px}
+  .mini-langkah .ml-dot{font-size:9.5px}
+}
