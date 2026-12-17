@@ -113,10 +113,18 @@
         const el = $('#sirenataSyncStatus');
         if (!el) return;
         const txtEl = $('#sirenataSyncText');
+        const renderText = (target) => {
+            if (text.includes(' | ')) {
+                const [left, right] = text.split(' | ');
+                target.innerHTML = `${escapeHtml(left)}<span class="sirenata-sync-sep" aria-hidden="true">|</span>${escapeHtml(right)}`;
+            } else {
+                target.textContent = text;
+            }
+        };
         if (txtEl) {
-            txtEl.textContent = text;
+            renderText(txtEl);
         } else {
-            el.textContent = text;
+            renderText(el);
         }
         el.dataset.state = state;
         if (tooltip !== null) el.title = tooltip;
@@ -404,9 +412,9 @@
             lastSavedDataStr = payload.data;
             clearOfflineDraft();
             setSyncBadge(
-                lastSavedClock ? `Disimpan pukul ${lastSavedClock}` : 'Tersimpan otomatis',
+                lastSavedClock ? `Tersimpan otomatis | ${lastSavedClock}` : 'Tersimpan otomatis',
                 'saved',
-                lastSavedClock ? `Terakhir disimpan pukul ${lastSavedClock}` : 'Tersimpan otomatis'
+                lastSavedClock ? `Tersimpan otomatis pukul ${lastSavedClock}` : 'Tersimpan otomatis'
             );
             if (manual) {
                 showCollabToast(lastSavedClock
@@ -566,7 +574,7 @@
                 lastSavedClock = formatClockTime(json.last_edited_at);
                 hydrateFromPayload(json.data, { keepPage: true });
                 setSyncBadge(
-                    lastSavedClock ? `Diperbarui pukul ${lastSavedClock}` : 'Sudah terbaru',
+                    lastSavedClock ? `Diperbarui | ${lastSavedClock}` : 'Sudah terbaru',
                     'saved',
                     lastSavedClock ? `Diperbarui pukul ${lastSavedClock}` : 'Data sudah terbaru'
                 );
@@ -578,9 +586,9 @@
                 const clock = formatClockTime(json.last_edited_at) || lastSavedClock;
                 if (clock) lastSavedClock = clock;
                 setSyncBadge(
-                    clock ? `Disimpan pukul ${clock}` : 'Tersimpan otomatis',
+                    clock ? `Tersimpan otomatis | ${clock}` : 'Tersimpan otomatis',
                     'saved',
-                    clock ? `Terakhir disimpan pukul ${clock}` : 'Tersimpan otomatis'
+                    clock ? `Tersimpan otomatis pukul ${clock}` : 'Tersimpan otomatis'
                 );
             }
         } catch (e) {

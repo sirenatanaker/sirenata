@@ -5,22 +5,22 @@
 ])
 
 <div
-    class="sticky top-0 z-[80] -mx-[clamp(16px,3vw,48px)] px-[clamp(16px,3vw,48px)] py-2 bg-[#13416B] text-white flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-white/15 text-[13px] max-sm:static max-sm:px-4 max-sm:py-2.5 max-sm:gap-2"
+    class="sticky top-0 z-[80] -mx-[clamp(16px,3vw,48px)] px-[clamp(16px,3vw,48px)] py-2.5 bg-[#13416B] text-white flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-white/15 text-sm max-sm:static max-sm:px-4 max-sm:py-2.5 max-sm:gap-2"
     role="region"
     aria-label="Bar kolaborasi proyek RTK"
 >
-    <div class="flex flex-wrap items-center gap-2.5 max-sm:w-full max-sm:justify-between">
+    <div class="flex flex-wrap items-center gap-3 max-sm:w-full max-sm:justify-between">
         @if ($project)
-            <span class="font-semibold text-sm text-white tracking-[-0.01em]">{{ $project->name }}</span>
+            <span class="font-semibold text-[15px] text-white tracking-[-0.01em]">{{ $project->name }}</span>
             <span class="w-px h-4 bg-white/20 shrink-0" aria-hidden="true"></span>
-            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-white/90">
+            <span class="inline-flex items-center gap-1.5 text-[13px] font-medium text-white/90">
                 <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $canEdit ? 'bg-emerald-400' : 'bg-amber-400' }}" aria-hidden="true"></span>
                 <span>{{ $canEdit ? 'Ketua Tim · Edit' : 'Anggota · Komentar' }}</span>
             </span>
         @else
-            <span class="font-semibold text-sm text-white tracking-[-0.01em]">Mode Simulasi Mandiri</span>
+            <span class="font-semibold text-[15px] text-white tracking-[-0.01em]">Mode Simulasi Mandiri</span>
             <span class="w-px h-4 bg-white/20 shrink-0" aria-hidden="true"></span>
-            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-white/90">
+            <span class="inline-flex items-center gap-1.5 text-[13px] font-medium text-white/90">
                 <span class="w-1.5 h-1.5 rounded-full shrink-0 bg-slate-400" aria-hidden="true"></span>
                 <span>Sandbox</span>
             </span>
@@ -28,15 +28,15 @@
     </div>
 
     @if ($project)
-        <div class="flex flex-wrap items-center gap-2.5 max-sm:w-full max-sm:justify-between">
+        <div class="flex flex-wrap items-center gap-3 max-sm:w-full max-sm:justify-between">
             <span
                 id="sirenataSyncStatus"
-                class="inline-flex items-center gap-1.5 text-xs text-white/80 font-normal tabular-nums"
+                class="inline-flex items-center gap-1.5 text-[13px] text-white/85 font-normal tabular-nums"
                 aria-live="polite"
-                title="{{ $savedClock ? 'Terakhir disimpan pukul ' . $savedClock : 'Belum ada data proyeksi tersimpan' }}"
+                title="{{ $savedClock ? 'Tersimpan otomatis pukul ' . $savedClock : 'Belum ada data proyeksi tersimpan' }}"
             >
-                <i class="fas {{ $savedClock ? 'fa-cloud' : 'fa-circle-info' }} text-xs text-blue-300" aria-hidden="true"></i>
-                <span id="sirenataSyncText">{{ $savedClock ? 'Disimpan pukul ' . $savedClock : 'Belum ada data tersimpan' }}</span>
+                <i class="fas {{ $savedClock ? 'fa-cloud' : 'fa-circle-info' }} text-[13px] text-blue-300" aria-hidden="true"></i>
+                <span id="sirenataSyncText">@if ($savedClock)Tersimpan otomatis<span class="sirenata-sync-sep" aria-hidden="true">|</span>{{ $savedClock }}@else Belum ada data tersimpan @endif</span>
             </span>
 
             <div class="relative inline-flex items-center">
@@ -68,7 +68,7 @@
             <button
                 type="button"
                 id="sirenataBtnComments"
-                class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-md border border-white/25 bg-white/10 text-white text-xs font-medium cursor-pointer transition-colors hover:bg-white/20 hover:border-white/35 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+                class="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-md border border-white/25 bg-white/10 text-white text-[13px] font-medium cursor-pointer transition-colors hover:bg-white/20 hover:border-white/35 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
             >
                 <i class="fas fa-comments" aria-hidden="true"></i>
                 <span>Komentar</span>

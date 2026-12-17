@@ -646,11 +646,18 @@ function kolomSampingUnggah() {
 
 /** Tombol "Ganti berkas": konfirmasi Ya / Kembali dulu, baru berkas (dan hasil hitungnya) dikosongkan. */
 function konfirmasiGanti() {
-  const nama = BERKAS && BERKAS.nama ? '<b>' + esc(BERKAS.nama) + '</b>' : 'Berkas yang sedang dipakai';
-  konfirmasi('Apakah Anda yakin ingin mengganti berkas?',
-    nama + (SIAP ? ' beserta hasil hitung, laju, dan catatan yang sudah diubah' : '') +
-    ' akan dikosongkan, lalu Anda kembali ke Langkah 1 untuk memasukkan berkas lain. Tindakan ini tidak bisa dibatalkan.',
-    gantiBerkas, { bahaya: true, ya: 'Ya, ganti berkas' });
+  const namaBerkas = BERKAS && BERKAS.nama
+    ? '<span class="toast-file-pill">' + esc(BERKAS.nama) + '</span>'
+    : '';
+  const deskripsi = SIAP
+    ? 'Seluruh hasil hitung, perubahan laju, dan catatan saat ini akan dikosongkan agar Anda bisa mengunggah berkas baru.'
+    : 'Berkas saat ini akan dikosongkan agar Anda bisa mengunggah berkas baru.';
+  konfirmasi(
+    'Ganti berkas proyeksi?',
+    namaBerkas + '<p class="toast-msg">' + deskripsi + '</p><p class="toast-warn-note">Tindakan ini tidak dapat dibatalkan.</p>',
+    gantiBerkas,
+    { bahaya: true, kembali: 'Batal', ya: 'Ganti berkas' }
+  );
 }
 
 /** Tombol "Lihat isi berkas" (Langkah 2): buka jendela daftar tabel berkas. */

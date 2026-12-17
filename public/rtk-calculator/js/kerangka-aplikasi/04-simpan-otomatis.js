@@ -175,7 +175,7 @@ function renderStatusSimpan() {
   const jam = new Date(STATUS_SIMPAN.waktu).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   const terkirim = SINKRON.url && !STATUS_SIMPAN.antrean;
   e.className = 'hd-simpan is-ok';
-  e.textContent = (terkirim ? 'Tersimpan & terkirim · ' : 'Tersimpan otomatis · ') + jam;
+  e.textContent = (terkirim ? 'Tersimpan & terkirim | ' : 'Tersimpan otomatis | ') + jam;
   e.title = 'Setiap perubahan disimpan otomatis di perangkat ini (revisi ' + STATUS_SIMPAN.revisi + ').' +
     (SINKRON.url ? (STATUS_SIMPAN.antrean ? ' ' + STATUS_SIMPAN.antrean + ' perubahan menunggu dikirim ke server.' : ' Semua perubahan sudah terkirim ke server.')
       : ' Pengiriman ke server aktif setelah API tersambung.');

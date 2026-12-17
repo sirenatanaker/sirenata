@@ -51,14 +51,15 @@ function notify(kind, title, detailHtml, ms, opsi) {
       .filter(n => n._kunci === kunci && typeof n._segarkan === 'function');
     for (const n of ada) if (n._segarkan(kind, title, detailHtml)) return n;
   }
+  const bahaya = !!(opsi && opsi.bahaya);
   const t = el('div', 'toast' + (kind === 'bad' ? ' is-bad' : kind === 'warn' ? ' is-warn' : '') +
-    (aksi ? ' is-konfirmasi' : ''));
+    (aksi ? ' is-konfirmasi' + (bahaya ? ' is-bahaya' : '') : ''));
   t.setAttribute('role', aksi ? 'alertdialog' : kind === 'bad' ? 'alert' : 'status');
   const ic = el('span', 'toast-ic' + (aksi ? ' is-tanya' : ''), aksi ? '' : kind === 'bad' || kind === 'warn' ? '!' : '✓');
-  if (aksi) {                           // konfirmasi: ikon tanda tanya (icons8)
-    const img = el('img', 'toast-ic-img');
-    img.src = 'assets/ikon/icons8-question-48.png'; img.alt = ''; img.width = 22; img.height = 22;
-    ic.appendChild(img);
+  if (aksi) {
+    ic.innerHTML = bahaya
+      ? '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>'
+      : '<i class="fa-solid fa-circle-question" aria-hidden="true"></i>';
   }
   t.appendChild(ic);
   const body = el('div', 'toast-body');
@@ -185,6 +186,7 @@ function konfirmasi(judul, detailHtml, padaYa, opsi) {
   tutupKonfirmasi();
   const o = opsi || {};
   const t = notify(o.jenis || 'warn', judul, detailHtml, 0, {
+    bahaya: !!o.bahaya,
     aksi: [
       { teks: o.kembali || 'Kembali', kelas: 'is-kembali', pilih: () => {} },
       { teks: o.ya || 'Ya', kelas: 'is-ya' + (o.bahaya ? ' is-bahaya' : ''), pilih: padaYa }

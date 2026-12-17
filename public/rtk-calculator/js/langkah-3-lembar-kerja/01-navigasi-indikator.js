@@ -288,8 +288,11 @@ function ikutiMenuInd() {
 }
 
 function renderKepala() {
-  $('#hdTahun').textContent = SIAP ? `data ${P.hA}–${P.hZ} · proyeksi ${P.pA}–${P.pZ}`
-    : BERKAS ? 'berkas siap dihitung · historis ' + BERKAS.hA + '–' + BERKAS.hZ
+  const bHistA = BERKAS && ((BERKAS.param && BERKAS.param.hA) || BERKAS.hA);
+  const bHistZ = BERKAS && ((BERKAS.param && BERKAS.param.hZ) || BERKAS.hZ);
+  const sep = '<span class="sirenata-sync-sep" aria-hidden="true">|</span>';
+  $('#hdTahun').innerHTML = SIAP ? `data ${P.hA}–${P.hZ}${sep}proyeksi ${P.pA}–${P.pZ}`
+    : BERKAS ? `berkas siap dihitung${sep}historis ${bHistA}–${bHistZ}`
     : 'menunggu berkas Excel';
   const status = $('#hdStatus');
   if (status) {
