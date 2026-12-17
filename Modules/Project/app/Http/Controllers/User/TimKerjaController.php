@@ -19,9 +19,15 @@ class TimKerjaController extends Controller
             abort(403, 'Layanan Proyeksi RTK tidak tersedia untuk pengguna non-ASN/Swasta.');
         }
 
+        $user->loadMissing(['scopeArea.province', 'scopeArea.regency']);
+
         $projects = Project::forUser($user)
             ->with([
                 'leader.profile',
+                'leader.scopeArea.province',
+                'leader.scopeArea.regency',
+                'creator.scopeArea.province',
+                'creator.scopeArea.regency',
                 'participants.profile',
                 'rtkData' => fn ($q) => $q->with('updater.profile')->orderByDesc('updated_at'),
             ])
@@ -56,7 +62,7 @@ class TimKerjaController extends Controller
                 ->pluck('total', 'project_id');
         }
 
-        $projects->each(function (Project $project) use ($fallbackUsers, $openCommentsByProject) {
+        $projects->each(function (Project $project) use ($user, $fallbackUsers, $openCommentsByProject) {
             $leaderId = $project->team_leader ? (string) $project->team_leader : null;
 
             if ($project->participants->isNotEmpty()) {
@@ -70,7 +76,21 @@ class TimKerjaController extends Controller
                     ->values();
             }
 
+            $scope = $project->leader?->scopeArea
+                ?? $project->creator?->scopeArea
+                ?? $user->scopeArea;
+
+            $regionLabel = null;
+            if ($scope?->regency?->name) {
+                $regionLabel = $scope->province?->name
+                    ? "{$scope->regency->name}, {$scope->province->name}"
+                    : $scope->regency->name;
+            } elseif ($scope?->province?->name) {
+                $regionLabel = $scope->province->name;
+            }
+
             $project->setAttribute('resolved_members', $members);
+            $project->setAttribute('resolved_region_label', $regionLabel);
             $project->setAttribute('latest_rtk', $project->rtkData->first());
             $project->setAttribute('open_comments_count', (int) ($openCommentsByProject[$project->id] ?? 0));
         });

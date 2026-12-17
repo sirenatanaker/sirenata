@@ -306,7 +306,7 @@
                                         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-700">
                                             <span class="inline-flex items-center gap-1.5 font-semibold text-slate-900">
                                                 <i class="fas fa-map-marker-alt text-[#0B5CFF] text-xs" aria-hidden="true"></i>
-                                                <span>{{ $latestRtk->nama_daerah }}</span>
+                                                <span>{{ $project->getAttribute('resolved_region_label') ?: $latestRtk->nama_daerah }}</span>
                                             </span>
 
                                             @if ($latestRtk->tahun_proj_awal && $latestRtk->tahun_proj_akhir)
@@ -396,12 +396,27 @@
                                                 {{ $leaderAccessLabel }}
                                             </span>
                                         </div>
-                                        @if (!empty($leaderMetaParts))
-                                            <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed break-words max-w-[80%]" title="{{ implode(' | ', $leaderMetaParts) }}">
-                                                @foreach ($leaderMetaParts as $partIdx => $part)
-                                                    @if ($partIdx > 0)<span class="text-slate-300 mx-1.5" aria-hidden="true">|</span>@endif<span class="{{ $partIdx === 1 ? 'font-medium text-slate-700' : 'text-slate-500' }}">{{ $part }}</span>
-                                                @endforeach
-                                            </p>
+                                        @if ($leaderEmail !== '' || $leaderInstansi !== '' || $leaderUnitKerja !== '')
+                                            <dl class="mt-1 space-y-1 text-xs sm:text-[13px] leading-relaxed text-slate-600">
+                                                @if ($leaderEmail !== '')
+                                                    <div class="flex flex-wrap gap-x-1.5">
+                                                        <dt class="text-slate-400 shrink-0">Email :</dt>
+                                                        <dd class="text-slate-600 break-all">{{ $leaderEmail }}</dd>
+                                                    </div>
+                                                @endif
+                                                @if ($leaderInstansi !== '')
+                                                    <div class="flex flex-wrap gap-x-1.5">
+                                                        <dt class="text-slate-400 shrink-0">Instansi/Lembaga :</dt>
+                                                        <dd class="text-slate-700 font-medium break-words">{{ $leaderInstansi }}</dd>
+                                                    </div>
+                                                @endif
+                                                @if ($leaderUnitKerja !== '')
+                                                    <div class="flex flex-wrap gap-x-1.5">
+                                                        <dt class="text-slate-400 shrink-0">Unit Kerja :</dt>
+                                                        <dd class="text-slate-600 break-words">{{ $leaderUnitKerja }}</dd>
+                                                    </div>
+                                                @endif
+                                            </dl>
                                         @endif
                                     </div>
                                 </li>
@@ -442,12 +457,27 @@
                                                     {{ $memberAccessLabel }}
                                                 </span>
                                             </div>
-                                            @if (!empty($memberMetaParts))
-                                                <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed break-words max-w-[80%]" title="{{ implode(' | ', $memberMetaParts) }}">
-                                                    @foreach ($memberMetaParts as $partIdx => $part)
-                                                        @if ($partIdx > 0)<span class="text-slate-300 mx-1.5" aria-hidden="true">|</span>@endif<span class="{{ $partIdx === 1 ? 'font-medium text-slate-700' : 'text-slate-500' }}">{{ $part }}</span>
-                                                    @endforeach
-                                                </p>
+                                            @if ($memberEmail !== '' || $memberInstansi !== '' || $memberUnitKerja !== '')
+                                                <dl class="mt-1 space-y-1 text-xs sm:text-[13px] leading-relaxed text-slate-600">
+                                                    @if ($memberEmail !== '')
+                                                        <div class="flex flex-wrap gap-x-1.5">
+                                                            <dt class="text-slate-400 shrink-0">Email :</dt>
+                                                            <dd class="text-slate-600 break-all">{{ $memberEmail }}</dd>
+                                                        </div>
+                                                    @endif
+                                                    @if ($memberInstansi !== '')
+                                                        <div class="flex flex-wrap gap-x-1.5">
+                                                            <dt class="text-slate-400 shrink-0">Instansi/Lembaga :</dt>
+                                                            <dd class="text-slate-700 font-medium break-words">{{ $memberInstansi }}</dd>
+                                                        </div>
+                                                    @endif
+                                                    @if ($memberUnitKerja !== '')
+                                                        <div class="flex flex-wrap gap-x-1.5">
+                                                            <dt class="text-slate-400 shrink-0">Unit Kerja :</dt>
+                                                            <dd class="text-slate-600 break-words">{{ $memberUnitKerja }}</dd>
+                                                        </div>
+                                                    @endif
+                                                </dl>
                                             @endif
                                         </div>
                                     </li>
