@@ -230,12 +230,12 @@
                                         </span>
                                     </div>
 
-                                    <h2 class="text-lg sm:text-xl font-medium tracking-wide text-slate-900 leading-snug" style="font-family: 'Oswald', sans-serif;">
+                                    <h2 class="text-xl sm:text-2xl font-semibold tracking-wide text-slate-900 leading-snug" style="font-family: 'Oswald', sans-serif;">
                                         {{ $project->name }}
                                     </h2>
 
                                     @if ($project->start_date && $project->end_date)
-                                        <p class="inline-flex items-center gap-1.5 text-xs sm:text-sm text-slate-600 tabular-nums">
+                                        <p class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 tabular-nums">
                                             <i class="far fa-calendar text-slate-400 text-xs" aria-hidden="true"></i>
                                             <span>{{ $project->start_date->translatedFormat('d M Y') }} s.d. {{ $project->end_date->translatedFormat('d M Y') }}</span>
                                         </p>
@@ -277,12 +277,12 @@
                             </div>
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-4 border-t border-slate-100">
-                                <div class="space-y-2">
-                                    <div class="flex items-center justify-between gap-2 text-xs">
-                                        <span class="font-semibold text-slate-500">Progres Waktu Proyek</span>
-                                        <span class="font-semibold text-slate-900 tabular-nums">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-baseline justify-between gap-2">
+                                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Progres Waktu Proyek</span>
+                                        <span class="text-sm sm:text-[15px] font-bold text-slate-900 tabular-nums">
                                             {{ $progress }}%
-                                            <span class="font-normal text-slate-500 ml-1">({{ $timeNote }})</span>
+                                            <span class="text-xs font-medium text-slate-500 ml-1">({{ $timeNote }})</span>
                                         </span>
                                     </div>
                                     <div
@@ -298,19 +298,19 @@
                                 </div>
 
                                 <div class="md:border-l md:border-slate-100 md:pl-5">
-                                    <p class="text-xs font-semibold text-slate-500 mb-1.5">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
                                         Status Data Proyeksi RTK
                                     </p>
 
                                     @if ($latestRtk)
-                                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-700">
-                                            <span class="inline-flex items-center gap-1.5 font-semibold text-slate-900">
+                                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-700">
+                                            <span class="inline-flex items-center gap-1.5 text-sm sm:text-[15px] font-semibold text-slate-900">
                                                 <i class="fas fa-map-marker-alt text-[#0B5CFF] text-xs" aria-hidden="true"></i>
                                                 <span>{{ $project->getAttribute('resolved_region_label') ?: $latestRtk->nama_daerah }}</span>
                                             </span>
 
                                             @if ($latestRtk->tahun_proj_awal && $latestRtk->tahun_proj_akhir)
-                                                <span class="text-slate-600 tabular-nums">
+                                                <span class="text-xs sm:text-sm font-medium text-slate-700 tabular-nums">
                                                     Proyeksi {{ $latestRtk->tahun_proj_awal }}-{{ $latestRtk->tahun_proj_akhir }}
                                                 </span>
                                             @endif
@@ -324,8 +324,8 @@
                                         </div>
 
                                         @if ($lastEditedTime)
-                                            <p class="text-xs text-slate-500 mt-1">
-                                                Terakhir disimpan {{ $lastEditedTime->copy()->locale('id')->diffForHumans() }}@if ($updaterName !== '') oleh <span class="font-medium text-slate-700">{{ $updaterName }}</span>@endif
+                                            <p class="text-xs sm:text-[13px] text-slate-500 mt-1.5">
+                                                Terakhir disimpan {{ $lastEditedTime->copy()->locale('id')->diffForHumans() }}@if ($updaterName !== '') oleh <span class="font-semibold text-slate-800">{{ $updaterName }}</span>@endif
                                             </p>
                                         @endif
                                     @else
@@ -345,15 +345,15 @@
                         <div class="px-5 py-5 sm:px-6 border-t border-slate-100 bg-white">
                             <div class="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-slate-100">
                                 <div class="flex items-baseline gap-2.5">
-                                    <h3 class="text-sm sm:text-base font-semibold text-slate-900">
+                                    <h3 class="text-base sm:text-[17px] font-semibold text-slate-900">
                                         Tim Proyek
                                     </h3>
-                                    <span class="text-xs font-medium text-slate-400 tabular-nums">
+                                    <span class="text-xs font-medium text-slate-500 tabular-nums">
                                         {{ $totalTeamCount }} orang
                                     </span>
                                 </div>
-                                <span class="text-xs text-slate-500 tabular-nums">
-                                    {{ $leaderUser ? '1 Ketua' : 'Belum ada Ketua' }} <span class="text-slate-300 mx-1" aria-hidden="true">|</span> {{ $members->count() }} Anggota
+                                <span class="text-xs sm:text-[13px] font-medium text-slate-600 tabular-nums">
+                                    {{ $leaderUser ? '1 Ketua' : 'Belum ada Ketua' }} <span class="text-slate-300 mx-1.5" aria-hidden="true">|</span> {{ $members->count() }} Anggota
                                 </span>
                             </div>
 
@@ -382,41 +382,44 @@
                                     <div class="min-w-0 flex-1 space-y-1.5">
                                         <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                                             <div class="flex items-center gap-1.5 min-w-0">
-                                                <p class="text-sm sm:text-[15px] font-semibold text-slate-900 truncate">
+                                                <p class="text-[15px] sm:text-base font-semibold text-slate-900 truncate">
                                                     {{ $leaderName }}
                                                 </p>
-                                                <span class="text-xs font-semibold text-[#13416B] bg-[#EEF5FC] px-1.5 py-0.5 rounded shrink-0">
+                                                <span class="text-xs font-semibold text-[#13416B] bg-[#EEF5FC] px-2 py-0.5 rounded shrink-0">
                                                     Ketua
                                                 </span>
                                                 @if ($leaderIsMe)
                                                     <span class="text-xs font-semibold text-[#0B5CFF] shrink-0">(Anda)</span>
                                                 @endif
                                             </div>
-                                            <span class="text-xs font-medium {{ $project->status === 'On Progress' ? 'text-[#13416B]' : 'text-slate-500' }} shrink-0">
+                                            <span class="text-xs font-semibold {{ $project->status === 'On Progress' ? 'text-[#13416B]' : 'text-slate-600' }} shrink-0">
                                                 {{ $leaderAccessLabel }}
                                             </span>
                                         </div>
                                         @if ($leaderEmail !== '' || $leaderInstansi !== '' || $leaderUnitKerja !== '')
-                                            <dl class="mt-1 space-y-1 text-xs sm:text-[13px] leading-relaxed text-slate-600">
+                                            <ul class="mt-1.5 space-y-1.5 text-xs sm:text-[13.5px] leading-snug">
                                                 @if ($leaderEmail !== '')
-                                                    <div class="flex flex-wrap gap-x-1.5">
-                                                        <dt class="text-slate-400 shrink-0">Email :</dt>
-                                                        <dd class="text-slate-600 break-all">{{ $leaderEmail }}</dd>
-                                                    </div>
+                                                    <li class="flex items-start gap-2" title="Email">
+                                                        <i class="far fa-envelope w-4 text-center text-slate-400 text-xs mt-0.5 shrink-0" aria-hidden="true"></i>
+                                                        <span class="sr-only">Email:</span>
+                                                        <span class="font-medium text-slate-600 break-all">{{ $leaderEmail }}</span>
+                                                    </li>
                                                 @endif
                                                 @if ($leaderInstansi !== '')
-                                                    <div class="flex flex-wrap gap-x-1.5">
-                                                        <dt class="text-slate-400 shrink-0">Instansi/Lembaga :</dt>
-                                                        <dd class="text-slate-700 font-medium break-words">{{ $leaderInstansi }}</dd>
-                                                    </div>
+                                                    <li class="flex items-start gap-2" title="Instansi/Lembaga">
+                                                        <i class="fas fa-building w-4 text-center text-slate-400 text-xs mt-0.5 shrink-0" aria-hidden="true"></i>
+                                                        <span class="sr-only">Instansi/Lembaga:</span>
+                                                        <span class="font-semibold text-slate-900 break-words">{{ $leaderInstansi }}</span>
+                                                    </li>
                                                 @endif
                                                 @if ($leaderUnitKerja !== '')
-                                                    <div class="flex flex-wrap gap-x-1.5">
-                                                        <dt class="text-slate-400 shrink-0">Unit Kerja :</dt>
-                                                        <dd class="text-slate-600 break-words">{{ $leaderUnitKerja }}</dd>
-                                                    </div>
+                                                    <li class="flex items-start gap-2" title="Unit Kerja">
+                                                        <i class="fas fa-sitemap w-4 text-center text-slate-400 text-xs mt-0.5 shrink-0" aria-hidden="true"></i>
+                                                        <span class="sr-only">Unit Kerja:</span>
+                                                        <span class="font-medium text-slate-600 break-words">{{ $leaderUnitKerja }}</span>
+                                                    </li>
                                                 @endif
-                                            </dl>
+                                            </ul>
                                         @endif
                                     </div>
                                 </li>
@@ -446,38 +449,41 @@
                                         <div class="min-w-0 flex-1 space-y-1.5">
                                             <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                                                 <div class="flex items-center gap-1.5 min-w-0">
-                                                    <p class="text-sm sm:text-[15px] {{ $memberIsMe ? 'font-semibold text-slate-900' : 'font-medium text-slate-800' }} truncate">
+                                                    <p class="text-[15px] sm:text-base font-semibold text-slate-900 truncate">
                                                         {{ $memberName }}
                                                     </p>
                                                     @if ($memberIsMe)
                                                         <span class="text-xs font-semibold text-emerald-700 shrink-0">(Anda)</span>
                                                     @endif
                                                 </div>
-                                                <span class="text-xs text-slate-500 shrink-0">
+                                                <span class="text-xs font-semibold text-slate-600 shrink-0">
                                                     {{ $memberAccessLabel }}
                                                 </span>
                                             </div>
                                             @if ($memberEmail !== '' || $memberInstansi !== '' || $memberUnitKerja !== '')
-                                                <dl class="mt-1 space-y-1 text-xs sm:text-[13px] leading-relaxed text-slate-600">
+                                                <ul class="mt-1.5 space-y-1.5 text-xs sm:text-[13.5px] leading-snug">
                                                     @if ($memberEmail !== '')
-                                                        <div class="flex flex-wrap gap-x-1.5">
-                                                            <dt class="text-slate-400 shrink-0">Email :</dt>
-                                                            <dd class="text-slate-600 break-all">{{ $memberEmail }}</dd>
-                                                        </div>
+                                                        <li class="flex items-start gap-2" title="Email">
+                                                            <i class="far fa-envelope w-4 text-center text-slate-400 text-xs mt-0.5 shrink-0" aria-hidden="true"></i>
+                                                            <span class="sr-only">Email:</span>
+                                                            <span class="font-medium text-slate-600 break-all">{{ $memberEmail }}</span>
+                                                        </li>
                                                     @endif
                                                     @if ($memberInstansi !== '')
-                                                        <div class="flex flex-wrap gap-x-1.5">
-                                                            <dt class="text-slate-400 shrink-0">Instansi/Lembaga :</dt>
-                                                            <dd class="text-slate-700 font-medium break-words">{{ $memberInstansi }}</dd>
-                                                        </div>
+                                                        <li class="flex items-start gap-2" title="Instansi/Lembaga">
+                                                            <i class="fas fa-building w-4 text-center text-slate-400 text-xs mt-0.5 shrink-0" aria-hidden="true"></i>
+                                                            <span class="sr-only">Instansi/Lembaga:</span>
+                                                            <span class="font-semibold text-slate-900 break-words">{{ $memberInstansi }}</span>
+                                                        </li>
                                                     @endif
                                                     @if ($memberUnitKerja !== '')
-                                                        <div class="flex flex-wrap gap-x-1.5">
-                                                            <dt class="text-slate-400 shrink-0">Unit Kerja :</dt>
-                                                            <dd class="text-slate-600 break-words">{{ $memberUnitKerja }}</dd>
-                                                        </div>
+                                                        <li class="flex items-start gap-2" title="Unit Kerja">
+                                                            <i class="fas fa-sitemap w-4 text-center text-slate-400 text-xs mt-0.5 shrink-0" aria-hidden="true"></i>
+                                                            <span class="sr-only">Unit Kerja:</span>
+                                                            <span class="font-medium text-slate-600 break-words">{{ $memberUnitKerja }}</span>
+                                                        </li>
                                                     @endif
-                                                </dl>
+                                                </ul>
                                             @endif
                                         </div>
                                     </li>

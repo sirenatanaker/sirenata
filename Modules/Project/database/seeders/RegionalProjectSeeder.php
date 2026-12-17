@@ -5,14 +5,19 @@ namespace Modules\Project\Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Modules\LMS\Models\Course;
 use Modules\Project\Enums\ProjectType;
 use Modules\Project\Models\Project;
+use Modules\User\Models\UserProfile;
+use Modules\User\Models\UserScope;
 
 class RegionalProjectSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->ensureJabarProvinceTeamUsers();
+
         $adminJabar = $this->findProvinceAdmin('32');
         $adminSumut = $this->findProvinceAdmin('12');
         $adminJakarta = $this->findProvinceAdmin('31');
@@ -38,7 +43,7 @@ class RegionalProjectSeeder extends Seeder
                 'status'                  => Project::STATUS_ON_PROGRESS,
                 'created_by'              => $adminJabar?->id,
                 'team_leader'             => $jabarUsers[0]->id ?? null,
-                'team_members'            => isset($jabarUsers[1]) ? [$jabarUsers[1]->id] : [],
+                'team_members'            => $jabarUsers->slice(1, 4)->pluck('id')->values()->all(),
                 'start_date'              => now()->subDays(14)->toDateString(),
                 'end_date'                => now()->addMonths(4)->toDateString(),
                 'duration'                => 135,
@@ -228,5 +233,70 @@ class RegionalProjectSeeder extends Seeder
             ->value('course_id');
 
         return $courseId ? (string) $courseId : null;
+    }
+
+    private function ensureJabarProvinceTeamUsers(): void
+    {
+        $jabarTeam = [
+            [
+                'email' => 'user.jawa-barat@gmail.com',
+                'name' => 'Rina Kartika',
+                'instansi' => 'Dinas Tenaga Kerja dan Transmigrasi Provinsi Jawa Barat',
+                'unit_kerja' => 'Seksi Analisis & Proyeksi Tenaga Kerja',
+                'gender' => 'female',
+            ],
+            [
+                'email' => 'user.jabar2@gmail.com',
+                'name' => 'Dedi Kurniawan',
+                'instansi' => 'Dinas Tenaga Kerja dan Transmigrasi Provinsi Jawa Barat',
+                'unit_kerja' => 'Bidang Pelatihan & Produktivitas Kerja',
+                'gender' => 'male',
+            ],
+            [
+                'email' => 'user.jabar3@gmail.com',
+                'name' => 'Siti Nurhaliza',
+                'instansi' => 'Bappeda Provinsi Jawa Barat',
+                'unit_kerja' => 'Bidang Pemerintahan dan Pembangunan Manusia',
+                'gender' => 'female',
+            ],
+            [
+                'email' => 'user.jabar4@gmail.com',
+                'name' => 'Hendra Wijaya',
+                'instansi' => 'Dinas Tenaga Kerja dan Transmigrasi Provinsi Jawa Barat',
+                'unit_kerja' => 'Bidang Penempatan & Perluasan Kesempatan Kerja',
+                'gender' => 'male',
+            ],
+        ];
+
+        foreach ($jabarTeam as $item) {
+            $user = User::firstOrCreate(
+                ['email' => $item['email']],
+                [
+                    'name' => $item['name'],
+                    'password' => Hash::make('password'),
+                    'email_verified_at' => now(),
+                ]
+            );
+
+            if (! $user->hasRole('user')) {
+                $user->assignRole('user');
+            }
+
+            UserScope::updateOrCreate(
+                ['user_id' => $user->id],
+                ['province_code' => '32', 'regency_code' => null]
+            );
+
+            UserProfile::updateOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'full_name' => $item['name'],
+                    'institution_type' => 'provinsi',
+                    'instansi' => $item['instansi'],
+                    'unit_kerja' => $item['unit_kerja'],
+                    'gender' => $item['gender'],
+                ]
+            );
+        }
     }
 }
