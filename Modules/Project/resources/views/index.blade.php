@@ -1,12 +1,45 @@
 <x-dashboard::layouts.dashboard title="Proyek - E-Learning">
-    <div class="p-2 sm:p-6">
+    @php
+        $isAdminPusatDaerah = str_contains($routePrefix, 'admin-pusat') && $projectScope === 'daerah';
+        $activeProvince = $selectedProvince ?? null;
+        $activeProvinceCode = $selectedProvinceCode ?? null;
+        $activeLevel = $selectedLevel ?? null;
+        $provinceList = $provinceSummaries ?? collect();
+        $regionalTotal = $totalRegionalProjects ?? $projects->total();
+
+        $cardTitle = $activeProvince
+            ? $activeProvince->name
+            : ($projectScope === 'daerah' ? 'Proyek Daerah' : 'Proyek Pusat');
+
+        $cardResetParams = array_filter([
+            'type' => str_contains($routePrefix, 'admin-pusat') ? $projectScope : null,
+            'province' => $activeProvinceCode,
+        ], fn ($v) => $v !== null);
+    @endphp
+
+    <div class="px-4 py-5 sm:px-8 sm:py-7 lg:px-10 space-y-5">
+        @if ($isAdminPusatDaerah && !$activeProvince)
+            @include('project::partials.province-list')
+        @else
+            @if ($isAdminPusatDaerah && $activeProvince)
+                <x-breadcrumb :show-home="false" :items="[
+                    ['label' => 'Proyek Daerah', 'url' => route($routePrefix . 'index', ['type' => 'daerah'])],
+                    ['label' => $activeProvince->name],
+                ]" />
+            @endif
+
         <!-- Mengubah Judul Tabel secara dinamis -->
         <x-dashboard::filter-card
-            title="{{ $projectScope === 'daerah' ? 'Proyek Daerah' : 'Proyek Pusat' }}"
-            :total="$projects->total() . ' Proyek'" :resetUrl="route($routePrefix . 'index', ['type' => $projectScope])"
+            :title="$cardTitle"
+            :total="$projects->total() . ' Proyek'" :resetUrl="route($routePrefix . 'index', $cardResetParams)"
+            :hasRequest="request()->filled('status') || request()->filled('search') || request()->filled('per_page')"
             :defaultOpen="str_contains($routePrefix, 'admin-province') || str_contains($routePrefix, 'admin-kab-kota')">
 
             <x-slot name="actions">
+                @if ($projectScope === 'daerah')
+                    @include('project::partials.regional-workflow-modal')
+                @endif
+
                 <x-button :href="route('admin-pusat.project.export') .
                     '?' .
                     http_build_query(request()->only(['search', 'status', 'type']))" variant="success" icon="fas fa-download" title="Ekspor Data">
@@ -28,6 +61,12 @@
                 @if (str_contains($routePrefix, 'admin-pusat'))
                     <input type="hidden" name="type" value="{{ $projectScope }}">
                 @endif
+                @if ($activeProvinceCode)
+                    <input type="hidden" name="province" value="{{ $activeProvinceCode }}">
+                @endif
+                @if ($activeLevel)
+                    <input type="hidden" name="level" value="{{ $activeLevel }}">
+                @endif
 
                 <!-- Status -->
                 <div class="w-full sm:w-48">
@@ -39,9 +78,9 @@
                         <select name="status"
                             class="pl-9 pr-3 py-2.5 w-full rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                             <option value="">Semua Status</option>
-                            @foreach (['Draft', 'Menunggu Tim', 'On Progress', 'Completed', 'Kedaluwarsa'] as $status)
-                                <option value="{{ $status }}" @selected(request('status') === $status)>
-                                    {{ $status }}
+                            @foreach (['Draft' => 'Menunggu Persetujuan', 'Menunggu Tim' => 'Menunggu Tim', 'On Progress' => 'On Progress', 'Completed' => 'Selesai', 'Kedaluwarsa' => 'Kedaluwarsa'] as $statusValue => $statusLabel)
+                                <option value="{{ $statusValue }}" @selected(request('status') === $statusValue)>
+                                    {{ $statusLabel }}
                                 </option>
                             @endforeach
                         </select>
@@ -109,7 +148,7 @@
                                         $statusMeta = match ($status) {
                                             'Menunggu Tim' => [
                                                 'label' => 'Menunggu Tim',
-                                                'badge' => 'bg-amber-500 text-white border-amber-500',
+                                                'badge' => 'bg-sky-600 text-white border-sky-600',
                                             ],
                                             'On Progress' => [
                                                 'label' => 'On Progress',
@@ -124,8 +163,8 @@
                                                 'badge' => 'bg-rose-600 text-white border-rose-600',
                                             ],
                                             default => [
-                                                'label' => 'Draft',
-                                                'badge' => 'bg-slate-100 text-slate-700 border-slate-200',
+                                                'label' => 'Menunggu Persetujuan',
+                                                'badge' => 'bg-amber-500 text-white border-amber-500',
                                             ],
                                         };
                                     @endphp
@@ -321,6 +360,7 @@
                 {{ $projects->links('pagination::tailwind') }}
             </div>
         </x-dashboard::filter-card>
+        @endif
     </div>
 
     @include('project::partials.index-modal')

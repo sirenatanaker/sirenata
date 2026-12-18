@@ -73,13 +73,13 @@
             const unitKerja = el.getAttribute('data-unit-kerja') || '';
             const email = el.getAttribute('data-email') || '';
 
-            const sub = [instansi, unitKerja].filter(Boolean).join(' • ') || email;
+            const sub = [instansi, unitKerja].filter(Boolean).join(' | ') || email;
 
             const $selected = $('<span class="select2-selected-user"></span>');
             $selected.append($('<span class="select2-selected-name"></span>').text(name));
 
             if (sub) {
-                $selected.append('<span class="select2-selected-sep">•</span>');
+                $selected.append('<span class="select2-selected-sep">|</span>');
                 $selected.append($('<span class="select2-selected-sub"></span>').text(sub));
             }
 

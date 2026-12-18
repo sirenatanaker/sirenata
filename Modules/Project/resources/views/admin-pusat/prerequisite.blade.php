@@ -17,11 +17,11 @@
     };
 
     $statusMeta = match ($status) {
-        'Menunggu Tim' => ['label' => 'Menunggu Tim', 'badge' => 'bg-amber-500 text-white border-amber-500'],
+        'Menunggu Tim' => ['label' => 'Menunggu Tim', 'badge' => 'bg-sky-600 text-white border-sky-600'],
         'On Progress' => ['label' => 'On Progress', 'badge' => 'bg-blue-600 text-white border-blue-600'],
         'Completed' => ['label' => 'Selesai', 'badge' => 'bg-emerald-600 text-white border-emerald-600'],
         'Kedaluwarsa' => ['label' => 'Kedaluwarsa', 'badge' => 'bg-rose-600 text-white border-rose-600'],
-        default => ['label' => 'Draft', 'badge' => 'bg-slate-100 text-slate-700 border-slate-200'],
+        default => ['label' => 'Menunggu Persetujuan', 'badge' => 'bg-amber-500 text-white border-amber-500'],
     };
 
     $creatorScope = $project->creator?->scopeArea;

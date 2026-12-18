@@ -5,6 +5,7 @@ namespace Modules\Project\Services;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Modules\Project\Enums\ProjectType;
@@ -147,5 +148,81 @@ class ProjectService
         }
 
         return $map;
+    }
+
+    /**
+     * Ringkasan jumlah proyek daerah (Provinsi + Kab/Kota) dikelompokkan per provinsi.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function getRegionalProvinceSummaries(): Collection
+    {
+        $regionalProjects = Project::with(['creator.scopeArea.province'])
+            ->whereIn('type', [ProjectType::PROVINSI->value, ProjectType::KAB_KOTA->value])
+            ->get(['id', 'type', 'status', 'approved_at', 'created_by']);
+
+        $grouped = [];
+
+        foreach ($regionalProjects as $project) {
+            $province = $project->creator?->scopeArea?->province;
+            $code = $province?->code ? (string) $province->code : 'unassigned';
+            $name = $province?->name ?: 'Wilayah Belum Tercatat';
+
+            if (! isset($grouped[$code])) {
+                $grouped[$code] = [
+                    'code' => $code,
+                    'name' => $name,
+                    'total' => 0,
+                    'provinsi_count' => 0,
+                    'kab_kota_count' => 0,
+                    'draft_count' => 0,
+                    'waiting_team_count' => 0,
+                    'on_progress_count' => 0,
+                    'completed_count' => 0,
+                    'expired_count' => 0,
+                ];
+            }
+
+            $grouped[$code]['total']++;
+
+            if ($project->type === ProjectType::PROVINSI->value) {
+                $grouped[$code]['provinsi_count']++;
+            } else {
+                $grouped[$code]['kab_kota_count']++;
+            }
+
+            $status = $project->status ?? Project::STATUS_DRAFT;
+            match ($status) {
+                Project::STATUS_DRAFT => $grouped[$code]['draft_count']++,
+                Project::STATUS_WAITING_TEAM => $grouped[$code]['waiting_team_count']++,
+                Project::STATUS_ON_PROGRESS => $grouped[$code]['on_progress_count']++,
+                Project::STATUS_COMPLETED => $grouped[$code]['completed_count']++,
+                Project::STATUS_EXPIRED => $grouped[$code]['expired_count']++,
+                default => null,
+            };
+        }
+
+        return collect(array_values($grouped))
+            ->sort(function (array $a, array $b) {
+                if ($a['code'] === 'unassigned') {
+                    return 1;
+                }
+                if ($b['code'] === 'unassigned') {
+                    return -1;
+                }
+
+                $aNeedsAction = $a['draft_count'] + $a['expired_count'];
+                $bNeedsAction = $b['draft_count'] + $b['expired_count'];
+                if ($aNeedsAction !== $bNeedsAction) {
+                    return $bNeedsAction <=> $aNeedsAction;
+                }
+
+                if ($a['total'] !== $b['total']) {
+                    return $b['total'] <=> $a['total'];
+                }
+
+                return strcasecmp($a['name'], $b['name']);
+            })
+            ->values();
     }
 }

@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
+use Modules\MasterData\Models\Province;
 use Modules\Project\Enums\ProjectType;
 use Modules\Project\Exports\ProjectExport;
 use Modules\Project\Models\Project;
@@ -31,14 +32,42 @@ class ProjectController extends Controller
         );
     }
 
-    public function index(Request $request)
+    public function index(Request $request, ProjectService $projectService)
     {
         $query = Project::with(['leader.profile', 'creator.scopeArea.province', 'creator.scopeArea.regency'])->latest();
 
         $projectScope = $request->get('type', $request->status === 'Draft' ? 'daerah' : 'pusat');
+        $provinceSummaries = collect();
+        $selectedProvince = null;
+        $selectedProvinceCode = null;
+        $selectedLevel = $request->get('level');
+        $totalRegionalProjects = 0;
 
         if ($projectScope === 'daerah') {
             $query->whereIn('type', [ProjectType::PROVINSI->value, ProjectType::KAB_KOTA->value]);
+            $selectedProvinceCode = $request->filled('province') ? (string) $request->get('province') : null;
+
+            if ($selectedProvinceCode !== null) {
+                if ($selectedProvinceCode === 'unassigned') {
+                    $query->whereDoesntHave('creator.scopeArea.province');
+                    $selectedProvince = (object) ['code' => 'unassigned', 'name' => 'Wilayah Belum Tercatat'];
+                } else {
+                    $query->whereHas('creator.scopeArea', function ($q) use ($selectedProvinceCode) {
+                        $q->where('province_code', $selectedProvinceCode);
+                    });
+                    $selectedProvince = Province::where('code', $selectedProvinceCode)->first()
+                        ?? (object) ['code' => $selectedProvinceCode, 'name' => 'Provinsi #' . $selectedProvinceCode];
+                }
+
+                if ($selectedLevel === 'provinsi') {
+                    $query->where('type', ProjectType::PROVINSI->value);
+                } elseif ($selectedLevel === 'kab_kota') {
+                    $query->where('type', ProjectType::KAB_KOTA->value);
+                }
+            } else {
+                $provinceSummaries = $projectService->getRegionalProvinceSummaries();
+                $totalRegionalProjects = (int) $provinceSummaries->sum('total');
+            }
         } else {
             $projectScope = 'pusat';
             $query->where('type', ProjectType::NASIONAL->value);
@@ -55,7 +84,16 @@ class ProjectController extends Controller
         $projects = $query->paginate($request->get('per_page', 10))->withQueryString();
         $routePrefix = $this->routePrefix;
 
-        return view('project::index', compact('projects', 'routePrefix', 'projectScope'));
+        return view('project::index', compact(
+            'projects',
+            'routePrefix',
+            'projectScope',
+            'provinceSummaries',
+            'selectedProvince',
+            'selectedProvinceCode',
+            'selectedLevel',
+            'totalRegionalProjects'
+        ));
     }
 
     public function create()
