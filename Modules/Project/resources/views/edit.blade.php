@@ -38,7 +38,7 @@
 
     <!-- Inisialisasi Alpine.js x-data dengan membawa $usersForJs dan $selectedMembers -->
     <div class="p-2 sm:p-6" x-data="projectEditForm({{ json_encode($usersForJs) }}, {{ json_encode($selectedMembers) }})">
-        <x-breadcrumb :items="[['label' => 'Proyek', 'url' => route($routePrefix . 'index')], ['label' => 'Edit Proyek']]" />
+        <x-breadcrumb :show-home="false" :items="[['label' => 'Proyek', 'url' => route($routePrefix . 'index')], ['label' => 'Edit Proyek']]" />
 
         <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6 sm:p-8 max-w-full mx-auto">
             <div class="mb-6 sm:mb-8 border-b border-slate-100 pb-5 sm:pb-6 flex items-center justify-between">

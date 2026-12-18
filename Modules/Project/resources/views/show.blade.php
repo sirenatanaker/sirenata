@@ -53,7 +53,7 @@
 
     <div class="p-2 sm:p-6 space-y-5">
         <!-- Breadcrumb -->
-        <x-breadcrumb :items="[
+        <x-breadcrumb :show-home="false" :items="[
             ['label' => $breadcrumbLabel, 'url' => route($routePrefix . 'index', ['type' => $projectScope])],
             ['label' => 'Detail Proyek'],
         ]" />

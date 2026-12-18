@@ -1,184 +1,298 @@
-<x-dashboard::layouts.dashboard title="Persetujuan Proyek Daerah">
-    <div class="p-2 sm:p-6">
-        <!-- Breadcrumb Profesional khusus Proyek Daerah -->
-        <x-breadcrumb :items="[
-            ['label' => 'Proyek Daerah', 'url' => route($routePrefix . 'index', ['type' => 'daerah'])],
-            ['label' => 'Tinjau & Setujui'],
+@php
+    $status = $project->status ?? 'Draft';
+    $pageTitle = match ($status) {
+        'Draft' => 'Tinjau & Setujui Proyek Daerah',
+        'Kedaluwarsa' => 'Buka Kembali Proyek Daerah',
+        default => 'Atur Prasyarat Proyek Daerah',
+    };
+    $pageSubtitle = match ($status) {
+        'Draft' => 'Periksa detail usulan dari daerah, tentukan prasyarat kursus tim jika diperlukan, lalu tetapkan keputusan persetujuan.',
+        'Kedaluwarsa' => 'Masa penentuan tim (14 hari) telah berakhir. Buka kembali proyek agar Admin Daerah dapat menentukan tim pelaksana.',
+        default => 'Perbarui ketentuan prasyarat kursus LMS atau ubah status proyek daerah ini.',
+    };
+    $submitLabel = match ($status) {
+        'Draft' => 'Simpan & Setujui',
+        'Kedaluwarsa' => 'Simpan & Buka Kembali',
+        default => 'Simpan Perubahan',
+    };
+
+    $statusMeta = match ($status) {
+        'Menunggu Tim' => ['label' => 'Menunggu Tim', 'badge' => 'bg-amber-500 text-white border-amber-500'],
+        'On Progress' => ['label' => 'On Progress', 'badge' => 'bg-blue-600 text-white border-blue-600'],
+        'Completed' => ['label' => 'Selesai', 'badge' => 'bg-emerald-600 text-white border-emerald-600'],
+        'Kedaluwarsa' => ['label' => 'Kedaluwarsa', 'badge' => 'bg-rose-600 text-white border-rose-600'],
+        default => ['label' => 'Draft', 'badge' => 'bg-slate-100 text-slate-700 border-slate-200'],
+    };
+
+    $creatorScope = $project->creator?->scopeArea;
+    $durationDays = ($project->start_date && $project->end_date)
+        ? \Carbon\Carbon::parse($project->start_date)->diffInDays(\Carbon\Carbon::parse($project->end_date))
+        : ($project->duration ?? null);
+
+    $selectedCourseIds = collect(old('prerequisite_course_ids', $project->prerequisiteCourseIds()))
+        ->map(fn ($id) => (string) $id)
+        ->values();
+
+    $defaultStatus = $status === 'Kedaluwarsa' ? 'Menunggu Tim' : $status;
+    $selectedStatus = old('status', $defaultStatus);
+    $isPrerequisiteChecked = (bool) old('is_prerequisite_active', $project->is_prerequisite_active);
+    $backUrl = route($routePrefix . 'index', ['type' => 'daerah']);
+@endphp
+
+<x-dashboard::layouts.dashboard :title="'SIRENATA : ' . $pageTitle">
+    <div class="px-4 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-8 max-w-full mx-auto space-y-6">
+        <x-breadcrumb :show-home="false" :items="[
+            ['label' => 'Proyek Daerah', 'url' => $backUrl],
+            ['label' => $pageTitle],
         ]" />
 
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-8 max-w-full mx-auto">
-            <!-- Header -->
-            <div class="mb-6 border-b border-slate-100 pb-5">
-                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Tinjau & Setujui Proyek
-                    Daerah</h1>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1">Tinjau draft usulan dari daerah dan tentukan aturan
-                    kursus prasyarat sebelum disetujui.</p>
-                <x-validation-errors class="mt-4" />
+        {{-- Header Halaman --}}
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-[#13416B] tracking-tight">
+                    {{ $pageTitle }}
+                </h1>
+                <p class="text-sm text-slate-600 mt-1 max-w-2xl">
+                    {{ $pageSubtitle }}
+                </p>
             </div>
+            <a href="{{ $backUrl }}"
+                class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/30 transition-colors shrink-0 self-start sm:self-auto">
+                <i class="fas fa-chevron-left text-xs" aria-hidden="true"></i>
+                <span>Kembali</span>
+            </a>
+        </div>
 
-            <!-- BAGIAN 1: Informasi Proyek (Read-Only) -->
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 mb-8">
-                <h3
-                    class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-4 border-b border-slate-200 pb-2">
-                    Detail Usulan Proyek</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                        <span class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Nama
-                            Proyek</span>
-                        <span class="text-sm font-bold text-slate-900">{{ $project->name }}</span>
-                    </div>
-                    <div>
-                        <span class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Tipe
-                            Wilayah</span>
-                        <x-badge color="indigo" :text="$project->type" />
-                    </div>
-                    <div>
-                        <span
-                            class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Periode
-                            Proyek</span>
-                        <span class="text-sm font-medium text-slate-700">
-                            {{ $project->start_date ? \Carbon\Carbon::parse($project->start_date)->format('d M Y') : '-' }}
-                            s/d
-                            {{ $project->end_date ? \Carbon\Carbon::parse($project->end_date)->format('d M Y') : '-' }}
-                        </span>
-                    </div>
-                    <div>
-                        <span
-                            class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Surat
-                            Keputusan (SK)</span>
-                        @if ($project->sk_document)
-                            <a href="{{ asset('storage/' . $project->sk_document) }}" target="_blank"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 shadow-sm text-slate-700 rounded-md text-xs font-bold hover:bg-slate-100 transition">
-                                <i class="fas fa-file-pdf text-red-500 text-sm"></i> Buka File SK
-                            </a>
-                        @else
-                            <span
-                                class="inline-flex items-center text-xs font-medium text-red-600 bg-red-50 px-2.5 py-1 rounded-md border border-red-100">
-                                Belum Ada SK
-                            </span>
-                        @endif
-                    </div>
+        <x-validation-errors />
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {{-- Kolom Kiri: Ringkasan Usulan Proyek (Read-Only) --}}
+            <aside class="lg:col-span-5 lg:sticky lg:top-6 bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 bg-slate-50/70 border-b border-slate-200 flex items-center justify-between gap-3">
+                    <h2 class="text-sm font-semibold text-slate-900">Detail Usulan Proyek</h2>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border whitespace-nowrap {{ $statusMeta['badge'] }}">
+                        {{ $statusMeta['label'] }}
+                    </span>
                 </div>
-            </div>
 
-            <!-- BAGIAN 2: Form Pengaturan (Prasyarat & Status ACC) -->
+                <dl class="p-6 divide-y divide-slate-100">
+                    <div class="pb-4">
+                        <dt class="text-xs font-medium text-slate-500">Nama Proyek</dt>
+                        <dd class="mt-1 text-base font-bold text-slate-900 leading-snug">
+                            {{ $project->name }}
+                        </dd>
+                    </div>
+
+                    <div class="py-4">
+                        <dt class="text-xs font-medium text-slate-500">Asal Wilayah</dt>
+                        <dd class="mt-1">
+                            @if ($creatorScope?->regency)
+                                <span class="block text-sm font-semibold text-slate-800">{{ $creatorScope->regency->name }}</span>
+                                @if ($creatorScope->province?->name)
+                                    <span class="block text-xs text-slate-500 mt-0.5">{{ $creatorScope->province->name }}</span>
+                                @endif
+                            @elseif ($creatorScope?->province)
+                                <span class="text-sm font-semibold text-slate-800">{{ $creatorScope->province->name }}</span>
+                            @else
+                                <span class="text-sm font-semibold text-slate-800">{{ $project->type }}</span>
+                            @endif
+                        </dd>
+                    </div>
+
+                    <div class="py-4">
+                        <dt class="text-xs font-medium text-slate-500">Periode Pelaksanaan</dt>
+                        <dd class="mt-1 text-sm font-medium text-slate-800 tabular-nums">
+                            {{ $project->start_date ? \Carbon\Carbon::parse($project->start_date)->format('d M Y') : '-' }}
+                            <span class="text-slate-400 mx-1">s.d.</span>
+                            {{ $project->end_date ? \Carbon\Carbon::parse($project->end_date)->format('d M Y') : '-' }}
+                            @if (!is_null($durationDays))
+                                <span class="text-xs text-slate-500 font-normal ml-1">({{ $durationDays }} hari)</span>
+                            @endif
+                        </dd>
+                    </div>
+
+                    <div class="pt-4">
+                        <dt class="text-xs font-medium text-slate-500 mb-2">Surat Keputusan (SK)</dt>
+                        <dd>
+                            @if ($project->sk_document)
+                                <a href="{{ asset('storage/' . $project->sk_document) }}" target="_blank" rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/30 transition-colors">
+                                    <i class="fas fa-file-pdf text-rose-600 text-sm" aria-hidden="true"></i>
+                                    <span>Buka File SK</span>
+                                    <i class="fas fa-arrow-up-right-from-square text-[10px] text-slate-400" aria-hidden="true"></i>
+                                </a>
+                            @else
+                                <span class="inline-flex items-center px-2.5 py-1.5 rounded-md text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200">
+                                    Belum ada dokumen SK
+                                </span>
+                            @endif
+                        </dd>
+                    </div>
+                </dl>
+            </aside>
+
+            {{-- Kolom Kanan: Form Prasyarat & Keputusan --}}
             <form action="{{ route($routePrefix . 'update-prerequisite', $project->id) }}" method="POST"
-                class="space-y-7">
+                class="lg:col-span-7 bg-white rounded-xl border border-slate-200 divide-y divide-slate-200 overflow-hidden">
                 @csrf
                 @method('PATCH')
 
-                <!-- Atur Prasyarat -->
-                <div>
-                    <h3 class="text-sm font-bold text-slate-800 mb-3">Pengaturan Prasyarat Ketua dan Anggota Tim</h3>
-                    <div class="bg-indigo-50/50 border border-indigo-100 rounded-xl p-4 sm:p-5">
-                        <label class="flex items-start gap-3 cursor-pointer">
-                            <div class="pt-0.5">
-                                <input type="checkbox" name="is_prerequisite_active" id="is_prerequisite_active"
-                                    value="1"
-                                    class="w-5 h-5 text-indigo-600 border-indigo-300 rounded focus:ring-indigo-500 transition-colors"
-                                    {{ old('is_prerequisite_active', $project->is_prerequisite_active) ? 'checked' : '' }}
-                                    onchange="toggleCourseSelection()">
-                            </div>
-                            <div>
-                                <span class="block text-sm font-bold text-slate-900">Wajibkan Prasyarat Kursus
-                                    LMS</span>
-                                <span class="block text-xs text-slate-600 mt-1 leading-relaxed">
-                                    Jika diaktifkan, Admin Daerah hanya dapat menugaskan Ketua atau Anggota Tim yang
-                                    telah menyelesaikan <b>100% progress</b> dari semua kursus yang Anda tentukan di
-                                    bawah ini.
+                {{-- Bagian 1: Prasyarat Kursus LMS --}}
+                <div class="p-6 sm:p-7 space-y-5">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Prasyarat Kursus Tim</h2>
+                        <p class="text-xs text-slate-600 mt-0.5">
+                            Tentukan apakah Ketua dan Anggota Tim wajib menyelesaikan kursus LMS sebelum ditugaskan.
+                        </p>
+                    </div>
+
+                    <label for="is_prerequisite_active"
+                        class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50/60 hover:border-slate-300 transition-colors cursor-pointer">
+                        <input type="checkbox" name="is_prerequisite_active" id="is_prerequisite_active" value="1"
+                            class="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#0B5CFF] focus:ring-2 focus:ring-[#0B5CFF]/30 cursor-pointer shrink-0"
+                            @checked($isPrerequisiteChecked)
+                            onchange="toggleCourseSelection()">
+                        <div class="min-w-0">
+                            <span class="block text-sm font-semibold text-slate-900">
+                                Wajibkan Prasyarat Kursus LMS
+                            </span>
+                            <span class="block text-xs text-slate-600 mt-1 leading-relaxed">
+                                Jika diaktifkan, Admin Daerah hanya dapat memilih Ketua dan Anggota Tim yang telah menyelesaikan <strong class="font-semibold text-slate-800">100% progres</strong> pada semua kursus terpilih.
+                            </span>
+                        </div>
+                    </label>
+
+                    <div id="courseSelectionDiv" class="space-y-4 {{ $isPrerequisiteChecked ? 'block' : 'hidden' }}">
+                        {{-- Daftar Kursus Terpilih --}}
+                        <div>
+                            <div class="flex items-center justify-between gap-3 mb-2">
+                                <span class="text-xs font-semibold text-slate-700">Kursus prasyarat terpilih</span>
+                                <span id="selectedCourseCount"
+                                    class="text-xs font-semibold text-[#13416B] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md tabular-nums">
+                                    0 kursus
                                 </span>
                             </div>
-                        </label>
+                            <div id="selectedCoursesList"
+                                class="min-h-12 flex flex-wrap gap-2 p-3 bg-slate-50/50 border border-slate-200 rounded-xl">
+                                <span id="emptySelectedCourses" class="text-xs text-slate-500 self-center">
+                                    Belum ada kursus yang dipilih.
+                                </span>
+                            </div>
+                        </div>
 
-                        @php
-                            $selectedCourseIds = collect(
-                                old('prerequisite_course_ids', $project->prerequisiteCourseIds()),
-                            )
-                                ->map(fn($id) => (string) $id)
-                                ->values();
-                        @endphp
-                        <div id="courseSelectionDiv"
-                            class="mt-4 pt-4 border-t border-indigo-100/60 {{ old('is_prerequisite_active', $project->is_prerequisite_active) ? 'block' : 'hidden' }}">
-                            <div class="mb-4">
-                                <div class="flex items-center justify-between gap-3 mb-2">
-                                    <label class="block text-sm font-semibold text-slate-800">Kursus prasyarat
-                                        terpilih</label>
-                                    <span id="selectedCourseCount"
-                                        class="text-xs font-semibold text-indigo-600 bg-indigo-100 px-2.5 py-1 rounded-full">0
-                                        kursus</span>
+                        {{-- Picker Katalog Kursus --}}
+                        <div class="relative" id="coursePicker">
+                            <label for="coursePickerButton" class="block text-xs font-semibold text-slate-700 mb-2">
+                                Tambah kursus dari katalog
+                            </label>
+                            <button type="button" id="coursePickerButton" aria-expanded="false"
+                                class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-left hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/25 focus-visible:border-[#0B5CFF] transition-colors cursor-pointer">
+                                <span class="flex items-center gap-2 text-sm text-slate-600">
+                                    <i class="fas fa-plus text-[#0B5CFF] text-xs" aria-hidden="true"></i>
+                                    <span>Pilih kursus prasyarat</span>
+                                </span>
+                                <i id="coursePickerChevron"
+                                    class="fas fa-chevron-down text-xs text-slate-400 transition-transform" aria-hidden="true"></i>
+                            </button>
+
+                            <div id="coursePickerMenu"
+                                class="hidden absolute z-20 w-full mt-1.5 p-2 bg-white border border-slate-200 rounded-xl shadow-lg">
+                                <div class="relative mb-2">
+                                    <label for="courseSearch" class="sr-only">Cari nama kursus</label>
+                                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none" aria-hidden="true"></i>
+                                    <input type="search" id="courseSearch" placeholder="Cari nama kursus..."
+                                        class="w-full pl-8 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#0B5CFF] focus:ring-2 focus:ring-[#0B5CFF]/20">
                                 </div>
-                                <div id="selectedCoursesList"
-                                    class="min-h-12 flex flex-wrap gap-2 p-3 bg-white border border-indigo-100 rounded-xl">
-                                    <span id="emptySelectedCourses" class="text-sm text-slate-400 self-center">Belum ada
-                                        kursus yang dipilih.</span>
+                                <div id="courseOptions" class="max-h-56 overflow-y-auto space-y-0.5">
+                                    @foreach ($courses as $course)
+                                        <label data-course-option data-course-name="{{ strtolower($course->name) }}"
+                                            class="flex items-start gap-2.5 px-2.5 py-2 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
+                                            <input type="checkbox" name="prerequisite_course_ids[]"
+                                                value="{{ $course->id }}" data-course-label="{{ $course->name }}"
+                                                class="course-option mt-0.5 shrink-0 w-4 h-4 text-[#0B5CFF] border-slate-300 rounded focus:ring-[#0B5CFF]/30 cursor-pointer"
+                                                @checked($selectedCourseIds->contains((string) $course->id))>
+                                            <span class="text-sm text-slate-800 line-clamp-2 leading-snug" title="{{ $course->name }}">
+                                                {{ $course->name }}
+                                            </span>
+                                        </label>
+                                    @endforeach
+                                    <p id="noCourseResults" class="hidden p-3 text-xs text-center text-slate-500">
+                                        Kursus tidak ditemukan.
+                                    </p>
                                 </div>
                             </div>
-
-                            <div class="relative" id="coursePicker">
-                                <label for="courseSearch" class="block text-sm font-semibold text-slate-800 mb-2">Tambah
-                                    kursus prasyarat</label>
-                                <button type="button" id="coursePickerButton" aria-expanded="false"
-                                    class="w-full flex items-center justify-between gap-3 px-4 py-3 bg-white border border-slate-300 rounded-xl text-left shadow-sm hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition">
-                                    <span class="flex items-center gap-2 text-sm text-slate-500"><i
-                                            class="fas fa-plus-circle text-indigo-500"></i> Pilih kursus dari
-                                        katalog</span>
-                                    <i id="coursePickerChevron"
-                                        class="fas fa-chevron-down text-xs text-slate-400 transition-transform"></i>
-                                </button>
-
-                                <div id="coursePickerMenu"
-                                    class="hidden absolute z-20 w-full mt-2 p-2 bg-white border border-slate-200 rounded-xl shadow-xl shadow-slate-200/60">
-                                    <div class="relative mb-2">
-                                        <i
-                                            class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                                        <input type="search" id="courseSearch" placeholder="Cari nama kursus..."
-                                            class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-200 rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none">
-                                    </div>
-                                    <div id="courseOptions" class="max-h-56 overflow-y-auto space-y-1">
-                                        @foreach ($courses as $course)
-                                            <label data-course-option data-course-name="{{ strtolower($course->name) }}"
-                                                class="flex items-start gap-3 p-3 rounded-lg cursor-pointer hover:bg-indigo-50 transition">
-                                                <input type="checkbox" name="prerequisite_course_ids[]"
-                                                    value="{{ $course->id }}" data-course-label="{{ $course->name }}"
-                                                    class="course-option mt-0.5 shrink-0 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
-                                                    @checked($selectedCourseIds->contains((string) $course->id))>
-                                                <span class="text-sm text-slate-700 line-clamp-2 leading-snug" title="{{ $course->name }}">{{ $course->name }}</span>
-                                            </label>
-                                        @endforeach
-                                        <p id="noCourseResults" class="hidden p-3 text-sm text-center text-slate-400">
-                                            Kursus tidak ditemukan.</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <p class="text-xs text-slate-500 mt-2">Semua kursus yang dipilih harus mencapai progress
-                                100% sebelum Ketua atau Anggota Tim dapat ditambahkan.</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- Keputusan ACC -->
-                <div>
-                    <h3 class="text-sm font-bold text-slate-800 mb-3">Keputusan Persetujuan</h3>
-                    <x-form.select id="status" name="status" label="Status Proyek" required>
-                        <option value="Draft" @selected(old('status', $project->status) == 'Draft')>Draft (Tunda / Perlu Revisi)</option>
-                        <option value="Menunggu Tim" @selected(old('status', $project->status) == 'Menunggu Tim')>
-                            {{ $project->status === 'Kedaluwarsa' ? 'Buka Kembali (Menunggu Tim)' : 'Setujui (Menunggu Tim)' }}
-                        </option>
-                    </x-form.select>
-                    <p class="text-xs text-slate-500 mt-1.5">
-                        <i class="fas fa-info-circle mr-1"></i> Pilih <b>Setujui</b> agar Admin Daerah bisa mulai
-                        memasukkan nama Ketua dan Anggota Tim.
-                    </p>
+                {{-- Bagian 2: Keputusan Persetujuan --}}
+                <div class="p-6 sm:p-7 space-y-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Keputusan Persetujuan</h2>
+                        <p class="text-xs text-slate-600 mt-0.5">
+                            Pilih status proyek yang akan diterapkan setelah perubahan disimpan.
+                        </p>
+                    </div>
+
+                    <fieldset class="space-y-2.5">
+                        <legend class="sr-only">Status Proyek</legend>
+
+                        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 has-[:checked]:border-[#0B5CFF] has-[:checked]:bg-blue-50/40 transition-colors cursor-pointer">
+                            <input type="radio" name="status" value="Menunggu Tim"
+                                class="mt-0.5 w-4 h-4 text-[#0B5CFF] border-slate-300 focus:ring-[#0B5CFF]/30 cursor-pointer shrink-0"
+                                @checked($selectedStatus === 'Menunggu Tim')>
+                            <div class="min-w-0">
+                                <span class="block text-sm font-semibold text-slate-900">
+                                    {{ $status === 'Kedaluwarsa' ? 'Buka Kembali (Menunggu Tim)' : 'Setujui (Menunggu Tim)' }}
+                                </span>
+                                <span class="block text-xs text-slate-600 mt-0.5">
+                                    Admin Daerah dapat mulai menentukan Ketua dan Anggota Tim dalam batas waktu 14 hari.
+                                </span>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 has-[:checked]:border-[#0B5CFF] has-[:checked]:bg-blue-50/40 transition-colors cursor-pointer">
+                            <input type="radio" name="status" value="Draft"
+                                class="mt-0.5 w-4 h-4 text-[#0B5CFF] border-slate-300 focus:ring-[#0B5CFF]/30 cursor-pointer shrink-0"
+                                @checked($selectedStatus === 'Draft')>
+                            <div class="min-w-0">
+                                <span class="block text-sm font-semibold text-slate-900">
+                                    Draft (Tunda / Perlu Revisi)
+                                </span>
+                                <span class="block text-xs text-slate-600 mt-0.5">
+                                    Tahan persetujuan sementara sampai usulan atau dokumen SK diperbaiki oleh daerah.
+                                </span>
+                            </div>
+                        </label>
+
+                        @if (in_array($status, ['On Progress', 'Completed']))
+                            <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 has-[:checked]:border-[#0B5CFF] has-[:checked]:bg-blue-50/40 transition-colors cursor-pointer">
+                                <input type="radio" name="status" value="{{ $status }}"
+                                    class="mt-0.5 w-4 h-4 text-[#0B5CFF] border-slate-300 focus:ring-[#0B5CFF]/30 cursor-pointer shrink-0"
+                                    @checked($selectedStatus === $status)>
+                                <div class="min-w-0">
+                                    <span class="block text-sm font-semibold text-slate-900">
+                                        Pertahankan Status ({{ $status === 'Completed' ? 'Selesai' : $status }})
+                                    </span>
+                                    <span class="block text-xs text-slate-600 mt-0.5">
+                                        Simpan perubahan prasyarat tanpa mengubah status proyek yang sedang berjalan.
+                                    </span>
+                                </div>
+                            </label>
+                        @endif
+                    </fieldset>
                 </div>
 
-                <!-- Aksi (Arahkan Batal ke Proyek Daerah) -->
-                <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-6 border-t border-slate-100">
-                    <x-button :href="route($routePrefix . 'index', ['type' => 'daerah', 'status' => 'Draft'])" variant="secondary" class="flex-1">
+                {{-- Footer Aksi --}}
+                <div class="px-6 sm:px-7 py-5 bg-slate-50/60 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3">
+                    <a href="{{ $backUrl }}"
+                        class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/30 transition-colors">
                         Batal
-                    </x-button>
-                    <x-button type="submit" variant="primary" class="flex-1">
-                        Simpan & Setujui
-                    </x-button>
+                    </a>
+                    <button type="submit"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#0B5CFF] text-white text-sm font-semibold hover:bg-[#094EE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 focus-visible:ring-offset-2 transition-colors cursor-pointer">
+                        <span>{{ $submitLabel }}</span>
+                    </button>
                 </div>
             </form>
         </div>
@@ -191,14 +305,11 @@
             };
 
             function toggleCourseSelection() {
-                const isChecked = document.getElementById('is_prerequisite_active').checked;
+                const checkbox = document.getElementById('is_prerequisite_active');
                 const courseDiv = document.getElementById('courseSelectionDiv');
+                if (!checkbox || !courseDiv) return;
 
-                if (isChecked) {
-                    courseDiv.classList.remove('hidden');
-                } else {
-                    courseDiv.classList.add('hidden');
-                }
+                courseDiv.classList.toggle('hidden', !checkbox.checked);
             }
 
             document.addEventListener('DOMContentLoaded', () => {
@@ -230,7 +341,7 @@
                         const chip = document.createElement('span');
                         chip.dataset.selectedCourse = option.value;
                         chip.className =
-                            'inline-flex items-center gap-2 max-w-full px-3 py-2 bg-indigo-50 border border-indigo-100 rounded-lg text-sm font-medium text-indigo-700';
+                            'inline-flex items-center gap-2 max-w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800';
 
                         const label = document.createElement('span');
                         label.className = 'truncate';
@@ -239,9 +350,9 @@
                         const removeButton = document.createElement('button');
                         removeButton.type = 'button';
                         removeButton.className =
-                            'w-5 h-5 inline-flex items-center justify-center rounded-full text-indigo-400 hover:bg-indigo-200 hover:text-indigo-700 transition';
+                            'w-5 h-5 inline-flex items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer shrink-0';
                         removeButton.setAttribute('aria-label', `Hapus ${option.dataset.courseLabel}`);
-                        removeButton.innerHTML = '<i class="fas fa-times text-xs"></i>';
+                        removeButton.innerHTML = '<i class="fas fa-times text-[11px]" aria-hidden="true"></i>';
                         removeButton.addEventListener('click', () => {
                             option.checked = false;
                             renderSelectedCourses();
@@ -264,6 +375,7 @@
 
                     noResults.classList.toggle('hidden', visibleCount > 0);
                 }
+
                 pickerButton.addEventListener('click', () => {
                     courseSelectionState.isOpen = !courseSelectionState.isOpen;
                     pickerMenu.classList.toggle('hidden', !courseSelectionState.isOpen);

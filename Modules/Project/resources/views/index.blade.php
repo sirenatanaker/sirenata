@@ -1,6 +1,5 @@
 <x-dashboard::layouts.dashboard title="Proyek - E-Learning">
     <div class="p-2 sm:p-6">
-        <x-breadcrumb :items="[['label' => 'Proyek']]" />
         <!-- Mengubah Judul Tabel secara dinamis -->
         <x-dashboard::filter-card
             title="{{ $projectScope === 'daerah' ? 'Proyek Daerah' : 'Proyek Pusat' }}"
@@ -83,14 +82,13 @@
                     <tr>
                         <x-table.th>No.</x-table.th>
                         <x-table.th>Nama</x-table.th>
-                        <x-table.th>Tipe</x-table.th>
                         @if ($projectScope === 'daerah')
                             <x-table.th>Status</x-table.th>
                         @endif
                         <x-table.th>Asal Wilayah</x-table.th>
-                        <x-table.th>Periode</x-table.th>
+                        <x-table.th>Periode Pelaksanaan</x-table.th>
                         <x-table.th>Ketua Tim</x-table.th>
-                        <x-table.th>Persentase</x-table.th>
+                        <x-table.th>Progres</x-table.th>
                         <x-table.th align="center">Aksi</x-table.th>
                     </tr>
                 </thead>
@@ -99,27 +97,41 @@
                     @forelse ($projects as $key => $project)
                         <tr class="hover:bg-slate-50 transition">
                             <x-table.td>
-                                <span class="text-slate-600">{{ $key + $projects->firstItem() }}</span>
+                                <span class="text-sm font-medium text-slate-600 tabular-nums">{{ $key + $projects->firstItem() }}</span>
                             </x-table.td>
                             <x-table.td>
-                                <span class="text-slate-600 font-medium">{{ $project->name }}</span>
-                            </x-table.td>
-                            <x-table.td>
-                                <x-badge color="slate" :text="$project->type" />
+                                <span class="text-[15px] font-semibold text-slate-900 leading-snug">{{ $project->name }}</span>
                             </x-table.td>
                             @if ($projectScope === 'daerah')
                                 <x-table.td>
                                     @php
                                         $status = $project->status ?? 'Draft';
-                                        $statusColor = match ($status) {
-                                            'Menunggu Tim' => 'amber-solid',
-                                            'On Progress' => 'blue-solid',
-                                            'Completed' => 'green-solid',
-                                            'Kedaluwarsa' => 'red-solid',
-                                            default => 'slate-solid',
+                                        $statusMeta = match ($status) {
+                                            'Menunggu Tim' => [
+                                                'label' => 'Menunggu Tim',
+                                                'badge' => 'bg-amber-500 text-white border-amber-500',
+                                            ],
+                                            'On Progress' => [
+                                                'label' => 'On Progress',
+                                                'badge' => 'bg-blue-600 text-white border-blue-600',
+                                            ],
+                                            'Completed' => [
+                                                'label' => 'Selesai',
+                                                'badge' => 'bg-emerald-600 text-white border-emerald-600',
+                                            ],
+                                            'Kedaluwarsa' => [
+                                                'label' => 'Kedaluwarsa',
+                                                'badge' => 'bg-rose-600 text-white border-rose-600',
+                                            ],
+                                            default => [
+                                                'label' => 'Draft',
+                                                'badge' => 'bg-slate-100 text-slate-700 border-slate-200',
+                                            ],
                                         };
                                     @endphp
-                                    <x-badge :color="$statusColor" :text="$status === 'Completed' ? 'Selesai' : $status" />
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[13px] font-semibold border whitespace-nowrap {{ $statusMeta['badge'] }}">
+                                        {{ $statusMeta['label'] }}
+                                    </span>
                                 </x-table.td>
                             @endif
                             <x-table.td>
@@ -127,74 +139,113 @@
                                     $creatorScope = $project->creator?->scopeArea;
                                 @endphp
                                 @if ($creatorScope?->regency)
-                                    <div class="flex items-start gap-2">
-                                        <div>
-                                            <span class="block text-sm font-semibold text-slate-700">{{ $creatorScope->regency->name }}</span>
-                                            <span class="block text-xs text-slate-400">{{ $creatorScope->province->name ?? 'Kab/Kota' }}</span>
-                                        </div>
+                                    <div class="space-y-0.5">
+                                        <span class="block text-sm font-semibold text-slate-800">{{ $creatorScope->regency->name }}</span>
+                                        @if ($creatorScope->province?->name)
+                                            <span class="block text-[13px] text-slate-500">{{ $creatorScope->province->name }}</span>
+                                        @endif
                                     </div>
                                 @elseif ($creatorScope?->province)
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-sm font-semibold text-slate-700">{{ $creatorScope->province->name }}</span>
-                                    </div>
+                                    <span class="text-sm font-semibold text-slate-800">{{ $creatorScope->province->name }}</span>
                                 @elseif ($project->type === 'Nasional')
-                                    <span class="text-sm text-slate-500">Pusat</span>
+                                    <span class="text-sm font-medium text-slate-800">Pusat</span>
                                 @else
-                                    <span class="text-sm text-slate-400">Belum tercatat</span>
+                                    <span class="text-sm text-slate-500">Belum tercatat</span>
                                 @endif
                             </x-table.td>
                             <x-table.td>
-                                <span class="text-slate-600">
-                                    {{ $project->start_date ? \Carbon\Carbon::parse($project->start_date)->format('d M Y') : '-' }}
-                                    -
-                                    {{ $project->end_date ? \Carbon\Carbon::parse($project->end_date)->format('d M Y') : '-' }}
-                                </span>
+                                @if ($project->start_date || $project->end_date)
+                                    <div class="space-y-0.5 tabular-nums whitespace-nowrap">
+                                        <span class="block text-sm font-medium text-slate-800">
+                                            {{ $project->start_date ? \Carbon\Carbon::parse($project->start_date)->format('d M Y') : '-' }}
+                                        </span>
+                                        <span class="block text-[13px] text-slate-600">
+                                            s.d. {{ $project->end_date ? \Carbon\Carbon::parse($project->end_date)->format('d M Y') : '-' }}
+                                        </span>
+                                    </div>
+                                @else
+                                    <span class="text-sm text-slate-500">-</span>
+                                @endif
                             </x-table.td>
                             <x-table.td>
                                 @if ($project->leader)
                                     <div class="space-y-0.5">
-                                        <span class="block text-sm font-semibold text-slate-700">{{ $project->leader->name }}</span>
-                                        <span class="block text-xs text-slate-400">{{ $project->leader->profile->instansi ?? '-' }}</span>
+                                        <span class="block text-sm font-semibold text-slate-800">{{ $project->leader->name }}</span>
+                                        <span class="block text-[13px] text-slate-500">{{ $project->leader->profile->instansi ?? '-' }}</span>
                                     </div>
                                 @else
-                                    <span class="text-slate-400">-</span>
+                                    <span class="text-sm text-slate-500">-</span>
                                 @endif
                             </x-table.td>
                             <x-table.td>
                                 @php
-                                    $projectProgress = $project->progress ?? 0;
+                                    $projectStatus = $project->status ?? 'Draft';
+                                    $isPreExecution = in_array($projectStatus, ['Draft', 'Menunggu Tim', 'Kedaluwarsa']);
+                                    $projectProgress = min(100, max(0, (int) ($project->progress ?? 0)));
                                     $endDate = $project->end_date ? \Carbon\Carbon::parse($project->end_date)->startOfDay() : null;
                                     $remainingLabel = null;
+                                    $remainingTone = 'text-slate-500';
 
-                                    if ($project->status === 'Draft') {
+                                    if ($projectStatus === 'Draft') {
                                         $remainingLabel = 'Menunggu persetujuan';
-                                    } elseif ($project->status === 'Menunggu Tim') {
-                                        $remainingLabel = 'Batas Tim: ' . $project->sisa_hari_penentuan_tim . ' hari lagi';
-                                    } elseif ($project->status === 'Kedaluwarsa') {
+                                    } elseif ($projectStatus === 'Menunggu Tim') {
+                                        $remainingLabel = 'Batas tim: ' . $project->sisa_hari_penentuan_tim . ' hari lagi';
+                                        $remainingTone = 'text-amber-700 font-medium';
+                                    } elseif ($projectStatus === 'Kedaluwarsa') {
                                         $remainingLabel = 'Penentuan tim kedaluwarsa';
+                                        $remainingTone = 'text-rose-700 font-medium';
                                     } elseif ($endDate) {
                                         $today = now()->startOfDay();
 
-                                        if ($project->status === 'Completed' || $endDate->lessThan($today)) {
-                                            $remainingLabel = $project->status === 'Completed' ? 'Selesai' : 'Berakhir';
+                                        if ($projectStatus === 'Completed' || $endDate->lessThan($today)) {
+                                            $remainingLabel = $projectStatus === 'Completed' ? 'Selesai' : 'Berakhir';
                                         } else {
                                             $remainingDays = $today->diffInDays($endDate);
                                             $remainingLabel = $remainingDays > 0 ? "Sisa {$remainingDays} hari" : 'Berakhir hari ini';
                                         }
                                     }
+
+                                    $barColor = $projectProgress >= 100
+                                        ? 'bg-emerald-600'
+                                        : ($projectProgress > 0 ? 'bg-[#0B5CFF]' : 'bg-slate-300');
                                 @endphp
-                                <div class="flex items-center">
-                                    <span
-                                        class="text-indigo-600 font-medium whitespace-nowrap mr-2">{{ $projectProgress }}%</span>
-                                    <div class="w-24 lg:w-32 bg-slate-200 rounded-full h-2">
-                                        <div class="bg-indigo-600 h-2 rounded-full"
-                                            style="width: {{ $projectProgress }}%"></div>
+
+                                @if ($isPreExecution)
+                                    @if ($projectStatus === 'Menunggu Tim')
+                                        <div class="space-y-0.5 whitespace-nowrap">
+                                            <span class="block text-sm font-semibold text-amber-700 tabular-nums">
+                                                Sisa {{ $project->sisa_hari_penentuan_tim }} hari
+                                            </span>
+                                            <span class="block text-[13px] text-slate-500">Batas penentuan tim</span>
+                                        </div>
+                                    @elseif ($projectStatus === 'Kedaluwarsa')
+                                        <div class="space-y-0.5 whitespace-nowrap">
+                                            <span class="block text-sm font-semibold text-rose-700">Batas tim berakhir</span>
+                                            <span class="block text-[13px] text-slate-500">Perlu dibuka kembali</span>
+                                        </div>
+                                    @else
+                                        <span class="block text-sm font-medium text-slate-700 whitespace-nowrap">
+                                            Menunggu persetujuan
+                                        </span>
+                                    @endif
+                                @else
+                                    <div class="w-36 lg:w-40 space-y-1.5">
+                                        <div class="flex items-baseline justify-between gap-2">
+                                            <span class="text-sm font-bold text-slate-900 tabular-nums whitespace-nowrap">
+                                                {{ $projectProgress }}%
+                                            </span>
+                                            @if ($remainingLabel)
+                                                <span class="text-[13px] font-medium tabular-nums whitespace-nowrap {{ $remainingTone }}">
+                                                    {{ $remainingLabel }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                        <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden"
+                                            role="progressbar" aria-valuenow="{{ $projectProgress }}" aria-valuemin="0" aria-valuemax="100">
+                                            <div class="h-1.5 rounded-full {{ $barColor }}"
+                                                style="width: {{ $projectProgress }}%"></div>
+                                        </div>
                                     </div>
-                                </div>
-                                @if ($projectScope === 'daerah' && $remainingLabel)
-                                    <span class="block mt-1 text-xs {{ $project->status === 'Kedaluwarsa' ? 'text-red-500 font-semibold' : ($project->status === 'Menunggu Tim' ? 'text-amber-600 font-semibold' : 'text-slate-500') }}">
-                                        {{ $remainingLabel }}
-                                    </span>
                                 @endif
                             </x-table.td>
                             <x-table.td align="center">
@@ -202,11 +253,13 @@
                                     @can('project-view')
                                         <li>
                                             <a href="{{ route($routePrefix . 'show', $project->id) }}"
-                                                class="inline-flex items-center w-full p-2 hover:bg-slate-100 rounded text-blue-600">Detail</a>
+                                                class="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-md text-sm text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap">
+                                                <i class="fas fa-eye w-4 text-center text-slate-500 text-xs" aria-hidden="true"></i>
+                                                <span>Detail Proyek</span>
+                                            </a>
                                         </li>
                                     @endcan
 
-                                    <!-- LOGIKA PEMISAHAN TOMBOL YANG LEBIH KUAT -->
                                     @php
                                         $isProyekDaerah = in_array($project->type, [
                                             'Provinsi',
@@ -217,47 +270,46 @@
                                         ]);
                                     @endphp
 
-                                    <!-- KONDISI BARU: Cek apakah ini Admin Pusat DAN proyeknya milik Daerah -->
                                     @if (str_contains($routePrefix, 'pusat') && $isProyekDaerah)
-                                        <!-- KHUSUS PUSAT: Tinjau & Setujui -->
                                         @can('project-edit')
                                             <li>
                                                 <a href="{{ route('admin-pusat.project.prerequisite', $project->id) }}"
-                                                    class="inline-flex items-center w-full p-2 hover:bg-slate-100 rounded text-indigo-600 font-medium">
-                                                    <i class="fas fa-clipboard-check w-5 text-center mr-1"></i>
-                                                    {{ $project->status === 'Draft' ? 'Tinjau & Setujui' : ($project->status === 'Kedaluwarsa' ? 'Buka Kembali' : 'Atur Prasyarat') }}
+                                                    class="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-md text-sm text-[#13416B] font-semibold hover:bg-blue-50/70 transition-colors whitespace-nowrap">
+                                                    <i class="fas fa-clipboard-check w-4 text-center text-[#0B5CFF] text-xs" aria-hidden="true"></i>
+                                                    <span>{{ $project->status === 'Draft' ? 'Tinjau & Setujui' : ($project->status === 'Kedaluwarsa' ? 'Buka Kembali' : 'Atur Prasyarat') }}</span>
                                                 </a>
                                             </li>
                                         @endcan
                                     @else
-                                        <!-- UNTUK DAERAH ATAU PUSAT (saat melihat proyek Nasional): Tombol Normal -->
                                         @can('project-edit')
                                             <li>
                                                 <a href="{{ route($routePrefix . 'edit', $project->id) }}"
-                                                    class="inline-flex items-center w-full p-2 hover:bg-slate-100 rounded text-amber-600">Ubah
-                                                    Proyek</a>
+                                                    class="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-md text-sm text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap">
+                                                    <i class="fas fa-pen w-4 text-center text-amber-600 text-xs" aria-hidden="true"></i>
+                                                    <span>Ubah Proyek</span>
+                                                </a>
                                             </li>
                                         @endcan
 
                                         @can('project-delete')
-                                            <li>
-                                                <div class="inline-flex items-center w-full p-2 hover:bg-slate-100 rounded">
+                                            <li class="mt-1 pt-1 border-t border-slate-100">
+                                                <div class="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-md hover:bg-rose-50 transition-colors">
+                                                    <i class="fas fa-trash-alt w-4 text-center text-rose-600 text-xs shrink-0" aria-hidden="true"></i>
                                                     <x-modal-delete :id="'delete-project-' . $project->id"
                                                         message="Apakah Anda yakin ingin menghapus proyek ini?"
-                                                        :item-name="$project->name" buttonText="Hapus"
-                                                        buttonClass="w-full text-left text-red-600 outline-none cursor-pointer"
+                                                        :item-name="$project->name" buttonText="Hapus Proyek"
+                                                        buttonClass="w-full text-left text-sm text-rose-600 font-medium outline-none cursor-pointer whitespace-nowrap"
                                                         :route="route($routePrefix . 'destroy', $project->id)" />
                                                 </div>
                                             </li>
                                         @endcan
                                     @endif
                                 </x-table.action>
-
                             </x-table.td>
                         </tr>
                     @empty
                         <tr>
-                            <x-table.td colspan="{{ $projectScope === 'daerah' ? 9 : 8 }}" align="center" class="py-12">
+                            <x-table.td colspan="{{ $projectScope === 'daerah' ? 8 : 7 }}" align="center" class="py-12">
                                 <span class="text-sm text-slate-500">Tidak ada proyek yang ditemukan.</span>
                             </x-table.td>
                         </tr>
