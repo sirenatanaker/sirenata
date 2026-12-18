@@ -145,7 +145,7 @@
                 {{-- Footer Modal --}}
                 <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50/60 flex justify-end">
                     <button type="button" @click="close()"
-                        class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-[#13416B] text-white text-sm font-semibold hover:bg-[#0F3558] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/30 transition-colors cursor-pointer">
+                        class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-[#0B5CFF] text-white text-sm font-semibold hover:bg-[#094EE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 focus-visible:ring-offset-2 transition-colors cursor-pointer">
                         Mengerti, Tutup
                     </button>
                 </div>
