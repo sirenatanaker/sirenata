@@ -40,6 +40,10 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'sso' => [
+            'driver' => 'passport',
+            'provider' => 'users',
+        ],
     ],
 
     /*
