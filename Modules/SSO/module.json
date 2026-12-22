@@ -1,0 +1,11 @@
+{
+    "name": "SSO",
+    "alias": "sso",
+    "description": "Modul Single Sign-On (OAuth2 Identity Provider) khusus Admin untuk aplikasi terhubung seperti IPK",
+    "keywords": ["sso", "oauth2", "passport", "admin", "ipk"],
+    "priority": 0,
+    "providers": [
+        "Modules\\SSO\\Providers\\SsoServiceProvider"
+    ],
+    "files": []
+}

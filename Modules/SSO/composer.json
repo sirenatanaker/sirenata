@@ -1,0 +1,22 @@
+{
+    "name": "nwidart/sso",
+    "description": "Modul Single Sign-On (OAuth2 Identity Provider) khusus Admin SIRENATA",
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\SSO\\": "app/",
+            "Modules\\SSO\\Database\\Factories\\": "database/factories/",
+            "Modules\\SSO\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\SSO\\Tests\\": "tests/"
+        }
+    }
+}

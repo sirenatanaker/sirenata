@@ -1,0 +1,209 @@
+<?php
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Laravel\Passport\Passport;
+use Modules\SSO\Models\SsoClient;
+use Modules\SSO\Services\SsoClientService;
+use Spatie\Permission\Models\Role;
+
+uses(Tests\TestCase::class, RefreshDatabase::class);
+
+beforeEach(function () {
+    foreach (['super-admin', 'admin-pusat', 'admin-province', 'user'] as $roleName) {
+        Role::firstOrCreate(
+            ['name' => $roleName, 'guard_name' => 'web'],
+            ['uuid' => (string) Str::uuid()]
+        );
+    }
+});
+
+it('allows super admin to create, update, rotate secret, and toggle SSO client via GUI', function () {
+    $superAdmin = User::factory()->create();
+    $superAdmin->assignRole('super-admin');
+
+    $this->actingAs($superAdmin)
+        ->get(route('super-admin.sso-clients.index'))
+        ->assertOk()
+        ->assertSee('Integrasi SSO Admin');
+
+    $storeResponse = $this->actingAs($superAdmin)
+        ->post(route('super-admin.sso-clients.store'), [
+            'name' => 'IPK Kemnaker',
+            'app_url' => 'https://ipk.kemnaker.go.id',
+            'redirect_uris' => 'https://ipk.kemnaker.go.id/auth/sirenata/callback',
+            'description' => 'Aplikasi Informasi Pasar Kerja',
+            'available_roles' => 'admin-ipk-pusat, verifikator-ipk',
+            'auto_approve' => 1,
+        ]);
+
+    $storeResponse->assertRedirect(route('super-admin.sso-clients.index'))
+        ->assertSessionHas('sso_revealed_credentials');
+
+    $revealed = session('sso_revealed_credentials');
+    expect($revealed['client_id'])->not->toBeEmpty()
+        ->and($revealed['client_secret'])->not->toBeEmpty()
+        ->and($revealed['name'])->toBe('IPK Kemnaker');
+
+    $client = SsoClient::with('profile')->findOrFail($revealed['client_id']);
+    expect($client->profile->available_roles)->toBe(['admin-ipk-pusat', 'verifikator-ipk'])
+        ->and($client->skipsAuthorization($superAdmin, []))->toBeTrue();
+
+    // Update client
+    $this->actingAs($superAdmin)
+        ->put(route('super-admin.sso-clients.update', $client->getKey()), [
+            'name' => 'IPK Nasional',
+            'app_url' => 'https://ipk.kemnaker.go.id',
+            'redirect_uris' => "https://ipk.kemnaker.go.id/auth/sirenata/callback\nhttp://localhost:8001/auth/sirenata/callback",
+            'available_roles' => 'admin-ipk-pusat, verifikator-ipk, operator-daerah',
+            'auto_approve' => 1,
+        ])
+        ->assertRedirect(route('super-admin.sso-clients.index'));
+
+    $client->refresh();
+    expect($client->name)->toBe('IPK Nasional')
+        ->and($client->redirect_uris)->toHaveCount(2);
+
+    // Rotate secret
+    $this->actingAs($superAdmin)
+        ->post(route('super-admin.sso-clients.rotate-secret', $client->getKey()))
+        ->assertRedirect(route('super-admin.sso-clients.index'))
+        ->assertSessionHas('sso_revealed_credentials.action', 'rotated');
+
+    // Toggle status (revoke then reactivate)
+    $this->actingAs($superAdmin)
+        ->patch(route('super-admin.sso-clients.toggle-status', $client->getKey()))
+        ->assertRedirect(route('super-admin.sso-clients.index'));
+
+    expect($client->fresh()->revoked)->toBeTrue();
+
+    $this->actingAs($superAdmin)
+        ->patch(route('super-admin.sso-clients.toggle-status', $client->getKey()))
+        ->assertRedirect(route('super-admin.sso-clients.index'));
+
+    expect($client->fresh()->revoked)->toBeFalse();
+});
+
+it('forbids non super-admin users from accessing SSO client management', function () {
+    $adminPusat = User::factory()->create();
+    $adminPusat->assignRole('admin-pusat');
+
+    $this->actingAs($adminPusat)
+        ->get(route('super-admin.sso-clients.index'))
+        ->assertForbidden();
+});
+
+it('maps per-app admin roles and returns admin profile JSON on SSO API', function () {
+    $superAdmin = User::factory()->create();
+    $superAdmin->assignRole('super-admin');
+
+    $adminProv = User::factory()->create([
+        'name' => 'Admin Jawa Barat',
+        'email' => 'admin.jabar@kemnaker.go.id',
+    ]);
+    $adminProv->assignRole('admin-province');
+
+    /** @var SsoClientService $service */
+    $service = app(SsoClientService::class);
+    $created = $service->createClient([
+        'name' => 'IPK Kemnaker',
+        'redirect_uris' => 'https://ipk.kemnaker.go.id/auth/sirenata/callback',
+        'available_roles' => 'admin-ipk-pusat, verifikator-ipk',
+        'auto_approve' => true,
+    ], (string) $superAdmin->id);
+
+    $client = $created['client'];
+
+    // Assign role verifikator-ipk ke adminProv
+    $this->actingAs($superAdmin)
+        ->post(route('super-admin.sso-clients.roles.sync', $client->getKey()), [
+            'user_id' => (string) $adminProv->id,
+            'roles' => ['verifikator-ipk'],
+            'is_active' => 1,
+        ])
+        ->assertRedirect();
+
+    // Simulasi token Passport milik adminProv untuk client IPK
+    Passport::actingAs($adminProv, [], 'sso');
+    $adminProv->withAccessToken(new \Laravel\Passport\AccessToken([
+        'oauth_client_id' => (string) $client->getKey(),
+        'oauth_scopes' => ['*'],
+    ]));
+
+    $this->getJson('/api/sso/admin-profile')
+        ->assertOk()
+        ->assertJson([
+            'id' => (string) $adminProv->id,
+            'name' => 'Admin Jawa Barat',
+            'email' => 'admin.jabar@kemnaker.go.id',
+            'is_active' => true,
+            'app_roles' => ['verifikator-ipk'],
+        ]);
+});
+
+it('rejects regular non-admin users on SSO admin profile API', function () {
+    $regularUser = User::factory()->create();
+    $regularUser->assignRole('user');
+
+    Passport::actingAs($regularUser, [], 'sso');
+
+    $this->getJson('/api/sso/admin-profile')
+        ->assertForbidden();
+});
+
+it('allows admin users to log in via dedicated /admin/login and blocks regular users', function () {
+    $this->get('/admin/login')
+        ->assertOk()
+        ->assertSee('Masuk sebagai Admin');
+
+    $regularUser = User::factory()->create([
+        'email' => 'peserta@example.com',
+        'password' => bcrypt('password123'),
+    ]);
+    $regularUser->assignRole('user');
+
+    $this->post('/admin/login', [
+        'email' => 'peserta@example.com',
+        'password' => 'password123',
+    ])->assertRedirect(route('admin.login'))
+        ->assertSessionHasErrors('email');
+
+    $this->assertGuest();
+
+    $admin = User::factory()->create([
+        'email' => 'admin.pusat@kemnaker.go.id',
+        'password' => bcrypt('password123'),
+    ]);
+    $admin->assignRole('admin-pusat');
+
+    $this->post('/admin/login', [
+        'email' => 'admin.pusat@kemnaker.go.id',
+        'password' => 'password123',
+    ])->assertRedirect(route($admin->getRedirectRoute()));
+
+    $this->assertAuthenticatedAs($admin);
+});
+
+it('redirects unauthenticated OAuth authorize requests to /admin/login', function () {
+    $superAdmin = User::factory()->create();
+    $superAdmin->assignRole('super-admin');
+
+    /** @var SsoClientService $service */
+    $service = app(SsoClientService::class);
+    $created = $service->createClient([
+        'name' => 'IPK Kemnaker',
+        'redirect_uris' => 'https://ipk.kemnaker.go.id/auth/sirenata/callback',
+        'auto_approve' => true,
+    ], (string) $superAdmin->id);
+
+    $query = http_build_query([
+        'client_id' => (string) $created['client']->getKey(),
+        'redirect_uri' => 'https://ipk.kemnaker.go.id/auth/sirenata/callback',
+        'response_type' => 'code',
+        'state' => 'test-state-123',
+    ]);
+
+    $this->get('/oauth/authorize?' . $query)
+        ->assertRedirect(route('admin.login'));
+});
