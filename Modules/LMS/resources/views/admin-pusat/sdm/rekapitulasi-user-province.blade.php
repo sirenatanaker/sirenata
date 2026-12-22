@@ -1,70 +1,63 @@
-<x-dashboard::layouts.dashboard title="Rekapitulasi User Provinsi">
-    <div class="p-2 sm:p-6 pt-6 sm:pt-8">
-        <!-- Breadcrumb Navigation -->
-        <x-breadcrumb :home="route('admin-pusat.dashboard')" :items="[
-            ['label' => 'Rekapitulasi SDM', 'url' => route('admin-pusat.rekapitulasi.index')],
-            ['label' => 'Rekapitulasi User Provinsi']
+<x-dashboard::layouts.dashboard :title="'SIRENATA : Rekapitulasi User ' . $provinceName">
+    <div class="px-4 py-5 sm:px-8 sm:py-7 lg:px-10 space-y-5">
+        <x-breadcrumb :show-home="false" :items="[
+            ['label' => 'Rekapitulasi Provinsi', 'url' => route('admin-pusat.rekapitulasi.index')],
+            ['label' => $provinceName],
         ]" />
 
-        <div class="my-2">
-            <x-flash-message />
-        </div>
+        <x-flash-message />
 
-        <x-dashboard::filter-card 
-            title="Rekapitulasi User SDM {{ $provinceName }}" 
-            :total="$data->total() . ' User'"
+        <x-dashboard::filter-card
+            title="Rekapitulasi User SDM {{ $provinceName }}"
+            :total="$data->total() . ' Data'"
             :resetUrl="route('admin-pusat.rekapitulasi.rekap-user-province', $provinceCode)">
-            
+
             <x-slot name="actions">
-                <x-button :href="route('admin-pusat.rekapitulasi.rekap-user-province.export', $provinceCode) . '?' . http_build_query(request()->only(['search', 'course_id']))" 
+                <x-button :href="route('admin-pusat.rekapitulasi.rekap-user-province.export', $provinceCode) . '?' . http_build_query(request()->only(['search', 'course_id']))"
                     variant="success" size="md" icon="fas fa-download">
                     <span class="hidden sm:inline">Ekspor</span>
                 </x-button>
             </x-slot>
 
             <x-slot name="filter_inputs">
-                <!-- Per Page -->
                 <div class="w-full sm:w-40">
-                    <label class="block text-xs font-medium text-slate-500 mb-1">
+                    <label for="userProvPerPage" class="block text-xs font-medium text-slate-600 mb-1">
                         Data per Halaman
                     </label>
-                    <select name="per_page"
-                        class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    <select id="userProvPerPage" name="per_page"
+                        class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0B5CFF]/25 focus:border-[#0B5CFF]">
                         @foreach ([10, 20, 50, 100] as $page)
-                            <option value="{{ $page }}" {{ request('per_page') == $page ? 'selected' : '' }}>
+                            <option value="{{ $page }}" @selected(request('per_page') == $page)>
                                 {{ $page }}
                             </option>
                         @endforeach
                     </select>
                 </div>
 
-                <!-- Filter Course -->
                 <div class="w-full sm:w-64">
-                    <label class="block text-xs font-medium text-slate-500 mb-1">
+                    <label for="userProvCourse" class="block text-xs font-medium text-slate-600 mb-1">
                         Filter Kursus
                     </label>
-                    <select name="course_id"
-                        class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    <select id="userProvCourse" name="course_id"
+                        class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0B5CFF]/25 focus:border-[#0B5CFF]">
                         <option value="">Semua Kursus</option>
                         @foreach ($courses as $course)
-                            <option value="{{ $course->id }}"
-                                {{ request('course_id') == $course->id ? 'selected' : '' }}>
+                            <option value="{{ $course->id }}" @selected(request('course_id') == $course->id)>
                                 {{ $course->name }}
                             </option>
                         @endforeach
                     </select>
                 </div>
 
-                <!-- Pencarian -->
                 <div class="flex-1 min-w-[240px] w-full">
-                    <label class="block text-xs font-medium text-slate-500 mb-1">
+                    <label for="userProvSearch" class="block text-xs font-medium text-slate-600 mb-1">
                         Pencarian
                     </label>
                     <div class="relative">
-                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                        <input type="text" name="search" value="{{ request('search') }}"
-                            placeholder="Cari nama user, instansi..."
-                            class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none" aria-hidden="true"></i>
+                        <input id="userProvSearch" type="search" name="search" value="{{ request('search') }}"
+                            placeholder="Cari nama user atau instansi..."
+                            class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0B5CFF]/25 focus:border-[#0B5CFF]">
                     </div>
                 </div>
             </x-slot>
@@ -72,49 +65,36 @@
             <x-table.table plain>
                 <thead>
                     <tr>
-                        <x-table.th>No.</x-table.th>
-                        <x-table.th>Nama Lengkap User</x-table.th>
+                        <x-table.th class="w-14">No.</x-table.th>
+                        <x-table.th>Nama Lengkap</x-table.th>
                         <x-table.th>Kursus</x-table.th>
                         <x-table.th>Instansi</x-table.th>
-                        <x-table.th>Status</x-table.th>
-                        <x-table.th align="center">Aksi</x-table.th>
+                        <x-table.th>Progres</x-table.th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 bg-white">
+                <tbody class="divide-y divide-slate-200 bg-white">
                     @forelse ($data as $key => $row)
-                        <tr class="hover:bg-slate-50 transition">
+                        <tr class="hover:bg-slate-50/80 transition-colors">
                             <x-table.td>
-                                {{ $data->firstItem() + $key }}
+                                <span class="text-sm font-medium text-slate-600 tabular-nums">{{ $data->firstItem() + $key }}</span>
                             </x-table.td>
-
                             <x-table.td>
-                                {{ $row->user_full_name ?? $row->user_name }}
+                                <span class="text-[15px] font-semibold text-slate-900">{{ $row->user_full_name ?? $row->user_name }}</span>
                             </x-table.td>
-
                             <x-table.td>
-                                {{ $row->course_name }}
+                                <span class="text-sm text-slate-800 leading-snug">{{ $row->course_name }}</span>
                             </x-table.td>
-
                             <x-table.td>
-                                {{ $row->instansi }}
+                                <span class="text-sm text-slate-700 leading-snug">{{ $row->instansi ?: '-' }}</span>
                             </x-table.td>
                             <x-table.td>
                                 <x-lms::enrollment.progress-status :status="$row->status" :progress="$row->progress" />
                             </x-table.td>
-
-                            <x-table.td align="center">
-                                <x-table.action>
-                                    <a href="#"
-                                        class="inline-flex items-center w-full p-2 hover:bg-slate-100 rounded text-slate-700 text-xs">
-                                        Belum ada aksi
-                                    </a>
-                                </x-table.action>
-                            </x-table.td>
                         </tr>
                     @empty
                         <tr>
-                            <x-table.td colspan="6" align="center" class="py-12">
-                                Tidak ada data
+                            <x-table.td colspan="5" align="center" class="py-12">
+                                <p class="text-sm font-medium text-slate-600">Tidak ada data user yang ditemukan.</p>
                             </x-table.td>
                         </tr>
                     @endforelse
@@ -126,7 +106,4 @@
             </div>
         </x-dashboard::filter-card>
     </div>
-
-    @push('scripts')
-    @endpush
 </x-dashboard::layouts.dashboard>
