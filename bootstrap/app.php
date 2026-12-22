@@ -19,6 +19,19 @@ return Application::configure(basePath: dirname(__DIR__))
         // X-Forwarded-For, dll terbaca dengan benar — mencegah InvalidStateException SSO
         $middleware->trustProxies(at: '*');
 
+        // Arahkan tamu yang mengakses jalur OAuth SSO atau dashboard admin ke /admin/login
+        $middleware->redirectGuestsTo(function (Request $request): string {
+            if ($request->is('oauth/*')
+                || $request->is('super-admin*')
+                || $request->is('admin-pusat*')
+                || $request->is('admin-province*')
+                || $request->is('admin-kab-kota*')) {
+                return route('admin.login');
+            }
+
+            return route('login');
+        });
+
         // Pastikan pengguna yang sudah terautentikasi tidak pernah dipantulkan kembali
         // ke landing page ('/') oleh middleware guest (RedirectIfAuthenticated).
         $middleware->redirectUsersTo(function (Request $request): string {

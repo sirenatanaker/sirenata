@@ -23,11 +23,6 @@ class AuthService
         if (Auth::attempt($credentials, $remember)) {
             session()->regenerate();
 
-            $user = Auth::user();
-            $user->tokens()->delete();
-            $token = $user->createToken('api-token')->plainTextToken;
-            session(['api_token' => $token]);
-
             return true;
         }
 
@@ -59,7 +54,6 @@ class AuthService
         $user = $guard->user();
 
         if ($user) {
-            $user->tokens()->where('name', 'api-token')->delete();
             $user->forceFill([
                 'siapkerja_token' => null,
                 'siapkerja_refresh_token' => null,

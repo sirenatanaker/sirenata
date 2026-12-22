@@ -45,7 +45,7 @@ class LoginController extends Controller
             /** @var User $user */
             $user = Auth::user();
 
-            return redirect()->route($user->getRedirectRoute());
+            return redirect()->intended(route($user->getRedirectRoute()));
         }
 
         return redirect()->route('login')->withErrors([
@@ -55,6 +55,11 @@ class LoginController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        $user = Auth::user();
+        if ($user && class_exists(\Modules\SSO\Services\SsoTokenService::class)) {
+            app(\Modules\SSO\Services\SsoTokenService::class)->revokeAllForUser($user);
+        }
+
         $this->authService->logout();
 
         return redirect()->route('landingpage.index')
