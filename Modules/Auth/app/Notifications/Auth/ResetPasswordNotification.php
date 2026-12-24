@@ -2,31 +2,18 @@
 
 namespace Modules\Auth\Notifications\Auth;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
 
-class ResetPasswordNotification extends Notification implements ShouldQueue
+class ResetPasswordNotification extends Notification
 {
-    use Queueable;
-
-    /**
-     * Create a new notification instance.
-     */
     public function __construct(public string $token) {}
 
-    /**
-     * Get the notification's delivery channels.
-     */
     public function via($notifiable): array
     {
         return ['mail'];
     }
 
-    /**
-     * Get the mail representation of the notification.
-     */
     public function toMail($notifiable): MailMessage
     {
         $url = url(route('password.reset', [
@@ -35,16 +22,14 @@ class ResetPasswordNotification extends Notification implements ShouldQueue
         ], false));
 
         return (new MailMessage)
-            ->subject('Reset Password - ' . config('app.name'))
+            ->subject('Atur Ulang Kata Sandi Admin - SIRENATA')
             ->view('auth::emails.reset-password', [
-                'url'  => $url,
+                'url' => $url,
                 'user' => $notifiable,
+                'expireMinutes' => (int) config('auth.passwords.users.expire', 60),
             ]);
     }
 
-    /**
-     * Get the array representation of the notification.
-     */
     public function toArray($notifiable): array
     {
         return [];

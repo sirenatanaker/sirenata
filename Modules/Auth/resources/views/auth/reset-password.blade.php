@@ -1,105 +1,152 @@
-<x-layouts.app title="Atur Ulang Kata Sandi">
-    <section class="bg-gray-50 min-h-screen flex flex-col items-center justify-center py-12 px-6 font-sans">
-        <div class="w-full max-w-md">
-            <!-- Logo & Brand -->
-            <div class="flex flex-col items-center mb-8">
-                <a href="{{ url('/') }}" class="flex items-center gap-2.5 text-3xl font-heading font-extrabold text-gray-900 tracking-tight">
-                    <img class="h-10 w-auto" src="{{ asset('images/logo.png') }}" alt="logo">
-                    <span>SIRENATA</span>
+<x-layouts.app title="Atur Ulang Kata Sandi Admin" :disableDarkMode="true">
+    <main class="min-h-screen bg-white flex flex-col lg:flex-row font-sans text-slate-900">
+        {{-- Panel Kiri: Identitas Ketenagakerjaan & Gedung Kemnaker RI (Desktop) --}}
+        <aside class="hidden lg:flex lg:w-[46%] xl:w-[48%] relative bg-[#0B2540] text-white overflow-hidden flex-col justify-between p-10 xl:p-14 shrink-0">
+            <img src="{{ asset('images/gedung_kemnaker_bg.webp') }}"
+                alt="Gedung Kementerian Ketenagakerjaan Republik Indonesia"
+                width="1200" height="800" fetchpriority="high"
+                class="absolute inset-0 w-full h-full object-cover object-[78%_center] opacity-55">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#081D33] via-[#0E3154]/80 to-[#0B2540]/70" aria-hidden="true"></div>
+
+            <div class="relative z-10 flex items-center justify-between gap-4">
+                <a href="{{ url('/') }}"
+                    class="inline-flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded-lg">
+                    <img src="{{ asset('images/logo-white.png') }}" alt="Logo SIRENATA" width="40" height="40" class="h-10 w-auto">
+                    <div class="leading-tight">
+                        <span class="block text-xl font-bold tracking-tight text-white">SIRENATA</span>
+                        <span class="block text-xs font-medium text-slate-200">Kementerian Ketenagakerjaan RI</span>
+                    </div>
                 </a>
             </div>
 
-            <!-- Card Container -->
-            <div class="w-full bg-white rounded-2xl border border-gray-100 shadow-xl p-8 sm:p-10">
-                <div class="space-y-6">
-                    <div class="text-center">
-                        <h1 class="text-xl font-heading font-bold text-gray-900 tracking-tight">
-                            Atur Ulang Kata Sandi
-                        </h1>
-                        <p class="text-sm text-gray-500 mt-1.5 font-normal">
-                            Masukkan kata sandi baru Anda untuk memperbarui akun Anda.
-                        </p>
-                    </div>
-
-                    <!-- Error Validation -->
-                    @if ($errors->any())
-                        <div class="mb-4">
-                            <x-validation-errors />
-                        </div>
-                    @endif
-
-                    <form method="POST" action="{{ route('password.update') }}" class="space-y-5">
-                        @csrf
-                        <input type="hidden" name="token" value="{{ $token }}">
-
-                        <div>
-                            <label for="email" class="block mb-2 text-sm font-semibold text-gray-700">
-                                Alamat Email
-                            </label>
-                            <div class="relative">
-                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-gray-400">
-                                    <i class="fas fa-envelope text-sm"></i>
-                                </span>
-                                <input type="email" name="email" id="email" value="{{ old('email', $email) }}"
-                                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-4 focus:ring-blue-50 focus:border-blue-500 block w-full pl-10 pr-4 py-3 transition-all duration-200 outline-none"
-                                    required>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="password" class="block mb-2 text-sm font-semibold text-gray-700">
-                                Kata Sandi Baru
-                            </label>
-                            <div class="relative">
-                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-gray-400">
-                                    <i class="fas fa-lock text-sm"></i>
-                                </span>
-                                <input type="password" name="password" id="password"
-                                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-4 focus:ring-blue-50 focus:border-blue-500 block w-full pl-10 pr-10 py-3 transition-all duration-200 outline-none"
-                                    placeholder="••••••••" required>
-                                <button type="button" onclick="togglePasswordVisibility('password', this)" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 transition-colors">
-                                    <i class="fas fa-eye text-sm"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="password_confirmation" class="block mb-2 text-sm font-semibold text-gray-700">
-                                Konfirmasi Kata Sandi Baru
-                            </label>
-                            <div class="relative">
-                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-gray-400">
-                                    <i class="fas fa-lock text-sm"></i>
-                                </span>
-                                <input type="password" name="password_confirmation" id="password_confirmation"
-                                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-4 focus:ring-blue-50 focus:border-blue-500 block w-full pl-10 pr-10 py-3 transition-all duration-200 outline-none"
-                                    placeholder="••••••••" required>
-                                <button type="button" onclick="togglePasswordVisibility('password_confirmation', this)" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 transition-colors">
-                                    <i class="fas fa-eye text-sm"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <button type="submit"
-                            class="w-full text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.99] focus:ring-4 focus:outline-none focus:ring-blue-100 font-semibold rounded-xl text-sm px-5 py-3 text-center transition-all duration-150 shadow-md shadow-blue-100 cursor-pointer pt-3">
-                            Atur Ulang Kata Sandi
-                        </button>
-                    </form>
+            <div class="relative z-10 max-w-lg">
+                <div class="space-y-3">
+                    <h2 class="text-3xl xl:text-[34px] font-bold tracking-tight leading-[1.2] text-white">
+                        Buat Kata Sandi Baru
+                    </h2>
+                    <p class="text-[15px] text-slate-200 leading-relaxed">
+                        Setelah kata sandi diperbarui, seluruh sesi SSO aktif pada aplikasi terhubung akan otomatis keluar agar akun Anda tetap aman.
+                    </p>
                 </div>
             </div>
-        </div>
-    </section>
+        </aside>
+
+        {{-- Panel Kanan: Form Reset Kata Sandi --}}
+        <section class="flex-1 flex flex-col justify-between bg-white px-4 py-5 sm:px-10 sm:py-8 lg:px-14 xl:px-20">
+            {{-- Header Mobile --}}
+            <header class="flex items-center pb-4 border-b border-slate-100 lg:hidden">
+                <a href="{{ url('/') }}"
+                    class="inline-flex items-center gap-2.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 rounded-lg">
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo SIRENATA" width="36" height="36" class="h-8 sm:h-9 w-auto shrink-0">
+                    <div class="leading-tight min-w-0">
+                        <span class="block text-base sm:text-lg font-bold tracking-tight text-[#13416B]">SIRENATA</span>
+                        <span class="block text-[11px] sm:text-xs font-medium text-slate-500 truncate">Kementerian Ketenagakerjaan RI</span>
+                    </div>
+                </a>
+            </header>
+
+            <div class="w-full max-w-[420px] mx-auto my-auto pt-10 pb-8 sm:py-10 space-y-5 sm:space-y-6">
+                <div class="space-y-1.5 sm:space-y-2">
+                    <h1 class="text-[22px] sm:text-[26px] font-bold text-slate-900 tracking-tight leading-snug">
+                        Atur Ulang Kata Sandi
+                    </h1>
+                    <p class="text-[13.5px] sm:text-sm text-slate-600 leading-relaxed">
+                        Masukkan kata sandi baru (minimal 8 karakter) untuk akun Admin SIRENATA Anda.
+                    </p>
+                </div>
+
+                @if ($errors->any())
+                    <x-validation-errors />
+                @endif
+
+                <form id="reset-password-form" method="POST" action="{{ route('password.update') }}" class="space-y-4 sm:space-y-5">
+                    @csrf
+                    <input type="hidden" name="token" value="{{ $token }}">
+
+                    <div class="space-y-1.5">
+                        <label for="reset-email" class="block text-[13.5px] sm:text-sm font-semibold text-slate-800">
+                            Email
+                        </label>
+                        <input type="email" name="email" id="reset-email" value="{{ old('email', $email) }}" readonly
+                            class="w-full min-h-[46px] sm:min-h-[44px] px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-base sm:text-sm text-slate-600 cursor-not-allowed">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="reset-password" class="block text-[13.5px] sm:text-sm font-semibold text-slate-800">
+                            Kata Sandi Baru
+                        </label>
+                        <div class="relative">
+                            <input type="password" name="password" id="reset-password"
+                                autocomplete="new-password" minlength="8" autofocus required
+                                placeholder="Minimal 8 karakter"
+                                class="w-full min-h-[46px] sm:min-h-[44px] pl-3.5 pr-11 py-2.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0B5CFF]/25 focus:border-[#0B5CFF] transition-colors">
+                            <button type="button" onclick="toggleResetPassword('reset-password', this)"
+                                aria-label="Tampilkan kata sandi baru" aria-pressed="false"
+                                class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-slate-500 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 rounded-r-lg transition-colors cursor-pointer">
+                                <i class="fas fa-eye text-sm" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="reset-password-confirmation" class="block text-[13.5px] sm:text-sm font-semibold text-slate-800">
+                            Konfirmasi Kata Sandi Baru
+                        </label>
+                        <div class="relative">
+                            <input type="password" name="password_confirmation" id="reset-password-confirmation"
+                                autocomplete="new-password" minlength="8" required
+                                placeholder="Ulangi kata sandi baru"
+                                class="w-full min-h-[46px] sm:min-h-[44px] pl-3.5 pr-11 py-2.5 rounded-lg border border-slate-300 bg-white text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0B5CFF]/25 focus:border-[#0B5CFF] transition-colors">
+                            <button type="button" onclick="toggleResetPassword('reset-password-confirmation', this)"
+                                aria-label="Tampilkan konfirmasi kata sandi" aria-pressed="false"
+                                class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-slate-500 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 rounded-r-lg transition-colors cursor-pointer">
+                                <i class="fas fa-eye text-sm" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button id="reset-submit-btn" type="submit"
+                        class="w-full min-h-[46px] sm:min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#0B5CFF] text-white text-sm font-semibold hover:bg-[#094EE0] active:bg-[#0844C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer">
+                        Simpan Kata Sandi Baru
+                    </button>
+                </form>
+
+                <div class="pt-4 sm:pt-5 border-t border-slate-200 text-center">
+                    <a href="{{ route('admin.login') }}"
+                        class="inline-flex items-center justify-center gap-2 text-[13.5px] sm:text-sm font-semibold text-[#13416B] hover:text-[#0B5CFF] hover:underline py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 rounded">
+                        <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i>
+                        <span>Kembali ke Halaman Masuk Admin</span>
+                    </a>
+                </div>
+            </div>
+
+            <footer class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-1 sm:gap-2 text-[11.5px] sm:text-xs text-slate-500 text-center sm:text-left">
+                <span>&copy; {{ date('Y') }} Kementerian Ketenagakerjaan RI</span>
+                <span>Sistem Informasi Perencanaan Tenaga Kerja Nasional</span>
+            </footer>
+        </section>
+    </main>
+
     <script>
-        function togglePasswordVisibility(inputId, button) {
+        function toggleResetPassword(inputId, button) {
             const input = document.getElementById(inputId);
             const icon = button.querySelector('i');
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.className = 'fas fa-eye-slash text-sm';
-            } else {
-                input.type = 'password';
-                icon.className = 'fas fa-eye text-sm';
-            }
+            if (!input || !icon) return;
+
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            button.setAttribute('aria-pressed', show ? 'true' : 'false');
+            icon.classList.toggle('fa-eye', !show);
+            icon.classList.toggle('fa-eye-slash', show);
+        }
+
+        const resetForm = document.getElementById('reset-password-form');
+        const resetSubmitBtn = document.getElementById('reset-submit-btn');
+        if (resetForm && resetSubmitBtn) {
+            resetForm.addEventListener('submit', function () {
+                resetSubmitBtn.disabled = true;
+                resetSubmitBtn.textContent = 'Menyimpan kata sandi...';
+            });
         }
     </script>
 </x-layouts.app>
