@@ -7,7 +7,7 @@
     $regencyCount = isset($stats['regencies']) && (int) $stats['regencies'] > 0 ? (int) $stats['regencies'] : null;
 @endphp
 
-<section id="cta" class="relative overflow-hidden bg-[#0B223B] py-24 sm:py-28 lg:py-36 px-4 sm:px-6 lg:px-8 border-t border-slate-800">
+<section id="cta" class="relative overflow-hidden bg-[#0B223B] py-28 sm:py-36 lg:py-44 px-4 sm:px-6 lg:px-8 border-t border-slate-800">
     {{-- Latar Foto Gedung Kemnaker RI (Navy Solid 40% Kiri, Memudar Halus ke Kanan) --}}
     <img src="{{ asset('images/gedung_kemnaker_bg.webp') }}"
         alt=""
@@ -21,7 +21,7 @@
         <div class="max-w-2xl space-y-6 reveal-left">
             <div class="space-y-3.5">
                 <h2 class="font-['Oswald',sans-serif] text-3xl sm:text-4xl lg:text-[44px] font-semibold text-white leading-[1.18]">
-                    Siap Memulai <span class="text-amber-400">Perencanaan Tenaga Kerja?</span>
+                    Siap Memulai Perencanaan Tenaga Kerja?
                 </h2>
                 <p class="text-slate-200 text-base sm:text-[17px] leading-relaxed">
                     @if ($regencyCount)
@@ -32,8 +32,8 @@
                 </p>
             </div>
 
-            {{-- Aksi di Bawah Deskripsi --}}
-            <div class="flex flex-col items-start gap-3 pt-1">
+            {{-- Aksi 2 Tombol di Bawah Deskripsi --}}
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
                 <a href="{{ $authTarget }}"
                     class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 min-h-[50px] px-7 py-3 bg-white hover:bg-slate-100 text-slate-800 text-[15px] font-medium rounded-full shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B223B] transition-colors">
                     <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" aria-hidden="true" width="22" height="22" class="w-[22px] h-[22px] object-contain shrink-0">
@@ -42,13 +42,10 @@
 
                 @guest
                     @unless (session('logged_out'))
-                        <p class="text-sm text-slate-300">
-                            Belum punya akun?
-                            <a href="{{ config('services.siapkerja.register_url') }}"
-                                class="font-semibold text-white hover:text-amber-300 underline underline-offset-4 decoration-white/40 hover:decoration-amber-300 transition-colors">
-                                Daftar SIAPkerja
-                            </a>
-                        </p>
+                        <a href="{{ config('services.siapkerja.register_url') }}"
+                            class="w-full sm:w-auto inline-flex items-center justify-center min-h-[50px] px-7 py-3 border border-white/40 hover:border-white/75 hover:bg-white/10 text-white text-[15px] font-semibold rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B223B] transition-colors">
+                            <span>Daftar <strong class="font-bold">SIAP</strong><span class="font-normal">kerja</span></span>
+                        </a>
                     @endunless
                 @endguest
             </div>

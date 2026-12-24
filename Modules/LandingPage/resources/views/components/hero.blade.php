@@ -1,4 +1,4 @@
-<section class="pt-32 pb-16 sm:pt-28 sm:pb-12 md:pt-28 md:pb-12 lg:pt-32 lg:pb-16 lg:min-h-screen flex items-center relative overflow-hidden bg-slate-50/50" id="home">
+<section class="pt-36 pb-24 min-h-[540px] sm:min-h-0 sm:pt-28 sm:pb-12 md:pt-28 md:pb-12 lg:pt-32 lg:pb-16 lg:min-h-screen flex items-center relative overflow-hidden bg-slate-50/50" id="home">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full grid grid-cols-1 sm:grid-cols-[1fr_1fr] md:grid-cols-2 lg:grid-cols-2 gap-8 sm:gap-4 md:gap-6 lg:gap-16 items-center relative z-10">
 
         <!-- Kiri: Teks & CTA -->
