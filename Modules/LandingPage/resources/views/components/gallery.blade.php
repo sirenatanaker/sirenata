@@ -11,8 +11,7 @@
 @endphp
 
 <section id="galeri"
-    class="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-slate-900 overflow-hidden bg-center bg-cover md:bg-fixed"
-    style="background-image: url('{{ asset('images/gedung_kemnaker_bg.webp') }}');"
+    class="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-[#0B223B] border-t border-slate-800 overflow-hidden"
     x-data="{
         isVideoPlaying: false,
 
@@ -33,9 +32,6 @@
         }
     }"
     @keydown.escape.window="if (isVideoPlaying) stopVideo()">
-
-    {{-- Overlay Gelap Tajam --}}
-    <div class="absolute inset-0 bg-gradient-to-r from-[#0B1E36]/85 via-slate-900/90 to-slate-900/95" aria-hidden="true"></div>
 
     <div class="max-w-7xl mx-auto relative z-10">
         {{-- Header Section --}}

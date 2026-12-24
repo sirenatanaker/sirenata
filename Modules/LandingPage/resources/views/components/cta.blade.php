@@ -8,14 +8,14 @@
 @endphp
 
 <section id="cta" class="relative overflow-hidden bg-[#0B223B] py-24 sm:py-28 lg:py-36 px-4 sm:px-6 lg:px-8 border-t border-slate-800">
-    {{-- Latar Foto Pekerja Indonesia --}}
-    <img src="{{ asset('images/cta_pekerja_bg.webp') }}"
+    {{-- Latar Foto Gedung Kemnaker RI (Navy Solid 40% Kiri, Memudar Halus ke Kanan) --}}
+    <img src="{{ asset('images/gedung_kemnaker_bg.webp') }}"
         alt=""
         aria-hidden="true"
-        width="1600" height="700"
+        width="1600" height="900"
         loading="lazy"
-        class="absolute inset-0 w-full h-full object-cover object-center opacity-40 pointer-events-none select-none">
-    <div class="absolute inset-0 bg-gradient-to-r from-[#091D34]/95 via-[#0E2E52]/85 to-[#091D34]/70 pointer-events-none" aria-hidden="true"></div>
+        class="absolute inset-0 w-full h-full object-cover object-[78%_18%] opacity-30 lg:opacity-80 pointer-events-none select-none">
+    <div class="absolute inset-0 bg-gradient-to-r from-[#0B223B] from-35% via-[#0B223B]/90 via-60% to-[#0B223B]/50 lg:from-[#0B223B] lg:from-42% lg:via-[#0B223B]/80 lg:via-62% lg:to-transparent pointer-events-none" aria-hidden="true"></div>
 
     <div class="max-w-7xl mx-auto relative z-10">
         <div class="max-w-2xl space-y-6 reveal-left">
