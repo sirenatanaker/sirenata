@@ -1,229 +1,331 @@
-<div>
-    <div class="my-3">
-        <x-validation-errors />
-    </div>
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-6 mb-6 card-hover">
-        @php
-            $scope = $this->scopeLevel();
-            $needsInstansiForm = ($scope === 'provinsi' && ! empty($province))
-                || ($scope === 'kabkota' && ! empty($regency));
-            $pusatInstitution = \App\Livewire\Dashboard\SuperAdmin\UserManagementCreate::PUSAT_INSTITUTION;
-        @endphp
+@php
+    $scope = $this->scopeLevel();
+    $needsInstansiForm = ($scope === 'provinsi' && ! empty($province))
+        || ($scope === 'kabkota' && ! empty($regency));
+    $pusatInstitution = \App\Livewire\Dashboard\SuperAdmin\UserManagementCreate::PUSAT_INSTITUTION;
+    $defaultPassword = \App\Livewire\Dashboard\SuperAdmin\UserManagementCreate::DEFAULT_ADMIN_PASSWORD;
+
+    $levelCards = [
+        [
+            'value' => 'pusat',
+            'title' => 'Tingkat Pusat',
+            'desc' => 'Akun divisi Kementerian / Lembaga Pusat (default: Admin Pusat, dapat memilih role pusat lainnya).',
+            'icon' => 'fas fa-landmark',
+            'default_badge' => 'Default: admin-pusat',
+        ],
+        [
+            'value' => 'provinsi',
+            'title' => 'Tingkat Provinsi',
+            'desc' => 'Akun dinas / instansi tingkat Provinsi (default: Admin Provinsi).',
+            'icon' => 'fas fa-building-columns',
+            'default_badge' => 'Default: admin-province',
+        ],
+        [
+            'value' => 'kabkota',
+            'title' => 'Tingkat Kabupaten / Kota',
+            'desc' => 'Akun dinas / instansi tingkat Kabupaten atau Kota (default: Admin Kab/Kota).',
+            'icon' => 'fas fa-city',
+            'default_badge' => 'Default: admin-kab-kota',
+        ],
+    ];
+@endphp
+
+<div class="space-y-4">
+    <x-validation-errors />
+
+    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <form wire:submit="store">
-            <!-- Stepper -->
-            <div class="mb-8 flex items-center gap-2 sm:gap-3">
-                <div class="flex items-center gap-2">
-                    <div class="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold {{ $currentStep === 1 ? 'bg-indigo-600 text-white' : 'bg-emerald-500 text-white' }}">
+            {{-- Stepper --}}
+            <div class="px-6 py-4 bg-slate-50/70 border-b border-slate-200 flex items-center gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold tabular-nums {{ $currentStep === 1 ? 'bg-[#0B5CFF] text-white' : 'bg-emerald-600 text-white' }}">
                         @if ($currentStep === 1)
                             1
                         @else
-                            <i class="fas fa-check text-xs"></i>
+                            <i class="fas fa-check text-[11px]" aria-hidden="true"></i>
                         @endif
                     </div>
-                    <span class="text-sm font-semibold {{ $currentStep === 1 ? 'text-slate-900' : 'text-slate-500' }}">Role & Akses</span>
+                    <span class="text-sm font-semibold {{ $currentStep === 1 ? 'text-[#13416B]' : 'text-slate-600' }}">Pilih Tingkatan</span>
                 </div>
-                <div class="h-0.5 flex-1 rounded-full {{ $currentStep === 2 ? 'bg-emerald-500' : 'bg-slate-200' }}"></div>
-                <div class="flex items-center gap-2">
-                    <div class="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold {{ $currentStep === 2 ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-500' }}">2</div>
-                    <span class="text-sm font-semibold {{ $currentStep === 2 ? 'text-slate-900' : 'text-slate-500' }}">Informasi Pribadi</span>
+
+                <div class="h-px flex-1 {{ $currentStep === 2 ? 'bg-emerald-500' : 'bg-slate-200' }}"></div>
+
+                <div class="flex items-center gap-2.5">
+                    <div class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold tabular-nums {{ $currentStep === 2 ? 'bg-[#0B5CFF] text-white' : 'bg-slate-200 text-slate-600' }}">
+                        2
+                    </div>
+                    <span class="text-sm font-semibold {{ $currentStep === 2 ? 'text-[#13416B]' : 'text-slate-500' }}">Akun Resmi &amp; Role Aplikasi</span>
                 </div>
             </div>
 
             @if ($currentStep === 1)
-            <!-- Langkah 1: Role dan Izin Akses -->
-            <div class="mb-8">
-                <div class="mb-6">
+                {{-- Langkah 1: Pilih Tingkatan --}}
+                <div class="p-6 sm:p-7 space-y-6">
                     <div>
-                        <h3 class="text-xl font-bold text-gray-900">Role dan Izin Akses</h3>
-                        <p class="text-sm text-slate-500">Langkah 1 — pilih satu role untuk menentukan alur form berikutnya</p>
+                        <h3 class="text-lg font-bold text-[#13416B] tracking-tight">Pilih Tingkatan Akun</h3>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Tingkatan menentukan lingkup wilayah dan role bawaan SIRENATA. Role tambahan (termasuk aplikasi SSO seperti IPK) dapat dipilih pada langkah berikutnya.
+                        </p>
                     </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        @foreach ($levelCards as $card)
+                            <label for="level_{{ $card['value'] }}"
+                                class="flex flex-col justify-between p-5 rounded-xl border-2 cursor-pointer transition-colors {{ $scopeLevelSelected === $card['value'] ? 'border-[#0B5CFF] bg-blue-50/40' : 'border-slate-200 bg-white hover:border-slate-300' }}">
+                                <input type="radio" id="level_{{ $card['value'] }}" wire:model.live="scopeLevelSelected"
+                                    value="{{ $card['value'] }}" class="sr-only">
+                                <div>
+                                    <div class="flex items-center gap-3 mb-3">
+                                        <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 {{ $scopeLevelSelected === $card['value'] ? 'bg-[#0B5CFF] text-white' : 'bg-slate-100 text-[#13416B]' }}">
+                                            <i class="{{ $card['icon'] }} text-sm" aria-hidden="true"></i>
+                                        </div>
+                                        <span class="text-[15px] font-bold text-slate-900">{{ $card['title'] }}</span>
+                                    </div>
+                                    <p class="text-[13px] text-slate-600 leading-relaxed">{{ $card['desc'] }}</p>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-slate-100">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                                        {{ $card['default_badge'] }}
+                                    </span>
+                                </div>
+                            </label>
+                        @endforeach
+                    </div>
+
+                    @error('scopeLevelSelected')
+                        <p class="text-sm text-rose-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
-                <div class="space-y-4">
-                    <div>
-                        <label
-                            class="block text-sm font-medium text-gray-700 mb-2  after:ml-0.5 after:text-red-500 after:content-['*'] ">
-                            Role
-                        </label>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            @forelse ($roles as $role)
-                                <div class="relative">
-                                    <input type="radio" id="role_{{ $role->uuid }}" wire:model.live="roleId"
-                                        value="{{ $role->uuid }}" class="hidden peer">
+                <div class="px-6 sm:px-7 py-4 bg-slate-50/60 border-t border-slate-200 flex justify-end">
+                    <button type="button" wire:click="goToStep2"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0B5CFF] text-white text-sm font-semibold hover:bg-[#094EE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors cursor-pointer">
+                        <span>Lanjutkan</span>
+                        <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
+                    </button>
+                </div>
+            @else
+                {{-- Langkah 2: Informasi Akun Resmi + Wilayah + Multi-Role Aplikasi --}}
+                <div class="divide-y divide-slate-200">
+                    {{-- Bagian A: Identitas Akun Resmi --}}
+                    <section class="p-6 sm:p-7 space-y-5">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Informasi Akun Resmi / Divisi</h3>
+                            <p class="text-xs text-slate-600 mt-0.5">
+                                Identitas email resmi divisi/instansi untuk login SIRENATA dan aplikasi SSO terhubung.
+                            </p>
+                        </div>
 
-                                    <label for="role_{{ $role->uuid }}"
-                                        class="flex flex-col h-full p-4 border-2 border-slate-200 rounded-xl cursor-pointer
-                                        hover:border-indigo-300
-                                        peer-checked:border-indigo-500
-                                        peer-checked:bg-indigo-50
-                                        transition">
-                                        <div class="flex items-center mb-2">
-                                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 mr-3">
-                                                <i class="fas fa-user-shield"></i>
-                                            </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                            <x-form.input name="name" label="Nama Akun / Divisi" wire:model.lazy="name" required
+                                placeholder="Contoh: Divisi Perencanaan Pusat / Disnaker Prov. Jawa Barat"
+                                helper="Gunakan nama divisi atau jabatan resmi, tidak harus nama perorangan" />
 
-                                            <span class="font-medium text-slate-900">
-                                                {{ ucfirst($role->name) }}
+                            <x-form.input type="email" name="email" label="Email Resmi / Divisi" wire:model.lazy="email" required
+                                placeholder="Contoh: perencanaan@kemnaker.go.id"
+                                helper="Email resmi untuk login /admin/login di SIRENATA & aplikasi SSO" />
+
+                            <x-form.input type="text" name="default_password_preview" label="Kata Sandi Bawaan"
+                                :value="$defaultPassword" disabled
+                                helper="Kata sandi bawaan untuk akun baru adalah 'password'. Admin dapat menggantinya setelah login." />
+
+                            <x-form.input type="tel" name="phone" label="Kontak PIC / Telepon (Opsional)" wire:model.lazy="phone"
+                                placeholder="Contoh: 081234567890" helper="Opsional, nomor kontak penanggung jawab akun" inputmode="numeric" />
+                        </div>
+                    </section>
+
+                    {{-- Bagian B: Wilayah, Instansi & Dokumen --}}
+                    <section class="p-6 sm:p-7 space-y-5">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Wilayah &amp; Instansi</h3>
+                            <p class="text-xs text-slate-600 mt-0.5">
+                                Lingkup kerja akun berdasarkan tingkatan yang dipilih ({{ ucfirst($scope) }}).
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                            @if ($scope === 'pusat')
+                                <x-form.input name="lembaga" label="Kementerian / Lembaga" :value="$pusatInstitution" disabled
+                                    helper="Akun tingkat pusat otomatis terafiliasi Kementerian Ketenagakerjaan" />
+
+                                <x-form.input name="unitKerja" label="Unit Kerja / Divisi" wire:model.lazy="unitKerja" required
+                                    placeholder="Contoh: Direktorat Bina Perencanaan Tenaga Kerja" />
+                            @else
+                                <x-form.select name="province" label="Provinsi" wire:model.live="province" required
+                                    helper="Pilih provinsi untuk memfilter data di bawahnya">
+                                    <option value="">Pilih provinsi</option>
+                                    @foreach ($this->provinces as $prov)
+                                        <option value="{{ $prov->code }}">{{ $prov->name }}</option>
+                                    @endforeach
+                                </x-form.select>
+
+                                @if ($scope === 'kabkota')
+                                    <div>
+                                        @if (empty($province))
+                                            <x-form.select name="regency" label="Kabupaten / Kota" wire:model.lazy="regency" disabled
+                                                class="disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+                                                helper="Pilih provinsi terlebih dahulu">
+                                                <option value="">Pilih provinsi terlebih dahulu</option>
+                                            </x-form.select>
+                                        @else
+                                            <x-form.select name="regency" label="Kabupaten / Kota" wire:model.lazy="regency" required
+                                                helper="Pilih kabupaten atau kota">
+                                                <option value="">Pilih kabupaten/kota</option>
+                                                @foreach ($this->regencies as $reg)
+                                                    <option value="{{ $reg->code }}">{{ $reg->name }}</option>
+                                                @endforeach
+                                            </x-form.select>
+                                        @endif
+                                        <p wire:loading wire:target="province" class="mt-1 text-xs text-[#0B5CFF]">
+                                            <i class="fas fa-spinner fa-spin mr-1" aria-hidden="true"></i> Memuat kabupaten/kota...
+                                        </p>
+                                    </div>
+                                @endif
+
+                                @if ($needsInstansiForm)
+                                    <div>
+                                        <x-form.select name="instansiOption" label="Instansi" wire:model.lazy="instansiOption" required
+                                            helper="Pilih instansi sesuai wilayah atau tambah manual bila belum terdaftar">
+                                            <option value="">Pilih instansi</option>
+                                            @foreach ($this->institutions as $inst)
+                                                <option value="{{ $inst->name }}">{{ $inst->name }}</option>
+                                            @endforeach
+                                            <option value="__custom">Lainnya (tulis manual)</option>
+                                        </x-form.select>
+                                        <p wire:loading wire:target="province,regency" class="mt-1 text-xs text-[#0B5CFF]">
+                                            <i class="fas fa-spinner fa-spin mr-1" aria-hidden="true"></i> Memuat daftar instansi...
+                                        </p>
+                                    </div>
+
+                                    @if ($instansiOption === '__custom')
+                                        <x-form.input name="instansiCustom" label="Nama Instansi Baru" wire:model.lazy="instansiCustom" required
+                                            placeholder="Tulis nama instansi" helper="Akan dicatat ke data master instansi" />
+                                    @endif
+                                @endif
+
+                                <x-form.input name="unitKerja" label="Unit Kerja / Bidang" wire:model.lazy="unitKerja" required
+                                    placeholder="Contoh: Bidang Pelatihan dan Produktivitas" />
+                            @endif
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1.5">
+                                    Surat Tugas <span class="text-rose-600">*</span>
+                                </label>
+                                <input type="file" wire:model="suratTugas" accept=".pdf,.jpg,.jpeg,.png"
+                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm text-slate-600 file:mr-3 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-slate-100 file:text-[#13416B] file:text-xs file:font-semibold hover:file:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0B5CFF]/25 focus:border-[#0B5CFF] cursor-pointer" />
+                                <p class="mt-1 text-xs text-slate-500">Format PDF, JPG, atau PNG (maksimal 5 MB).</p>
+                                <p wire:loading wire:target="suratTugas" class="mt-1 text-xs text-[#0B5CFF]">
+                                    <i class="fas fa-spinner fa-spin mr-1" aria-hidden="true"></i> Mengunggah...
+                                </p>
+                                @error('suratTugas')
+                                    <p class="text-sm text-rose-600 mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+                    </section>
+
+                    {{-- Bagian C: Pemilihan Role Multi-Aplikasi (SIRENATA + Aplikasi SSO seperti IPK) --}}
+                    <section class="p-6 sm:p-7 space-y-5">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Role &amp; Akses Aplikasi</h3>
+                            <p class="text-xs text-slate-600 mt-0.5">
+                                Role bawaan SIRENATA sudah dipilih otomatis sesuai tingkatan. Centang role tambahan untuk aplikasi terhubung (SSO) bila akun ini juga memerlukan akses ke sana.
+                            </p>
+                        </div>
+
+                        <div class="space-y-4">
+                            {{-- 1. Role SIRENATA --}}
+                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <span class="text-sm font-bold text-[#13416B]">SIRENATA</span>
+                                        <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-50 text-[#13416B] border border-blue-200">
+                                            Aplikasi Utama
+                                        </span>
+                                    </div>
+                                    <span class="text-xs text-slate-500">Wajib minimal 1 role</span>
+                                </div>
+
+                                <div class="flex flex-wrap gap-2">
+                                    @foreach ($this->availableSirenataRoles as $role)
+                                        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:border-slate-300 has-[:checked]:border-[#0B5CFF] has-[:checked]:bg-blue-50/50 text-[13px] font-medium text-slate-800 transition-colors cursor-pointer">
+                                            <input type="checkbox" wire:model="selectedSirenataRoles" value="{{ $role->uuid }}"
+                                                class="w-4 h-4 rounded border-slate-300 text-[#0B5CFF] focus:ring-[#0B5CFF]/30 cursor-pointer">
+                                            <span>{{ $role->name }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+
+                                @error('selectedSirenataRoles')
+                                    <p class="text-xs text-rose-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            {{-- 2. Aplikasi SSO Terhubung (mis. IPK) - otomatis terfilter per tingkatan --}}
+                            @php
+                                $scopeLabelText = match ($scope) {
+                                    'pusat' => 'Tingkat Pusat',
+                                    'provinsi' => 'Tingkat Provinsi',
+                                    'kabkota' => 'Tingkat Kab/Kota',
+                                    default => 'Semua Tingkatan',
+                                };
+                            @endphp
+                            @foreach ($this->connectedSsoClients as $ssoClient)
+                                @php
+                                    $scopedAppRoles = $ssoClient->profile->rolesForScope($scope);
+                                @endphp
+                                <div wire:key="sso-client-{{ $ssoClient->getKey() }}-{{ $scope }}"
+                                    class="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="text-sm font-bold text-slate-900">{{ $ssoClient->name }}</span>
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                                SSO Terhubung
+                                            </span>
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                                                Khusus {{ $scopeLabelText }}
                                             </span>
                                         </div>
+                                        <span class="text-xs text-slate-500">Opsional (dapat memilih lebih dari satu)</span>
+                                    </div>
 
-                                        <p class="text-sm text-slate-600 leading-relaxed">
-                                            Akses sesuai role
-                                            <span class="font-medium">{{ $role->name }}</span>
-                                        </p>
-                                    </label>
-                                </div>
-                            @empty
-                                <p class="text-sm text-slate-500 col-span-full">
-                                    Role tidak tersedia
-                                </p>
-                            @endforelse
-                        </div>
-                        @error('roleId')
-                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
+                                    @if ($ssoClient->profile?->description)
+                                        <p class="text-xs text-slate-500">{{ $ssoClient->profile->description }}</p>
+                                    @endif
 
-                <div class="flex justify-end">
-                    <x-button type="button" size="lg" rounded="md" wire:click="goToStep2">
-                        Lanjutkan
-                    </x-button>
-                </div>
-            </div>
-            @else
-
-            <!-- Langkah 2: Informasi Pribadi -->
-            <div class="mb-8">
-                <div class="mb-6">
-                    <div>
-                        <h3 class="text-xl font-bold text-gray-900">Informasi Pribadi</h3>
-                        <p class="text-sm text-slate-500">Langkah 2 — data identitas pengguna</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 form-grid">
-                    @if (! $isSsoMode)
-                        <x-form.input name="name" label="Name" wire:model.lazy="name" required placeholder="Masukkan name" />
-
-                        <x-form.input name="full_name" label="Nama Lengkap" wire:model.lazy="full_name" required placeholder="Masukkan nama lengkap" helper="Contoh: Sarah Putri" />
-                    @endif
-
-                    <x-form.input type="email" name="email" label="Email" wire:model.lazy="email" required placeholder="contoh@kemnaker.go.id" helper="Email SSO Siapkerja pengguna" />
-
-                    @if (! $isSsoMode)
-                        <x-form.input type="tel" name="phone" label="Nomor Telepon" wire:model.lazy="phone" required placeholder="081234567890" helper="Format: 081234567890" inputmode="numeric" />
-                    @endif
-
-                    @if (empty($roleId))
-                        <div class="md:col-span-2 flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-                            <i class="fas fa-arrow-up mt-0.5"></i>
-                            <p>Pilih role terlebih dahulu untuk menampilkan form wilayah dan instansi.</p>
-                        </div>
-                    @elseif ($scope === 'pusat')
-                        <x-form.input name="lembaga" label="Kementerian/Lembaga" :value="$pusatInstitution" disabled helper="Akun pusat otomatis terafiliasi Kementerian Ketenagakerjaan" />
-
-                        <x-form.input name="unitKerja" label="Unit Kerja" wire:model.lazy="unitKerja" required placeholder="Contoh: Direktorat Bina Perencanaan" />
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">
-                                Surat Tugas <span class="text-red-500">*</span>
-                            </label>
-                            <input type="file" wire:model="suratTugas" accept=".pdf,.jpg,.jpeg,.png"
-                                class="w-full px-4 py-2.5 border border-slate-300 rounded-lg bg-white text-sm text-slate-600 file:mr-3 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-indigo-600 file:text-white file:text-sm file:font-semibold hover:file:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                            <p class="mt-1 text-xs text-slate-500">PDF/JPG/PNG, maks 5 MB</p>
-                            <p wire:loading wire:target="suratTugas" class="mt-1 text-xs text-indigo-600">
-                                <i class="fas fa-spinner fa-spin mr-1"></i> Mengunggah...
-                            </p>
-                            @error('suratTugas')
-                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-                    @elseif ($scope === null)
-                        <div class="md:col-span-2 flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-                            <i class="fas fa-circle-info mt-0.5"></i>
-                            <p>Role user: wilayah dan instansi diisi mandiri oleh pengguna saat pertama kali membuka dashboard.</p>
-                        </div>
-                    @else
-                        @if ($scope === 'kabkota' || $scope === 'provinsi')
-                            <x-form.select name="province" label="Provinsi" wire:model.live="province" helper="Pilih provinsi untuk memfilter data di bawahnya">
-                                <option value="">Pilih provinsi</option>
-                                @foreach ($this->provinces as $prov)
-                                    <option value="{{ $prov->code }}">{{ $prov->name }}</option>
-                                @endforeach
-                            </x-form.select>
-                        @endif
-
-                        @if ($scope === 'kabkota')
-                            <div>
-                                @if (empty($province))
-                                    <x-form.select name="regency" label="Kabupaten/Kota" wire:model.lazy="regency" disabled class="disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed" helper="Pilih provinsi terlebih dahulu">
-                                        <option value="">Pilih provinsi terlebih dahulu</option>
-                                    </x-form.select>
-                                @else
-                                    <x-form.select name="regency" label="Kabupaten/Kota" wire:model.lazy="regency" helper="Pilih kabupaten/kota">
-                                        <option value="">Pilih kabupaten/kota</option>
-                                        @foreach ($this->regencies as $reg)
-                                            <option value="{{ $reg->code }}">{{ $reg->name }}</option>
+                                    <div class="flex flex-wrap gap-2">
+                                        @foreach ($scopedAppRoles as $appRole)
+                                            <label wire:key="sso-role-{{ $ssoClient->getKey() }}-{{ $scope }}-{{ $loop->index }}"
+                                                class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50/40 hover:border-slate-300 has-[:checked]:border-[#0B5CFF] has-[:checked]:bg-blue-50/50 text-[13px] font-medium text-slate-800 transition-colors cursor-pointer">
+                                                <input type="checkbox"
+                                                    wire:model="ssoClientRoles.{{ $ssoClient->getKey() }}"
+                                                    value="{{ $appRole }}"
+                                                    class="w-4 h-4 rounded border-slate-300 text-[#0B5CFF] focus:ring-[#0B5CFF]/30 cursor-pointer">
+                                                <span>{{ $appRole }}</span>
+                                            </label>
                                         @endforeach
-                                    </x-form.select>
-                                @endif
-                                <p wire:loading wire:target="province" class="mt-1 text-xs text-indigo-600">
-                                    <i class="fas fa-spinner fa-spin mr-1"></i> Memuat kabupaten/kota...
-                                </p>
-                            </div>
-                        @endif
-
-                        @if ($needsInstansiForm)
-                            <div>
-                                <x-form.select name="instansiOption" label="Instansi" wire:model.lazy="instansiOption" helper="Pilih instansi sesuai wilayah atau tambah manual bila belum terdaftar">
-                                    <option value="">Pilih instansi</option>
-                                    @foreach ($this->institutions as $inst)
-                                        <option value="{{ $inst->name }}">{{ $inst->name }}</option>
-                                    @endforeach
-                                    <option value="__custom">Lainnya — tulis manual</option>
-                                </x-form.select>
-                                <p wire:loading wire:target="province,regency" class="mt-1 text-xs text-indigo-600">
-                                    <i class="fas fa-spinner fa-spin mr-1"></i> Memuat daftar instansi...
-                                </p>
-                            </div>
-
-                            @if ($instansiOption === '__custom')
-                                <x-form.input name="instansiCustom" label="Nama Instansi Baru" wire:model.lazy="instansiCustom" required placeholder="Tulis nama instansi" helper="Akan dicatat ke data master instansi" />
-                            @endif
-                        @endif
-
-                        <x-form.input name="unitKerja" label="Unit Kerja" wire:model.lazy="unitKerja" required placeholder="Contoh: Bidang Pelatihan" />
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">
-                                Surat Tugas <span class="text-red-500">*</span>
-                            </label>
-                            <input type="file" wire:model="suratTugas" accept=".pdf,.jpg,.jpeg,.png"
-                                class="w-full px-4 py-2.5 border border-slate-300 rounded-lg bg-white text-sm text-slate-600 file:mr-3 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-indigo-600 file:text-white file:text-sm file:font-semibold hover:file:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                            <p class="mt-1 text-xs text-slate-500">PDF/JPG/PNG, maks 5 MB</p>
-                            <p wire:loading wire:target="suratTugas" class="mt-1 text-xs text-indigo-600">
-                                <i class="fas fa-spinner fa-spin mr-1"></i> Mengunggah...
-                            </p>
-                            @error('suratTugas')
-                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                            @enderror
+                                    </div>
+                                </div>
+                            @endforeach
                         </div>
-                    @endif
+                    </section>
                 </div>
-            </div>
 
-            <!-- Action Buttons -->
-            <div class="flex flex-wrap items-center justify-between gap-3 action-buttons form-section">
-                <x-button type="button" variant="secondary" size="lg" rounded="md" wire:click="goToStep1" icon="fas fa-arrow-left">
-                    Kembali
-                </x-button>
-                <x-button type="submit" id="btn-submit" size="lg" rounded="md" icon="fas fa-save">
-                    Simpan User
-                </x-button>
-            </div>
+                {{-- Footer Aksi --}}
+                <div class="px-6 sm:px-7 py-4 bg-slate-50/60 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <button type="button" wire:click="goToStep1"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors cursor-pointer">
+                        <i class="fas fa-chevron-left text-xs" aria-hidden="true"></i>
+                        <span>Kembali</span>
+                    </button>
+
+                    <button type="submit" id="btn-submit"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0B5CFF] text-white text-sm font-semibold hover:bg-[#094EE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors cursor-pointer">
+                        <i class="fas fa-check text-xs" aria-hidden="true"></i>
+                        <span>Simpan Akun Admin</span>
+                    </button>
+                </div>
             @endif
         </form>
     </div>
 </div>
-

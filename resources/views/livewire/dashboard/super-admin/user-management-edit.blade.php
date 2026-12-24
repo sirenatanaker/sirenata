@@ -5,27 +5,33 @@
     <x-flash-message />
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-6 mb-6 card-hover">
         <form wire:submit="save">
-            <!-- Informasi Pribadi -->
+            <!-- Informasi Akun -->
             <div class="mb-8">
                 <div class="mb-6">
                     <div>
-                        <h3 class="text-xl font-bold text-gray-900">Informasi Pribadi</h3>
-                        <p class="text-sm text-slate-500">Data identitas pengguna</p>
+                        <h3 class="text-xl font-bold text-gray-900">{{ $this->isAdminScope() ? 'Informasi Akun Resmi / Divisi' : 'Informasi Pribadi' }}</h3>
+                        <p class="text-sm text-slate-500">Data identitas akun pengguna</p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 form-grid">
-                    @if (! $isSsoMode)
-                        <x-form.input name="full_name" label="Nama Lengkap" wire:model.lazy="full_name" required placeholder="Masukkan nama lengkap" />
-                    @endif
+                    <x-form.input name="name" :label="$this->isAdminScope() ? 'Nama Akun / Divisi' : 'Nama Lengkap'" wire:model.lazy="name" required
+                        placeholder="Masukkan nama akun atau divisi" />
 
                     <x-form.input type="email" name="email" label="Email" wire:model.lazy="email" disabled placeholder="contoh@kemnaker.go.id" />
 
-                    @if (! $isSsoMode)
-                        <x-form.input type="tel" name="phone" label="Nomor Telepon" wire:model.lazy="phone" required placeholder="+62 812-3456-7890" inputmode="numeric" />
-                    @endif
+                    <x-form.input type="tel" name="phone" :label="$this->isAdminScope() ? 'Kontak PIC / Telepon (Opsional)' : 'Nomor Telepon (Opsional)'" wire:model.lazy="phone" placeholder="081234567890" inputmode="numeric" />
 
-                    <x-form.input name="instansi" label="Instansi" wire:model.lazy="instansi" required placeholder="Contoh: Dinas Tenaga Kerja Prov. Jawa Barat" />
+                    <x-form.input name="instansi" label="Instansi" wire:model.lazy="instansi" placeholder="Contoh: Dinas Tenaga Kerja Prov. Jawa Barat" />
+
+                    @if ($this->isAdminScope())
+                        <x-form.input type="password" name="password" label="Kata Sandi Baru (Opsional)" wire:model.lazy="password"
+                            placeholder="Kosongkan jika tidak ingin mengubah kata sandi"
+                            helper="Minimal 8 karakter. Mengubah kata sandi otomatis mencabut sesi SSO aktif." />
+
+                        <x-form.input type="password" name="password_confirmation" label="Konfirmasi Kata Sandi Baru" wire:model.lazy="password_confirmation"
+                            placeholder="Ulangi kata sandi baru" />
+                    @endif
 
                     @if ($this->isAdminScope())
                         <div>
@@ -41,7 +47,7 @@
                             @endif
                             <input type="file" wire:model="suratTugas" accept=".pdf,.jpg,.jpeg,.png"
                                 class="w-full px-4 py-2.5 border border-slate-300 rounded-lg bg-white text-sm text-slate-600 file:mr-3 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-indigo-600 file:text-white file:text-sm file:font-semibold hover:file:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                            <p class="mt-1 text-xs text-slate-500">PDF/JPG/PNG, maks 5 MB — kosongkan bila tidak diganti</p>
+                            <p class="mt-1 text-xs text-slate-500">PDF/JPG/PNG, maks 5 MB (kosongkan bila tidak diganti)</p>
                             <p wire:loading wire:target="suratTugas" class="mt-1 text-xs text-indigo-600">
                                 <i class="fas fa-spinner fa-spin mr-1"></i> Mengunggah...
                             </p>

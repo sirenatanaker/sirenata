@@ -20,10 +20,13 @@ class UserManagementEdit extends Component
     public User $user;
 
     public $join_date;
+    public $name;
     public $email;
     public $full_name;
     public $phone;
     public $instansi;
+    public $password;
+    public $password_confirmation;
     public ?string $province = null;
     public ?string $regency  = null;
     public $suratTugas = null;
@@ -46,6 +49,7 @@ class UserManagementEdit extends Component
 
         $this->user = $user;
 
+        $this->name      = $user->name;
         $this->email     = $user->email;
         $this->full_name = $user->profile?->full_name;
         $this->phone     = $user->profile?->phone;
@@ -61,15 +65,15 @@ class UserManagementEdit extends Component
 
     protected function rules(): array
     {
-        $personal = $this->isSsoMode ? 'nullable' : 'required';
-
         return [
-            'full_name' => $personal.'|string|max:255',
+            'name' => 'required|string|max:255',
+            'full_name' => 'nullable|string|max:255',
             'email' => 'required|email|unique:users,email,'.$this->user->id,
-            'phone' => $personal.'|string|max:20',
+            'phone' => 'nullable|string|max:20',
+            'password' => 'nullable|string|min:8|confirmed',
             'roleIds' => 'required|array',
             'roleIds.*' => 'required|exists:roles,uuid',
-            'instansi' => 'required|string|max:255',
+            'instansi' => 'nullable|string|max:255',
             'province' => 'nullable|string|size:2',
             'regency'  => 'nullable|string|max:5',
             'suratTugas' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
@@ -79,6 +83,8 @@ class UserManagementEdit extends Component
     protected function validationAttributes()
     {
         return [
+            'name' => 'nama akun / divisi',
+            'password' => 'kata sandi baru',
             'roleIds' => 'role',
             'suratTugas' => 'surat tugas',
         ];
@@ -86,7 +92,7 @@ class UserManagementEdit extends Component
 
     /**
      * true bila salah satu role yang dipilih adalah role admin
-     * (butuh kelengkapan dokumen surat tugas).
+     * (semua role selain peserta/user).
      */
     public function isAdminScope(): bool
     {
@@ -95,7 +101,7 @@ class UserManagementEdit extends Component
         }
 
         return Role::whereIn('uuid', $this->roleIds)
-            ->whereIn('name', ['super-admin', 'admin-pusat', 'admin-province', 'admin-kab-kota'])
+            ->where('name', '!=', 'user')
             ->exists();
     }
 
@@ -104,23 +110,30 @@ class UserManagementEdit extends Component
         try {
             $this->validate();
             $data = [
-                'email'       => $this->email,
-                'instansi'     => $this->instansi,
-                'roles'       => $this->roleIds,
-                'province'    => $this->province,
-                'regency'     => $this->regency,
+                'name'      => trim((string) $this->name),
+                'email'     => $this->email,
+                'full_name' => $this->full_name ? trim((string) $this->full_name) : trim((string) $this->name),
+                'phone'     => $this->phone ? trim((string) $this->phone) : null,
+                'instansi'  => $this->instansi,
+                'roles'     => $this->roleIds,
+                'province'  => $this->province,
+                'regency'   => $this->regency,
             ];
+
+            if (! empty($this->password)) {
+                $data['password'] = (string) $this->password;
+            }
 
             if ($this->suratTugas) {
                 $data['surat_tugas'] = $this->suratTugas->store('surat-tugas', 'public');
             }
 
-            if (! $this->isSsoMode) {
-                $data['full_name'] = $this->full_name;
-                $data['phone']     = $this->phone;
-            }
-            
             $this->userService->updateUser($this->user, $data);
+
+            if (! empty($this->password) && class_exists(\Modules\SSO\Services\SsoTokenService::class)) {
+                app(\Modules\SSO\Services\SsoTokenService::class)->revokeAllForUser($this->user);
+            }
+
             return redirect()->route('super-admin.user-management.index');
 
         } catch (\Exception $e) {
