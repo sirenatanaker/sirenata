@@ -15,12 +15,12 @@
 
             <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-5 lg:mb-6">
                 <a href="{{ auth()->check() ? route(auth()->user()->getRedirectRoute()) : route('login') }}"
-                    class="inline-flex justify-center items-center gap-2.5 min-h-[48px] px-6 py-3 rounded-lg bg-white text-slate-800 text-[15px] font-medium border border-[#00998A]/55 hover:border-[#00998A] hover:bg-teal-50/50 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00998A]/35 focus-visible:ring-offset-2 transition-colors">
+                    class="inline-flex justify-center items-center gap-2.5 min-h-[48px] px-7 py-3 rounded-full bg-white text-slate-800 text-[15px] font-medium border border-slate-300 hover:border-slate-400 hover:bg-slate-50 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/35 focus-visible:ring-offset-2 transition-colors">
                     <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" aria-hidden="true" width="22" height="22" class="w-[22px] h-[22px] object-contain shrink-0">
                     <span>Masuk dengan <strong class="font-bold text-slate-900">SIAP</strong><span class="font-normal text-slate-800">kerja</span></span>
                 </a>
                 <a href="#features"
-                    class="inline-flex justify-center items-center min-h-[48px] px-6 py-3 rounded-lg border border-slate-200 bg-slate-100/80 text-slate-700 text-[15px] font-semibold hover:bg-slate-200/70 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/35 transition-colors">
+                    class="inline-flex justify-center items-center min-h-[48px] px-7 py-3 rounded-full border border-slate-200 bg-slate-100/80 text-slate-700 text-[15px] font-semibold hover:bg-slate-200/70 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/35 transition-colors">
                     Lihat Layanan
                 </a>
             </div>

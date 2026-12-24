@@ -51,7 +51,7 @@
         {{-- Aksi Masuk Desktop --}}
         <div class="hidden md:flex items-center shrink-0">
             <a href="{{ $authTarget }}"
-                class="inline-flex items-center gap-2 min-h-[42px] px-4 py-2 text-[15px] font-semibold text-[#13416B] bg-white border border-slate-300 hover:border-[#13416B] hover:bg-slate-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors">
+                class="inline-flex items-center gap-2 min-h-[42px] px-5 py-2 text-[15px] font-semibold text-[#13416B] bg-white border border-slate-300 hover:border-slate-400 hover:bg-slate-50 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors">
                 <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" aria-hidden="true" width="20" height="20" class="w-5 h-5 object-contain shrink-0">
                 <span>Masuk <strong class="font-bold">SIAP</strong><span class="font-normal">kerja</span></span>
             </a>
@@ -86,7 +86,7 @@
 
             <div class="pt-3 mt-2 border-t border-slate-200">
                 <a href="{{ $authTarget }}"
-                    class="w-full min-h-[44px] inline-flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-lg text-[15px] font-medium text-slate-800 bg-white border border-[#00998A]/55 hover:border-[#00998A] hover:bg-teal-50/50 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00998A]/35 transition-colors">
+                    class="w-full min-h-[44px] inline-flex items-center justify-center gap-2.5 py-2.5 px-5 rounded-full text-[15px] font-medium text-slate-800 bg-white border border-slate-300 hover:border-slate-400 hover:bg-slate-50 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/35 transition-colors">
                     <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" aria-hidden="true" width="20" height="20" class="w-5 h-5 object-contain shrink-0">
                     <span>Masuk dengan <strong class="font-bold text-slate-900">SIAP</strong><span class="font-normal text-slate-800">kerja</span></span>
                 </a>

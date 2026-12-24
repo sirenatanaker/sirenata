@@ -17,7 +17,7 @@
     <div
         class="mx-auto grid max-w-7xl grid-cols-1 items-stretch gap-8 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] sm:gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)] lg:gap-16">
 
-        <!-- Kiri: Daftar Agenda Gelombang Pelatihan (LMS by Event - Gaya Agenda Kota Semarang) -->
+        <!-- Kiri: Daftar Agenda Gelombang Pelatihan -->
         <div class="order-2 min-w-0 sm:order-1 reveal-left"
             x-data="{
                 atBottom: false,
@@ -31,90 +31,86 @@
                         class="absolute inset-0 pr-2 pb-16 flex flex-col gap-3.5 overflow-y-auto custom-scrollbar scroll-smooth overscroll-contain">
                         @foreach ($eventList as $ev)
                             <a href="{{ $catalogUrl }}"
-                                class="flex flex-row items-stretch gap-3 sm:gap-4 p-4 sm:p-5 rounded-xl bg-white border border-slate-200 hover:border-[#13416B]/35 hover:shadow-md transition-all duration-200 relative group">
+                                class="flex flex-row items-stretch gap-4 sm:gap-5 p-4 sm:p-5 rounded-xl bg-white border border-slate-200 hover:border-[#13416B]/45 hover:bg-slate-50/40 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/35 transition-colors duration-200 relative group">
 
-                                    {{-- Kolom Kiri Kartu: Blok Tanggal ala Agenda Kota Semarang --}}
-                                    <div class="flex flex-col items-center justify-center w-[78px] sm:w-[104px] shrink-0 text-center overflow-hidden">
-                                        <span class="text-xs sm:text-[13px] font-bold uppercase tracking-widest text-slate-400 mb-1">
-                                            {{ $ev->month_label }}
-                                        </span>
-                                        <span class="text-3xl sm:text-4xl font-light text-slate-800 leading-none tracking-tighter whitespace-nowrap group-hover:text-[#13416B] transition-colors">
-                                            {{ $ev->date_block }}
-                                        </span>
+                                {{-- Kolom Kiri Kartu: Blok Tanggal --}}
+                                <div class="flex flex-col items-center justify-center w-[74px] sm:w-[94px] shrink-0 text-center overflow-hidden">
+                                    <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                                        {{ $ev->month_label }}
+                                    </span>
+                                    <span class="text-2xl sm:text-3xl font-bold tabular-nums text-slate-900 leading-none whitespace-nowrap group-hover:text-[#13416B] transition-colors">
+                                        {{ $ev->date_block }}
+                                    </span>
+                                </div>
+
+                                {{-- Garis Pemisah Vertikal --}}
+                                <div class="w-px bg-slate-200/80 self-stretch my-1 hidden sm:block"></div>
+
+                                {{-- Kolom Kanan Kartu: Detail Gelombang Pelatihan --}}
+                                <div class="flex flex-col flex-1 min-w-0">
+                                    {{-- Badge Status --}}
+                                    <div class="flex items-center gap-2 mb-2">
+                                        @if ($ev->is_open)
+                                            <span class="font-['Plus_Jakarta_Sans',sans-serif] inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-md bg-[#0B5CFF] text-white shrink-0">
+                                                {{ $ev->status_label }}
+                                            </span>
+                                        @elseif (!empty($ev->is_quota_full) && $ev->status === 'open_registration')
+                                            <span class="font-['Plus_Jakarta_Sans',sans-serif] inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-md bg-rose-600 text-white shrink-0">
+                                                {{ $ev->status_label }}
+                                            </span>
+                                        @else
+                                            <span class="font-['Plus_Jakarta_Sans',sans-serif] inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-md bg-amber-500 text-white shrink-0">
+                                                {{ $ev->status_label }}
+                                            </span>
+                                        @endif
                                     </div>
 
-                                    {{-- Garis Pemisah Vertikal --}}
-                                    <div class="w-px bg-slate-100 self-stretch my-0.5 hidden sm:block"></div>
+                                    {{-- Judul Event Pelatihan --}}
+                                    <h4 class="font-bold text-[15px] sm:text-base lg:text-lg text-slate-900 leading-snug mb-2.5 group-hover:text-[#13416B] transition-colors line-clamp-2"
+                                        title="{{ $ev->event_name ?? $ev->course_name }}">
+                                        {{ $ev->event_name ?? $ev->course_name }}
+                                    </h4>
 
-                                    {{-- Kolom Kanan Kartu: Detail Gelombang Pelatihan --}}
-                                    <div class="flex flex-col flex-1 min-w-0">
-                                        {{-- Badge Status --}}
-                                        <div class="flex items-center gap-2 mb-2">
-                                            @if ($ev->is_open)
-                                                <span class="font-kalam inline-flex items-center text-xs sm:text-[13px] lg:text-sm font-bold px-3 py-0.5 rounded-full tracking-wide bg-blue-600 text-white shrink-0">
-                                                    {{ $ev->status_label }}
-                                                </span>
-                                            @elseif (!empty($ev->is_quota_full) && $ev->status === 'open_registration')
-                                                <span class="font-kalam inline-flex items-center gap-1.5 text-xs sm:text-[13px] lg:text-sm font-bold px-3 py-0.5 rounded-full tracking-wide bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                                                    {{ $ev->status_label }}
-                                                </span>
-                                            @else
-                                                <span class="font-kalam inline-flex items-center text-xs sm:text-[13px] lg:text-sm font-bold px-3 py-0.5 rounded-full tracking-wide bg-amber-500 text-white shrink-0">
-                                                    {{ $ev->status_label }}
-                                                </span>
-                                            @endif
+                                    {{-- Metadata Jadwal --}}
+                                    <div class="flex flex-col gap-1.5 text-[13px] sm:text-sm text-slate-600">
+                                        <div class="flex items-center gap-2">
+                                            <i class="far fa-calendar-check w-4 text-center text-slate-400 shrink-0" aria-hidden="true"></i>
+                                            <span class="truncate">Pendaftaran {{ $ev->registration_range }}</span>
                                         </div>
-
-                                        {{-- Judul Event Pelatihan (Nama Event Bebas, maks 3 baris) --}}
-                                        <h4 class="font-bold text-sm sm:text-base lg:text-xl text-slate-900 leading-snug mb-3 group-hover:text-[#13416B] transition-colors line-clamp-3"
-                                            title="{{ $ev->event_name ?? $ev->course_name }}">
-                                            {{ $ev->event_name ?? $ev->course_name }}
-                                        </h4>
-
-                                        {{-- Metadata Jadwal --}}
-                                        <div class="flex flex-col gap-2 sm:gap-2.5 text-xs sm:text-sm lg:text-base text-slate-500 font-normal">
-                                            <div class="flex items-center gap-2.5">
-                                                <i class="far fa-calendar-check w-4 text-center text-slate-400 shrink-0"></i>
-                                                <span class="truncate">Pendaftaran {{ $ev->registration_range }}</span>
-                                            </div>
-                                            <div class="flex items-center gap-2.5">
-                                                <i class="far fa-clock w-4 text-center text-slate-400 shrink-0"></i>
-                                                <span class="truncate">Pelaksanaan {{ $ev->execution_range }}</span>
-                                            </div>
-                                        </div>
-
-                                        {{-- Footer Kartu: Audiens (Kiri) & Gelombang (Pojok Kanan) --}}
-                                        <div class="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                                            <span class="text-xs sm:text-[13px] lg:text-sm font-medium text-slate-400 truncate">
-                                                {{ $ev->audience_label }}
-                                            </span>
-                                            <span class="text-xs sm:text-[13px] lg:text-sm font-medium text-slate-400 shrink-0 text-right" title="{{ $ev->wave_subtitle }}">
-                                                {{ $ev->wave_subtitle }}
-                                            </span>
+                                        <div class="flex items-center gap-2">
+                                            <i class="far fa-clock w-4 text-center text-slate-400 shrink-0" aria-hidden="true"></i>
+                                            <span class="truncate">Pelaksanaan {{ $ev->execution_range }}</span>
                                         </div>
                                     </div>
-                                </a>
-                            @endforeach
-                        </div>
 
-                        {{-- Fade & Petunjuk Scroll Bawah --}}
-                        <div x-show="!atBottom" x-transition.opacity
-                            class="absolute bottom-0 left-0 right-2 h-16 bg-gradient-to-t from-slate-50 via-slate-50/85 to-transparent pointer-events-none z-10 flex justify-center items-end pb-2">
-                            <span class="text-xs font-semibold text-slate-500 inline-flex items-center gap-1.5 bg-white/95 px-3 py-1 rounded-full border border-slate-200/80 shadow-2xs">
-                                <i class="fas fa-arrow-down text-[10px] text-[#13416B] animate-bounce"></i>
-                                <span>Scroll untuk lihat jadwal lainnya</span>
-                            </span>
-                        </div>
+                                    {{-- Footer Kartu: Audiens --}}
+                                    <div class="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                                        <span class="text-xs sm:text-[13px] font-medium text-slate-600 truncate">
+                                            {{ $ev->audience_label }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+
+                    {{-- Fade & Petunjuk Scroll Bawah --}}
+                    <div x-show="!atBottom" x-transition.opacity
+                        class="absolute bottom-0 left-0 right-2 h-16 bg-gradient-to-t from-slate-50 via-slate-50/85 to-transparent pointer-events-none z-10 flex justify-center items-end pb-2">
+                        <span class="text-xs font-semibold text-slate-600 inline-flex items-center gap-1.5 bg-white px-3 py-1 rounded-md border border-slate-200 shadow-2xs">
+                            <i class="fas fa-chevron-down text-[10px] text-[#13416B]" aria-hidden="true"></i>
+                            <span>Scroll untuk lihat jadwal lainnya</span>
+                        </span>
+                    </div>
                 </div>
             @else
                 <!-- Empty state: jadwal gelombang belum tersedia -->
-                <div class="flex h-full min-h-[320px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center lg:mt-2 lg:min-h-[420px]">
-                    <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#13416B]/10 text-[#13416B] mb-4">
-                        <i class="far fa-calendar-alt text-2xl"></i>
+                <div class="flex h-full min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center lg:mt-2 lg:min-h-[420px]">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-[#13416B] mb-4">
+                        <i class="far fa-calendar-alt text-xl" aria-hidden="true"></i>
                     </div>
-                    <h3 class="font-bold text-slate-800 lg:text-lg mb-2">Agenda gelombang pelatihan segera dibuka</h3>
-                    <p class="text-sm text-slate-500 max-w-sm leading-relaxed">Tim kami sedang menyiapkan jadwal gelombang bimbingan teknis terbaru. Silakan pantau kembali secara berkala.</p>
+                    <h3 class="font-bold text-slate-900 lg:text-lg mb-1.5">Agenda gelombang pelatihan segera dibuka</h3>
+                    <p class="text-sm text-slate-600 max-w-sm leading-relaxed">Tim kami sedang menyiapkan jadwal gelombang bimbingan teknis terbaru. Silakan pantau kembali secara berkala.</p>
                 </div>
             @endif
         </div>
