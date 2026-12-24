@@ -26,10 +26,13 @@
                     <i class="fa-solid fa-bars-staggered text-[15px]" aria-hidden="true"></i>
                 </button>
 
-                <div x-show="sidebarOpen" x-transition.opacity.duration.200ms class="flex items-center overflow-hidden whitespace-nowrap">
-                    <a href="{{ route('landingpage.index') }}" class="flex items-center gap-2.5 group">
-                        <img src="{{ asset('images/logo.png') }}" width="28" height="28" decoding="async" class="h-7 w-7 object-contain shrink-0 group-hover:scale-105 transition-transform dark:brightness-0 dark:invert" alt="">
-                        <span class="text-base sm:text-lg font-extrabold tracking-tight text-[#13416B] dark:text-white">SIRENATA</span>
+                <div x-show="sidebarOpen" x-transition.opacity.duration.200ms class="flex items-center overflow-hidden min-w-0">
+                    <a href="{{ route('landingpage.index') }}" class="flex items-center gap-2.5 group min-w-0">
+                        <img src="{{ asset('images/logo.png') }}" width="32" height="32" decoding="async" class="h-8 w-8 object-contain shrink-0 group-hover:scale-105 transition-transform dark:brightness-0 dark:invert" alt="Logo SIRENATA">
+                        <div class="leading-tight min-w-0">
+                            <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-base font-bold tracking-[0.03em] text-[#13416B] dark:text-white">SIRENATA</span>
+                            <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">Kementerian Ketenagakerjaan RI</span>
+                        </div>
                     </a>
                 </div>
             </div>
@@ -66,19 +69,25 @@
                 </button>
 
                 <!-- Logo & Brand Name (Hanya muncul saat sidebar terbuka di desktop/tablet) -->
-                <div x-show="sidebarOpen" x-transition.opacity.duration.200ms class="flex items-center overflow-hidden whitespace-nowrap">
-                    <a href="{{ route('landingpage.index') }}" class="flex items-center gap-2.5 group">
-                        <img src="{{ asset('images/logo.png') }}" class="h-7 w-auto shrink-0 group-hover:scale-105 transition-transform dark:brightness-0 dark:invert" alt="logo">
-                        <span class="text-base sm:text-lg font-extrabold tracking-tight text-[#13416B] dark:text-white">SIRENATA</span>
+                <div x-show="sidebarOpen" x-transition.opacity.duration.200ms class="flex items-center overflow-hidden min-w-0">
+                    <a href="{{ route('landingpage.index') }}" class="flex items-center gap-2.5 group min-w-0">
+                        <img src="{{ asset('images/logo.png') }}" class="h-8 w-auto shrink-0 group-hover:scale-105 transition-transform dark:brightness-0 dark:invert" alt="Logo SIRENATA">
+                        <div class="leading-tight min-w-0">
+                            <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-base font-bold tracking-[0.03em] text-[#13416B] dark:text-white">SIRENATA</span>
+                            <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">Kementerian Ketenagakerjaan RI</span>
+                        </div>
                     </a>
                 </div>
             </div>
 
             <!-- Header Sidebar Mobile (Drawer Header dengan Tombol Tutup X) -->
-            <div class="flex md:hidden items-center justify-between px-5 h-[72px] border-b border-slate-100 shrink-0">
-                <a href="{{ route('landingpage.index') }}" class="flex items-center gap-2.5 group">
-                    <img src="{{ asset('images/logo.png') }}" class="h-8 w-auto shrink-0 dark:brightness-0 dark:invert" alt="logo">
-                    <span class="text-lg font-extrabold tracking-tight text-[#13416B] dark:text-white">SIRENATA</span>
+            <div class="flex md:hidden items-center justify-between gap-2 px-5 h-[72px] border-b border-slate-100 shrink-0">
+                <a href="{{ route('landingpage.index') }}" class="flex items-center gap-2.5 group min-w-0">
+                    <img src="{{ asset('images/logo.png') }}" class="h-8 w-auto shrink-0 dark:brightness-0 dark:invert" alt="Logo SIRENATA">
+                    <div class="leading-tight min-w-0">
+                        <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-base font-bold tracking-[0.03em] text-[#13416B] dark:text-white">SIRENATA</span>
+                        <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">Kementerian Ketenagakerjaan RI</span>
+                    </div>
                 </a>
                 <button @click="sidebarOpen = false" type="button" aria-label="Tutup menu"
                     class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors">

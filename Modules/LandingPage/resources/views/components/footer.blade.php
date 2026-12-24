@@ -13,9 +13,12 @@
             <!-- Kiri: Brand, Deskripsi & Sosial Media -->
             <div class="lg:w-4/12 flex flex-col justify-between">
                 <div>
-                    <div class="flex items-center gap-4 mb-6">
-                        <img src="{{ asset('images/logo.png') }}" alt="SIRENATA" class="h-8 w-auto brightness-0 invert">
-                        <span class="text-xl font-bold text-white tracking-tight">SIRENATA</span>
+                    <div class="flex items-center gap-3 mb-6">
+                        <img src="{{ asset('images/logo.png') }}" alt="Logo SIRENATA" class="h-9 w-auto brightness-0 invert shrink-0">
+                        <div class="leading-tight">
+                            <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-xl font-bold text-white tracking-[0.03em]">SIRENATA</span>
+                            <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-xs font-medium text-slate-300">Kementerian Ketenagakerjaan RI</span>
+                        </div>
                     </div>
                     <p class="text-slate-400 leading-relaxed text-sm mb-10 max-w-md">
                         Aplikasi digital terpadu untuk kebutuhan penyusunan RTK Makro, RTK Mikro, dan pengukuran

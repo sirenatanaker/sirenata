@@ -92,9 +92,12 @@
 
         <!-- Logo -->
         <div class="text-center mb-8">
-            <a href="{{ route('landingpage.index') }}" class="inline-flex items-center justify-center">
-                <img src="{{ asset('images/logo.png') }}" alt="SIRENATA Logo" class="h-12 w-auto">
-                <span class="text-2xl font-bold ml-3" style="color: #13416B;">SIRENATA</span>
+            <a href="{{ route('landingpage.index') }}" class="inline-flex items-center gap-3 text-left">
+                <img src="{{ asset('images/logo.png') }}" alt="Logo SIRENATA" class="h-11 w-auto shrink-0">
+                <div class="leading-tight">
+                    <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-2xl font-bold tracking-[0.03em] text-[#13416B]">SIRENATA</span>
+                    <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-xs font-medium text-slate-500">Kementerian Ketenagakerjaan RI</span>
+                </div>
             </a>
         </div>
 

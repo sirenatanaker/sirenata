@@ -33,8 +33,11 @@
             <!-- Logo di Navbar: Hanya muncul di desktop/tablet ketika sidebar tertutup (mini), tidak muncul di mobile -->
             <div class="hidden items-center gap-2.5 shrink-0" :class="sidebarOpen ? 'md:hidden' : 'md:flex'">
                 <a href="{{ route('landingpage.index') }}" class="flex items-center gap-2.5 group">
-                    <img src="{{ asset('images/logo.png') }}" class="h-7 w-auto shrink-0 group-hover:scale-105 transition-transform dark:brightness-0 dark:invert" alt="logo">
-                    <span class="text-base sm:text-lg font-extrabold tracking-tight text-[#13416B] dark:text-white">SIRENATA</span>
+                    <img src="{{ asset('images/logo.png') }}" class="h-8 w-auto shrink-0 group-hover:scale-105 transition-transform dark:brightness-0 dark:invert" alt="Logo SIRENATA">
+                    <div class="leading-tight">
+                        <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-base font-bold tracking-[0.03em] text-[#13416B] dark:text-white">SIRENATA</span>
+                        <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-[10px] font-medium text-slate-500 dark:text-slate-400">Kementerian Ketenagakerjaan RI</span>
+                    </div>
                 </a>
             </div>
 

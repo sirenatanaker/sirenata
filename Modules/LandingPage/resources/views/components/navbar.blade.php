@@ -10,9 +10,12 @@
     class="fixed top-0 left-0 right-0 z-[100] transition-all duration-300 border-b border-slate-200/70">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
 
-        <a href="{{ route('landingpage.index') }}" class="flex items-center gap-3">
-            <img src="{{ asset('images/logo.png') }}" alt="SIRENATA Logo" class="h-8 sm:h-10 w-auto">
-            <span class="text-lg sm:text-xl font-extrabold tracking-tight" style="color: #13416B;">SIRENATA</span>
+        <a href="{{ route('landingpage.index') }}" class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <img src="{{ asset('images/logo.png') }}" alt="Logo SIRENATA" class="h-8 sm:h-10 w-auto shrink-0">
+            <div class="leading-tight min-w-0">
+                <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-base sm:text-xl font-bold tracking-[0.03em] text-[#13416B]">SIRENATA</span>
+                <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-[10px] sm:text-[11px] font-medium text-slate-500 truncate">Kementerian Ketenagakerjaan RI</span>
+            </div>
         </a>
 
         <!-- Menu Desktop -->

@@ -3,9 +3,12 @@
         <div class="w-full max-w-md">
             <!-- Logo & Brand -->
             <div class="flex flex-col items-center mb-8">
-                <a href="{{ url('/') }}" class="flex items-center gap-2.5 text-3xl font-heading font-extrabold text-gray-900 tracking-tight">
-                    <img class="h-10 w-auto" src="{{ asset('images/logo.png') }}" alt="logo">
-                    <span>SIRENATA</span>
+                <a href="{{ url('/') }}" class="flex items-center gap-3">
+                    <img class="h-10 w-auto shrink-0" src="{{ asset('images/logo.png') }}" alt="Logo SIRENATA">
+                    <div class="leading-tight">
+                        <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-2xl font-bold text-[#13416B] tracking-[0.03em]">SIRENATA</span>
+                        <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-xs font-medium text-slate-500">Kementerian Ketenagakerjaan RI</span>
+                    </div>
                 </a>
             </div>
 
