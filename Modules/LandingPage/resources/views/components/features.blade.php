@@ -46,9 +46,7 @@
                         <a href="{{ $dashboardOrLoginUrl }}"
                             class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] lg:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
                             <span>Buka Layanan</span>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
-                                <path d="M7 17L17 7M17 7H9M17 7V15" />
-                            </svg>
+                            <i class="fas fa-chevron-right text-[11px] transition-transform duration-200 group-hover/btn:translate-x-0.5" aria-hidden="true"></i>
                         </a>
                     </div>
                     <div class="relative w-[74px] h-[78px] shrink-0 pt-1.5 transition-transform duration-300 group-hover:scale-105">
@@ -120,9 +118,7 @@
                         <a href="#courses"
                             class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] lg:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
                             <span>Lihat Agenda</span>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
-                                <path d="M7 17L17 7M17 7H9M17 7V15" />
-                            </svg>
+                            <i class="fas fa-chevron-right text-[11px] transition-transform duration-200 group-hover/btn:translate-x-0.5" aria-hidden="true"></i>
                         </a>
                     </div>
                     <div class="relative w-[74px] h-[78px] shrink-0 pt-1.5 transition-transform duration-300 group-hover:scale-105">
@@ -155,9 +151,7 @@
                         <a href="{{ $dashboardOrLoginUrl }}"
                             class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] lg:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
                             <span>Buka Layanan</span>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
-                                <path d="M7 17L17 7M17 7H9M17 7V15" />
-                            </svg>
+                            <i class="fas fa-chevron-right text-[11px] transition-transform duration-200 group-hover/btn:translate-x-0.5" aria-hidden="true"></i>
                         </a>
                     </div>
                     <div class="relative w-[74px] h-[78px] shrink-0 pt-1.5 transition-transform duration-300 group-hover:scale-105">

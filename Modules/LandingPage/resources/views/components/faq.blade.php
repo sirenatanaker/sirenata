@@ -30,7 +30,7 @@
         </div>
 
         {{-- Panel FAQ Putih 1 Kolom (Overlapping Ilustrasi Kanan Atas) --}}
-        <div x-data="{ activeAccordion: 1 }"
+        <div x-data="{ activeAccordion: null }"
             class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden reveal-up">
             <div class="divide-y divide-slate-200">
 
@@ -46,11 +46,9 @@
                             :class="{ 'text-[#13416B]': activeAccordion === 1 }">
                             Siapa saja yang dapat menggunakan aplikasi SIRENATA?
                         </span>
-                        <span class="w-8 h-8 rounded-md border border-slate-200 bg-white inline-flex items-center justify-center text-slate-500 group-hover:text-[#13416B] group-hover:border-slate-300 shrink-0 transition-colors">
-                            <i class="fas fa-chevron-down text-xs transition-transform duration-200"
-                                :class="{ 'rotate-180 text-[#13416B]': activeAccordion === 1 }"
-                                aria-hidden="true"></i>
-                        </span>
+                        <i class="fas fa-chevron-down text-xs text-slate-400 group-hover:text-[#13416B] shrink-0 transition-transform duration-200"
+                            :class="{ 'rotate-180 text-[#13416B]': activeAccordion === 1 }"
+                            aria-hidden="true"></i>
                     </button>
                     <div id="faq-panel-1" x-show="activeAccordion === 1" x-collapse x-cloak>
                         <div class="pt-3.5 max-w-4xl text-sm sm:text-[15px] text-slate-600 leading-relaxed">
@@ -71,11 +69,9 @@
                             :class="{ 'text-[#13416B]': activeAccordion === 2 }">
                             Bagaimana cara mendaftar atau masuk ke dalam aplikasi?
                         </span>
-                        <span class="w-8 h-8 rounded-md border border-slate-200 bg-white inline-flex items-center justify-center text-slate-500 group-hover:text-[#13416B] group-hover:border-slate-300 shrink-0 transition-colors">
-                            <i class="fas fa-chevron-down text-xs transition-transform duration-200"
-                                :class="{ 'rotate-180 text-[#13416B]': activeAccordion === 2 }"
-                                aria-hidden="true"></i>
-                        </span>
+                        <i class="fas fa-chevron-down text-xs text-slate-400 group-hover:text-[#13416B] shrink-0 transition-transform duration-200"
+                            :class="{ 'rotate-180 text-[#13416B]': activeAccordion === 2 }"
+                            aria-hidden="true"></i>
                     </button>
                     <div id="faq-panel-2" x-show="activeAccordion === 2" x-collapse x-cloak>
                         <div class="pt-3.5 max-w-4xl text-sm sm:text-[15px] text-slate-600 leading-relaxed">
@@ -96,11 +92,9 @@
                             :class="{ 'text-[#13416B]': activeAccordion === 3 }">
                             Apa perbedaan RTK Makro, RTK Mikro, dan IPK?
                         </span>
-                        <span class="w-8 h-8 rounded-md border border-slate-200 bg-white inline-flex items-center justify-center text-slate-500 group-hover:text-[#13416B] group-hover:border-slate-300 shrink-0 transition-colors">
-                            <i class="fas fa-chevron-down text-xs transition-transform duration-200"
-                                :class="{ 'rotate-180 text-[#13416B]': activeAccordion === 3 }"
-                                aria-hidden="true"></i>
-                        </span>
+                        <i class="fas fa-chevron-down text-xs text-slate-400 group-hover:text-[#13416B] shrink-0 transition-transform duration-200"
+                            :class="{ 'rotate-180 text-[#13416B]': activeAccordion === 3 }"
+                            aria-hidden="true"></i>
                     </button>
                     <div id="faq-panel-3" x-show="activeAccordion === 3" x-collapse x-cloak>
                         <div class="pt-3.5 max-w-4xl text-sm sm:text-[15px] text-slate-600 leading-relaxed">
@@ -125,11 +119,9 @@
                             :class="{ 'text-[#13416B]': activeAccordion === 4 }">
                             Apa fungsi fitur LMS Terintegrasi?
                         </span>
-                        <span class="w-8 h-8 rounded-md border border-slate-200 bg-white inline-flex items-center justify-center text-slate-500 group-hover:text-[#13416B] group-hover:border-slate-300 shrink-0 transition-colors">
-                            <i class="fas fa-chevron-down text-xs transition-transform duration-200"
-                                :class="{ 'rotate-180 text-[#13416B]': activeAccordion === 4 }"
-                                aria-hidden="true"></i>
-                        </span>
+                        <i class="fas fa-chevron-down text-xs text-slate-400 group-hover:text-[#13416B] shrink-0 transition-transform duration-200"
+                            :class="{ 'rotate-180 text-[#13416B]': activeAccordion === 4 }"
+                            aria-hidden="true"></i>
                     </button>
                     <div id="faq-panel-4" x-show="activeAccordion === 4" x-collapse x-cloak>
                         <div class="pt-3.5 max-w-4xl text-sm sm:text-[15px] text-slate-600 leading-relaxed">
