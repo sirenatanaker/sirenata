@@ -112,7 +112,7 @@
                     @forelse ($clients as $client)
                         @php
                             $profile = $client->profile;
-                            $roles = $profile?->available_roles ?? [];
+                            $roles = $profile?->allAvailableRoles() ?? [];
                             $redirectUris = is_array($client->redirect_uris) ? $client->redirect_uris : array_filter([$client->redirect ?? '']);
                         @endphp
                         <tr class="hover:bg-slate-50/80 transition-colors">
@@ -154,13 +154,9 @@
                                     <span class="block text-sm font-semibold text-slate-800 tabular-nums">
                                         {{ $client->assigned_admins_count ?? 0 }} Admin Terdaftar
                                     </span>
-                                    @if (!empty($roles))
-                                        <span class="block text-[13px] text-slate-500 tabular-nums">
-                                            {{ count($roles) }} role aplikasi
-                                        </span>
-                                    @else
-                                        <span class="block text-[13px] text-slate-500">Auto-mapping role SIRENATA</span>
-                                    @endif
+                                    <span class="block text-[13px] text-slate-500 tabular-nums">
+                                        {{ count($roles) }} role aplikasi
+                                    </span>
                                 </div>
                             </x-table.td>
 

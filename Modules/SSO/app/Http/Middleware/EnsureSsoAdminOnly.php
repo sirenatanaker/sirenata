@@ -11,14 +11,9 @@ class EnsureSsoAdminOnly
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user('sso') ?? $request->user();
-        $allowedRoles = config('sso.allowed_admin_roles', [
-            'super-admin',
-            'admin-pusat',
-            'admin-province',
-            'admin-kab-kota',
-        ]);
+        $isAdmin = $user && $user->roles()->where('name', '!=', 'user')->exists();
 
-        if (! $user || ! $user->hasAnyRole($allowedRoles)) {
+        if (! $isAdmin) {
             if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json([
                     'message' => 'Akses SSO hanya diizinkan untuk akun admin.',

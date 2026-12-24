@@ -1,7 +1,11 @@
 @php
     $profile = $client->profile;
     $redirectValue = old('redirect_uris', implode("\n", is_array($client->redirect_uris) ? $client->redirect_uris : array_filter([$client->redirect ?? ''])));
-    $rolesValue = old('available_roles', implode("\n", $profile?->available_roles ?? []));
+    $rolesByScope = $profile?->rolesByScope() ?? ['pusat' => [], 'provinsi' => [], 'kabkota' => [], 'all' => []];
+    $rolesPusatValue = old('roles_pusat', implode("\n", $rolesByScope['pusat']));
+    $rolesProvinsiValue = old('roles_provinsi', implode("\n", $rolesByScope['provinsi']));
+    $rolesKabkotaValue = old('roles_kabkota', implode("\n", $rolesByScope['kabkota']));
+    $rolesAllValue = old('roles_all', implode("\n", $rolesByScope['all']));
 @endphp
 
 <x-dashboard::layouts.dashboard :title="'SIRENATA : Ubah Aplikasi ' . $client->name">
@@ -66,26 +70,53 @@
 
             <section class="p-6 sm:p-7 space-y-5">
                 <div>
-                    <label for="editAvailableRolesInput" class="block text-sm font-medium text-slate-700 mb-1.5">
-                        Daftar Role Aplikasi <span class="text-xs font-normal text-slate-500">(Opsional)</span>
-                    </label>
-                    <textarea id="editAvailableRolesInput" name="available_roles" rows="3"
-                        placeholder="admin-ipk-pusat, verifikator-ipk, operator-daerah"
-                        class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0B5CFF]/25 focus:border-[#0B5CFF]">{{ $rolesValue }}</textarea>
-                    <p class="text-xs text-slate-500 mt-1.5">Pisahkan dengan koma atau baris baru.</p>
+                    <h2 class="text-base font-bold text-slate-900">Pengaturan Role Aplikasi per Tingkatan</h2>
+                    <p class="text-xs text-slate-600 mt-0.5">
+                        Kelompokkan role sesuai tingkatan akun agar admin Provinsi atau Kab/Kota tidak dapat dipasangkan role tingkat Pusat. Pisahkan nama role dengan koma atau baris baru.
+                    </p>
                 </div>
 
-                <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50/60 cursor-pointer">
-                    <input type="hidden" name="auto_approve" value="0">
-                    <input type="checkbox" name="auto_approve" value="1" @checked(old('auto_approve', $profile?->auto_approve ?? true))
-                        class="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#0B5CFF] focus:ring-[#0B5CFF]/30 cursor-pointer shrink-0">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                     <div>
-                        <span class="block text-sm font-semibold text-slate-900">Lewati layar konfirmasi izin (Auto-Approve)</span>
-                        <span class="block text-xs text-slate-600 mt-0.5">
-                            Admin langsung masuk ke aplikasi tujuan tanpa layar konfirmasi izin OAuth.
-                        </span>
+                        <label for="editRolesPusatInput" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Role Tingkat Pusat
+                        </label>
+                        <textarea id="editRolesPusatInput" name="roles_pusat" rows="3"
+                            placeholder="admin-ipk-pusat, admin-perencana-ipk, admin-teknis-ipk"
+                            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0B5CFF]/25 focus:border-[#0B5CFF]">{{ $rolesPusatValue }}</textarea>
+                        <p class="text-xs text-slate-500 mt-1">Hanya muncul untuk akun Tingkat Pusat.</p>
                     </div>
-                </label>
+
+                    <div>
+                        <label for="editRolesProvinsiInput" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Role Tingkat Provinsi
+                        </label>
+                        <textarea id="editRolesProvinsiInput" name="roles_provinsi" rows="3"
+                            placeholder="verifikator-ipk-provinsi, operator-ipk-provinsi"
+                            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0B5CFF]/25 focus:border-[#0B5CFF]">{{ $rolesProvinsiValue }}</textarea>
+                        <p class="text-xs text-slate-500 mt-1">Hanya muncul untuk akun Tingkat Provinsi.</p>
+                    </div>
+
+                    <div>
+                        <label for="editRolesKabkotaInput" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Role Tingkat Kabupaten / Kota
+                        </label>
+                        <textarea id="editRolesKabkotaInput" name="roles_kabkota" rows="3"
+                            placeholder="operator-ipk-kabkota"
+                            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0B5CFF]/25 focus:border-[#0B5CFF]">{{ $rolesKabkotaValue }}</textarea>
+                        <p class="text-xs text-slate-500 mt-1">Hanya muncul untuk akun Tingkat Kab/Kota.</p>
+                    </div>
+
+                    <div>
+                        <label for="editRolesAllInput" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Role Lintas Tingkatan <span class="text-xs font-normal text-slate-500">(Opsional)</span>
+                        </label>
+                        <textarea id="editRolesAllInput" name="roles_all" rows="3"
+                            placeholder="viewer-ipk"
+                            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0B5CFF]/25 focus:border-[#0B5CFF]">{{ $rolesAllValue }}</textarea>
+                        <p class="text-xs text-slate-500 mt-1">Boleh dipilih oleh semua tingkatan.</p>
+                    </div>
+                </div>
             </section>
 
             <div class="px-6 sm:px-7 py-5 bg-slate-50/60 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3">

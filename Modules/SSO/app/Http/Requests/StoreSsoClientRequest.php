@@ -32,9 +32,35 @@ class StoreSsoClientRequest extends FormRequest
                 }
             }],
             'description' => ['nullable', 'string', 'max:500'],
+            'roles_pusat' => ['nullable', 'string', 'max:1000'],
+            'roles_provinsi' => ['nullable', 'string', 'max:1000'],
+            'roles_kabkota' => ['nullable', 'string', 'max:1000'],
+            'roles_all' => ['nullable', 'string', 'max:1000'],
             'available_roles' => ['nullable', 'string', 'max:1000'],
             'auto_approve' => ['nullable', 'boolean'],
         ];
+    }
+
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator): void {
+            $combined = implode(',', array_filter([
+                (string) $this->input('roles_pusat', ''),
+                (string) $this->input('roles_provinsi', ''),
+                (string) $this->input('roles_kabkota', ''),
+                (string) $this->input('roles_all', ''),
+                (string) $this->input('available_roles', ''),
+            ]));
+
+            $roles = array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/', $combined) ?: [])));
+
+            if (empty($roles)) {
+                $validator->errors()->add(
+                    'roles_pusat',
+                    'Minimal satu role aplikasi wajib diisi pada salah satu tingkatan (Pusat, Provinsi, Kab/Kota, atau Lintas Tingkatan).'
+                );
+            }
+        });
     }
 
     public function messages(): array

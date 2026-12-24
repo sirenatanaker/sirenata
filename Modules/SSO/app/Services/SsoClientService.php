@@ -54,7 +54,7 @@ class SsoClientService
     {
         return DB::transaction(function () use ($data, $creatorId) {
             $redirectUris = $this->parseRedirectUris($data['redirect_uris']);
-            $availableRoles = $this->parseAvailableRoles($data['available_roles'] ?? null);
+            $availableRoles = $this->parseScopedAvailableRoles($data);
 
             /** @var SsoClient $client */
             $client = $this->clientRepository->createAuthorizationCodeGrantClient(
@@ -85,7 +85,7 @@ class SsoClientService
     {
         return DB::transaction(function () use ($client, $data) {
             $redirectUris = $this->parseRedirectUris($data['redirect_uris']);
-            $availableRoles = $this->parseAvailableRoles($data['available_roles'] ?? null);
+            $availableRoles = $this->parseScopedAvailableRoles($data);
 
             $this->clientRepository->update($client, trim((string) $data['name']), $redirectUris);
 
@@ -128,19 +128,12 @@ class SsoClientService
      */
     public function getAdminUsersForClient(SsoClient $client, ?string $search = null): Collection
     {
-        $allowedRoles = config('sso.allowed_admin_roles', [
-            'super-admin',
-            'admin-pusat',
-            'admin-province',
-            'admin-kab-kota',
-        ]);
-
         $assignments = SsoUserClientRole::where('client_id', (string) $client->getKey())
             ->get()
             ->keyBy('user_id');
 
         $admins = User::with(['roles', 'scopeArea.province', 'scopeArea.regency'])
-            ->whereHas('roles', fn ($q) => $q->whereIn('name', $allowedRoles))
+            ->whereHas('roles', fn ($q) => $q->where('name', '!=', 'user'))
             ->when($search && trim($search) !== '', function ($q) use ($search) {
                 $term = trim($search);
                 $q->where(function ($sub) use ($term) {
@@ -151,11 +144,14 @@ class SsoClientService
             ->orderBy('name')
             ->get();
 
-        return $admins->map(function (User $user) use ($assignments) {
+        return $admins->map(function (User $user) use ($assignments, $client) {
             $assignment = $assignments->get((string) $user->id);
+            $scopeLevel = $this->resolveUserScopeLevel($user);
 
             return [
                 'user' => $user,
+                'scope_level' => $scopeLevel,
+                'allowed_roles' => $client->profile?->rolesForScope($scopeLevel) ?? [],
                 'assigned_roles' => $assignment?->roles ?? [],
                 'is_active' => $assignment ? (bool) $assignment->is_active : false,
             ];
@@ -163,16 +159,42 @@ class SsoClientService
     }
 
     /**
+     * Tentukan tingkatan akun admin ('pusat' | 'provinsi' | 'kabkota') dari role & wilayahnya.
+     */
+    public function resolveUserScopeLevel(User $user): string
+    {
+        $roleNames = $user->getRoleNames();
+
+        if ($roleNames->contains('admin-kab-kota') || ! empty($user->scopeArea?->regency_code)) {
+            return 'kabkota';
+        }
+
+        if ($roleNames->contains('admin-province') || ! empty($user->scopeArea?->province_code)) {
+            return 'provinsi';
+        }
+
+        return 'pusat';
+    }
+
+    /**
      * Simpan atau perbarui pemetaan role 1 admin pada client tertentu.
+     * Hanya role yang sesuai dengan tingkatan akun admin tersebut yang diizinkan tersimpan.
      *
      * @param  array<int, string>  $roles
      */
-    public function syncUserRolesForClient(SsoClient $client, User $user, array $roles, bool $isActive): void
+    public function syncUserRolesForClient(SsoClient $client, User $user, array $roles, bool $isActive, ?string $explicitScopeLevel = null): void
     {
         $cleanRoles = array_values(array_unique(array_filter(
             array_map(static fn ($r) => trim((string) $r), $roles),
             static fn (string $r) => $r !== ''
         )));
+
+        $profile = $client->relationLoaded('profile') ? $client->profile : $client->profile()->first();
+        if ($profile && ! empty($profile->allAvailableRoles())) {
+            $scopeLevel = $explicitScopeLevel ?: $this->resolveUserScopeLevel($user);
+            $allowedRoles = $profile->rolesForScope($scopeLevel);
+            $cleanRoles = array_values(array_intersect($cleanRoles, $allowedRoles));
+        }
 
         if (! $isActive || empty($cleanRoles)) {
             SsoUserClientRole::where('user_id', (string) $user->id)
@@ -204,35 +226,26 @@ class SsoClientService
     }
 
     /**
-     * Ambil daftar app_roles untuk user pada client tertentu.
-     * Jika tidak ada pemetaan khusus, fallback ke role admin SIRENATA jika client tidak mendefinisikan available_roles.
+     * Ambil daftar app_roles eksplisit untuk user pada client tertentu.
+     * Tidak ada fallback otomatis ke role SIRENATA; admin wajib diberi akses di sso_user_client_roles.
      *
      * @return array<int, string>
      */
     public function resolveAppRolesForUser(User $user, ?string $clientId): array
     {
         if (! $clientId) {
-            return $user->getRoleNames()->values()->all();
+            return [];
         }
 
         $assignment = SsoUserClientRole::where('user_id', (string) $user->id)
             ->where('client_id', $clientId)
             ->first();
 
-        if ($assignment) {
-            return $assignment->is_active ? array_values((array) $assignment->roles) : [];
-        }
-
-        $profile = SsoClientProfile::where('client_id', $clientId)->first();
-        $definedRoles = $profile?->available_roles ?? [];
-
-        // Jika client mendefinisikan role khusus (mis. verifikator-ipk), admin wajib diberi akses eksplisit.
-        if (! empty($definedRoles)) {
+        if (! $assignment || ! $assignment->is_active) {
             return [];
         }
 
-        // Jika client tidak membatasi daftar role khusus, izinkan auto-mapping dari role admin SIRENATA.
-        return $user->getRoleNames()->values()->all();
+        return array_values(array_filter((array) $assignment->roles));
     }
 
     /**
@@ -249,15 +262,55 @@ class SsoClientService
     }
 
     /**
+     * @return array{pusat: array<int, string>, provinsi: array<int, string>, kabkota: array<int, string>, all: array<int, string>}
+     */
+    private function parseScopedAvailableRoles(array $data): array
+    {
+        $hasScopedInputs = array_key_exists('roles_pusat', $data)
+            || array_key_exists('roles_provinsi', $data)
+            || array_key_exists('roles_kabkota', $data)
+            || array_key_exists('roles_all', $data);
+
+        if ($hasScopedInputs) {
+            return [
+                'pusat' => $this->parseAvailableRoles($data['roles_pusat'] ?? null),
+                'provinsi' => $this->parseAvailableRoles($data['roles_provinsi'] ?? null),
+                'kabkota' => $this->parseAvailableRoles($data['roles_kabkota'] ?? null),
+                'all' => $this->parseAvailableRoles($data['roles_all'] ?? null),
+            ];
+        }
+
+        $raw = $data['available_roles'] ?? null;
+        if (is_array($raw) && ! array_is_list($raw)) {
+            return [
+                'pusat' => $this->parseAvailableRoles($raw['pusat'] ?? null),
+                'provinsi' => $this->parseAvailableRoles($raw['provinsi'] ?? null),
+                'kabkota' => $this->parseAvailableRoles($raw['kabkota'] ?? null),
+                'all' => $this->parseAvailableRoles($raw['all'] ?? null),
+            ];
+        }
+
+        return [
+            'pusat' => [],
+            'provinsi' => [],
+            'kabkota' => [],
+            'all' => $this->parseAvailableRoles($raw),
+        ];
+    }
+
+    /**
+     * @param  string|array<int, string>|null  $raw
      * @return array<int, string>
      */
-    private function parseAvailableRoles(?string $raw): array
+    private function parseAvailableRoles(string|array|null $raw): array
     {
-        if ($raw === null || trim($raw) === '') {
+        if ($raw === null) {
             return [];
         }
 
-        $items = preg_split('/[\r\n,]+/', $raw) ?: [];
+        $items = is_array($raw)
+            ? $raw
+            : (trim($raw) === '' ? [] : (preg_split('/[\r\n,]+/', $raw) ?: []));
 
         return array_values(array_unique(array_filter(
             array_map(static fn ($role) => trim((string) $role), $items),

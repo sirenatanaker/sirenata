@@ -1,7 +1,9 @@
 @php
-    $availableRoles = $client->profile?->available_roles ?? [];
-    $fallbackRoles = config('sso.allowed_admin_roles', ['super-admin', 'admin-pusat', 'admin-province', 'admin-kab-kota']);
-    $roleChoices = !empty($availableRoles) ? $availableRoles : $fallbackRoles;
+    $scopeBadgeLabels = [
+        'pusat' => ['label' => 'Tingkat Pusat', 'class' => 'bg-blue-50 text-[#13416B] border-blue-200'],
+        'provinsi' => ['label' => 'Tingkat Provinsi', 'class' => 'bg-amber-50 text-amber-800 border-amber-200'],
+        'kabkota' => ['label' => 'Tingkat Kab/Kota', 'class' => 'bg-slate-100 text-slate-700 border-slate-200'],
+    ];
 @endphp
 
 <x-dashboard::layouts.dashboard :title="'SIRENATA : Akses Admin ' . $client->name">
@@ -65,8 +67,11 @@
                 @forelse ($adminRows as $row)
                     @php
                         $adminUser = $row['user'];
+                        $scopeLevel = $row['scope_level'];
+                        $allowedRoles = $row['allowed_roles'];
                         $assignedRoles = $row['assigned_roles'];
                         $isAssignedActive = $row['is_active'];
+                        $scopeBadge = $scopeBadgeLabels[$scopeLevel] ?? $scopeBadgeLabels['pusat'];
                         $scope = $adminUser->scopeArea;
                         $regionLabel = $scope?->regency?->name
                             ? ($scope->regency->name . ($scope->province?->name ? ', ' . $scope->province->name : ''))
@@ -81,6 +86,9 @@
                         <div class="min-w-0 lg:w-1/3 space-y-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="text-[15px] font-semibold text-slate-900">{{ $adminUser->name }}</span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold border {{ $scopeBadge['class'] }}">
+                                    {{ $scopeBadge['label'] }}
+                                </span>
                                 @if ($isAssignedActive && !empty($assignedRoles))
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-600 text-white">
                                         Aktif
@@ -96,14 +104,18 @@
                         </div>
 
                         <div class="flex-1 flex flex-wrap items-center gap-2">
-                            @foreach ($roleChoices as $roleOption)
+                            @forelse ($allowedRoles as $roleOption)
                                 <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:border-slate-300 has-[:checked]:border-[#0B5CFF] has-[:checked]:bg-blue-50/50 text-[13px] font-medium text-slate-800 transition-colors cursor-pointer">
                                     <input type="checkbox" name="roles[]" value="{{ $roleOption }}"
                                         @checked(in_array($roleOption, $assignedRoles, true))
                                         class="w-4 h-4 rounded border-slate-300 text-[#0B5CFF] focus:ring-[#0B5CFF]/30 cursor-pointer">
                                     <span>{{ $roleOption }}</span>
                                 </label>
-                            @endforeach
+                            @empty
+                                <span class="text-xs text-slate-500 italic">
+                                    Belum ada role {{ $client->name }} yang dikonfigurasi untuk {{ strtolower($scopeBadge['label']) }}.
+                                </span>
+                            @endforelse
                         </div>
 
                         <div class="flex items-center gap-3 shrink-0">
