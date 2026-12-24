@@ -678,7 +678,7 @@ class LandingPageService
             'title'       => 'Mengenal Ekosistem SIRENATA Kemnaker RI',
             'description' => 'Saksikan pengenalan singkat layanan perencanaan tenaga kerja nasional, bimbingan teknis berbasis gelombang, dan integrasi data ketenagakerjaan daerah.',
             'video_url'   => asset('images/contoh_video.mp4'),
-            'poster_url'  => null,
+            'poster_url'  => asset('images/gedung_kemnaker_bg.webp'),
             'bg_url'      => asset('images/onboarding_instansi_bg.jpg'),
         ];
 
@@ -694,7 +694,7 @@ class LandingPageService
                         'title'       => $dbVideo->title,
                         'description' => $dbVideo->description ?? '',
                         'video_url'   => $dbVideo->video_url,
-                        'poster_url'  => null,
+                        'poster_url'  => $dbVideo->thumbnail_url,
                         'bg_url'      => asset('images/onboarding_instansi_bg.jpg'),
                     ];
                 }

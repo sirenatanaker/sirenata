@@ -61,14 +61,17 @@ class GalleryController extends Controller
         $video = LandingGalleryVideo::query()->orderByDesc('is_active')->latest('id')->first();
 
         $validated = $request->validate([
-            'title'       => 'required|string|max:255',
-            'description' => 'nullable|string|max:600',
-            'video_file'  => [$video ? 'nullable' : 'required', 'file', 'mimetypes:video/mp4,video/webm,video/quicktime', 'max:51200'],
+            'title'          => 'required|string|max:255',
+            'description'    => 'nullable|string|max:600',
+            'video_file'     => [$video ? 'nullable' : 'required', 'file', 'mimetypes:video/mp4,video/webm,video/quicktime', 'max:51200'],
+            'thumbnail_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [
-            'title.required'      => 'Judul video utama wajib diisi.',
-            'video_file.required' => 'File video wajib diunggah.',
-            'video_file.mimetypes' => 'Format video harus MP4, WEBM, atau MOV.',
-            'video_file.max'      => 'Ukuran video maksimal 50 MB.',
+            'title.required'         => 'Judul video utama wajib diisi.',
+            'video_file.required'    => 'File video wajib diunggah.',
+            'video_file.mimetypes'   => 'Format video harus MP4, WEBM, atau MOV.',
+            'video_file.max'         => 'Ukuran video maksimal 50 MB.',
+            'thumbnail_file.image'   => 'Thumbnail harus berupa gambar (JPG, PNG, atau WEBP).',
+            'thumbnail_file.max'     => 'Ukuran thumbnail maksimal 5 MB.',
         ]);
 
         $videoPath = $video?->video_path ?? 'images/contoh_video.mp4';
@@ -79,21 +82,31 @@ class GalleryController extends Controller
             $videoPath = $request->file('video_file')->store('landing-gallery/videos', 'public');
         }
 
+        $thumbnailPath = $video?->thumbnail_path;
+        if ($request->hasFile('thumbnail_file')) {
+            if ($video?->thumbnail_path) {
+                $this->deleteStoredFile($video->thumbnail_path, 'landing-gallery/thumbnails/');
+            }
+            $thumbnailPath = $request->file('thumbnail_file')->store('landing-gallery/thumbnails', 'public');
+        }
+
         if ($video) {
             $video->update([
-                'title'       => $validated['title'],
-                'description' => filled($validated['description'] ?? null) ? trim((string) $validated['description']) : null,
-                'video_path'  => $videoPath,
-                'is_active'   => true,
-                'updated_by'  => Auth::id(),
+                'title'          => $validated['title'],
+                'description'    => filled($validated['description'] ?? null) ? trim((string) $validated['description']) : null,
+                'video_path'     => $videoPath,
+                'thumbnail_path' => $thumbnailPath,
+                'is_active'      => true,
+                'updated_by'     => Auth::id(),
             ]);
         } else {
             LandingGalleryVideo::create([
-                'title'       => $validated['title'],
-                'description' => filled($validated['description'] ?? null) ? trim((string) $validated['description']) : null,
-                'video_path'  => $videoPath,
-                'is_active'   => true,
-                'updated_by'  => Auth::id(),
+                'title'          => $validated['title'],
+                'description'    => filled($validated['description'] ?? null) ? trim((string) $validated['description']) : null,
+                'video_path'     => $videoPath,
+                'thumbnail_path' => $thumbnailPath,
+                'is_active'      => true,
+                'updated_by'     => Auth::id(),
             ]);
         }
 

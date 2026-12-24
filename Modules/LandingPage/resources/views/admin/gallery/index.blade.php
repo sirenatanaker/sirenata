@@ -37,7 +37,7 @@
                 <div class="lg:col-span-5">
                     @if ($video?->video_url)
                         <div class="rounded-xl overflow-hidden bg-slate-950 border border-slate-200 aspect-video shadow-xs">
-                            <video src="{{ $video->video_url }}#t=0.1" controls preload="metadata" class="w-full h-full object-contain"></video>
+                            <video src="{{ $video->video_url }}" poster="{{ $video->thumbnail_url }}" controls preload="metadata" class="w-full h-full object-contain"></video>
                         </div>
                     @else
                         <div class="rounded-xl border-2 border-dashed border-slate-200 aspect-video flex flex-col items-center justify-center text-slate-400 bg-slate-50">
@@ -201,7 +201,21 @@
                 </label>
                 <input type="file" name="video_file" accept="video/mp4,video/webm,video/quicktime" {{ $video ? '' : 'required' }}
                     class="block w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#13416B]/10 file:text-[#13416B] hover:file:bg-[#13416B]/20 cursor-pointer border border-slate-300 rounded-xl p-1.5">
-                <p class="text-[11px] text-slate-400 mt-1">Ukuran maksimal 50 MB. Thumbnail otomatis diambil dari frame awal video.</p>
+                <p class="text-[11px] text-slate-500 mt-1">Ukuran maksimal 50 MB (MP4, WEBM, atau MOV).</p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">
+                    Thumbnail Video (JPG / PNG / WEBP) <span class="text-xs font-normal text-slate-400">(opsional, default: Gedung Kemnaker RI)</span>
+                </label>
+                @if ($video?->thumbnail_url)
+                    <div class="mb-2 rounded-lg overflow-hidden border border-slate-200 aspect-video max-h-32 bg-slate-100">
+                        <img src="{{ $video->thumbnail_url }}" alt="Preview Thumbnail Video" class="w-full h-full object-cover">
+                    </div>
+                @endif
+                <input type="file" name="thumbnail_file" accept="image/jpeg,image/png,image/webp"
+                    class="block w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#13416B]/10 file:text-[#13416B] hover:file:bg-[#13416B]/20 cursor-pointer border border-slate-300 rounded-xl p-1.5">
+                <p class="text-[11px] text-slate-500 mt-1">Disarankan rasio 16:9, ukuran maksimal 5 MB.</p>
             </div>
 
             <div class="flex justify-end gap-3 pt-2">

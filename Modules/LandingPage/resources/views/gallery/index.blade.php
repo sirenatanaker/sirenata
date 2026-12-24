@@ -287,44 +287,11 @@
             {{-- 3. Baris Pinned Teratas: Video Sorotan (2 Kolom Kiri) + 2 Foto Pertama (2 Kolom Kanan) --}}
             @if (!empty($videoProfile?->video_url))
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-6 mb-2.5 sm:mb-4 md:mb-6 items-stretch">
-                    {{-- Kartu Video Pinned (Selalu di Kiri Atas, Lebar 2 Kolom) --}}
-                    <div class="col-span-2 relative group rounded-xl overflow-hidden shadow-md aspect-video lg:aspect-auto lg:min-h-[320px] xl:min-h-[350px] w-full bg-slate-950 border border-slate-200/70">
-                        <video x-ref="galleryMainVideo"
-                            src="{{ $videoProfile->video_url }}#t=0.1"
-                            preload="metadata"
-                            playsinline
-                            :controls="isVideoPlaying"
-                            @ended="isVideoPlaying = false"
-                            class="absolute inset-0 w-full h-full transition-transform duration-700"
-                            :class="isVideoPlaying ? 'object-contain bg-black' : 'object-cover group-hover:scale-105'"></video>
-
-                        <div x-show="!isVideoPlaying" @click="playVideo()" class="absolute inset-0 cursor-pointer z-10">
-                            <div class="absolute inset-0 bg-black/35 group-hover:bg-black/25 transition-colors"></div>
-
-                            {{-- Tombol Play Tengah --}}
-                            <div class="absolute inset-0 flex items-center justify-center z-20 pb-12 sm:pb-0">
-                                <div class="w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 bg-blue-600/90 group-hover:bg-blue-500 rounded-full flex items-center justify-center text-white backdrop-blur-sm group-hover:scale-110 transition-all shadow-[0_0_26px_rgba(37,99,235,0.55)]">
-                                    <i class="fas fa-play text-sm sm:text-lg md:text-xl ml-0.5 sm:ml-1"></i>
-                                </div>
-                            </div>
-
-                            {{-- Judul & Deskripsi Bawah Video (Responsif Mobile 2 Line Clamp) --}}
-                            <div class="absolute bottom-0 left-0 p-3 sm:p-4 md:p-6 w-full bg-gradient-to-t from-slate-950/95 via-slate-900/55 to-transparent z-10">
-                                <h3 class="text-sm sm:text-lg md:text-2xl font-bold text-white mb-0.5 sm:mb-1 tracking-wide leading-snug line-clamp-2"
-                                    style="font-family: 'Oswald', sans-serif;">
-                                    {{ $videoProfile->title }}
-                                </h3>
-                                <p class="text-slate-200 text-[11px] sm:text-xs md:text-sm line-clamp-2 leading-snug max-w-xl">
-                                    {{ $videoProfile->description }}
-                                </p>
-                            </div>
-                        </div>
-
-                        <button type="button" x-show="isVideoPlaying" x-cloak @click="stopVideo()"
-                            class="absolute top-3 right-3 z-30 w-9 h-9 rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center border border-white/20 transition-colors cursor-pointer"
-                            title="Tutup pemutar video" aria-label="Tutup pemutar video">
-                            <i class="fas fa-times text-sm"></i>
-                        </button>
+                    {{-- Kartu Video Pinned (Komponen Khusus Video Profil dengan Thumbnail & Bebas Seek/Skip) --}}
+                    <div class="col-span-2">
+                        <x-landingpage::profile-video-player
+                            :video="$videoProfile"
+                            container-class="aspect-video lg:aspect-auto lg:h-full lg:min-h-[320px] xl:min-h-[350px] border-slate-200/70 shadow-md" />
                     </div>
 
                     {{-- 2 Foto Pertama Berdampingan di Sebelah Kanan Video --}}

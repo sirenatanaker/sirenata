@@ -11,27 +11,7 @@
 @endphp
 
 <section id="galeri"
-    class="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-[#0B223B] border-t border-slate-800 overflow-hidden"
-    x-data="{
-        isVideoPlaying: false,
-
-        playVideo() {
-            this.isVideoPlaying = true;
-            this.$nextTick(() => {
-                const v = this.$refs.galleryVideo;
-                if (v) {
-                    if (v.currentTime < 0.5) v.currentTime = 0;
-                    v.play().catch(() => {});
-                }
-            });
-        },
-        stopVideo() {
-            const v = this.$refs.galleryVideo;
-            if (v) v.pause();
-            this.isVideoPlaying = false;
-        }
-    }"
-    @keydown.escape.window="if (isVideoPlaying) stopVideo()">
+    class="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-[#0B223B] border-t border-slate-800 overflow-hidden">
 
     <div class="max-w-7xl mx-auto relative z-10">
         {{-- Header Section --}}
@@ -39,7 +19,7 @@
             <div class="flex flex-col md:flex-row md:justify-between md:items-end gap-4">
                 <div class="max-w-2xl">
                     <h2 class="font-['Oswald',sans-serif] text-3xl sm:text-4xl lg:text-[46px] font-semibold text-white mb-3 leading-[1.18]">
-                        Galeri <span class="text-amber-400">Kegiatan</span>
+                        Galeri Kegiatan
                     </h2>
                     <p class="text-slate-300 text-base sm:text-[17px] leading-relaxed">
                         Kenali lebih dekat ekosistem SIRENATA, pelaksanaan bimbingan teknis ketenagakerjaan,
@@ -57,55 +37,9 @@
         {{-- 3-Column Grid (2/3 Video + 1/3 Grid Album 2x2) --}}
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 items-stretch">
 
-            {{-- Kolom Kiri (2/3): Video Profil Interaktif --}}
-            <div class="lg:col-span-2 relative group rounded-xl overflow-hidden border border-white/15 h-[280px] sm:h-[400px] md:h-[450px] w-full bg-slate-950 reveal-left">
-                @if (!empty($videoProfile?->video_url))
-                    <video x-ref="galleryVideo"
-                        src="{{ $videoProfile->video_url }}#t=0.1"
-                        preload="metadata"
-                        playsinline
-                        :controls="isVideoPlaying"
-                        @ended="isVideoPlaying = false"
-                        class="absolute inset-0 w-full h-full transition-transform duration-500"
-                        :class="isVideoPlaying ? 'object-contain bg-black' : 'object-cover group-hover:scale-[1.02]'"></video>
-
-                    {{-- Overlay Tombol Play & Judul Sebelum Diputar --}}
-                    <button type="button" x-show="!isVideoPlaying" @click="playVideo()"
-                        aria-label="Putar video {{ $videoProfile->title }}"
-                        class="absolute inset-0 w-full h-full text-left cursor-pointer z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400">
-                        <div class="absolute inset-0 bg-slate-950/35 group-hover:bg-slate-950/25 transition-colors" aria-hidden="true"></div>
-
-                        {{-- Tombol Play Tengah --}}
-                        <div class="absolute inset-0 flex items-center justify-center z-20 pb-14 sm:pb-0">
-                            <span class="w-14 h-14 sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] bg-[#0B5CFF] group-hover:bg-[#094EE0] rounded-full flex items-center justify-center text-white shadow-lg transition-colors duration-200">
-                                <i class="fas fa-play text-base sm:text-xl ml-1" aria-hidden="true"></i>
-                            </span>
-                        </div>
-
-                        {{-- Teks Bawah Video --}}
-                        <div class="absolute bottom-0 left-0 p-4 sm:p-6 md:p-8 w-full bg-gradient-to-t from-slate-950/95 via-slate-950/55 to-transparent z-10">
-                            <h3 class="font-['Oswald',sans-serif] text-lg sm:text-2xl md:text-[28px] font-semibold text-white mb-1 sm:mb-1.5 leading-snug line-clamp-2">
-                                {{ $videoProfile->title }}
-                            </h3>
-                            <p class="text-slate-200 text-xs sm:text-sm md:text-[15px] line-clamp-2 max-w-2xl leading-relaxed">
-                                {{ $videoProfile->description }}
-                            </p>
-                        </div>
-                    </button>
-
-                    {{-- Tombol Tutup Saat Video Sedang Diputar --}}
-                    <button type="button" x-show="isVideoPlaying" x-cloak @click="stopVideo()"
-                        class="absolute top-3 right-3 z-30 w-10 h-10 rounded-lg bg-slate-950/80 hover:bg-slate-950 text-white flex items-center justify-center border border-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 transition-colors cursor-pointer"
-                        title="Tutup pemutar video"
-                        aria-label="Tutup pemutar video">
-                        <i class="fas fa-times text-sm" aria-hidden="true"></i>
-                    </button>
-                @else
-                    <div class="absolute inset-0 flex flex-col items-center justify-center bg-[#13416B]/25 text-slate-300">
-                        <i class="fas fa-play-circle text-4xl mb-2.5 text-slate-400" aria-hidden="true"></i>
-                        <span class="text-sm font-semibold">Video profil belum tersedia</span>
-                    </div>
-                @endif
+            {{-- Kolom Kiri (2/3): Komponen Video Profil Khusus Landing Page (dengan Thumbnail & Bebas Seek/Skip) --}}
+            <div class="lg:col-span-2 reveal-left">
+                <x-landingpage::profile-video-player :video="$videoProfile" />
             </div>
 
             {{-- Kolom Kanan (1/3): Grid 2x2 Album Kategori + Lihat Galeri --}}

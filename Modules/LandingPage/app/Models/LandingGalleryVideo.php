@@ -15,6 +15,7 @@ class LandingGalleryVideo extends Model
         'title',
         'description',
         'video_path',
+        'thumbnail_path',
         'is_active',
         'updated_by',
     ];
@@ -33,6 +34,23 @@ class LandingGalleryVideo extends Model
         $path = trim((string) ($this->video_path ?? ''));
         if ($path === '') {
             return null;
+        }
+        if (Str::startsWith($path, ['http://', 'https://'])) {
+            return $path;
+        }
+        $clean = ltrim($path, '/');
+        if (Str::startsWith($clean, ['images/', 'storage/'])) {
+            return asset($clean);
+        }
+
+        return asset('storage/' . $clean);
+    }
+
+    public function getThumbnailUrlAttribute(): string
+    {
+        $path = trim((string) ($this->thumbnail_path ?? ''));
+        if ($path === '') {
+            return asset('images/gedung_kemnaker_bg.webp');
         }
         if (Str::startsWith($path, ['http://', 'https://'])) {
             return $path;
