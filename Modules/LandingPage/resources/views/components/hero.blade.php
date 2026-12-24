@@ -8,19 +8,19 @@
                 style="font-family: 'Oswald', sans-serif;">
                 Rencanakan Lebih Tepat, <span class="text-[#13416B]">Kembangkan Lebih Hebat</span>.
             </h1>
-            <p class="text-base lg:text-xl text-slate-600 mb-5 lg:mb-8 leading-relaxed max-w-lg">
+            <p class="text-base lg:text-[18px] text-slate-600 mb-6 lg:mb-8 leading-relaxed max-w-lg">
                 Platform terpadu untuk manajemen Rencana Tenaga Kerja, dilengkapi
                 fasilitas pelatihan yang berkelanjutan dari pusat ke daerah.
             </p>
 
-            <div class="flex flex-col sm:flex-row gap-3 mb-6 lg:mb-10">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-5 lg:mb-6">
                 <a href="{{ auth()->check() ? route(auth()->user()->getRedirectRoute()) : route('login') }}"
-                    class="inline-flex justify-center items-center gap-2.5 px-7 py-3.5 rounded-full bg-white text-slate-700 font-medium border border-[#00998A]/40 hover:border-[#00998A] hover:bg-teal-50/40 shadow-md shadow-slate-900/5 hover:shadow-lg hover:-translate-y-0.5 transition-all">
-                    <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" class="w-6 h-6 object-contain shrink-0">
-                    <span>Masuk dengan <span class="text-slate-800"><strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span></span></span>
+                    class="inline-flex justify-center items-center gap-2.5 min-h-[48px] px-6 py-3 rounded-lg bg-white text-slate-800 text-[15px] font-medium border border-[#00998A]/55 hover:border-[#00998A] hover:bg-teal-50/50 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00998A]/35 focus-visible:ring-offset-2 transition-colors">
+                    <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" aria-hidden="true" width="22" height="22" class="w-[22px] h-[22px] object-contain shrink-0">
+                    <span>Masuk dengan <strong class="font-bold text-slate-900">SIAP</strong><span class="font-normal text-slate-800">kerja</span></span>
                 </a>
                 <a href="#features"
-                    class="inline-flex justify-center items-center px-8 py-3.5 rounded-full border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 transition-colors">
+                    class="inline-flex justify-center items-center min-h-[48px] px-6 py-3 rounded-lg border border-slate-200 bg-slate-100/80 text-slate-700 text-[15px] font-semibold hover:bg-slate-200/70 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/35 transition-colors">
                     Lihat Layanan
                 </a>
             </div>
@@ -28,11 +28,11 @@
             <!-- Tautan Daftar SIAPkerja -->
             @guest
                 @unless (session('logged_out'))
-                    <p class="text-sm font-medium leading-relaxed text-slate-600 sm:text-base">
+                    <p class="text-sm text-slate-600">
                         Belum punya akun?
                         <a href="{{ config('services.siapkerja.register_url') }}"
-                            class="text-slate-800 hover:text-[#13416B] underline underline-offset-4 decoration-slate-300 hover:decoration-[#13416B] transition-colors">
-                            <span class="font-semibold">Daftar</span> <strong class="font-extrabold">SIAP</strong><span class="font-normal">kerja</span>
+                            class="font-semibold text-[#13416B] hover:text-[#0B5CFF] underline underline-offset-4 decoration-slate-300 hover:decoration-[#0B5CFF] transition-colors">
+                            Daftar <strong class="font-bold">SIAP</strong><span class="font-normal">kerja</span>
                         </a>
                     </p>
                 @endunless
