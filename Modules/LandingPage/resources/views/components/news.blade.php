@@ -163,7 +163,7 @@
                                     @endif
                                 </div>
                                 <div class="p-4 flex flex-col flex-grow justify-center sm:justify-start">
-                                    <span class="font-['Plus_Jakarta_Sans',sans-serif] text-xs font-semibold text-[#13416B] mb-1">
+                                    <span class="font-['Plus_Jakarta_Sans',sans-serif] text-xs font-medium text-slate-500 mb-1">
                                         {{ $item->category ?? 'Tim Makro' }}
                                     </span>
                                     <h4 class="font-semibold text-slate-900 text-sm sm:text-[15px] mb-3 group-hover:text-[#13416B] transition-colors line-clamp-3 leading-snug">
