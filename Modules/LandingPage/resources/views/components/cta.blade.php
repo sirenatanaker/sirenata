@@ -8,13 +8,10 @@
 @endphp
 
 <section id="cta" class="relative overflow-hidden bg-[#0B223B] py-28 sm:py-36 lg:py-44 px-4 sm:px-6 lg:px-8 border-t border-slate-800">
-    {{-- Latar Foto Gedung Kemnaker RI (Navy Solid 40% Kiri, Memudar Halus ke Kanan) --}}
-    <img src="{{ asset('images/gedung_kemnaker_bg.webp') }}"
-        alt=""
-        aria-hidden="true"
-        width="1600" height="900"
-        loading="lazy"
-        class="absolute inset-0 w-full h-full object-cover object-[78%_18%] opacity-30 lg:opacity-80 pointer-events-none select-none">
+    {{-- Latar Foto Gedung Kemnaker RI dengan Paralaks Halus di Desktop (Statis di Mobile & Reduced Motion) --}}
+    <div class="absolute inset-0 bg-cover bg-no-repeat md:bg-fixed motion-reduce:bg-scroll opacity-30 lg:opacity-80 pointer-events-none select-none"
+        style="background-image: url('{{ asset('images/gedung_kemnaker_bg.webp') }}'); background-position: 78% 18%;"
+        aria-hidden="true"></div>
     <div class="absolute inset-0 bg-gradient-to-r from-[#0B223B] from-35% via-[#0B223B]/90 via-60% to-[#0B223B]/50 lg:from-[#0B223B] lg:from-42% lg:via-[#0B223B]/80 lg:via-62% lg:to-transparent pointer-events-none" aria-hidden="true"></div>
 
     <div class="max-w-7xl mx-auto relative z-10">
