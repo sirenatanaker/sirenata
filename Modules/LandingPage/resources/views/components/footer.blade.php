@@ -4,7 +4,7 @@
     $coursesUrl = request()->routeIs('landingpage.index') ? '#courses' : route('landingpage.index') . '#courses';
 @endphp
 
-<footer class="bg-[#0E2C49] border-t border-white/10 text-slate-300">
+<footer class="bg-[#15406A] border-t border-white/10 text-slate-300">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 pb-12 border-b border-white/10">
 

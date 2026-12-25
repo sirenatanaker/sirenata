@@ -11,7 +11,7 @@
 @endphp
 
 <section id="galeri"
-    class="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-[#15406A] border-t border-white/10 overflow-hidden">
+    class="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-[#0E2C49] border-t border-white/10 overflow-hidden">
 
     <div class="max-w-7xl mx-auto relative z-10">
         {{-- Header Section --}}

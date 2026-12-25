@@ -11,7 +11,7 @@
     $lmsParticipantCount = (int) ($lmsStats['participantCount'] ?? ($stats['participants'] ?? 0));
 @endphp
 
-<section class="py-12 sm:py-14 lg:py-16 bg-[#15406A] border-t border-white/10">
+<section class="py-12 sm:py-14 lg:py-16 bg-[#0E2C49] border-t border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal-up">
         <div class="mb-8 sm:mb-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
             <div>
