@@ -13,30 +13,17 @@
                 fasilitas pelatihan yang berkelanjutan dari pusat ke daerah.
             </p>
 
-            <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-5 lg:mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
                 <a href="{{ auth()->check() ? route(auth()->user()->getRedirectRoute()) : route('login') }}"
                     class="inline-flex justify-center items-center gap-2.5 min-h-[48px] px-7 py-3 rounded-full bg-white text-slate-800 text-[15px] font-medium border border-slate-300 hover:border-slate-400 hover:bg-slate-50 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/35 focus-visible:ring-offset-2 transition-colors">
                     <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" aria-hidden="true" width="22" height="22" class="w-[22px] h-[22px] object-contain shrink-0">
                     <span>Masuk dengan <strong class="font-bold text-slate-900">SIAP</strong><span class="font-normal text-slate-800">kerja</span></span>
                 </a>
                 <a href="#features"
-                    class="inline-flex justify-center items-center min-h-[48px] px-7 py-3 rounded-full border border-slate-200 bg-slate-100/80 text-slate-700 text-[15px] font-semibold hover:bg-slate-200/70 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/35 transition-colors">
+                    class="inline-flex justify-center items-center min-h-[48px] px-7 py-3 rounded-full border border-slate-200 bg-white/60 text-slate-600 text-[15px] font-medium hover:bg-white hover:border-slate-300 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/35 transition-colors">
                     Lihat Layanan
                 </a>
             </div>
-
-            <!-- Tautan Daftar SIAPkerja -->
-            @guest
-                @unless (session('logged_out'))
-                    <p class="text-sm text-slate-600">
-                        Belum punya akun?
-                        <a href="{{ config('services.siapkerja.register_url') }}"
-                            class="font-semibold text-[#13416B] hover:text-[#0B5CFF] underline underline-offset-4 decoration-slate-300 hover:decoration-[#0B5CFF] transition-colors">
-                            Daftar <strong class="font-bold">SIAP</strong><span class="font-normal">kerja</span>
-                        </a>
-                    </p>
-                @endunless
-            @endguest
         </div>
 
         <!-- Kanan: Floating Cards & Orang (Dinaikkan sedikit lg:translate-y-3) -->
@@ -225,70 +212,76 @@
 
             <!-- CHAT BUBBLE 1: Kiri Atas - Tim Evaluasi IPK -->
             <div class="hero-bubble-enter-1 hidden lg:block absolute bottom-44 -left-10 w-[260px] z-20">
-                <div class="hero-bubble-drift-1 relative flex items-start gap-2.5 bg-white border border-slate-200/90 shadow-[0_8px_24px_rgba(15,23,42,0.08)] px-3.5 py-3 rounded-[20px] rounded-br-[4px]">
-                    <span class="w-7 h-7 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">IP</span>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-baseline justify-between gap-2 mb-0.5">
-                            <span class="text-xs font-semibold text-slate-900 truncate">Tim Evaluasi IPK</span>
-                            <span class="inline-flex items-center gap-1 text-[10px] text-slate-400 tabular-nums shrink-0">
-                                <span>09:14</span>
-                                <i class="fas fa-check-double text-[9px] text-[#0B5CFF]" aria-hidden="true"></i>
-                            </span>
+                <div class="hero-bubble-drift-1">
+                    <div class="relative flex items-start gap-2.5 bg-white border border-slate-200/90 shadow-[0_8px_24px_rgba(15,23,42,0.08)] px-3.5 py-3 rounded-[20px] rounded-br-[4px] -rotate-[1.5deg] hover:rotate-0 transition-transform duration-300 ease-out">
+                        <span class="w-7 h-7 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">IP</span>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-baseline justify-between gap-2 mb-0.5">
+                                <span class="text-xs font-semibold text-slate-900 truncate">Tim Evaluasi IPK</span>
+                                <span class="inline-flex items-center gap-1 text-[10px] text-slate-400 tabular-nums shrink-0">
+                                    <span>09:14</span>
+                                    <i class="fas fa-check-double text-[9px] text-[#0B5CFF]" aria-hidden="true"></i>
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Indeks IPK provinsi sudah selesai diverifikasi.
+                            </p>
                         </div>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Indeks IPK provinsi sudah selesai diverifikasi.
-                        </p>
+                        <svg class="pointer-events-none absolute -bottom-[1px] -right-[7px] w-3 h-4" viewBox="0 0 12 16" fill="none" aria-hidden="true">
+                            <path d="M0 16C4.5 16 9 14.2 12 10.5C8.5 11.2 6.2 9.2 5.5 5.5V0H0V16Z" fill="#FFFFFF" />
+                            <path d="M0 15.5C4.4 15.5 8.7 13.8 11.4 10.6C8.3 11 6.1 9.2 5.4 5.8" stroke="#E2E8F0" stroke-width="1" stroke-linecap="round" />
+                        </svg>
                     </div>
-                    <svg class="pointer-events-none absolute -bottom-[1px] -right-[7px] w-3 h-4" viewBox="0 0 12 16" fill="none" aria-hidden="true">
-                        <path d="M0 16C4.5 16 9 14.2 12 10.5C8.5 11.2 6.2 9.2 5.5 5.5V0H0V16Z" fill="#FFFFFF" />
-                        <path d="M0 15.5C4.4 15.5 8.7 13.8 11.4 10.6C8.3 11 6.1 9.2 5.4 5.8" stroke="#E2E8F0" stroke-width="1" stroke-linecap="round" />
-                    </svg>
                 </div>
             </div>
 
             <!-- CHAT BUBBLE 2: Kiri Bawah - Perencana Daerah -->
             <div class="hero-bubble-enter-2 hidden lg:block absolute bottom-9 -left-5 w-[270px] z-30">
-                <div class="hero-bubble-drift-2 relative flex items-start gap-2.5 bg-white border border-slate-200/90 shadow-[0_8px_24px_rgba(15,23,42,0.08)] px-3.5 py-3 rounded-[20px] rounded-br-[4px]">
-                    <span class="w-7 h-7 rounded-full bg-[#EBF3FA] text-[#13416B] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">PD</span>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-baseline justify-between gap-2 mb-0.5">
-                            <span class="text-xs font-semibold text-slate-900 truncate">Perencana Daerah</span>
-                            <span class="inline-flex items-center gap-1 text-[10px] text-slate-400 tabular-nums shrink-0">
-                                <span>09:18</span>
-                                <i class="fas fa-check-double text-[9px] text-[#0B5CFF]" aria-hidden="true"></i>
-                            </span>
+                <div class="hero-bubble-drift-2">
+                    <div class="relative flex items-start gap-2.5 bg-white border border-slate-200/90 shadow-[0_8px_24px_rgba(15,23,42,0.08)] px-3.5 py-3 rounded-[20px] rounded-br-[4px] rotate-[1deg] hover:rotate-0 transition-transform duration-300 ease-out">
+                        <span class="w-7 h-7 rounded-full bg-[#EBF3FA] text-[#13416B] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">PD</span>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-baseline justify-between gap-2 mb-0.5">
+                                <span class="text-xs font-semibold text-slate-900 truncate">Perencana Daerah</span>
+                                <span class="inline-flex items-center gap-1 text-[10px] text-slate-400 tabular-nums shrink-0">
+                                    <span>09:18</span>
+                                    <i class="fas fa-check-double text-[9px] text-[#0B5CFF]" aria-hidden="true"></i>
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Draf RTKD dari 9 indikator makro siap ditelaah pusat.
+                            </p>
                         </div>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Draf RTKD dari 9 indikator makro siap ditelaah pusat.
-                        </p>
+                        <svg class="pointer-events-none absolute -bottom-[1px] -right-[7px] w-3 h-4" viewBox="0 0 12 16" fill="none" aria-hidden="true">
+                            <path d="M0 16C4.5 16 9 14.2 12 10.5C8.5 11.2 6.2 9.2 5.5 5.5V0H0V16Z" fill="#FFFFFF" />
+                            <path d="M0 15.5C4.4 15.5 8.7 13.8 11.4 10.6C8.3 11 6.1 9.2 5.4 5.8" stroke="#E2E8F0" stroke-width="1" stroke-linecap="round" />
+                        </svg>
                     </div>
-                    <svg class="pointer-events-none absolute -bottom-[1px] -right-[7px] w-3 h-4" viewBox="0 0 12 16" fill="none" aria-hidden="true">
-                        <path d="M0 16C4.5 16 9 14.2 12 10.5C8.5 11.2 6.2 9.2 5.5 5.5V0H0V16Z" fill="#FFFFFF" />
-                        <path d="M0 15.5C4.4 15.5 8.7 13.8 11.4 10.6C8.3 11 6.1 9.2 5.4 5.8" stroke="#E2E8F0" stroke-width="1" stroke-linecap="round" />
-                    </svg>
                 </div>
             </div>
 
             <!-- CHAT BUBBLE 3: Kanan - HRD Perusahaan -->
             <div class="hero-bubble-enter-3 hidden lg:block absolute bottom-44 right-3 w-[260px] z-20">
-                <div class="hero-bubble-drift-3 relative flex items-start gap-2.5 bg-white border border-slate-200/90 shadow-[0_8px_24px_rgba(15,23,42,0.08)] px-3.5 py-3 rounded-[20px] rounded-bl-[4px]">
-                    <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">HR</span>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-baseline justify-between gap-2 mb-0.5">
-                            <span class="text-xs font-semibold text-slate-900 truncate">HRD Perusahaan</span>
-                            <span class="inline-flex items-center gap-1 text-[10px] text-slate-400 tabular-nums shrink-0">
-                                <span>09:22</span>
-                                <i class="fas fa-check-double text-[9px] text-[#0B5CFF]" aria-hidden="true"></i>
-                            </span>
+                <div class="hero-bubble-drift-3">
+                    <div class="relative flex items-start gap-2.5 bg-white border border-slate-200/90 shadow-[0_8px_24px_rgba(15,23,42,0.08)] px-3.5 py-3 rounded-[20px] rounded-bl-[4px] rotate-[1.5deg] hover:rotate-0 transition-transform duration-300 ease-out">
+                        <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">HR</span>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-baseline justify-between gap-2 mb-0.5">
+                                <span class="text-xs font-semibold text-slate-900 truncate">HRD Perusahaan</span>
+                                <span class="inline-flex items-center gap-1 text-[10px] text-slate-400 tabular-nums shrink-0">
+                                    <span>09:22</span>
+                                    <i class="fas fa-check-double text-[9px] text-[#0B5CFF]" aria-hidden="true"></i>
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Formasi kebutuhan tenaga kerja sudah kami laporkan.
+                            </p>
                         </div>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Formasi kebutuhan tenaga kerja sudah kami laporkan.
-                        </p>
+                        <svg class="pointer-events-none absolute -bottom-[1px] -left-[7px] w-3 h-4" viewBox="0 0 12 16" fill="none" aria-hidden="true">
+                            <path d="M12 16C7.5 16 3 14.2 0 10.5C3.5 11.2 5.8 9.2 6.5 5.5V0H12V16Z" fill="#FFFFFF" />
+                            <path d="M12 15.5C7.6 15.5 3.3 13.8 0.6 10.6C3.7 11 5.9 9.2 6.6 5.8" stroke="#E2E8F0" stroke-width="1" stroke-linecap="round" />
+                        </svg>
                     </div>
-                    <svg class="pointer-events-none absolute -bottom-[1px] -left-[7px] w-3 h-4" viewBox="0 0 12 16" fill="none" aria-hidden="true">
-                        <path d="M12 16C7.5 16 3 14.2 0 10.5C3.5 11.2 5.8 9.2 6.5 5.5V0H12V16Z" fill="#FFFFFF" />
-                        <path d="M12 15.5C7.6 15.5 3.3 13.8 0.6 10.6C3.7 11 5.9 9.2 6.6 5.8" stroke="#E2E8F0" stroke-width="1" stroke-linecap="round" />
-                    </svg>
                 </div>
             </div>
         </div>
