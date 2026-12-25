@@ -23,7 +23,7 @@
         <div class="max-w-xl lg:max-w-[44%] pt-0 lg:pt-6 mb-8 sm:mb-10 lg:mb-14 text-left reveal-left">
             <h2 class="font-['Oswald',sans-serif] text-3xl sm:text-4xl lg:text-[46px] font-semibold text-slate-900 mb-3 leading-[1.18]">
                 Layanan Utama <br class="hidden sm:inline">
-                <span class="text-[#13416B]">SIRENATA</span>
+                SIRENATA
             </h2>
             <p class="text-slate-600 text-base sm:text-[17px] leading-relaxed">
                 Platform digital terpadu untuk mendukung perencanaan ketenagakerjaan, peningkatan kapasitas aparatur, serta pemantauan kinerja daerah secara transparan dan terukur.

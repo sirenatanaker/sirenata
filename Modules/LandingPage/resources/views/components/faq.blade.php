@@ -17,7 +17,7 @@
         <div class="max-w-xl lg:max-w-[44%] mb-10 lg:mb-12 text-left reveal-left">
             <h2 class="font-['Oswald',sans-serif] text-3xl sm:text-4xl lg:text-[46px] font-semibold text-slate-900 mb-3 leading-[1.18]">
                 Pertanyaan yang Sering <br class="hidden sm:inline">
-                <span class="text-[#13416B]">Diajukan</span>
+                Diajukan
             </h2>
             <p class="text-slate-600 text-base sm:text-[17px] leading-relaxed">
                 Temukan jawaban cepat seputar penggunaan SIRENATA, atau kunjungi

@@ -79,7 +79,7 @@
             <div class="flex flex-col md:flex-row md:justify-between md:items-end gap-4">
                 <div class="max-w-2xl">
                     <h2 class="font-['Oswald',sans-serif] text-3xl sm:text-4xl lg:text-[46px] font-semibold text-slate-900 mb-3 leading-[1.18]">
-                        Berita &amp; <span class="text-[#13416B]">Agenda</span>
+                        Berita &amp; Agenda
                     </h2>
                     <p class="text-slate-600 text-base sm:text-[17px] leading-relaxed">
                         Ikuti perkembangan informasi terbaru dari Pusrenaker seputar kebijakan perencanaan
