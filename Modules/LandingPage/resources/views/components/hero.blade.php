@@ -223,57 +223,72 @@
                 </svg>
             </div>
 
-            <!-- CHAT BUBBLE 2: Kiri Atas - Indeks IPK -->
-            <div
-                class="hidden lg:flex items-start gap-3 absolute bottom-32 sm:bottom-36 lg:bottom-42 -left-3 sm:-left-5 lg:-left-10 w-[230px] sm:w-[245px] lg:w-[260px] bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-lg shadow-slate-900/5 p-3 sm:p-3.5 z-20 transition-all duration-300 hover:scale-105 hover:shadow-xl"
-                style="border-radius: 16px 16px 2px 16px;">
-                <div class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs shrink-0 shadow-sm mt-0.5">
-                    <i class="fas fa-gauge-high text-[12px]"></i>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-center justify-between gap-1 mb-1">
-                        <span class="text-xs sm:text-[13px] font-bold text-slate-800 truncate">Indeks IPK</span>
-                        <span class="text-[9.5px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/60 leading-none">Evaluasi</span>
+            <!-- CHAT BUBBLE 1: Kiri Atas - Tim Evaluasi IPK -->
+            <div class="hero-bubble-enter-1 hidden lg:block absolute bottom-44 -left-10 w-[260px] z-20">
+                <div class="hero-bubble-drift-1 relative flex items-start gap-2.5 bg-white border border-slate-200/90 shadow-[0_8px_24px_rgba(15,23,42,0.08)] px-3.5 py-3 rounded-[20px] rounded-br-[4px]">
+                    <span class="w-7 h-7 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">IP</span>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-baseline justify-between gap-2 mb-0.5">
+                            <span class="text-xs font-semibold text-slate-900 truncate">Tim Evaluasi IPK</span>
+                            <span class="inline-flex items-center gap-1 text-[10px] text-slate-400 tabular-nums shrink-0">
+                                <span>09:14</span>
+                                <i class="fas fa-check-double text-[9px] text-[#0B5CFF]" aria-hidden="true"></i>
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Indeks IPK provinsi sudah selesai diverifikasi.
+                        </p>
                     </div>
-                    <p class="text-[11px] text-slate-600 leading-snug mb-0">
-                        Pengukuran capaian pembangunan ketenagakerjaan daerah.
-                    </p>
+                    <svg class="pointer-events-none absolute -bottom-[1px] -right-[7px] w-3 h-4" viewBox="0 0 12 16" fill="none" aria-hidden="true">
+                        <path d="M0 16C4.5 16 9 14.2 12 10.5C8.5 11.2 6.2 9.2 5.5 5.5V0H0V16Z" fill="#FFFFFF" />
+                        <path d="M0 15.5C4.4 15.5 8.7 13.8 11.4 10.6C8.3 11 6.1 9.2 5.4 5.8" stroke="#E2E8F0" stroke-width="1" stroke-linecap="round" />
+                    </svg>
                 </div>
             </div>
 
-            <!-- CHAT BUBBLE 1: Kiri Bawah - RTK Makro -->
-            <div
-                class="hidden lg:flex items-start gap-3 absolute bottom-5 sm:bottom-7 lg:bottom-9 -left-2 sm:-left-3 lg:-left-6 w-[235px] sm:w-[250px] lg:w-[265px] bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-xl shadow-slate-900/10 p-3 sm:p-3.5 z-30 transition-all duration-300 hover:scale-105 hover:shadow-2xl"
-                style="border-radius: 16px 16px 2px 16px;">
-                <div class="w-8 h-8 rounded-full bg-[#13416B] text-white flex items-center justify-center text-xs shrink-0 shadow-sm mt-0.5">
-                    <i class="fas fa-arrow-trend-up text-[12px]"></i>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-center justify-between gap-1 mb-1">
-                        <span class="text-xs sm:text-[13px] font-bold text-slate-800 truncate">RTK Makro</span>
-                        <span class="text-[9.5px] font-bold text-[#13416B] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200/60 leading-none">Pusat &amp; Daerah</span>
+            <!-- CHAT BUBBLE 2: Kiri Bawah - Perencana Daerah -->
+            <div class="hero-bubble-enter-2 hidden lg:block absolute bottom-9 -left-5 w-[270px] z-30">
+                <div class="hero-bubble-drift-2 relative flex items-start gap-2.5 bg-white border border-slate-200/90 shadow-[0_8px_24px_rgba(15,23,42,0.08)] px-3.5 py-3 rounded-[20px] rounded-br-[4px]">
+                    <span class="w-7 h-7 rounded-full bg-[#EBF3FA] text-[#13416B] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">PD</span>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-baseline justify-between gap-2 mb-0.5">
+                            <span class="text-xs font-semibold text-slate-900 truncate">Perencana Daerah</span>
+                            <span class="inline-flex items-center gap-1 text-[10px] text-slate-400 tabular-nums shrink-0">
+                                <span>09:18</span>
+                                <i class="fas fa-check-double text-[9px] text-[#0B5CFF]" aria-hidden="true"></i>
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Draf RTKD dari 9 indikator makro siap ditelaah pusat.
+                        </p>
                     </div>
-                    <p class="text-[11px] text-slate-600 leading-snug mb-0">
-                        Penyusunan proyeksi kebutuhan naker berbasis ekonomi makro.
-                    </p>
+                    <svg class="pointer-events-none absolute -bottom-[1px] -right-[7px] w-3 h-4" viewBox="0 0 12 16" fill="none" aria-hidden="true">
+                        <path d="M0 16C4.5 16 9 14.2 12 10.5C8.5 11.2 6.2 9.2 5.5 5.5V0H0V16Z" fill="#FFFFFF" />
+                        <path d="M0 15.5C4.4 15.5 8.7 13.8 11.4 10.6C8.3 11 6.1 9.2 5.4 5.8" stroke="#E2E8F0" stroke-width="1" stroke-linecap="round" />
+                    </svg>
                 </div>
             </div>
 
-            <!-- CHAT BUBBLE 3: Kanan - RTK Mikro (Digeser ke kiri sejajar dengan dekorasi titik-titik right-4) -->
-            <div
-                class="hidden lg:flex items-start gap-3 absolute bottom-32 sm:bottom-36 md:bottom-40 lg:bottom-44 right-2 sm:right-3 lg:right-4 w-[230px] sm:w-[245px] lg:w-[260px] bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-lg shadow-slate-900/5 p-3 sm:p-3.5 z-20 transition-all duration-300 hover:scale-105 hover:shadow-xl"
-                style="border-radius: 16px 16px 16px 2px;">
-                <div class="w-8 h-8 rounded-full bg-[#507A9E] text-white flex items-center justify-center text-xs shrink-0 shadow-sm mt-0.5">
-                    <i class="fas fa-users-gear text-[12px]"></i>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-center justify-between gap-1 mb-1">
-                        <span class="text-xs sm:text-[13px] font-bold text-slate-800 truncate">RTK Mikro</span>
-                        <span class="text-[9.5px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200/60 leading-none">Perusahaan</span>
+            <!-- CHAT BUBBLE 3: Kanan - HRD Perusahaan -->
+            <div class="hero-bubble-enter-3 hidden lg:block absolute bottom-44 right-3 w-[260px] z-20">
+                <div class="hero-bubble-drift-3 relative flex items-start gap-2.5 bg-white border border-slate-200/90 shadow-[0_8px_24px_rgba(15,23,42,0.08)] px-3.5 py-3 rounded-[20px] rounded-bl-[4px]">
+                    <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">HR</span>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-baseline justify-between gap-2 mb-0.5">
+                            <span class="text-xs font-semibold text-slate-900 truncate">HRD Perusahaan</span>
+                            <span class="inline-flex items-center gap-1 text-[10px] text-slate-400 tabular-nums shrink-0">
+                                <span>09:22</span>
+                                <i class="fas fa-check-double text-[9px] text-[#0B5CFF]" aria-hidden="true"></i>
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Formasi kebutuhan tenaga kerja sudah kami laporkan.
+                        </p>
                     </div>
-                    <p class="text-[11px] text-slate-600 leading-snug mb-0">
-                        Perencanaan formasi dan analisis kebutuhan naker perusahaan.
-                    </p>
+                    <svg class="pointer-events-none absolute -bottom-[1px] -left-[7px] w-3 h-4" viewBox="0 0 12 16" fill="none" aria-hidden="true">
+                        <path d="M12 16C7.5 16 3 14.2 0 10.5C3.5 11.2 5.8 9.2 6.5 5.5V0H12V16Z" fill="#FFFFFF" />
+                        <path d="M12 15.5C7.6 15.5 3.3 13.8 0.6 10.6C3.7 11 5.9 9.2 6.6 5.8" stroke="#E2E8F0" stroke-width="1" stroke-linecap="round" />
+                    </svg>
                 </div>
             </div>
         </div>

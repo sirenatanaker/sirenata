@@ -89,14 +89,69 @@
             .reveal-stagger.active > *:nth-child(5) { transition-delay: 440ms; }
             .reveal-stagger.active > *:nth-child(6) { transition-delay: 550ms; }
 
+            /* Hero Chat Bubble Entrance (Outer) & Silky Sine Float (Inner) */
+            @keyframes heroBubbleIn {
+                from {
+                    opacity: 0;
+                    transform: translate3d(0, 14px, 0);
+                }
+                to {
+                    opacity: 1;
+                    transform: translate3d(0, 0, 0);
+                }
+            }
+
+            @keyframes heroBubbleDrift {
+                from {
+                    transform: translate3d(0, 0, 0);
+                }
+                to {
+                    transform: translate3d(0, -5px, 0);
+                }
+            }
+
+            .hero-bubble-enter-1 {
+                opacity: 0;
+                animation: heroBubbleIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
+            }
+
+            .hero-bubble-enter-2 {
+                opacity: 0;
+                animation: heroBubbleIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards;
+            }
+
+            .hero-bubble-enter-3 {
+                opacity: 0;
+                animation: heroBubbleIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.75s forwards;
+            }
+
+            .hero-bubble-drift-1 {
+                animation: heroBubbleDrift 3.4s cubic-bezier(0.37, 0, 0.63, 1) 0s infinite alternate;
+            }
+
+            .hero-bubble-drift-2 {
+                animation: heroBubbleDrift 3.9s cubic-bezier(0.37, 0, 0.63, 1) -1.3s infinite alternate;
+            }
+
+            .hero-bubble-drift-3 {
+                animation: heroBubbleDrift 3.6s cubic-bezier(0.37, 0, 0.63, 1) -2.1s infinite alternate;
+            }
+
             @media (prefers-reduced-motion: reduce) {
                 .reveal-left,
                 .reveal-right,
                 .reveal-up,
-                .reveal-stagger > * {
+                .reveal-stagger > *,
+                .hero-bubble-enter-1,
+                .hero-bubble-enter-2,
+                .hero-bubble-enter-3,
+                .hero-bubble-drift-1,
+                .hero-bubble-drift-2,
+                .hero-bubble-drift-3 {
                     opacity: 1 !important;
                     transform: none !important;
                     transition: none !important;
+                    animation: none !important;
                     will-change: auto !important;
                 }
             }
