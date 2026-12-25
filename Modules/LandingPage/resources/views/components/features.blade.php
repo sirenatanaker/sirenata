@@ -21,11 +21,11 @@
 
         {{-- Header Rata Kiri (Menempati Sisi Kiri Bersih di Sebelah Foto Editorial) --}}
         <div class="max-w-xl lg:max-w-[44%] pt-0 lg:pt-6 mb-8 sm:mb-10 lg:mb-14 text-left reveal-left">
-            <h2 class="section-title !text-4xl sm:!text-[44px] lg:!text-[52px] text-slate-900 mb-3 sm:mb-4 leading-[1.15] tracking-wide">
+            <h2 class="font-['Oswald',sans-serif] text-3xl sm:text-4xl lg:text-[46px] font-semibold text-slate-900 mb-3 leading-[1.18]">
                 Layanan Utama <br class="hidden sm:inline">
                 <span class="text-[#13416B]">SIRENATA</span>
             </h2>
-            <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+            <p class="text-slate-600 text-base sm:text-[17px] leading-relaxed">
                 Platform digital terpadu untuk mendukung perencanaan ketenagakerjaan, peningkatan kapasitas aparatur, serta pemantauan kinerja daerah secara transparan dan terukur.
             </p>
         </div>
@@ -37,14 +37,14 @@
                 {{-- Item 1: Penghitungan RTK --}}
                 <div class="group flex items-center justify-between gap-5 sm:gap-6 p-6 sm:p-8 lg:p-9 md:border-r md:border-b border-slate-200/80 hover:bg-slate-50/75 transition-colors duration-200">
                     <div class="flex-1 min-w-0 flex flex-col items-start">
-                        <h3 class="text-base sm:text-lg lg:text-xl font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
+                        <h3 class="font-['Plus_Jakarta_Sans',sans-serif] text-lg lg:text-[19px] font-bold tracking-tight text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
                             Penghitungan RTK
                         </h3>
-                        <p class="text-xs sm:text-sm lg:text-base text-slate-500 leading-relaxed">
+                        <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
                             Otomasi perhitungan 9 indikator makro dari data Excel menjadi draf dokumen RTKD siap telaah.
                         </p>
                         <a href="{{ $dashboardOrLoginUrl }}"
-                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] lg:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
+                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
                             <span>Buka Layanan</span>
                             <i class="fas fa-chevron-right text-[11px] transition-transform duration-200 group-hover/btn:translate-x-0.5" aria-hidden="true"></i>
                         </a>
@@ -65,7 +65,7 @@
                                 <circle cx="48" cy="48" r="10" fill="#13416B" />
                                 <path d="M44 48.2L46.8 51L52.5 45" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
-                            <span class="text-[8.5px] font-extrabold italic tracking-wider text-[#13416B] uppercase leading-none">RTK</span>
+                            <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[9px] font-bold tracking-wider text-[#13416B] uppercase leading-none">RTK</span>
                         </div>
                     </div>
                 </div>
@@ -73,14 +73,14 @@
                 {{-- Item 2: Penilaian IPK (External Portal Link) --}}
                 <div class="group flex items-center justify-between gap-5 sm:gap-6 p-6 sm:p-8 lg:p-9 md:border-b border-slate-200/80 hover:bg-slate-50/75 transition-colors duration-200">
                     <div class="flex-1 min-w-0 flex flex-col items-start">
-                        <h3 class="text-base sm:text-lg lg:text-xl font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
+                        <h3 class="font-['Plus_Jakarta_Sans',sans-serif] text-lg lg:text-[19px] font-bold tracking-tight text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
                             Penilaian IPK
                         </h3>
-                        <p class="text-xs sm:text-sm lg:text-base text-slate-500 leading-relaxed">
+                        <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
                             Pengukuran, pemantauan, dan analisis capaian Indeks Pembangunan Ketenagakerjaan daerah.
                         </p>
                         <a href="{{ $ipkPortalUrl }}" target="_blank" rel="noopener noreferrer"
-                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] lg:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
+                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
                             <span>Kunjungi Portal</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true">
                                 <path d="M7 17L17 7M17 7H9M17 7V15" />
@@ -101,7 +101,7 @@
                                 <circle cx="48" cy="46" r="10" fill="#F59E0B" />
                                 <path d="M48 40.5L49.7 44L53.5 44.5L50.7 47.2L51.4 51L48 49.1L44.6 51L45.3 47.2L42.5 44.5L46.3 44L48 40.5Z" fill="#FFFFFF" />
                             </svg>
-                            <span class="text-[8.5px] font-extrabold italic tracking-wider text-[#13416B] uppercase leading-none">IPK</span>
+                            <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[9px] font-bold tracking-wider text-[#13416B] uppercase leading-none">IPK</span>
                         </div>
                     </div>
                 </div>
@@ -109,14 +109,14 @@
                 {{-- Item 3: LMS Terintegrasi --}}
                 <div class="group flex items-center justify-between gap-5 sm:gap-6 p-6 sm:p-8 lg:p-9 md:border-r border-slate-200/80 hover:bg-slate-50/75 transition-colors duration-200">
                     <div class="flex-1 min-w-0 flex flex-col items-start">
-                        <h3 class="text-base sm:text-lg lg:text-xl font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
+                        <h3 class="font-['Plus_Jakarta_Sans',sans-serif] text-lg lg:text-[19px] font-bold tracking-tight text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
                             LMS Terintegrasi
                         </h3>
-                        <p class="text-xs sm:text-sm lg:text-base text-slate-500 leading-relaxed">
+                        <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
                             Pembelajaran daring terjadwal dengan materi mandiri, sesi Zoom, evaluasi, dan sertifikat.
                         </p>
                         <a href="#courses"
-                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] lg:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
+                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
                             <span>Lihat Agenda</span>
                             <i class="fas fa-chevron-right text-[11px] transition-transform duration-200 group-hover/btn:translate-x-0.5" aria-hidden="true"></i>
                         </a>
@@ -134,7 +134,7 @@
                                 <path d="M40 13.5V19C40 20.8 43.1 22 47 22C50.9 22 54 20.8 54 19V13.5" fill="#F59E0B" stroke="#13416B" stroke-width="1.8" />
                                 <line x1="58" y1="12" x2="58" y2="20" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" />
                             </svg>
-                            <span class="text-[8.5px] font-extrabold italic tracking-wider text-[#13416B] uppercase leading-none">LMS</span>
+                            <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[9px] font-bold tracking-wider text-[#13416B] uppercase leading-none">LMS</span>
                         </div>
                     </div>
                 </div>
@@ -142,14 +142,14 @@
                 {{-- Item 4: Pelaporan & Arsip --}}
                 <div class="group flex items-center justify-between gap-5 sm:gap-6 p-6 sm:p-8 lg:p-9 hover:bg-slate-50/75 transition-colors duration-200">
                     <div class="flex-1 min-w-0 flex flex-col items-start">
-                        <h3 class="text-base sm:text-lg lg:text-xl font-bold text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
+                        <h3 class="font-['Plus_Jakarta_Sans',sans-serif] text-lg lg:text-[19px] font-bold tracking-tight text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
                             Pelaporan &amp; Arsip
                         </h3>
-                        <p class="text-xs sm:text-sm lg:text-base text-slate-500 leading-relaxed">
+                        <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
                             Pemantauan dokumen RTKD, verifikasi berjenjang, dan arsip digital aman daerah ke pusat.
                         </p>
                         <a href="{{ $dashboardOrLoginUrl }}"
-                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-[13px] lg:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
+                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
                             <span>Buka Layanan</span>
                             <i class="fas fa-chevron-right text-[11px] transition-transform duration-200 group-hover/btn:translate-x-0.5" aria-hidden="true"></i>
                         </a>
@@ -165,7 +165,7 @@
                                 <path d="M48 34L57 37.5V44.5C57 50.2 53 54.6 48 56C43 54.6 39 50.2 39 44.5V37.5L48 34Z" fill="#10B981" stroke="#FFFFFF" stroke-width="1.8" />
                                 <path d="M44.5 45L47 47.5L52 42" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
-                            <span class="text-[8.5px] font-extrabold italic tracking-wider text-[#13416B] uppercase leading-none">ARSIP</span>
+                            <span class="font-['Plus_Jakarta_Sans',sans-serif] text-[9px] font-bold tracking-wider text-[#13416B] uppercase leading-none">ARSIP</span>
                         </div>
                     </div>
                 </div>
