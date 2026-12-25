@@ -13,11 +13,11 @@
 @endphp
 
 <section id="courses"
-    class="py-12 sm:py-18 lg:py-16 px-4 sm:px-6 lg:px-8 bg-slate-50/60 border-t border-slate-200 relative overflow-hidden">
+    class="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-[#0B223B] border-t border-slate-800 relative overflow-hidden">
     <div
-        class="mx-auto grid max-w-7xl grid-cols-1 items-stretch gap-8 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] sm:gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)] lg:gap-16">
+        class="mx-auto grid max-w-7xl grid-cols-1 items-stretch gap-10 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] sm:gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)] lg:gap-16">
 
-        <!-- Kiri: Daftar Agenda Gelombang Pelatihan -->
+        {{-- Kiri: Daftar Agenda Gelombang Pelatihan --}}
         <div class="order-2 min-w-0 sm:order-1 reveal-left"
             x-data="{
                 atBottom: false,
@@ -31,7 +31,7 @@
                         class="absolute inset-0 pr-2 pb-12 flex flex-col gap-3.5 overflow-y-auto custom-scrollbar scroll-smooth overscroll-contain">
                         @foreach ($eventList as $ev)
                             <a href="{{ $catalogUrl }}"
-                                class="flex flex-row items-stretch gap-4 sm:gap-5 p-4 sm:p-5 rounded-xl bg-white border border-slate-200 hover:border-[#13416B]/45 hover:bg-slate-50/40 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/35 transition-colors duration-200 relative group">
+                                class="flex flex-row items-stretch gap-4 sm:gap-5 p-4 sm:p-5 rounded-xl bg-white border border-white/10 hover:border-amber-400/70 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 transition-colors duration-200 relative group">
 
                                 {{-- Kolom Kiri Kartu: Blok Tanggal --}}
                                 <div class="flex flex-col items-center justify-center w-[74px] sm:w-[94px] shrink-0 text-center overflow-hidden">
@@ -51,15 +51,15 @@
                                     {{-- Badge Status --}}
                                     <div class="flex items-center gap-2 mb-2">
                                         @if ($ev->is_open)
-                                            <span class="font-['Plus_Jakarta_Sans',sans-serif] inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-md bg-[#0B5CFF] text-white shrink-0">
+                                            <span class="font-kalam inline-flex items-center text-xs sm:text-[13px] font-bold px-2.5 py-0.5 rounded-md bg-[#0B5CFF] text-white shrink-0">
                                                 {{ $ev->status_label }}
                                             </span>
                                         @elseif (!empty($ev->is_quota_full) && $ev->status === 'open_registration')
-                                            <span class="font-['Plus_Jakarta_Sans',sans-serif] inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-md bg-rose-600 text-white shrink-0">
+                                            <span class="font-kalam inline-flex items-center text-xs sm:text-[13px] font-bold px-2.5 py-0.5 rounded-md bg-rose-600 text-white shrink-0">
                                                 {{ $ev->status_label }}
                                             </span>
                                         @else
-                                            <span class="font-['Plus_Jakarta_Sans',sans-serif] inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-md bg-amber-500 text-white shrink-0">
+                                            <span class="font-kalam inline-flex items-center text-xs sm:text-[13px] font-bold px-2.5 py-0.5 rounded-md bg-amber-500 text-white shrink-0">
                                                 {{ $ev->status_label }}
                                             </span>
                                         @endif
@@ -94,58 +94,60 @@
                         @endforeach
                     </div>
 
-                    {{-- Fade Halus di Tepi Bawah (Tanpa Badge Scroll) --}}
+                    {{-- Fade Halus di Tepi Bawah Menyatu dengan Latar Navy --}}
                     <div x-show="!atBottom" x-transition.opacity
-                        class="absolute bottom-0 left-0 right-2 h-10 bg-gradient-to-t from-slate-50/95 via-slate-50/45 to-transparent pointer-events-none z-10">
+                        class="absolute bottom-0 left-0 right-2 h-10 bg-gradient-to-t from-[#0B223B]/95 via-[#0B223B]/45 to-transparent pointer-events-none z-10">
                     </div>
                 </div>
             @else
-                <!-- Empty state: jadwal gelombang belum tersedia -->
-                <div class="flex h-full min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center lg:min-h-[460px]">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-[#13416B] mb-4">
+                {{-- Empty state: jadwal gelombang belum tersedia --}}
+                <div class="flex h-full min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-white/20 bg-white/5 p-8 text-center lg:min-h-[460px]">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-amber-400 mb-4">
                         <i class="far fa-calendar-alt text-xl" aria-hidden="true"></i>
                     </div>
-                    <h3 class="font-bold text-slate-900 lg:text-lg mb-1.5">Agenda gelombang pelatihan segera dibuka</h3>
-                    <p class="text-sm text-slate-600 max-w-sm leading-relaxed">Tim kami sedang menyiapkan jadwal gelombang bimbingan teknis terbaru. Silakan pantau kembali secara berkala.</p>
+                    <h3 class="font-bold text-white lg:text-lg mb-1.5">Agenda gelombang pelatihan segera dibuka</h3>
+                    <p class="text-sm text-slate-300 max-w-sm leading-relaxed">Tim kami sedang menyiapkan jadwal gelombang bimbingan teknis terbaru. Silakan pantau kembali secara berkala.</p>
                 </div>
             @endif
         </div>
 
-        <!-- Kanan: Narasi Editorial Terbuka & Alur Pembelajaran -->
+        {{-- Kanan: Cerita Alur Blended Learning yang Mengalir --}}
         <div class="order-1 min-w-0 sm:order-2 flex flex-col justify-center gap-8 lg:pl-2">
-            {{-- Judul & Deskripsi --}}
-            <div class="max-w-xl text-left reveal-right space-y-3">
-                <h2 class="font-['Oswald',sans-serif] text-3xl sm:text-4xl lg:text-[46px] font-semibold text-slate-900 leading-[1.18]">
-                    Tingkatkan Kapasitas <span class="text-[#13416B]">Aparatur Daerah</span>
+            {{-- Judul & Konsep Blended Learning --}}
+            <div class="max-w-xl text-left reveal-right space-y-3.5">
+                <h2 class="font-['Oswald',sans-serif] text-3xl sm:text-4xl lg:text-[46px] font-semibold text-white leading-[1.18]">
+                    Tingkatkan Kapasitas Aparatur Daerah
                 </h2>
-                <p class="text-base sm:text-[17px] leading-relaxed text-slate-600">
-                    Ikuti pembelajaran daring terjadwal yang dilengkapi materi mandiri, sesi tatap muka Zoom, evaluasi kompetensi, dan sertifikat.
+                <p class="text-base sm:text-[17px] leading-relaxed text-slate-200">
+                    Pembelajaran SIRENATA menggunakan pendekatan <strong class="font-semibold text-white">blended learning</strong> yang memadukan fleksibilitas belajar mandiri secara daring dengan pendampingan langsung bersama narasumber.
                 </p>
             </div>
 
-            {{-- Daftar Tahapan Terbuka (Hanya Garis Tipis, Tanpa Card) --}}
+            {{-- Alur Perjalanan Belajar (Timeline Vertikal Mengalir Tanpa Label Tahap Redundan) --}}
             <div class="reveal-right">
-                <ol class="border-t border-b border-slate-200 divide-y divide-slate-200">
-                    <li class="py-4 flex items-baseline gap-4">
-                        <span class="text-xs font-bold tabular-nums text-[#0B5CFF] shrink-0">01</span>
-                        <div class="min-w-0 space-y-0.5">
-                            <h3 class="text-[15px] font-bold text-slate-900">Materi Mandiri</h3>
-                            <p class="text-sm text-slate-600 leading-relaxed">Modul dan bahan tayang terstruktur yang dapat diakses sesuai jadwal gelombang.</p>
-                        </div>
+                <ol class="relative border-l border-white/20 ml-2.5 space-y-6">
+                    <li class="pl-6 relative">
+                        <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-4 ring-[#0B223B]" aria-hidden="true"></span>
+                        <h3 class="text-[15px] sm:text-base font-bold text-white mb-1">Pelajari Konsep Secara Mandiri</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Akses bahan bacaan, video panduan, dan bahan tayang sesuai ritme belajar Anda untuk memahami materi pelatihan.
+                        </p>
                     </li>
-                    <li class="py-4 flex items-baseline gap-4">
-                        <span class="text-xs font-bold tabular-nums text-[#0B5CFF] shrink-0">02</span>
-                        <div class="min-w-0 space-y-0.5">
-                            <h3 class="text-[15px] font-bold text-slate-900">Sesi Tatap Muka Zoom</h3>
-                            <p class="text-sm text-slate-600 leading-relaxed">Diskusi dan pendampingan langsung bersama narasumber dari pusat.</p>
-                        </div>
+
+                    <li class="pl-6 relative">
+                        <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-4 ring-[#0B223B]" aria-hidden="true"></span>
+                        <h3 class="text-[15px] sm:text-base font-bold text-white mb-1">Diskusi Interaktif Bersama Narasumber</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Perdalam pemahaman dan diskusikan pertanyaan secara langsung melalui sesi tatap muka daring (Zoom) yang terjadwal.
+                        </p>
                     </li>
-                    <li class="py-4 flex items-baseline gap-4">
-                        <span class="text-xs font-bold tabular-nums text-[#0B5CFF] shrink-0">03</span>
-                        <div class="min-w-0 space-y-0.5">
-                            <h3 class="text-[15px] font-bold text-slate-900">Evaluasi &amp; Sertifikat</h3>
-                            <p class="text-sm text-slate-600 leading-relaxed">Sertifikat kelulusan diterbitkan setelah peserta menyelesaikan evaluasi akhir.</p>
-                        </div>
+
+                    <li class="pl-6 relative">
+                        <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-4 ring-[#0B223B]" aria-hidden="true"></span>
+                        <h3 class="text-[15px] sm:text-base font-bold text-white mb-1">Ukur Pemahaman &amp; Raih Sertifikat</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Selesaikan evaluasi akhir sebagai bukti penguasaan materi sekaligus memperoleh sertifikat kelulusan.
+                        </p>
                     </li>
                 </ol>
             </div>
