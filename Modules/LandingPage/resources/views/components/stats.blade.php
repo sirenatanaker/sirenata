@@ -31,7 +31,7 @@
             </p>
         </div>
 
-        <dl class="grid grid-cols-2 lg:grid-cols-4 gap-y-8 gap-x-6 lg:gap-0 lg:divide-x lg:divide-white/15 border-t border-white/15 pt-8">
+        <dl class="grid grid-cols-2 lg:grid-cols-4 gap-y-8 gap-x-6 lg:gap-0 lg:divide-x lg:divide-white/15 border-t border-white/15 pt-8 reveal-stagger">
             <div class="lg:pr-8">
                 <dt class="text-xs sm:text-sm font-semibold text-slate-300 mb-2">Jangkauan Wilayah</dt>
                 <dd class="font-['Oswald',sans-serif] text-4xl sm:text-5xl font-semibold text-white tabular-nums stat-counter mb-2"

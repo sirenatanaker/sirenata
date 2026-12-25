@@ -32,7 +32,7 @@
         {{-- Panel FAQ Putih 1 Kolom (Overlapping Ilustrasi Kanan Atas) --}}
         <div x-data="{ activeAccordion: null }"
             class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden reveal-up">
-            <div class="divide-y divide-slate-200">
+            <div class="divide-y divide-slate-200 reveal-stagger">
 
                 {{-- Item 1 --}}
                 <div class="p-6 sm:px-8 sm:py-6 lg:px-10 lg:py-7 transition-colors duration-200"

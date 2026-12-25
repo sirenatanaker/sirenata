@@ -1,39 +1,10 @@
 <x-landingpage::layouts.master title="SIRENATA - Sistem Informasi Perencanaan Ketenagakerjaan">
 
-    {{-- CSS Kustom untuk Animasi, Custom Scrollbar & Font Kalam + Oswald --}}
+    {{-- CSS Kustom untuk Motion Editorial Ringan & Custom Scrollbar --}}
     @push('styles')
         <style>
-            @import url('https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Oswald:wght@400;600;700&display=swap');
-
             .font-kalam {
                 font-family: 'Kalam', cursive;
-            }
-
-            .section-title {
-                font-family: 'Oswald', sans-serif;
-                font-size: 1.5rem;
-                font-weight: 800;
-                line-height: 1.2;
-            }
-
-            @media (min-width: 640px) {
-                .section-title {
-                    font-size: 1.875rem;
-                }
-            }
-
-            @media (min-width: 1024px) {
-                .section-title {
-                    font-size: 3rem;
-                }
-
-                .section-title-stat {
-                    font-size: 1.875rem;
-                }
-
-                .section-title-cta {
-                    font-size: 3.75rem;
-                }
             }
 
             html {
@@ -58,112 +29,76 @@
             }
 
             .custom-scrollbar::-webkit-scrollbar-thumb {
-                background: #e2e8f0;
-                border-radius: 10px;
+                background: rgba(148, 163, 184, 0.45);
+                border-radius: 9999px;
             }
 
             .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-                background: #cbd5e1;
+                background: rgba(148, 163, 184, 0.7);
             }
 
-            @keyframes float {
-                0%, 100% {
-                    transform: translateY(0) scale(1);
-                }
-                50% {
-                    transform: translateY(-15px) scale(1.01);
-                }
-            }
-
-            @keyframes cardFloat {
-                0%, 100% {
-                    transform: translateY(0) rotate(0deg);
-                }
-                33% {
-                    transform: translateY(-8px) rotate(1deg);
-                }
-                66% {
-                    transform: translateY(-4px) rotate(-1deg);
-                }
-            }
-
-            @keyframes morphBlob {
-                0%, 100% {
-                    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-                }
-                50% {
-                    border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
-                }
-            }
-
-            .animate-float {
-                animation: float 6s ease-in-out infinite;
-            }
-
-            .animate-card-float-1 {
-                animation: cardFloat 5s ease-in-out infinite;
-            }
-
-            .animate-card-float-2 {
-                animation: cardFloat 7s ease-in-out infinite 0.5s;
-            }
-
-            .animate-card-float-3 {
-                animation: cardFloat 6s ease-in-out infinite 1.5s;
-            }
-
-            .course-scroll-container {
-                cursor: grab;
-                overscroll-behavior: contain;
-                scrollbar-width: thin;
-                scrollbar-color: #cbd5e1 transparent;
-            }
-
-            .course-scroll-container.is-dragging {
-                cursor: grabbing;
-                user-select: none;
-            }
-
-            .animate-blob {
-                animation: morphBlob 8s ease-in-out infinite;
-            }
-
-            @keyframes scrollY {
-                0% {
-                    transform: translateY(0);
-                }
-                100% {
-                    transform: translateY(-50%);
-                }
-            }
-
-            .animate-scroll-y {
-                animation: scrollY 22s linear infinite;
+            /* Editorial GPU-Only Reveal Transitions */
+            .reveal-left,
+            .reveal-right,
+            .reveal-up {
+                opacity: 0;
+                will-change: opacity, transform;
+                transition:
+                    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
             }
 
             .reveal-left {
-                opacity: 0;
-                transform: translateX(-50px);
-                transition: all 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+                transform: translate3d(-32px, 0, 0);
             }
 
             .reveal-right {
-                opacity: 0;
-                transform: translateX(50px);
-                transition: all 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+                transform: translate3d(32px, 0, 0);
             }
 
             .reveal-up {
-                opacity: 0;
-                transform: translateY(40px);
-                transition: all 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+                transform: translate3d(0, 28px, 0);
             }
 
             .reveal-left.active,
             .reveal-right.active,
             .reveal-up.active {
                 opacity: 1;
-                transform: translate(0, 0);
+                transform: translate3d(0, 0, 0);
+                will-change: auto;
+            }
+
+            /* Staggered Children Reveal untuk Grid & Daftar */
+            .reveal-stagger > * {
+                opacity: 0;
+                transform: translate3d(0, 22px, 0);
+                transition:
+                    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+
+            .reveal-stagger.active > * {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+
+            .reveal-stagger.active > *:nth-child(1) { transition-delay: 0ms; }
+            .reveal-stagger.active > *:nth-child(2) { transition-delay: 110ms; }
+            .reveal-stagger.active > *:nth-child(3) { transition-delay: 220ms; }
+            .reveal-stagger.active > *:nth-child(4) { transition-delay: 330ms; }
+            .reveal-stagger.active > *:nth-child(5) { transition-delay: 440ms; }
+            .reveal-stagger.active > *:nth-child(6) { transition-delay: 550ms; }
+
+            @media (prefers-reduced-motion: reduce) {
+                .reveal-left,
+                .reveal-right,
+                .reveal-up,
+                .reveal-stagger > * {
+                    opacity: 1 !important;
+                    transform: none !important;
+                    transition: none !important;
+                    will-change: auto !important;
+                }
             }
         </style>
     @endpush
@@ -178,130 +113,78 @@
     <x-landingpage::faq />
     <x-landingpage::cta :stats="$stats" />
 
-    <!-- SCRIPT OBSERVER UNTUK ANIMASI MUNCUL (REVEAL) & COUNTER -->
+    <!-- SCRIPT OBSERVER RINGAN UNTUK ANIMASI REVEAL & COUNTER -->
     @push('scripts')
         <script>
             document.addEventListener('DOMContentLoaded', function() {
-                const revealOptions = {
-                    root: null,
-                    rootMargin: '0px',
-                    threshold: 0.15
-                };
+                const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const revealSelector = '.reveal-left, .reveal-right, .reveal-up, .reveal-stagger';
+                const revealElements = document.querySelectorAll(revealSelector);
 
-                const revealObserver = new IntersectionObserver((entries, observer) => {
-                    entries.forEach(entry => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add('active');
-                        }
-                    });
-                }, revealOptions);
-
-                const revealElements = document.querySelectorAll('.reveal-left, .reveal-right, .reveal-up');
-                revealElements.forEach(el => revealObserver.observe(el));
-
-                document.querySelectorAll('.course-scroll-container').forEach(container => {
-                    let animationFrame;
-                    let isInteracting = false;
-                    let lastPointerY = 0;
-                    let hasDragged = false;
-                    const autoScrollSpeed = 7 / 60;
-
-                    const autoScroll = () => {
-                        if (!isInteracting) {
-                            container.scrollTop += autoScrollSpeed;
-
-                            if (container.scrollTop >= container.scrollHeight / 3) {
-                                container.scrollTop -= container.scrollHeight / 3;
+                if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+                    revealElements.forEach(el => el.classList.add('active'));
+                } else {
+                    const revealObserver = new IntersectionObserver((entries, observer) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('active');
+                                observer.unobserve(entry.target);
                             }
-                        }
-
-                        animationFrame = requestAnimationFrame(autoScroll);
-                    };
-
-                    container.addEventListener('pointerdown', event => {
-                        isInteracting = true;
-                        hasDragged = false;
-                        lastPointerY = event.clientY;
-                        container.classList.add('is-dragging');
-                        container.setPointerCapture(event.pointerId);
+                        });
+                    }, {
+                        root: null,
+                        rootMargin: '0px 0px -8% 0px',
+                        threshold: 0.12
                     });
 
-                    container.addEventListener('pointermove', event => {
-                        if (!isInteracting) return;
-
-                        const distance = event.clientY - lastPointerY;
-                        if (Math.abs(distance) > 1) hasDragged = true;
-                        container.scrollTop -= distance;
-                        lastPointerY = event.clientY;
+                    requestAnimationFrame(() => {
+                        revealElements.forEach(el => revealObserver.observe(el));
                     });
+                }
 
-                    const stopDragging = event => {
-                        if (!isInteracting) return;
-
-                        isInteracting = false;
-                        container.classList.remove('is-dragging');
-                        if (event.pointerId !== undefined && container.hasPointerCapture(event.pointerId)) {
-                            container.releasePointerCapture(event.pointerId);
-                        }
+                const statCounters = document.querySelectorAll('.stat-counter');
+                if (statCounters.length > 0 && !prefersReducedMotion && 'IntersectionObserver' in window) {
+                    const formatNum = (val, isFloat) => {
+                        if (isFloat) return val.toFixed(1);
+                        return val >= 1000 ? Math.floor(val).toLocaleString('id-ID') : String(Math.floor(val));
                     };
 
-                    container.addEventListener('pointerup', stopDragging);
-                    container.addEventListener('pointercancel', stopDragging);
-                    container.addEventListener('click', event => {
-                        if (hasDragged) {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            hasDragged = false;
-                        }
-                    }, true);
+                    const statObserver = new IntersectionObserver((entries, observer) => {
+                        entries.forEach(entry => {
+                            if (!entry.isIntersecting) return;
 
-                    animationFrame = requestAnimationFrame(autoScroll);
-                    container.addEventListener('DOMNodeRemoved', () => cancelAnimationFrame(animationFrame));
-                });
-
-                const statOptions = {
-                    root: null,
-                    rootMargin: '0px',
-                    threshold: 0.5
-                };
-
-                const statObserver = new IntersectionObserver((entries, observer) => {
-                    entries.forEach(entry => {
-                        if (entry.isIntersecting) {
                             const targetEl = entry.target;
-                            const targetNum = parseFloat(targetEl.getAttribute('data-target'));
+                            const targetNum = parseFloat(targetEl.getAttribute('data-target')) || 0;
                             const isFloat = targetNum % 1 !== 0;
                             const suffix = targetEl.getAttribute('data-suffix') || '';
-                            const duration = 2000;
+                            const duration = 1800;
                             let startTime = null;
 
                             const animateCount = (timestamp) => {
                                 if (!startTime) startTime = timestamp;
                                 const progress = Math.min((timestamp - startTime) / duration, 1);
-
-                                const easeProgress = 1 - Math.pow(1 - progress, 3);
-                                let currentNum = easeProgress * targetNum;
-
-                                if (isFloat) {
-                                    targetEl.innerText = currentNum.toFixed(1) + suffix;
-                                } else {
-                                    targetEl.innerText = Math.floor(currentNum) + suffix;
-                                }
+                                const easeProgress = 1 - Math.pow(1 - progress, 4);
+                                const currentNum = easeProgress * targetNum;
 
                                 if (progress < 1) {
+                                    targetEl.innerText = formatNum(currentNum, isFloat) + suffix;
                                     requestAnimationFrame(animateCount);
                                 } else {
-                                    targetEl.innerText = targetNum + suffix;
+                                    targetEl.innerText = formatNum(targetNum, isFloat) + suffix;
                                 }
                             };
+
                             requestAnimationFrame(animateCount);
                             observer.unobserve(targetEl);
-                        }
+                        });
+                    }, {
+                        root: null,
+                        rootMargin: '0px',
+                        threshold: 0.35
                     });
-                }, statOptions);
 
-                const statCounters = document.querySelectorAll('.stat-counter');
-                statCounters.forEach(counter => statObserver.observe(counter));
+                    statCounters.forEach(counter => statObserver.observe(counter));
+                }
             });
         </script>
     @endpush

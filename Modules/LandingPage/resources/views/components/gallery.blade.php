@@ -47,7 +47,7 @@
             </div>
 
             {{-- Kolom Kanan (5/12): 1 Album Utama Lebar + 2 Album Pendamping --}}
-            <div class="lg:col-span-5 grid grid-cols-2 grid-rows-2 gap-4 h-[340px] sm:h-[420px] lg:h-[460px] reveal-right">
+            <div class="lg:col-span-5 grid grid-cols-2 grid-rows-2 gap-4 h-[340px] sm:h-[420px] lg:h-[460px] reveal-stagger">
                 @foreach ($galleryCategories as $idx => $gal)
                     <a href="{{ route('landingpage.gallery.index', ['kategori' => $gal->slug ?? \Illuminate\Support\Str::slug($gal->category)]) }}"
                         class="group relative h-full w-full rounded-xl overflow-hidden border border-white/15 hover:border-white/35 bg-slate-900 block text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF] transition-colors {{ $idx === 0 ? 'col-span-2' : 'col-span-1' }}">

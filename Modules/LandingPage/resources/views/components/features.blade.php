@@ -32,7 +32,7 @@
 
         {{-- Satu Panel Putih Mengapung (Overlapping Foto Kanan Atas) dengan Pembatas Garis Tipis 2x2 --}}
         <div class="bg-white rounded-2xl border border-slate-200/85 shadow-[0_14px_40px_rgba(15,23,42,0.08)] overflow-hidden reveal-up">
-            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 divide-slate-200/80">
+            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 divide-slate-200/80 reveal-stagger">
 
                 {{-- Item 1: Penghitungan RTK --}}
                 <div class="group flex items-center justify-between gap-5 sm:gap-6 p-6 sm:p-8 lg:p-9 md:border-r md:border-b border-slate-200/80 hover:bg-slate-50/75 transition-colors duration-200">

@@ -126,8 +126,8 @@
             </div>
 
             {{-- Alur Perjalanan Belajar (Tipografi Editorial Murni, Tanpa Ikon, Tanpa Titik, Tanpa Card) --}}
-            <div class="reveal-right">
-                <ol class="border-t border-white/15 divide-y divide-white/15">
+            <div>
+                <ol class="border-t border-white/15 divide-y divide-white/15 reveal-stagger">
                     <li class="py-4 space-y-1">
                         <h3 class="text-[15px] sm:text-base font-bold text-white">Pelajari Konsep Secara Mandiri</h3>
                         <p class="text-sm text-slate-300 leading-relaxed">

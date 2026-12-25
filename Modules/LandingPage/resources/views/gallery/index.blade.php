@@ -254,14 +254,10 @@
 
             {{-- 2. Toolbar Koleksi & Urutan --}}
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-4 mb-6 border-b border-slate-200">
-                <div class="flex items-baseline gap-2.5">
-                    <h2 class="text-xl sm:text-2xl font-semibold text-slate-900"
-                        style="font-family: 'Oswald', sans-serif;">
-                        Koleksi Galeri
-                    </h2>
-                    <span class="text-xs sm:text-sm text-slate-500 tabular-nums"
-                        x-text="filteredPhotos.length + ' dokumentasi'"></span>
-                </div>
+                <h2 class="text-xl sm:text-2xl font-semibold text-slate-900"
+                    style="font-family: 'Oswald', sans-serif;">
+                    Koleksi Galeri
+                </h2>
 
                 <div class="inline-flex bg-white p-1 rounded-lg border border-slate-200" role="tablist" aria-label="Urutkan galeri">
                     <button type="button" role="tab" :aria-selected="activeTab === 'terbaru'" @click="selectTab('terbaru')"

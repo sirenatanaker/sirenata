@@ -143,7 +143,7 @@
 
                 {{-- 3 Sub-News Cards --}}
                 @if ($subNews->isNotEmpty())
-                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5 reveal-stagger">
                         @foreach ($subNews as $index => $item)
                             @php
                                 $subDate = $item->created_at instanceof \Carbon\CarbonInterface
