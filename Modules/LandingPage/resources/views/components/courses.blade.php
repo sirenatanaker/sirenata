@@ -13,7 +13,7 @@
 @endphp
 
 <section id="courses"
-    class="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-[#0B223B] border-t border-slate-800 relative overflow-hidden">
+    class="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-[#15406A] border-t border-white/10 relative overflow-hidden">
     <div
         class="mx-auto grid max-w-7xl grid-cols-1 items-stretch gap-10 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] sm:gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)] lg:gap-16">
 
@@ -96,7 +96,7 @@
 
                     {{-- Fade Halus di Tepi Bawah Menyatu dengan Latar Navy --}}
                     <div x-show="!atBottom" x-transition.opacity
-                        class="absolute bottom-0 left-0 right-2 h-10 bg-gradient-to-t from-[#0B223B]/95 via-[#0B223B]/45 to-transparent pointer-events-none z-10">
+                        class="absolute bottom-0 left-0 right-2 h-10 bg-gradient-to-t from-[#15406A]/95 via-[#15406A]/45 to-transparent pointer-events-none z-10">
                     </div>
                 </div>
             @else
@@ -127,7 +127,7 @@
             <div class="reveal-right">
                 <ol class="relative border-l border-white/20 ml-2.5 space-y-6">
                     <li class="pl-6 relative">
-                        <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-4 ring-[#0B223B]" aria-hidden="true"></span>
+                        <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-4 ring-[#15406A]" aria-hidden="true"></span>
                         <h3 class="text-[15px] sm:text-base font-bold text-white mb-1">Pelajari Konsep Secara Mandiri</h3>
                         <p class="text-sm text-slate-300 leading-relaxed">
                             Akses bahan bacaan, video panduan, dan bahan tayang sesuai ritme belajar Anda untuk memahami materi pelatihan.
@@ -135,7 +135,7 @@
                     </li>
 
                     <li class="pl-6 relative">
-                        <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-4 ring-[#0B223B]" aria-hidden="true"></span>
+                        <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-4 ring-[#15406A]" aria-hidden="true"></span>
                         <h3 class="text-[15px] sm:text-base font-bold text-white mb-1">Diskusi Interaktif Bersama Narasumber</h3>
                         <p class="text-sm text-slate-300 leading-relaxed">
                             Perdalam pemahaman dan diskusikan pertanyaan secara langsung melalui sesi tatap muka daring (Zoom) yang terjadwal.
@@ -143,7 +143,7 @@
                     </li>
 
                     <li class="pl-6 relative">
-                        <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-4 ring-[#0B223B]" aria-hidden="true"></span>
+                        <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-4 ring-[#15406A]" aria-hidden="true"></span>
                         <h3 class="text-[15px] sm:text-base font-bold text-white mb-1">Ukur Pemahaman &amp; Raih Sertifikat</h3>
                         <p class="text-sm text-slate-300 leading-relaxed">
                             Selesaikan evaluasi akhir sebagai bukti penguasaan materi sekaligus memperoleh sertifikat kelulusan.
