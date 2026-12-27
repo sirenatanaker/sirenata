@@ -122,14 +122,13 @@ it('maps per-app admin roles and returns admin profile JSON on SSO API', functio
 
     $client = $created['client'];
 
-    // Assign role verifikator-ipk ke adminProv
-    $this->actingAs($superAdmin)
-        ->post(route('super-admin.sso-clients.roles.sync', $client->getKey()), [
-            'user_id' => (string) $adminProv->id,
-            'roles' => ['verifikator-ipk'],
-            'is_active' => 1,
-        ])
-        ->assertRedirect();
+    // Assign role verifikator-ipk ke adminProv (melalui SsoClientService seperti di Manajemen User)
+    $service->syncUserRolesForClient(
+        client: $client,
+        user: $adminProv,
+        roles: ['verifikator-ipk'],
+        isActive: true,
+    );
 
     // Simulasi token Passport milik adminProv untuk client IPK
     Passport::actingAs($adminProv, [], 'sso');
@@ -246,13 +245,12 @@ it('prevents provincial admin from being assigned pusat-only SSO roles', functio
     $client = $created['client'];
 
     // Mencoba memasangkan role pusat + provinsi ke admin provinsi: role pusat harus tersaring keluar
-    $this->actingAs($superAdmin)
-        ->post(route('super-admin.sso-clients.roles.sync', $client->getKey()), [
-            'user_id' => (string) $adminProv->id,
-            'roles' => ['admin-ipk-pusat', 'verifikator-ipk-provinsi'],
-            'is_active' => 1,
-        ])
-        ->assertRedirect();
+    $service->syncUserRolesForClient(
+        client: $client,
+        user: $adminProv,
+        roles: ['admin-ipk-pusat', 'verifikator-ipk-provinsi'],
+        isActive: true,
+    );
 
     expect($service->resolveAppRolesForUser($adminProv, (string) $client->getKey()))
         ->toBe(['verifikator-ipk-provinsi']);

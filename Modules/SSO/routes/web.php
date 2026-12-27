@@ -14,6 +14,4 @@ Route::prefix('super-admin')
         Route::put('sso-clients/{ssoClient}', [SsoClientController::class, 'update'])->name('sso-clients.update');
         Route::post('sso-clients/{ssoClient}/rotate-secret', [SsoClientController::class, 'rotateSecret'])->name('sso-clients.rotate-secret');
         Route::patch('sso-clients/{ssoClient}/toggle-status', [SsoClientController::class, 'toggleStatus'])->name('sso-clients.toggle-status');
-        Route::get('sso-clients/{ssoClient}/roles', [SsoClientController::class, 'roles'])->name('sso-clients.roles');
-        Route::post('sso-clients/{ssoClient}/roles', [SsoClientController::class, 'syncUserRoles'])->name('sso-clients.roles.sync');
     });
