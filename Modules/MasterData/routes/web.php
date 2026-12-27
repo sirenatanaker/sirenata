@@ -14,4 +14,7 @@ Route::middleware(['auth', 'verified', 'role:super-admin'])->prefix('super-admin
 
     Route::resource('lembaga', \Modules\MasterData\Http\Controllers\SuperAdmin\LembagaController::class);
     Route::resource('instansi', \Modules\MasterData\Http\Controllers\SuperAdmin\InstansiController::class);
+
+    Route::get('wilayah', [\Modules\MasterData\Http\Controllers\SuperAdmin\WilayahController::class, 'index'])->name('wilayah.index');
+    Route::post('wilayah/sync', [\Modules\MasterData\Http\Controllers\SuperAdmin\WilayahController::class, 'sync'])->name('wilayah.sync');
 });
