@@ -2,6 +2,8 @@
 
 namespace Modules\LMS\Services;
 
+use App\Support\SmartCache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\LMS\Models\Course;
 use Modules\LMS\Models\CourseSection;
@@ -83,6 +85,76 @@ class CourseSectionService
             return [
                 'success' => false,
                 'message' => 'Terjadi kesalahan sistem saat menghapus data: ' . $e->getMessage(),
+            ];
+        }
+    }
+
+    /**
+     * Mengatur ulang urutan beberapa agenda (CourseSection) sekaligus secara atomik.
+     *
+     * @param  array<int, string>  $orderedIds
+     */
+    public function reorderCourseSections(string $courseSlug, array $orderedIds): array
+    {
+        try {
+            $course = Course::where('slug', $courseSlug)->first();
+
+            if (! $course) {
+                return [
+                    'success' => false,
+                    'message' => 'Course tidak ditemukan di database.',
+                ];
+            }
+
+            $validIds = CourseSection::where('course_id', $course->id)
+                ->pluck('id')
+                ->map(fn ($id) => (string) $id)
+                ->all();
+
+            $filteredIds = array_values(array_unique(array_filter(
+                array_map('strval', $orderedIds),
+                fn (string $id) => in_array($id, $validIds, true)
+            )));
+
+            // Pastikan agenda yang tidak ikut terkirim tetap dipertahankan di urutan akhir
+            $remainingIds = array_values(array_diff($validIds, $filteredIds));
+            $finalOrder = array_merge($filteredIds, $remainingIds);
+
+            if (empty($finalOrder)) {
+                return [
+                    'success' => false,
+                    'message' => 'Daftar urutan agenda tidak valid.',
+                ];
+            }
+
+            DB::transaction(function () use ($course, $finalOrder) {
+                foreach ($finalOrder as $index => $sectionId) {
+                    CourseSection::where('course_id', $course->id)
+                        ->where('id', $sectionId)
+                        ->update(['position' => $index + 1]);
+                }
+            });
+
+            if (class_exists(SmartCache::class)) {
+                SmartCache::invalidate([
+                    SmartCache::DOMAIN_LMS_COURSES,
+                    SmartCache::DOMAIN_LMS_EVENTS,
+                ]);
+            }
+
+            return [
+                'success' => true,
+                'message' => 'Urutan agenda berhasil diperbarui.',
+            ];
+        } catch (\Exception $e) {
+            Log::error('CourseSectionService::reorderCourseSections error', [
+                'course_slug' => $courseSlug,
+                'error'       => $e->getMessage(),
+            ]);
+
+            return [
+                'success' => false,
+                'message' => 'Gagal memperbarui urutan agenda: ' . $e->getMessage(),
             ];
         }
     }

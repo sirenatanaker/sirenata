@@ -119,6 +119,31 @@ class SectionContentController extends Controller
         ]);
     }
 
+    public function reorder(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'course_slug'   => 'required|string',
+            'section_id'    => 'required|string',
+            'content_ids'   => 'required|array|min:1',
+            'content_ids.*' => 'required|string',
+        ]);
+
+        $result = $this->sectionContentService->reorderSectionContents(
+            $validated['section_id'],
+            $validated['content_ids'],
+        );
+
+        if (! $result['success']) {
+            ToastMagic::error($result['message']);
+
+            return redirect()->back();
+        }
+
+        ToastMagic::success($result['message']);
+
+        return redirect()->route('admin-pusat.management-course.courses.show', $validated['course_slug']);
+    }
+
     public function destroy(DeleteSectionContentWebRequest $request, string $id): RedirectResponse
     {
         try {

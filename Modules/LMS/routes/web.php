@@ -50,7 +50,9 @@ Route::prefix('admin-pusat')->middleware(['auth', 'role:admin-pusat'])->name('ad
         Route::post('certificate-submissions/{id}/save-numbers', [CertificateSubmissionController::class, 'saveNumbers'])->name('certificate-submissions.save-numbers');
         Route::post('certificate-submissions/{id}/generate-pdfs', [CertificateSubmissionController::class, 'generatePdfs'])->name('certificate-submissions.generate-pdfs');
 
+        Route::patch('course-sections/reorder', [CourseSectionController::class, 'reorder'])->name('course-sections.reorder');
         Route::resource('course-sections', CourseSectionController::class);
+        Route::patch('course-sections-contents/reorder', [SectionContentController::class, 'reorder'])->name('course-sections-contents.reorder');
         Route::resource('course-sections-contents', SectionContentController::class);
         Route::prefix('post-test')->name('post-tests.')->group(function () {
             Route::get('/create', [PostTestController::class, 'create'])->name('create');

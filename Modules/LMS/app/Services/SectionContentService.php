@@ -2,6 +2,8 @@
 
 namespace Modules\LMS\Services;
 
+use App\Support\SmartCache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Modules\LMS\Models\Course;
@@ -222,6 +224,75 @@ class SectionContentService
             return [
                 'success' => false,
                 'message' => 'Kesalahan sistem: ' . $e->getMessage(),
+            ];
+        }
+    }
+
+    /**
+     * Mengatur ulang urutan beberapa materi (SectionContent) sekaligus dalam satu agenda.
+     *
+     * @param  array<int, string>  $orderedIds
+     */
+    public function reorderSectionContents(string $sectionId, array $orderedIds): array
+    {
+        try {
+            $section = CourseSection::find($sectionId);
+
+            if (! $section) {
+                return [
+                    'success' => false,
+                    'message' => 'Agenda tidak ditemukan di database.',
+                ];
+            }
+
+            $validIds = SectionContent::where('course_section_id', $section->id)
+                ->pluck('id')
+                ->map(fn ($id) => (string) $id)
+                ->all();
+
+            $filteredIds = array_values(array_unique(array_filter(
+                array_map('strval', $orderedIds),
+                fn (string $id) => in_array($id, $validIds, true)
+            )));
+
+            $remainingIds = array_values(array_diff($validIds, $filteredIds));
+            $finalOrder = array_merge($filteredIds, $remainingIds);
+
+            if (empty($finalOrder)) {
+                return [
+                    'success' => false,
+                    'message' => 'Daftar urutan materi tidak valid.',
+                ];
+            }
+
+            DB::transaction(function () use ($section, $finalOrder) {
+                foreach ($finalOrder as $index => $contentId) {
+                    SectionContent::where('course_section_id', $section->id)
+                        ->where('id', $contentId)
+                        ->update(['position' => $index + 1]);
+                }
+            });
+
+            if (class_exists(SmartCache::class)) {
+                SmartCache::invalidate([
+                    SmartCache::DOMAIN_LMS_COURSES,
+                    SmartCache::DOMAIN_LMS_EVENTS,
+                ]);
+            }
+
+            return [
+                'success' => true,
+                'message' => 'Urutan materi berhasil diperbarui.',
+            ];
+        } catch (\Exception $e) {
+            Log::error('SectionContentService::reorderSectionContents error', [
+                'section_id' => $sectionId,
+                'error'      => $e->getMessage(),
+            ]);
+
+            return [
+                'success' => false,
+                'message' => 'Gagal memperbarui urutan materi: ' . $e->getMessage(),
             ];
         }
     }

@@ -65,6 +65,30 @@ class CourseSectionController extends Controller
         return redirect()->back();
     }
 
+    public function reorder(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'course_slug'   => 'required|string',
+            'section_ids'   => 'required|array|min:1',
+            'section_ids.*' => 'required|string',
+        ]);
+
+        $result = $this->courseSectionService->reorderCourseSections(
+            $validated['course_slug'],
+            $validated['section_ids'],
+        );
+
+        if (! $result['success']) {
+            ToastMagic::error($result['message']);
+
+            return redirect()->back();
+        }
+
+        ToastMagic::success($result['message']);
+
+        return redirect()->route('admin-pusat.management-course.courses.show', $validated['course_slug']);
+    }
+
     public function destroy(Request $request, $id): RedirectResponse
     {
         try {
