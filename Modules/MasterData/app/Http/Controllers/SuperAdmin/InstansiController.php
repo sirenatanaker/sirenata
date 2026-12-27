@@ -3,9 +3,14 @@
 namespace Modules\MasterData\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
+use Devrabiul\ToastMagic\Facades\ToastMagic;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\MasterData\Models\Institution;
-use Devrabiul\ToastMagic\Facades\ToastMagic;
+use Modules\MasterData\Models\Province;
+use Modules\MasterData\Models\Regency;
+use Modules\MasterData\Services\DaerahInstitutionGeneratorService;
+use Throwable;
 
 class InstansiController extends Controller
 {
@@ -14,16 +19,64 @@ class InstansiController extends Controller
      */
     public function index(Request $request)
     {
-        $institutions = Institution::where('type', 'daerah');
-        
-        // Search filter
-        if ($request->has('search')) {
-            $institutions->where('name', 'like', '%' . $request->search . '%');
+        $level = (string) $request->get('level', '');
+        $search = trim((string) $request->get('search', ''));
+
+        $institutions = Institution::where('type', 'daerah')
+            ->with(['province', 'regency'])
+            ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+            ->when($level === 'province', fn ($q) => $q->whereNull('regency_code'))
+            ->when($level === 'regency', fn ($q) => $q->whereNotNull('regency_code'))
+            ->orderBy('province_code')
+            ->orderBy('regency_code')
+            ->orderBy('name')
+            ->paginate(15)
+            ->withQueryString();
+
+        $provincesCount = Province::count();
+        $regenciesCount = Regency::count();
+
+        return view('masterdata::super-admin.instansi.index', compact(
+            'institutions',
+            'provincesCount',
+            'regenciesCount',
+            'level'
+        ));
+    }
+
+    /**
+     * Generate instansi daerah otomatis dari tabel lokal provinces & regencies.
+     */
+    public function generate(Request $request, DaerahInstitutionGeneratorService $generator): RedirectResponse
+    {
+        $validated = $request->validate([
+            'prefix' => 'required|string|max:120',
+            'scope'  => 'required|in:all,province,regency',
+        ]);
+
+        try {
+            $result = $generator->generate($validated['prefix'], $validated['scope']);
+            $totalCreated = $result['created_provinces'] + $result['created_regencies'];
+
+            if ($totalCreated === 0) {
+                ToastMagic::info(sprintf(
+                    'Tidak ada instansi baru ditambahkan (%d wilayah sudah memiliki instansi terdaftar).',
+                    $result['skipped']
+                ));
+            } else {
+                ToastMagic::success(sprintf(
+                    'Berhasil generate %d instansi daerah (%d provinsi, %d kab/kota). %d wilayah yang sudah ada tidak ditimpa.',
+                    $totalCreated,
+                    $result['created_provinces'],
+                    $result['created_regencies'],
+                    $result['skipped']
+                ));
+            }
+        } catch (Throwable $e) {
+            ToastMagic::error($e->getMessage());
         }
-        
-        $institutions = $institutions->orderBy('name')->paginate(15);
-        
-        return view('masterdata::super-admin.instansi.index', compact('institutions'));
+
+        return redirect()->route('super-admin.instansi.index');
     }
 
     /**
@@ -45,8 +98,8 @@ class InstansiController extends Controller
         ]);
 
         $data = $request->all();
-        $data['type'] = 'daerah'; // Hardcode type
-        $data['is_active'] = $request->has('is_active') ? true : false;
+        $data['type'] = 'daerah';
+        $data['is_active'] = $request->has('is_active');
 
         Institution::create($data);
 
@@ -72,9 +125,9 @@ class InstansiController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $data = $request->all();
-        $data['type'] = 'daerah'; // Hardcode type just in case
-        $data['is_active'] = $request->has('is_active') ? true : false;
+        $data = $request->only(['name']);
+        $data['type'] = 'daerah';
+        $data['is_active'] = $request->has('is_active');
 
         $instansi->update($data);
 
@@ -88,7 +141,7 @@ class InstansiController extends Controller
     public function destroy(Institution $instansi)
     {
         $instansi->delete();
-        
+
         ToastMagic::success("Instansi Daerah berhasil dihapus!");
         return redirect()->route('super-admin.instansi.index');
     }
@@ -99,7 +152,7 @@ class InstansiController extends Controller
     public function toggleStatus(Institution $instansi)
     {
         $instansi->update([
-            'is_active' => !$instansi->is_active
+            'is_active' => !$instansi->is_active,
         ]);
 
         $statusText = $instansi->is_active ? 'diaktifkan' : 'dinonaktifkan';
