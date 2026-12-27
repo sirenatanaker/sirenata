@@ -131,8 +131,8 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                             <x-form.input name="name" label="Username" wire:model.lazy="name" required
-                                placeholder="Contoh: perencanaan_pusat / disnaker_jabar"
-                                helper="Gunakan username resmi akun atau divisi" />
+                                placeholder="Contoh: Perencanaan Pusat / Disnaker Jawa Barat"
+                                helper="Gunakan nama akun atau divisi resmi" />
 
                             <x-form.input type="email" name="email" label="Email" wire:model.lazy="email" required
                                 placeholder="Contoh: perencanaan@kemnaker.go.id"

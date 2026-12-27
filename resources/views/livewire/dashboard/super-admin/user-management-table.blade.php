@@ -35,7 +35,7 @@ x-on:submit.prevent="">
 
     {{-- Breadcrumb --}}
     @if (!$selectedRole)
-        <x-breadcrumb :items="[['label' => 'Manajemen User']]" />
+        <x-breadcrumb :show-home="false" :items="[['label' => 'Manajemen User']]" />
     @else
         <nav class="flex mb-4 sm:mb-5" aria-label="Breadcrumb">
             <ol class="inline-flex items-center gap-1.5 text-sm">

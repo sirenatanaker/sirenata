@@ -5,10 +5,12 @@ namespace Modules\User\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Modules\SSO\Models\SsoUserClientRole;
 use Modules\User\Services\UserService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 
 class UserManagementController extends Controller implements HasMiddleware
@@ -42,10 +44,28 @@ class UserManagementController extends Controller implements HasMiddleware
         return view('user::superAdmin.user-managament-create');
     }
     
-    public function show(User $user) {
-        $user->load(['profile', 'scopeArea']);
+    public function show(User $user)
+    {
+        $user->load(['roles', 'profile', 'scopeArea.province', 'scopeArea.regency']);
+
+        $ssoApps = SsoUserClientRole::with('client')
+            ->where('user_id', $user->id)
+            ->where('is_active', true)
+            ->get()
+            ->filter(fn (SsoUserClientRole $row) => $row->client && ! $row->client->revoked && ! empty($row->roles))
+            ->values();
+
+        $recentActivities = class_exists(Activity::class)
+            ? Activity::where('causer_id', $user->id)
+                ->latest()
+                ->limit(5)
+                ->get()
+            : collect();
+
         return view('user::superAdmin.user-managament-show', [
-            'user' => $user
+            'user' => $user,
+            'ssoApps' => $ssoApps,
+            'recentActivities' => $recentActivities,
         ]);
     }
 

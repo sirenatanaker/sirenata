@@ -1,7 +1,7 @@
-<x-dashboard::layouts.dashboard title="Create User">
+<x-dashboard::layouts.dashboard title="Tambah User">
 
     <div class="p-2 sm:p-6">
-        <x-breadcrumb :items="[['label' => 'Manajemen User', 'url' => route('super-admin.user-management.index')], ['label' => 'Create User']]" />
+        <x-breadcrumb :show-home="false" :items="[['label' => 'Manajemen User', 'url' => route('super-admin.user-management.index')], ['label' => 'Tambah User']]" />
 
         <livewire:dashboard.super-admin.user-management-create />
     </div>

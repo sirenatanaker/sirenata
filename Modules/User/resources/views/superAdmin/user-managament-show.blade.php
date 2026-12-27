@@ -1,201 +1,200 @@
-<x-dashboard::layouts.dashboard title="User Management Detail">
-    <div class="p-2 sm:p-6">
-        <!-- Breadcrumb Navigation -->
-        <x-breadcrumb :items="[['label' => 'Manajemen Admin', 'url' => route('super-admin.user-management.index')], ['label' => 'Detail User']]" />
+@php
+    $primaryRole = $user->roles->first()?->name;
+    $isAdminAccount = $primaryRole && $primaryRole !== 'user';
+    $provinceName = $user->scopeArea?->province?->name;
+    $regencyName = $user->scopeArea?->regency?->name;
+@endphp
 
-        <!-- Profile Section -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 md:p-6 mb-6">
-            <div class="flex flex-col sm:flex-row items-center gap-6">
+<x-dashboard::layouts.dashboard :title="'Detail User — ' . $user->name">
+    <div class="w-full px-0 py-2 sm:px-8 sm:py-6 lg:px-10 xl:px-12 max-w-full mx-auto space-y-5">
 
-                <!-- Avatar -->
-                <div class="relative shrink-0">
-                    <img src="https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&length=2&background=6366f1&color=fff&size=128&rounded=true&uppercase=true"
-                        class="h-32 w-32 rounded-full shadow" alt="Avatar">
-                </div>
+        {{-- Breadcrumb (tanpa Home/Dashboard) --}}
+        <div class="px-4 sm:px-0">
+            <x-breadcrumb :show-home="false" :items="[
+                ['label' => 'Manajemen User', 'url' => route('super-admin.user-management.index')],
+                ['label' => 'Detail User'],
+            ]" />
+        </div>
 
-                <!-- Profile Info -->
-                <div class="flex-1 text-center sm:text-left">
-                    <h2 id="admin-name" class="text-xl sm:text-2xl font-semibold text-slate-900">
+        {{-- Header Ringkas --}}
+        <div class="px-4 sm:px-0 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="space-y-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h1 class="text-xl sm:text-2xl font-medium text-slate-900 tracking-tight"
+                        style="font-family: 'Oswald', sans-serif;">
                         {{ $user->name }}
-                    </h2>
-
-                    <p id="admin-role" class="text-sm text-indigo-600 font-medium mt-1">
-                        {{ $user->roles->first()->name }}
-                    </p>
-
-                    <p id="last-updated" class="text-xs text-slate-400 mt-4">
-                        Terakhir diperbarui:
-                        <span id="last-updated-date"
-                            class="font-medium text-slate-500">{{ $user->updated_at->diffForHumans() }}</span>
-                    </p>
+                    </h1>
+                    @if ($user->is_active)
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700">
+                            Aktif
+                        </span>
+                    @else
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-50 text-amber-700">
+                            Nonaktif
+                        </span>
+                    @endif
                 </div>
+
+                <p class="text-sm text-slate-500">
+                    <span>{{ $user->email }}</span>
+                    <span class="text-slate-300 mx-1.5">|</span>
+                    <span>Diperbarui {{ $user->updated_at?->diffForHumans() ?? '-' }}</span>
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <a href="{{ route('super-admin.user-management.index') }}"
+                   class="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors">
+                    <i class="fas fa-chevron-left text-xs text-slate-400" aria-hidden="true"></i>
+                    <span>Kembali</span>
+                </a>
+                <a href="{{ route('super-admin.user-management.edit', $user->id) }}"
+                   class="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 rounded-lg bg-[#0B5CFF] hover:bg-[#094EE0] text-white text-sm font-semibold transition-colors">
+                    <i class="fas fa-pen text-xs" aria-hidden="true"></i>
+                    <span>Ubah &amp; Atur Role</span>
+                </a>
             </div>
         </div>
 
-        <!-- Main Content Grid -->
-        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-            <!-- Informasi Pribadi -->
-            <div class="lg:col-span-2 space-y-6">
-                <!-- Informasi Dasar -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 card-hover">
-                    <div class="flex items-center justify-between mb-6">
-                        <h3 class="text-lg font-semibold text-gray-900">Informasi Dasar</h3>
-                        <span class="text-xs text-gray-500">
-                            Terakhir diperbarui: <span
-                                id="last-updated">{{ $user->updated_at->diffForHumans() ?? '-' }}</span>
-                        </span>
+        {{-- Konten Utama 12 Kolom --}}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            {{-- Kolom Kiri: Informasi Akun & Instansi --}}
+            <div class="lg:col-span-7 bg-white rounded-none sm:rounded-xl border-y border-x-0 sm:border border-slate-200 overflow-hidden">
+                <div class="px-5 sm:px-6 py-4 border-b border-slate-200">
+                    <h2 class="text-base font-semibold text-slate-900">Informasi Akun &amp; Instansi</h2>
+                </div>
+
+                <dl class="divide-y divide-slate-100 text-sm">
+                    <div class="px-5 sm:px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1">
+                        <dt class="text-slate-500">Username</dt>
+                        <dd class="sm:col-span-2 font-medium text-slate-900">{{ $user->name }}</dd>
                     </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <!-- Kolom kiri -->
-                        <div class="space-y-4">
-                            <div>
-                                <p class="text-xs text-gray-500 mb-1">Email</p>
-                                <p id="admin-email" class="font-medium text-gray-900">{{ $user->email }}</p>
-                            </div>
-
-                            <div>
-                                <p class="text-xs text-gray-500 mb-1">Nomor Telepon</p>
-                                <p id="admin-phone" class="font-medium text-gray-900">{{ $user->phone }}</p>
-                            </div>
-
-                            <div>
-                                <p class="text-xs text-gray-500 mb-1">Tanggal Bergabung</p>
-                                <p id="join-date" class="font-medium text-gray-900">
-                                    {{ $user->created_at->format('d M Y') }}</p>
-                            </div>
-                        </div>
-
-                        <!-- Kolom kanan -->
-                        <div class="space-y-4">
-                            <div>
-                                <p class="text-xs text-gray-500 mb-1">Jabatan</p>
-                                <p id="last-login" class="font-medium text-gray-900">{{ $user->profile->jabatan }}</p>
-                            </div>
-
-                            <div>
-                                <p class="text-xs text-gray-500 mb-1">Provinsi</p>
-                                <p id="last-ip" class="font-medium text-gray-900">
-                                    {{ $user->scopeArea->province_name ?? '-' }}</p>
-                            </div>
-
-                            <div>
-                                <p class="text-xs text-gray-500 mb-1">Kab/Kota</p>
-                                <p id="last-device" class="font-medium text-gray-900">
-                                    {{ $user->scopeArea->regency_name ?? '-' }}</p>
-                            </div>
-
-                            <div>
-                                <p class="text-xs text-gray-500 mb-1">Surat Tugas</p>
+                    <div class="px-5 sm:px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1">
+                        <dt class="text-slate-500">Email</dt>
+                        <dd class="sm:col-span-2 font-medium text-slate-900">{{ $user->email }}</dd>
+                    </div>
+                    <div class="px-5 sm:px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1">
+                        <dt class="text-slate-500">Nomor Telepon / PIC</dt>
+                        <dd class="sm:col-span-2 font-medium text-slate-900 tabular-nums">{{ $user->profile?->phone ?: '-' }}</dd>
+                    </div>
+                    <div class="px-5 sm:px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1">
+                        <dt class="text-slate-500">Instansi</dt>
+                        <dd class="sm:col-span-2 font-medium text-slate-900">{{ $user->profile?->instansi ?: '-' }}</dd>
+                    </div>
+                    <div class="px-5 sm:px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1">
+                        <dt class="text-slate-500">Unit Kerja / Divisi</dt>
+                        <dd class="sm:col-span-2 font-medium text-slate-900">{{ $user->profile?->unit_kerja ?: '-' }}</dd>
+                    </div>
+                    <div class="px-5 sm:px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1">
+                        <dt class="text-slate-500">Wilayah</dt>
+                        <dd class="sm:col-span-2 font-medium text-slate-900">
+                            @if ($regencyName || $provinceName)
+                                {{ implode(' · ', array_filter([$regencyName, $provinceName])) }}
+                            @else
+                                {{ $primaryRole === 'admin-pusat' || $primaryRole === 'super-admin' ? 'Nasional (Pusat)' : '-' }}
+                            @endif
+                        </dd>
+                    </div>
+                    @if ($isAdminAccount)
+                        <div class="px-5 sm:px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1">
+                            <dt class="text-slate-500">Surat Tugas</dt>
+                            <dd class="sm:col-span-2">
                                 @if ($user->profile?->surat_tugas)
-                                    <a href="{{ Storage::url($user->profile->surat_tugas) }}" target="_blank" class="font-medium text-indigo-600 hover:underline">
-                                        <i class="fas fa-file-pdf mr-1"></i> Lihat Dokumen
+                                    <a href="{{ Storage::url($user->profile->surat_tugas) }}" target="_blank"
+                                       class="inline-flex items-center gap-1.5 font-semibold text-[#0B5CFF] hover:underline">
+                                        <i class="fas fa-file-pdf text-xs" aria-hidden="true"></i>
+                                        <span>Lihat Dokumen Surat Tugas</span>
                                     </a>
                                 @else
-                                    <p class="font-medium text-gray-900">-</p>
+                                    <span class="text-slate-400">Belum diunggah</span>
                                 @endif
-                            </div>
+                            </dd>
                         </div>
+                    @endif
+                    <div class="px-5 sm:px-6 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1">
+                        <dt class="text-slate-500">Tanggal Bergabung</dt>
+                        <dd class="sm:col-span-2 font-medium text-slate-900 tabular-nums">
+                            {{ $user->created_at?->translatedFormat('d M Y, H:i') }} WIB
+                        </dd>
                     </div>
-                </div>
-
-
-                <!-- Statistik Aktivitas -->
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-6 card-hover">
-                    <h3 class="text-xl font-bold text-gray-900 mb-6">Statistik Aktivitas</h3>
-
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 stats-grid">
-                        <div class="bg-gray-50 p-4 rounded-lg">
-                            <div class="flex items-center mb-2">
-                                <div class="p-2 rounded-lg bg-indigo-50 text-indigo-600 mr-3">
-                                    <i class="fas fa-sign-in-alt"></i>
-                                </div>
-                                <div>
-                                    <p class="text-sm text-gray-500">Total Login</p>
-                                    <p id="total-login" class="font-bold text-gray-900 text-xl">-</p>
-                                </div>
-                            </div>
-                            <p class="text-xs text-gray-500">30 hari terakhir</p>
-                        </div>
-
-                        <div class="bg-gray-50 p-4 rounded-lg">
-                            <div class="flex items-center mb-2">
-                                <div class="p-2 rounded-lg bg-emerald-50 text-emerald-600 mr-3">
-                                    <i class="fas fa-tasks"></i>
-                                </div>
-                                <div>
-                                    <p class="text-sm text-gray-500">Aksi Dilakukan</p>
-                                    <p id="total-actions" class="font-bold text-gray-900 text-xl">-</p>
-                                </div>
-                            </div>
-                            <p class="text-xs text-gray-500">Hari ini</p>
-                        </div>
-
-                        <div class="bg-gray-50 p-4 rounded-lg">
-                            <div class="flex items-center mb-2">
-                                <div class="p-2 rounded-lg bg-amber-50 text-amber-600 mr-3">
-                                    <i class="fas fa-clock"></i>
-                                </div>
-                                <div>
-                                    <p class="text-sm text-gray-500">Rata-rata Waktu</p>
-                                    <p id="avg-time" class="font-bold text-gray-900 text-xl">-</p>
-                                </div>
-                            </div>
-                            <p class="text-xs text-gray-500">Per sesi</p>
-                        </div>
-
-                        <div class="bg-gray-50 p-4 rounded-lg">
-                            <div class="flex items-center mb-2">
-                                <div class="p-2 rounded-lg bg-blue-50 text-blue-600 mr-3">
-                                    <i class="fas fa-calendar-alt"></i>
-                                </div>
-                                <div>
-                                    <p class="text-sm text-gray-500">Aktivitas Terakhir</p>
-                                    <p id="last-activity" class="font-bold text-gray-900 text-xl">-</p>
-                                </div>
-                            </div>
-                            <p class="text-xs text-gray-500">Menit yang lalu</p>
-                        </div>
-                    </div>
-                </div>
+                </dl>
             </div>
 
-            <!-- Informasi Sistem -->
-            <div class="space-y-6">
-                <!-- Status Sistem -->
+            {{-- Kolom Kanan: Akses Aplikasi (SSO) & Aktivitas Terakhir --}}
+            <div class="lg:col-span-5 space-y-5">
 
-
-                <!-- Log Aktivitas Terbaru -->
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-6 card-hover">
-                    <div class="flex items-center justify-between mb-6">
-                        <h3 class="text-xl font-bold text-gray-900">Log Aktivitas</h3>
-                        <a href="#" class="text-sm text-indigo-600 hover:underline">Lihat Semua</a>
+                {{-- Akses Aplikasi --}}
+                <div class="bg-white rounded-none sm:rounded-xl border-y border-x-0 sm:border border-slate-200 overflow-hidden">
+                    <div class="px-5 sm:px-6 py-4 border-b border-slate-200">
+                        <h2 class="text-base font-semibold text-slate-900">Akses Aplikasi &amp; Role</h2>
                     </div>
 
-                    <div class="space-y-3">
-                        <div class="flex items-start gap-3 p-3 border border-slate-200 rounded-lg">
-                            <div class="p-2 rounded-lg bg-blue-100 text-blue-600">
-                                <i class="fas fa-sign-in-alt"></i>
+                    <div class="divide-y divide-slate-100">
+                        {{-- SIRENATA --}}
+                        <div class="px-5 sm:px-6 py-4 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-sm font-semibold text-slate-900">SIRENATA</span>
+                                <span class="text-xs font-medium text-slate-500">Aplikasi Utama</span>
                             </div>
-                            <div>
-                                <p class="font-medium text-gray-900">Login Berhasil</p>
-                                <p class="text-sm text-gray-600">Dari Jakarta, Chrome v120</p>
-                                <p class="text-xs text-gray-500 mt-1">Hari ini, 08:45</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                @forelse ($user->roles as $role)
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-[#0B5CFF]">
+                                        {{ $role->name }}
+                                    </span>
+                                @empty
+                                    <span class="text-xs text-slate-400">Belum memiliki role</span>
+                                @endforelse
                             </div>
                         </div>
 
-                        <div class="flex items-start gap-3 p-3 border border-slate-200 rounded-lg">
-                            <div class="p-2 rounded-lg bg-emerald-100 text-emerald-600">
-                                <i class="fas fa-file-edit"></i>
-                            </div>
-                            <div>
-                                <p class="font-medium text-gray-900">Update Data Pengguna</p>
-                                <p class="text-sm text-gray-600">Mengupdate profile user</p>
-                                <p class="text-xs text-gray-500 mt-1">Kemarin, 14:20</p>
-                            </div>
-                        </div>
+                        {{-- Aplikasi SSO Terhubung --}}
+                        @if ($isAdminAccount)
+                            @forelse ($ssoApps as $appRow)
+                                <div class="px-5 sm:px-6 py-4 space-y-1.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-sm font-semibold text-slate-900">{{ $appRow->client->name }}</span>
+                                        <span class="text-xs font-medium text-emerald-700">SSO Aktif</span>
+                                    </div>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        @foreach ((array) $appRow->roles as $appRole)
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700">
+                                                {{ $appRole }}
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @empty
+                                <div class="px-5 sm:px-6 py-4 text-xs sm:text-sm text-slate-500">
+                                    Belum memiliki akses ke aplikasi SSO eksternal.
+                                </div>
+                            @endforelse
+                        @endif
                     </div>
                 </div>
+
+                {{-- Aktivitas Terakhir (Data Nyata dari activity_log) --}}
+                <div class="bg-white rounded-none sm:rounded-xl border-y border-x-0 sm:border border-slate-200 overflow-hidden">
+                    <div class="px-5 sm:px-6 py-4 border-b border-slate-200">
+                        <h2 class="text-base font-semibold text-slate-900">Aktivitas Terakhir</h2>
+                    </div>
+
+                    <div class="divide-y divide-slate-100">
+                        @forelse ($recentActivities as $activity)
+                            <div class="px-5 sm:px-6 py-3.5 space-y-0.5">
+                                <p class="text-sm font-medium text-slate-800">{{ $activity->description }}</p>
+                                <p class="text-xs text-slate-400 tabular-nums">
+                                    {{ $activity->created_at?->translatedFormat('d M Y, H:i') }} WIB
+                                </p>
+                            </div>
+                        @empty
+                            <div class="px-5 sm:px-6 py-6 text-center text-xs sm:text-sm text-slate-400">
+                                Belum ada catatan aktivitas untuk akun ini.
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>
