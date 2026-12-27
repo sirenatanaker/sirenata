@@ -54,7 +54,7 @@
                         Kembali
                     </a>
                     <a href="{{ route('admin-pusat.management-course.course-sections-contents.edit', [$content->id, 'course_slug' => $course->slug]) }}"
-                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-[40px] px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-[#13416B] hover:bg-[#0F3558] rounded-lg transition-colors">
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-[40px] px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-[#0B5CFF] hover:bg-[#094EE0] rounded-lg transition-colors">
                         <i class="far fa-pen-to-square text-xs" aria-hidden="true"></i>
                         <span>Edit Materi</span>
                     </a>
@@ -147,7 +147,7 @@
                             Materi ini belum memiliki teks, video, gambar, maupun referensi berkas atau pustaka.
                         </p>
                         <a href="{{ route('admin-pusat.management-course.course-sections-contents.edit', [$content->id, 'course_slug' => $course->slug]) }}"
-                            class="inline-flex items-center gap-2 min-h-[42px] px-5 py-2 text-sm font-semibold text-white bg-[#13416B] hover:bg-[#0F3558] rounded-lg transition-colors">
+                            class="inline-flex items-center gap-2 min-h-[42px] px-5 py-2 text-sm font-semibold text-white bg-[#0B5CFF] hover:bg-[#094EE0] rounded-lg transition-colors">
                             <i class="far fa-pen-to-square text-xs" aria-hidden="true"></i>
                             <span>Lengkapi Materi</span>
                         </a>

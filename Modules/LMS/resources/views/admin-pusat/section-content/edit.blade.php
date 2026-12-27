@@ -40,7 +40,7 @@
                     <p class="text-xs text-slate-500 mt-0.5 truncate">{{ $content->name }}</p>
                 </div>
                 <button type="button" onclick="openEditorInfoModal('guidelines')"
-                    class="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:border-[#13416B] hover:text-[#13416B] transition-colors cursor-pointer shrink-0">
+                    class="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-[#0B5CFF] hover:bg-[#094EE0] transition-colors cursor-pointer shrink-0">
                     <i class="far fa-book-open text-xs" aria-hidden="true"></i>
                     <span>Panduan Materi</span>
                 </button>
@@ -80,7 +80,7 @@
                             </button>
                         </div>
                         <button type="button" onclick="insertMaterialTemplate()"
-                            class="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-white hover:border-[#13416B] hover:text-[#13416B] border border-slate-300 transition-colors cursor-pointer"
+                            class="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#0B5CFF] hover:bg-[#094EE0] transition-colors cursor-pointer"
                             title="Masukkan kerangka struktur baku materi SIRENATA ke dalam editor">
                             <i class="far fa-file-lines text-xs" aria-hidden="true"></i>
                             <span>Sisipkan Kerangka Materi</span>
@@ -189,8 +189,8 @@
                                         Tautkan satu atau beberapa buku, jurnal, atau modul dari perpustakaan digital.
                                     </p>
                                     <button type="button" id="btn-open-library-modal"
-                                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold text-white bg-[#13416B] hover:bg-[#0f3354] shadow-xs transition-all cursor-pointer">
-                                        <i class="fas fa-plus text-xs"></i> Pilih dari Perpustakaan
+                                        class="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[#0B5CFF] hover:bg-[#094EE0] transition-colors cursor-pointer">
+                                        <i class="fas fa-plus text-xs" aria-hidden="true"></i> Pilih dari Perpustakaan
                                     </button>
                                 </div>
 
@@ -236,7 +236,7 @@
                         Batal
                     </a>
                     <button type="submit"
-                        class="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#13416B] rounded-lg hover:bg-[#0F3558] transition-colors cursor-pointer">
+                        class="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#0B5CFF] rounded-lg hover:bg-[#094EE0] transition-colors cursor-pointer">
                         <i class="far fa-floppy-disk text-xs" aria-hidden="true"></i>
                         <span>Perbarui Materi</span>
                     </button>
