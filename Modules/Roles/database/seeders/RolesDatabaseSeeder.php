@@ -113,7 +113,7 @@ class RolesDatabaseSeeder extends Seeder
             return;
         }
 
-        // Create Users dengan Role
+        // Create Users dengan Role & Profil lengkap
         $superAdminUser = \App\Models\User::firstOrCreate([
             'email' => 'superadmin@gmail.com',
         ], [
@@ -121,15 +121,33 @@ class RolesDatabaseSeeder extends Seeder
             'password' => bcrypt('password'),
         ]);
         $superAdminUser->assignRole('super-admin');
+        \Modules\User\Models\UserProfile::updateOrCreate(
+            ['user_id' => $superAdminUser->id],
+            [
+                'full_name'        => 'Super Admin SIRENATA',
+                'institution_type' => 'pusat',
+                'instansi'         => 'Kementerian Ketenagakerjaan',
+                'unit_kerja'       => 'Pusat Perencanaan Ketenagakerjaan',
+            ]
+        );
 
         // Admin Pusat User
         $adminPusatUser = \App\Models\User::firstOrCreate([
             'email' => 'adminpusat@gmail.com',
         ], [
-            'name' => 'Admin Pusat',
+            'name' => 'Perencanaan Pusat',
             'password' => bcrypt('password'),
         ]);
         $adminPusatUser->assignRole('admin-pusat');
+        \Modules\User\Models\UserProfile::updateOrCreate(
+            ['user_id' => $adminPusatUser->id],
+            [
+                'full_name'        => 'Perencanaan Pusat',
+                'institution_type' => 'pusat',
+                'instansi'         => 'Kementerian Ketenagakerjaan',
+                'unit_kerja'       => 'Direktorat Bina Perencanaan Tenaga Kerja',
+            ]
+        );
 
 
 
