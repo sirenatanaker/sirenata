@@ -1,18 +1,18 @@
 <x-dashboard::layouts.dashboard title="Edit Gelombang Bimtek - Admin Pusat">
-    <div class="w-full p-8 space-y-6">
+    <div class="px-0 py-2 sm:px-8 sm:py-6 lg:px-10 xl:px-12 max-w-full mx-auto space-y-5">
 
-        {{-- Breadcrumb Navigation (Minimal) --}}
-        <nav class="flex" aria-label="Breadcrumb">
-            <ol class="inline-flex items-center space-x-1 sm:space-x-2">
+        {{-- Breadcrumb Navigation --}}
+        <nav class="flex px-4 sm:px-0" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1.5 sm:space-x-2 text-xs sm:text-sm">
                 <li>
                     <a href="{{ route('admin-pusat.management-course.bimtek-events.index') }}"
-                       class="text-sm sm:text-base font-medium text-slate-500 hover:text-[#13416B] transition-colors">
+                       class="inline-flex items-center min-h-[40px] py-1.5 font-medium text-slate-500 hover:text-[#13416B] transition-colors">
                         Periode Event
                     </a>
                 </li>
                 <li class="inline-flex items-center">
-                    <i class="fas fa-chevron-right text-xs text-slate-300 mx-1.5"></i>
-                    <span class="text-sm sm:text-base font-bold text-slate-900">
+                    <i class="fas fa-chevron-right text-[9px] text-slate-400 mx-1" aria-hidden="true"></i>
+                    <span class="font-semibold text-slate-900" aria-current="page">
                         Edit Gelombang
                     </span>
                 </li>
@@ -35,8 +35,8 @@
             $existingEvents = $existingEvents ?? [];
         @endphp
 
-        {{-- Form Card dengan Header Biru & Stepper Wizard --}}
-        <div class="bg-white rounded-md border border-slate-200 shadow-2xs overflow-hidden"
+        {{-- Form Card dengan Header Editorial & Stepper 3 Langkah --}}
+        <div class="bg-white rounded-none sm:rounded-xl border-y border-x-0 sm:border border-slate-200 overflow-hidden"
              x-data="bimtekFormWizard({
                  initialStep: {{ $initialStep }},
                  isUnlimitedQuota: {{ old('is_unlimited_quota', is_null($event->quota) || $event->quota <= 0 ? 'true' : 'false') }},
@@ -49,57 +49,57 @@
                  existingEvents: @js($existingEvents)
              })">
 
-            {{-- Header Biru Terpisah dari Form --}}
-            <div class="bg-[#13416B] text-white px-6 sm:px-8 py-5 sm:py-6">
+            {{-- Header Form & Stepper Bersih --}}
+            <div class="bg-slate-50/70 border-b border-slate-200 px-5 sm:px-8 py-5 sm:py-6">
                 <div class="mb-5">
-                    <h1 class="text-lg sm:text-xl font-bold text-white tracking-wide">
+                    <h1 class="text-xl sm:text-2xl font-medium text-slate-900 tracking-wide" style="font-family: 'Oswald', sans-serif;">
                         Edit Periode Gelombang
                     </h1>
-                    <p class="text-xs sm:text-sm text-blue-100/90 mt-1">
-                        {{ $event->formatted_wave_subtitle }} — {{ $event->display_event_name }}
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                        {{ $event->formatted_wave_subtitle }} &mdash; {{ $event->display_event_name }}
                     </p>
                 </div>
 
                 {{-- Stepper 3 Langkah --}}
-                <div class="pt-4 border-t border-white/15 flex items-center gap-2 sm:gap-3">
-                    <div class="flex items-center gap-2 cursor-pointer" @click="goToStep(1)">
-                        <div class="flex h-8 w-8 items-center justify-center rounded-full text-sm sm:text-base font-bold transition-all"
-                             :class="step === 1 ? 'bg-amber-400 text-slate-900 ring-4 ring-amber-400/20' : (step > 1 ? 'bg-emerald-500 text-white' : 'bg-white/15 text-blue-100 border border-white/25')">
+                <div class="pt-4 border-t border-slate-200 flex items-center gap-2 sm:gap-3">
+                    <button type="button" class="flex items-center gap-2.5 cursor-pointer text-left" @click="goToStep(1)">
+                        <span class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold tabular-nums transition-colors shrink-0"
+                             :class="step === 1 ? 'bg-[#0B5CFF] text-white' : (step > 1 ? 'bg-emerald-600 text-white' : 'bg-white text-slate-500 border border-slate-300')">
                             1
-                        </div>
-                        <span class="text-xs sm:text-sm md:text-base transition-colors"
-                              :class="step === 1 ? 'text-white font-bold' : (step > 1 ? 'text-blue-100 font-semibold' : 'text-blue-200/75 font-medium')">
+                        </span>
+                        <span class="text-xs sm:text-sm transition-colors"
+                              :class="step === 1 ? 'text-slate-900 font-semibold' : (step > 1 ? 'text-slate-700 font-medium' : 'text-slate-500 font-medium')">
                             Periode Pendaftaran
                         </span>
-                    </div>
+                    </button>
 
-                    <div class="h-0.5 flex-1 rounded-full transition-colors"
-                         :class="step >= 2 ? 'bg-emerald-400' : 'bg-white/20'"></div>
+                    <div class="h-px flex-1 transition-colors"
+                         :class="step >= 2 ? 'bg-emerald-500' : 'bg-slate-200'"></div>
 
-                    <div class="flex items-center gap-2 cursor-pointer" @click="goToStep(2)">
-                        <div class="flex h-8 w-8 items-center justify-center rounded-full text-sm sm:text-base font-bold transition-all"
-                             :class="step === 2 ? 'bg-amber-400 text-slate-900 ring-4 ring-amber-400/20' : (step > 2 ? 'bg-emerald-500 text-white' : 'bg-white/15 text-blue-100 border border-white/25')">
+                    <button type="button" class="flex items-center gap-2.5 cursor-pointer text-left" @click="goToStep(2)">
+                        <span class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold tabular-nums transition-colors shrink-0"
+                             :class="step === 2 ? 'bg-[#0B5CFF] text-white' : (step > 2 ? 'bg-emerald-600 text-white' : 'bg-white text-slate-500 border border-slate-300')">
                             2
-                        </div>
-                        <span class="text-xs sm:text-sm md:text-base transition-colors"
-                              :class="step === 2 ? 'text-white font-bold' : (step > 2 ? 'text-blue-100 font-semibold' : 'text-blue-200/75 font-medium')">
+                        </span>
+                        <span class="text-xs sm:text-sm transition-colors"
+                              :class="step === 2 ? 'text-slate-900 font-semibold' : (step > 2 ? 'text-slate-700 font-medium' : 'text-slate-500 font-medium')">
                             Periode Pelaksanaan
                         </span>
-                    </div>
+                    </button>
 
-                    <div class="h-0.5 flex-1 rounded-full transition-colors"
-                         :class="step >= 3 ? 'bg-emerald-400' : 'bg-white/20'"></div>
+                    <div class="h-px flex-1 transition-colors"
+                         :class="step >= 3 ? 'bg-emerald-500' : 'bg-slate-200'"></div>
 
-                    <div class="flex items-center gap-2 cursor-pointer" @click="goToStep(3)">
-                        <div class="flex h-8 w-8 items-center justify-center rounded-full text-sm sm:text-base font-bold transition-all"
-                             :class="step === 3 ? 'bg-amber-400 text-slate-900 ring-4 ring-amber-400/20' : 'bg-white/15 text-blue-100 border border-white/25'">
+                    <button type="button" class="flex items-center gap-2.5 cursor-pointer text-left" @click="goToStep(3)">
+                        <span class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold tabular-nums transition-colors shrink-0"
+                             :class="step === 3 ? 'bg-[#0B5CFF] text-white' : 'bg-white text-slate-500 border border-slate-300'">
                             3
-                        </div>
-                        <span class="text-xs sm:text-sm md:text-base transition-colors"
-                              :class="step === 3 ? 'text-white font-bold' : 'text-blue-200/75 font-medium'">
+                        </span>
+                        <span class="text-xs sm:text-sm transition-colors"
+                              :class="step === 3 ? 'text-slate-900 font-semibold' : 'text-slate-500 font-medium'">
                             Periode Evaluasi
                         </span>
-                    </div>
+                    </button>
                 </div>
             </div>
 
@@ -432,11 +432,11 @@
                                 </div>
 
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <x-button type="button" id="btn-auto-generate-sessions"
-                                              title="Buat jadwal sesi Zoom & presensi otomatis 1-ke-1 mengikuti daftar agenda pada Master Kursus"
-                                              variant="warning" size="sm" rounded="md">
+                                    <button type="button" id="btn-auto-generate-sessions"
+                                            title="Buat jadwal sesi Zoom & presensi otomatis 1-ke-1 mengikuti daftar agenda pada Master Kursus"
+                                            class="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-[#0B5CFF] hover:bg-[#094EE0] transition-colors cursor-pointer">
                                         Generate Sesi Sesuai Agenda
-                                    </x-button>
+                                    </button>
                                 </div>
                             </div>
 
@@ -505,42 +505,42 @@
                         </div>
                     </div>
 
-                    {{-- Ringkasan Linimasa & Estimasi Status Otomatis (Ocean Blue Solid bg-sky-700) --}}
-                    <div class="p-5 sm:p-6 rounded-md bg-sky-700 text-white shadow-sm space-y-3.5">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/20 pb-3">
+                    {{-- Ringkasan Linimasa & Estimasi Status Otomatis --}}
+                    <div class="p-5 sm:p-6 rounded-xl bg-[#1D4E89] text-white space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/15 pb-3.5">
                             <div>
-                                <span class="text-xs sm:text-sm font-semibold text-white/85 block">Rentang Waktu Keseluruhan Program:</span>
-                                <p id="summary-timeline-text" class="text-base sm:text-xl font-extrabold text-white mt-0.5">
+                                <span class="text-xs font-medium text-blue-100/85 block">Rentang Waktu Keseluruhan Program</span>
+                                <p id="summary-timeline-text" class="text-base sm:text-xl font-bold text-white mt-0.5 tabular-nums">
                                     {{ $event->overall_timeline_formatted }}
                                 </p>
                             </div>
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span id="summary-duration-tag" class="hidden px-2.5 py-1 rounded-md text-xs sm:text-sm font-semibold bg-white/15 border border-white/25 text-white">
+                            <div class="flex items-center gap-3 flex-wrap text-xs">
+                                <span id="summary-duration-tag" class="hidden font-semibold text-blue-100 tabular-nums">
                                     <span id="summary-duration-text">-</span>
                                 </span>
-                                <span id="summary-status-tag" class="px-2.5 py-1 rounded-md text-xs sm:text-sm font-semibold bg-white/15 border border-white/25 text-white">
-                                    Status Otomatis: <strong id="summary-status-text" class="text-white">{{ $event->status_badge['label'] }}</strong>
+                                <span id="summary-status-tag" class="font-medium text-blue-100">
+                                    Status: <strong id="summary-status-text" class="font-semibold text-white">{{ $event->status_badge['label'] }}</strong>
                                 </span>
                             </div>
                         </div>
 
                         {{-- Step Flow Review --}}
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs sm:text-sm">
-                            <div class="bg-white/15 rounded-md p-3 border border-white/20 text-white">
-                                <span class="text-xs font-semibold text-white/85 block">1. Periode Pendaftaran</span>
-                                <span id="flow-reg-text" class="font-bold text-white mt-0.5 block">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/15 text-xs sm:text-sm">
+                            <div class="pb-3 sm:pb-0 sm:pr-4">
+                                <span class="text-xs text-slate-300 block">1. Periode Pendaftaran</span>
+                                <span id="flow-reg-text" class="font-semibold text-white mt-0.5 block tabular-nums">
                                     {{ $event->registration_start_at ? $event->registration_start_at->translatedFormat('d M') . ' - ' . ($event->registration_end_at ? $event->registration_end_at->translatedFormat('d M Y') : '-') : '-' }}
                                 </span>
                             </div>
-                            <div class="bg-white/15 rounded-md p-3 border border-white/20 text-white">
-                                <span class="text-xs font-semibold text-white/85 block">2. Periode Pelaksanaan</span>
-                                <span id="flow-exec-text" class="font-bold text-white mt-0.5 block">
+                            <div class="py-3 sm:py-0 sm:px-4">
+                                <span class="text-xs text-slate-300 block">2. Periode Pelaksanaan</span>
+                                <span id="flow-exec-text" class="font-semibold text-white mt-0.5 block tabular-nums">
                                     {{ $event->start_date ? $event->start_date->translatedFormat('d M') . ' - ' . ($event->end_date ? $event->end_date->translatedFormat('d M Y') : '-') : '-' }}
                                 </span>
                             </div>
-                            <div class="bg-white/15 rounded-md p-3 border border-white/20 text-white">
-                                <span class="text-xs font-semibold text-white/85 block">3. Periode Evaluasi</span>
-                                <span id="flow-eval-text" class="font-bold text-white mt-0.5 block">
+                            <div class="pt-3 sm:pt-0 sm:pl-4">
+                                <span class="text-xs text-slate-300 block">3. Periode Evaluasi</span>
+                                <span id="flow-eval-text" class="font-semibold text-white mt-0.5 block tabular-nums">
                                     {{ $event->assessment_start_at ? $event->assessment_start_at->translatedFormat('d M') . ' - ' . ($event->assessment_end_at ? $event->assessment_end_at->translatedFormat('d M Y') : '-') : '-' }}
                                 </span>
                             </div>
