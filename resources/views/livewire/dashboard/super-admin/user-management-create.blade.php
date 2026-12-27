@@ -35,26 +35,39 @@
 
     <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <form wire:submit="store">
-            {{-- Stepper --}}
-            <div class="px-6 py-4 bg-slate-50/70 border-b border-slate-200 flex items-center gap-3">
-                <div class="flex items-center gap-2.5">
-                    <div class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold tabular-nums {{ $currentStep === 1 ? 'bg-[#0B5CFF] text-white' : 'bg-emerald-600 text-white' }}">
+            {{-- Stepper 3 Langkah --}}
+            <div class="px-5 sm:px-6 py-4 bg-slate-50/70 border-b border-slate-200 flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2">
+                    <div class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold tabular-nums shrink-0 {{ $currentStep === 1 ? 'bg-[#0B5CFF] text-white' : 'bg-emerald-600 text-white' }}">
                         @if ($currentStep === 1)
                             1
                         @else
                             <i class="fas fa-check text-[11px]" aria-hidden="true"></i>
                         @endif
                     </div>
-                    <span class="text-sm font-semibold {{ $currentStep === 1 ? 'text-[#13416B]' : 'text-slate-600' }}">Pilih Tingkatan</span>
+                    <span class="text-xs sm:text-sm font-semibold {{ $currentStep === 1 ? 'text-slate-900' : 'text-slate-600' }}">Tingkatan</span>
                 </div>
 
-                <div class="h-px flex-1 {{ $currentStep === 2 ? 'bg-emerald-500' : 'bg-slate-200' }}"></div>
+                <div class="h-px flex-1 {{ $currentStep >= 2 ? 'bg-emerald-500' : 'bg-slate-200' }}"></div>
 
-                <div class="flex items-center gap-2.5">
-                    <div class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold tabular-nums {{ $currentStep === 2 ? 'bg-[#0B5CFF] text-white' : 'bg-slate-200 text-slate-600' }}">
-                        2
+                <div class="flex items-center gap-2">
+                    <div class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold tabular-nums shrink-0 {{ $currentStep === 2 ? 'bg-[#0B5CFF] text-white' : ($currentStep > 2 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600') }}">
+                        @if ($currentStep > 2)
+                            <i class="fas fa-check text-[11px]" aria-hidden="true"></i>
+                        @else
+                            2
+                        @endif
                     </div>
-                    <span class="text-sm font-semibold {{ $currentStep === 2 ? 'text-[#13416B]' : 'text-slate-500' }}">Akun Resmi &amp; Role Aplikasi</span>
+                    <span class="text-xs sm:text-sm font-semibold {{ $currentStep === 2 ? 'text-slate-900' : ($currentStep > 2 ? 'text-slate-600' : 'text-slate-400') }}">Akun &amp; Wilayah</span>
+                </div>
+
+                <div class="h-px flex-1 {{ $currentStep >= 3 ? 'bg-emerald-500' : 'bg-slate-200' }}"></div>
+
+                <div class="flex items-center gap-2">
+                    <div class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold tabular-nums shrink-0 {{ $currentStep === 3 ? 'bg-[#0B5CFF] text-white' : 'bg-slate-200 text-slate-600' }}">
+                        3
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold {{ $currentStep === 3 ? 'text-slate-900' : 'text-slate-400' }}">Role &amp; Akses</span>
                 </div>
             </div>
 
@@ -62,7 +75,7 @@
                 {{-- Langkah 1: Pilih Tingkatan --}}
                 <div class="p-6 sm:p-7 space-y-6">
                     <div>
-                        <h3 class="text-lg font-bold text-[#13416B] tracking-tight">Pilih Tingkatan Akun</h3>
+                        <h3 class="text-lg font-semibold text-slate-900 tracking-tight">Pilih Tingkatan Akun</h3>
                         <p class="text-sm text-slate-600 mt-1">
                             Tingkatan menentukan lingkup wilayah dan role bawaan SIRENATA. Role tambahan (termasuk aplikasi SSO seperti IPK) dapat dipilih pada langkah berikutnya.
                         </p>
@@ -104,8 +117,8 @@
                         <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
                     </button>
                 </div>
-            @else
-                {{-- Langkah 2: Informasi Akun Resmi + Wilayah + Multi-Role Aplikasi --}}
+            @elseif ($currentStep === 2)
+                {{-- Langkah 2: Informasi Akun Resmi + Wilayah & Instansi --}}
                 <div class="divide-y divide-slate-200">
                     {{-- Bagian A: Identitas Akun Resmi --}}
                     <section class="p-6 sm:p-7 space-y-5">
@@ -117,13 +130,13 @@
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-                            <x-form.input name="name" label="Nama Akun / Divisi" wire:model.lazy="name" required
-                                placeholder="Contoh: Divisi Perencanaan Pusat / Disnaker Prov. Jawa Barat"
-                                helper="Gunakan nama divisi atau jabatan resmi, tidak harus nama perorangan" />
+                            <x-form.input name="name" label="Username" wire:model.lazy="name" required
+                                placeholder="Contoh: perencanaan_pusat / disnaker_jabar"
+                                helper="Gunakan username resmi akun atau divisi" />
 
-                            <x-form.input type="email" name="email" label="Email Resmi / Divisi" wire:model.lazy="email" required
+                            <x-form.input type="email" name="email" label="Email" wire:model.lazy="email" required
                                 placeholder="Contoh: perencanaan@kemnaker.go.id"
-                                helper="Email resmi untuk login /admin/login di SIRENATA & aplikasi SSO" />
+                                helper="Email resmi untuk login di SIRENATA & aplikasi SSO" />
 
                             <x-form.input type="text" name="default_password_preview" label="Kata Sandi Bawaan"
                                 :value="$defaultPassword" disabled
@@ -224,7 +237,25 @@
                         </div>
                     </section>
 
-                    {{-- Bagian C: Pemilihan Role Multi-Aplikasi (SIRENATA + Aplikasi SSO seperti IPK) --}}
+                </div>
+
+                {{-- Footer Aksi Langkah 2 --}}
+                <div class="px-6 sm:px-7 py-4 bg-slate-50/60 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <button type="button" wire:click="goToStep1"
+                        class="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors cursor-pointer">
+                        <i class="fas fa-chevron-left text-xs text-slate-400" aria-hidden="true"></i>
+                        <span>Kembali</span>
+                    </button>
+
+                    <button type="button" wire:click="goToStep3"
+                        class="inline-flex items-center gap-2 min-h-[40px] px-5 py-2 rounded-lg bg-[#0B5CFF] text-white text-sm font-semibold hover:bg-[#094EE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors cursor-pointer">
+                        <span>Lanjutkan ke Role &amp; Akses</span>
+                        <i class="fas fa-chevron-right text-xs" aria-hidden="true"></i>
+                    </button>
+                </div>
+            @else
+                {{-- Langkah 3: Pemilihan Role Multi-Aplikasi (SIRENATA + Aplikasi SSO) --}}
+                <div>
                     <section class="p-6 sm:p-7 space-y-5">
                         <div>
                             <h3 class="text-base font-bold text-slate-900">Role &amp; Akses Aplikasi</h3>
@@ -243,20 +274,20 @@
                                             Aplikasi Utama
                                         </span>
                                     </div>
-                                    <span class="text-xs text-slate-500">Wajib minimal 1 role</span>
+                                    <span class="text-xs text-slate-500">Pilih 1 role</span>
                                 </div>
 
                                 <div class="flex flex-wrap gap-2">
                                     @foreach ($this->availableSirenataRoles as $role)
                                         <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:border-slate-300 has-[:checked]:border-[#0B5CFF] has-[:checked]:bg-blue-50/50 text-[13px] font-medium text-slate-800 transition-colors cursor-pointer">
-                                            <input type="checkbox" wire:model="selectedSirenataRoles" value="{{ $role->uuid }}"
-                                                class="w-4 h-4 rounded border-slate-300 text-[#0B5CFF] focus:ring-[#0B5CFF]/30 cursor-pointer">
+                                            <input type="radio" name="selectedSirenataRole" wire:model.live="selectedSirenataRole" value="{{ $role->uuid }}"
+                                                class="w-4 h-4 border-slate-300 text-[#0B5CFF] focus:ring-[#0B5CFF]/30 cursor-pointer">
                                             <span>{{ $role->name }}</span>
                                         </label>
                                     @endforeach
                                 </div>
 
-                                @error('selectedSirenataRoles')
+                                @error('selectedSirenataRole')
                                     <p class="text-xs text-rose-600">{{ $message }}</p>
                                 @enderror
                             </div>
@@ -311,16 +342,16 @@
                     </section>
                 </div>
 
-                {{-- Footer Aksi --}}
+                {{-- Footer Aksi Langkah 3 --}}
                 <div class="px-6 sm:px-7 py-4 bg-slate-50/60 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                    <button type="button" wire:click="goToStep1"
-                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors cursor-pointer">
-                        <i class="fas fa-chevron-left text-xs" aria-hidden="true"></i>
+                    <button type="button" wire:click="goToStep2"
+                        class="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors cursor-pointer">
+                        <i class="fas fa-chevron-left text-xs text-slate-400" aria-hidden="true"></i>
                         <span>Kembali</span>
                     </button>
 
                     <button type="submit" id="btn-submit"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0B5CFF] text-white text-sm font-semibold hover:bg-[#094EE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors cursor-pointer">
+                        class="inline-flex items-center gap-2 min-h-[40px] px-5 py-2 rounded-lg bg-[#0B5CFF] text-white text-sm font-semibold hover:bg-[#094EE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors cursor-pointer">
                         <i class="fas fa-check text-xs" aria-hidden="true"></i>
                         <span>Simpan Akun Admin</span>
                     </button>

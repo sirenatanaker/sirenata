@@ -10,6 +10,7 @@ use Livewire\WithPagination;
 use Modules\MasterData\Models\Province;
 use Modules\MasterData\Models\Regency;
 use Modules\Roles\Models\Role;
+use Modules\SSO\Models\SsoUserClientRole;
 use Modules\User\Services\UserService;
 
 
@@ -206,6 +207,26 @@ class UserManagementTable extends Component
             )
             : null;
 
+        $showSsoAppsColumn = $validRole !== null && $validRole !== 'user';
+        $ssoAppsByUser = [];
+        if ($showSsoAppsColumn && $users && $users->isNotEmpty()) {
+            $userIds = $users->pluck('id')->all();
+            $ssoRows = SsoUserClientRole::with('client')
+                ->whereIn('user_id', $userIds)
+                ->where('is_active', true)
+                ->get();
+
+            foreach ($ssoRows as $row) {
+                if (! $row->client || $row->client->revoked || empty($row->roles)) {
+                    continue;
+                }
+                $ssoAppsByUser[(string) $row->user_id][] = [
+                    'client_name' => $row->client->name,
+                    'roles' => array_values((array) $row->roles),
+                ];
+            }
+        }
+
         return view('livewire.dashboard.super-admin.user-management-table', [
             'users' => $users,
             'roleOptions' => $roleOptions,
@@ -217,6 +238,8 @@ class UserManagementTable extends Component
             'showSuratTugas' => $showSuratTugas,
             'showSektor' => $showSektor,
             'showUnitKerja' => $showUnitKerja,
+            'showSsoAppsColumn' => $showSsoAppsColumn,
+            'ssoAppsByUser' => $ssoAppsByUser,
             'instansiLabel' => $instansiLabel,
             'showProvinceColumn' => $showProvinceColumn,
             'showRegencyColumn' => $showRegencyColumn,

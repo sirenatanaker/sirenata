@@ -36,8 +36,8 @@ class UserManagementCreate extends Component
     /** Tingkatan admin: 'pusat' | 'provinsi' | 'kabkota' */
     public ?string $scopeLevelSelected = null;
 
-    /** Multi-select role SIRENATA (UUID roles) */
-    public array $selectedSirenataRoles = [];
+    /** Single-select role SIRENATA (UUID role) */
+    public ?string $selectedSirenataRole = null;
 
     /** Multi-select role per aplikasi SSO: [client_id => ['role-a', 'role-b']] */
     public array $ssoClientRoles = [];
@@ -82,8 +82,7 @@ class UserManagementCreate extends Component
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'phone' => 'nullable|string|max:20',
-            'selectedSirenataRoles' => 'required|array|min:1',
-            'selectedSirenataRoles.*' => 'string|exists:roles,uuid',
+            'selectedSirenataRole' => 'required|string|exists:roles,uuid',
             'ssoClientRoles' => 'nullable|array',
             'ssoClientRoles.*' => 'array',
             'ssoClientRoles.*.*' => 'string|max:80',
@@ -100,8 +99,8 @@ class UserManagementCreate extends Component
     {
         return [
             'scopeLevelSelected' => 'tingkatan akun',
-            'name' => 'nama akun / divisi',
-            'selectedSirenataRoles' => 'role SIRENATA',
+            'name' => 'username',
+            'selectedSirenataRole' => 'role SIRENATA',
             'instansiOption' => 'instansi',
             'instansiCustom' => 'nama instansi',
             'unitKerja' => 'unit kerja',
@@ -122,7 +121,7 @@ class UserManagementCreate extends Component
             $this->applyDefaultRoleForLevel($value);
             $this->initializeSsoClientRoles();
         } else {
-            $this->selectedSirenataRoles = [];
+            $this->selectedSirenataRole = null;
         }
     }
 
@@ -132,12 +131,34 @@ class UserManagementCreate extends Component
             'scopeLevelSelected' => 'required|in:pusat,provinsi,kabkota',
         ]);
 
-        if (empty($this->selectedSirenataRoles)) {
+        if (empty($this->selectedSirenataRole)) {
             $this->applyDefaultRoleForLevel((string) $this->scopeLevelSelected);
         }
 
         $this->initializeSsoClientRoles();
         $this->currentStep = 2;
+    }
+
+    public function goToStep3(): void
+    {
+        $scope = $this->scopeLevel();
+        $needsRegion = $scope === 'kabkota' || $scope === 'provinsi';
+        $needsInstansi = $needsRegion;
+
+        $this->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'phone' => 'nullable|string|max:20',
+            'province' => ($needsRegion ? 'required' : 'nullable') . '|string|size:2',
+            'regency' => ($scope === 'kabkota' ? 'required' : 'nullable') . '|string|max:5',
+            'instansiOption' => ($needsInstansi ? 'required' : 'nullable') . '|string|max:255',
+            'instansiCustom' => 'required_if:instansiOption,' . self::CUSTOM_INSTITUTION . '|nullable|string|max:255',
+            'unitKerja' => ($scope ? 'required' : 'nullable') . '|string|max:255',
+            'suratTugas' => ($scope ? 'required' : 'nullable') . '|file|mimes:pdf,jpg,jpeg,png|max:5120',
+        ]);
+
+        $this->initializeSsoClientRoles();
+        $this->currentStep = 3;
     }
 
     public function goToStep1(): void
@@ -196,7 +217,7 @@ class UserManagementCreate extends Component
                     'kabkota' => InstitutionType::KAB_KOTA->value,
                     default => null,
                 },
-                'roles' => array_values(array_unique(array_filter($this->selectedSirenataRoles))),
+                'roles' => $this->selectedSirenataRole ? [$this->selectedSirenataRole] : [],
                 'province' => $this->province,
                 'regency' => $this->regency,
                 'password' => self::DEFAULT_ADMIN_PASSWORD,
@@ -311,7 +332,7 @@ class UserManagementCreate extends Component
         };
 
         $role = Role::where('name', $defaultRoleName)->first();
-        $this->selectedSirenataRoles = $role ? [(string) $role->uuid] : [];
+        $this->selectedSirenataRole = $role ? (string) $role->uuid : null;
     }
 
     private function initializeSsoClientRoles(): void
