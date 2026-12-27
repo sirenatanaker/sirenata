@@ -4,7 +4,7 @@ namespace Modules\RTK\Http\Controllers\AdminKabKota;
 
 use App\Exports\RtkRegencyExport;
 use App\Http\Controllers\Controller;
-use Creasi\Nusa\Models\Regency as ModelsRegency;
+use Modules\MasterData\Models\Regency as ModelsRegency;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;

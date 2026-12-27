@@ -46,4 +46,10 @@ return [
         ))),
     ],
 
+    'bps' => [
+        'api_key'  => env('BPS_API_KEY'),
+        'base_url' => rtrim((string) env('BPS_API_BASE_URL', 'https://webapi.bps.go.id/v1/api'), '/'),
+        'timeout'  => (int) env('BPS_API_TIMEOUT', 30),
+    ],
+
 ];

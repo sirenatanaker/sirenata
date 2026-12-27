@@ -6,7 +6,7 @@ use Illuminate\Database\Seeder;
 use App\Models\User;
 use Modules\User\Models\UserProfile;
 use Modules\User\Models\UserScope;
-use Creasi\Nusa\Models\Province;
+use Modules\MasterData\Models\Province;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 use Modules\User\Enums\InstitutionType;

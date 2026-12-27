@@ -4,7 +4,7 @@ namespace Modules\Dashboard\Services;
 
 use App\Models\User;
 use App\Support\SmartCache;
-use Creasi\Nusa\Models\Province;
+use Modules\MasterData\Models\Province;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\LMS\Models\BimtekEvent;

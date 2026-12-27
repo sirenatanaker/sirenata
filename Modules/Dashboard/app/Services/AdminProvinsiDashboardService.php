@@ -3,7 +3,7 @@
 namespace Modules\Dashboard\Services;
 
 use App\Models\User;
-use Creasi\Nusa\Models\Regency;
+use Modules\MasterData\Models\Regency;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\RTK\Enums\RTKStatusVerification;
