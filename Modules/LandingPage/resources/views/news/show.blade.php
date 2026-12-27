@@ -9,7 +9,11 @@
     $breadcrumbTitle = \Illuminate\Support\Str::limit($article->title ?? 'Artikel', 48);
 @endphp
 
-<x-landingpage::layouts.master :title="($article->title ?? 'Detail Berita') . ' - SIRENATA'">
+<x-landingpage::layouts.master
+    :title="($article->title ?? 'Detail Berita') . ' - SIRENATA'"
+    :metaDescription="\Illuminate\Support\Str::limit(strip_tags((string) ($article->excerpt ?? $article->title ?? '')), 155)"
+    :ogImage="!empty($article->image) ? $article->image : null"
+    ogType="article">
     @push('styles')
         <style>
             .article-content p {

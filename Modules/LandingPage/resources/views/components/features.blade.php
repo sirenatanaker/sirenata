@@ -1,5 +1,4 @@
 @php
-    $dashboardOrLoginUrl = auth()->check() ? route(auth()->user()->getRedirectRoute()) : route('login');
     $ipkPortalUrl = config('services.ipk.url', 'https://ipk.kemnaker.go.id');
 @endphp
 
@@ -43,13 +42,8 @@
                         <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
                             Otomasi perhitungan 9 indikator makro dari data Excel menjadi draf dokumen RTKD siap telaah.
                         </p>
-                        <a href="{{ $dashboardOrLoginUrl }}"
-                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
-                            <span>Buka Layanan</span>
-                            <i class="fas fa-chevron-right text-[11px] transition-transform duration-200 group-hover/btn:translate-x-0.5" aria-hidden="true"></i>
-                        </a>
                     </div>
-                    <div class="relative w-[74px] h-[78px] shrink-0 pt-1.5 transition-transform duration-300 group-hover:scale-105">
+                    <div class="relative w-[62px] h-[66px] lg:w-[74px] lg:h-[78px] shrink-0 pt-1.5 transition-transform duration-300 group-hover:scale-105">
                         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-2.5 rounded-b-md rounded-t-[2px] bg-gradient-to-b from-blue-600 to-[#13416B] z-10 shadow-2xs"></div>
                         <div class="w-full h-full rounded-xl bg-white border-[1.5px] border-[#13416B]/85 flex flex-col items-center justify-between pt-3 pb-1.5 px-1.5 shadow-2xs">
                             <svg viewBox="0 0 64 64" fill="none" class="w-9 h-9" aria-hidden="true">
@@ -87,7 +81,7 @@
                             </svg>
                         </a>
                     </div>
-                    <div class="relative w-[74px] h-[78px] shrink-0 pt-1.5 transition-transform duration-300 group-hover:scale-105">
+                    <div class="relative w-[62px] h-[66px] lg:w-[74px] lg:h-[78px] shrink-0 pt-1.5 transition-transform duration-300 group-hover:scale-105">
                         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-2.5 rounded-b-md rounded-t-[2px] bg-gradient-to-b from-blue-600 to-[#13416B] z-10 shadow-2xs"></div>
                         <div class="w-full h-full rounded-xl bg-white border-[1.5px] border-[#13416B]/85 flex flex-col items-center justify-between pt-3 pb-1.5 px-1.5 shadow-2xs">
                             <svg viewBox="0 0 64 64" fill="none" class="w-9 h-9" aria-hidden="true">
@@ -106,11 +100,11 @@
                     </div>
                 </div>
 
-                {{-- Item 3: LMS Terintegrasi --}}
+                {{-- Item 3: Pelatihan Daring --}}
                 <div class="group flex items-center justify-between gap-5 sm:gap-6 p-6 sm:p-8 lg:p-9 md:border-r border-slate-200/80 hover:bg-slate-50/75 transition-colors duration-200">
                     <div class="flex-1 min-w-0 flex flex-col items-start">
                         <h3 class="font-['Plus_Jakarta_Sans',sans-serif] text-lg lg:text-[19px] font-bold tracking-tight text-slate-900 leading-snug mb-1.5 group-hover:text-[#13416B] transition-colors">
-                            LMS Terintegrasi
+                            Pelatihan Daring
                         </h3>
                         <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
                             Pembelajaran daring terjadwal dengan materi mandiri, sesi Zoom, evaluasi, dan sertifikat.
@@ -121,7 +115,7 @@
                             <i class="fas fa-chevron-right text-[11px] transition-transform duration-200 group-hover/btn:translate-x-0.5" aria-hidden="true"></i>
                         </a>
                     </div>
-                    <div class="relative w-[74px] h-[78px] shrink-0 pt-1.5 transition-transform duration-300 group-hover:scale-105">
+                    <div class="relative w-[62px] h-[66px] lg:w-[74px] lg:h-[78px] shrink-0 pt-1.5 transition-transform duration-300 group-hover:scale-105">
                         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-2.5 rounded-b-md rounded-t-[2px] bg-gradient-to-b from-blue-600 to-[#13416B] z-10 shadow-2xs"></div>
                         <div class="w-full h-full rounded-xl bg-white border-[1.5px] border-[#13416B]/85 flex flex-col items-center justify-between pt-3 pb-1.5 px-1.5 shadow-2xs">
                             <svg viewBox="0 0 64 64" fill="none" class="w-9 h-9" aria-hidden="true">
@@ -148,13 +142,8 @@
                         <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
                             Pemantauan dokumen RTKD, verifikasi berjenjang, dan arsip digital aman daerah ke pusat.
                         </p>
-                        <a href="{{ $dashboardOrLoginUrl }}"
-                            class="group/btn mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition-all duration-200">
-                            <span>Buka Layanan</span>
-                            <i class="fas fa-chevron-right text-[11px] transition-transform duration-200 group-hover/btn:translate-x-0.5" aria-hidden="true"></i>
-                        </a>
                     </div>
-                    <div class="relative w-[74px] h-[78px] shrink-0 pt-1.5 transition-transform duration-300 group-hover:scale-105">
+                    <div class="relative w-[62px] h-[66px] lg:w-[74px] lg:h-[78px] shrink-0 pt-1.5 transition-transform duration-300 group-hover:scale-105">
                         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-2.5 rounded-b-md rounded-t-[2px] bg-gradient-to-b from-blue-600 to-[#13416B] z-10 shadow-2xs"></div>
                         <div class="w-full h-full rounded-xl bg-white border-[1.5px] border-[#13416B]/85 flex flex-col items-center justify-between pt-3 pb-1.5 px-1.5 shadow-2xs">
                             <svg viewBox="0 0 64 64" fill="none" class="w-9 h-9" aria-hidden="true">

@@ -14,45 +14,45 @@
     <nav aria-label="Navigasi utama" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[76px] flex items-center justify-between gap-4">
         {{-- Identitas Brand --}}
         <a href="{{ route('landingpage.index') }}"
-            class="flex items-center gap-2.5 sm:gap-3 min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40">
-            <img src="{{ asset('images/logo.png') }}" alt="Logo SIRENATA" width="40" height="40" class="h-8 sm:h-10 w-auto shrink-0">
+            class="flex items-center gap-2 sm:gap-2.5 lg:gap-3 min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40">
+            <img src="{{ asset('images/logo.png') }}" alt="Logo SIRENATA" width="40" height="40" class="h-8 md:h-9 lg:h-10 w-auto shrink-0">
             <div class="leading-tight min-w-0">
-                <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-base sm:text-xl font-bold tracking-[0.03em] text-[#13416B]">SIRENATA</span>
-                <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-[10px] sm:text-[11px] font-medium text-slate-500 truncate">Kementerian Ketenagakerjaan RI</span>
+                <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-base md:text-lg lg:text-xl font-bold tracking-[0.03em] text-[#13416B]">SIRENATA</span>
+                <span class="block font-['Plus_Jakarta_Sans',sans-serif] text-[10px] lg:text-[11px] font-medium text-slate-500 truncate">Kementerian Ketenagakerjaan RI</span>
             </div>
         </a>
 
-        {{-- Menu Desktop --}}
-        <div class="hidden md:flex items-center gap-1 lg:gap-2">
+        {{-- Menu Desktop & Tablet --}}
+        <div class="hidden md:flex items-center gap-0.5 lg:gap-2">
             <a href="{{ $sectionPrefix }}#features"
-                class="px-3.5 py-2 text-[15px] lg:text-base font-medium text-slate-700 hover:text-[#13416B] rounded-md hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors">
+                class="px-2.5 lg:px-3.5 py-2 text-sm lg:text-base font-medium text-slate-700 hover:text-[#13416B] rounded-md hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors">
                 Layanan
             </a>
             <a href="{{ $sectionPrefix }}#courses"
-                class="px-3.5 py-2 text-[15px] lg:text-base font-medium text-slate-700 hover:text-[#13416B] rounded-md hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors">
+                class="px-2.5 lg:px-3.5 py-2 text-sm lg:text-base font-medium text-slate-700 hover:text-[#13416B] rounded-md hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors">
                 Pelatihan
             </a>
             <a href="{{ $isHome ? '#berita' : route('landingpage.news.index') }}"
                 @if ($isNewsPage) aria-current="page" @endif
-                class="px-3.5 py-2 text-[15px] lg:text-base rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors {{ $isNewsPage ? 'font-semibold text-[#13416B] bg-slate-100' : 'font-medium text-slate-700 hover:text-[#13416B] hover:bg-slate-50' }}">
+                class="px-2.5 lg:px-3.5 py-2 text-sm lg:text-base rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors {{ $isNewsPage ? 'font-semibold text-[#13416B] bg-slate-100' : 'font-medium text-slate-700 hover:text-[#13416B] hover:bg-slate-50' }}">
                 Berita
             </a>
             <a href="{{ $isHome ? '#galeri' : route('landingpage.gallery.index') }}"
                 @if ($isGalleryPage) aria-current="page" @endif
-                class="px-3.5 py-2 text-[15px] lg:text-base rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors {{ $isGalleryPage ? 'font-semibold text-[#13416B] bg-slate-100' : 'font-medium text-slate-700 hover:text-[#13416B] hover:bg-slate-50' }}">
+                class="px-2.5 lg:px-3.5 py-2 text-sm lg:text-base rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors {{ $isGalleryPage ? 'font-semibold text-[#13416B] bg-slate-100' : 'font-medium text-slate-700 hover:text-[#13416B] hover:bg-slate-50' }}">
                 Galeri
             </a>
             <a href="{{ $sectionPrefix }}#faq"
-                class="px-3.5 py-2 text-[15px] lg:text-base font-medium text-slate-700 hover:text-[#13416B] rounded-md hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors">
+                class="px-2.5 lg:px-3.5 py-2 text-sm lg:text-base font-medium text-slate-700 hover:text-[#13416B] rounded-md hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors">
                 FAQ
             </a>
         </div>
 
-        {{-- Aksi Masuk Desktop --}}
+        {{-- Aksi Masuk Desktop & Tablet --}}
         <div class="hidden md:flex items-center shrink-0">
             <a href="{{ $authTarget }}"
-                class="inline-flex items-center gap-2 min-h-[42px] px-5 py-2 text-[15px] font-semibold text-[#13416B] bg-white border border-slate-300 hover:border-slate-400 hover:bg-slate-50 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors">
-                <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" aria-hidden="true" width="20" height="20" class="w-5 h-5 object-contain shrink-0">
+                class="inline-flex items-center gap-1.5 lg:gap-2 min-h-[38px] lg:min-h-[42px] px-3.5 lg:px-5 py-1.5 lg:py-2 text-[13px] lg:text-[15px] font-semibold text-[#13416B] bg-white border border-slate-300 hover:border-slate-400 hover:bg-slate-50 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 transition-colors whitespace-nowrap">
+                <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" aria-hidden="true" width="20" height="20" class="w-4 h-4 lg:w-5 lg:h-5 object-contain shrink-0">
                 <span>Masuk <strong class="font-bold">SIAP</strong><span class="font-normal">kerja</span></span>
             </a>
         </div>

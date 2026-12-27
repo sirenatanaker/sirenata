@@ -29,7 +29,9 @@
     )->values();
 @endphp
 
-<x-landingpage::layouts.master title="Galeri Kegiatan - SIRENATA">
+<x-landingpage::layouts.master
+    title="Galeri Kegiatan - SIRENATA"
+    metaDescription="Dokumentasi foto dan video kegiatan perencanaan ketenagakerjaan, bimbingan teknis, dan kolaborasi aparatur daerah bersama Kemnaker RI di SIRENATA.">
     @push('styles')
         <style>
             @keyframes bounceHeart {

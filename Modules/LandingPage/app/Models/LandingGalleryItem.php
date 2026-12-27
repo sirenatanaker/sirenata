@@ -32,9 +32,9 @@ class LandingGalleryItem extends Model
     public const STATUS_PUBLISHED = 'published';
 
     public const DEFAULT_CATEGORIES = [
-        'Perencanaan RTK',
-        'Tenaga Kerja',
-        'Bimtek & Vokasi',
+        'Rencana Tenaga Kerja',
+        'Bimbingan Teknis',
+        'Seminar & Forum',
     ];
 
     public const ASPECT_OPTIONS = [

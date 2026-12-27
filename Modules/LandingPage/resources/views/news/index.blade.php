@@ -1,4 +1,6 @@
-<x-landingpage::layouts.master title="Berita &amp; Informasi - SIRENATA">
+<x-landingpage::layouts.master
+    title="Berita &amp; Informasi - SIRENATA"
+    metaDescription="Kumpulan berita dan informasi terkini Pusrenaker Kemnaker RI seputar perencanaan tenaga kerja, RTK daerah, IPK, dan bimbingan teknis SIRENATA.">
     {{-- Header Halaman Berita --}}
     <section class="relative min-h-[280px] sm:min-h-[360px] lg:min-h-[410px] pt-24 pb-10 sm:pt-32 sm:pb-14 lg:pt-36 lg:pb-16 flex items-center bg-[#0E2C49] overflow-hidden">
         <div class="absolute inset-x-0 top-16 bottom-0 sm:top-20 md:top-0 bg-cover bg-no-repeat md:bg-fixed motion-reduce:bg-scroll pointer-events-none"

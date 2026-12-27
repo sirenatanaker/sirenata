@@ -4,6 +4,7 @@ namespace Modules\LandingPage\Services;
 
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -19,45 +20,47 @@ use Modules\RTK\Models\RencanaTenagaKerja;
 class LandingPageService
 {
     /**
-     * Get all dynamic data required for the landing page.
+     * Get all dynamic data required for the landing page (cached briefly to keep TTFB fast).
      */
     public function getLandingPageData(): array
     {
-        $realParticipantCount = $this->safeDistinctCount('course_student', 'user_id');
+        return Cache::remember('landing_page_data_v1', now()->addSeconds(120), function () {
+            $realParticipantCount = $this->safeDistinctCount('course_student', 'user_id');
 
-        $stats = [
-            'provinces'    => $this->safeModelCount(Province::class),
-            'regencies'    => $this->safeModelCount(Regency::class),
-            'courses'      => $this->safeModelCount(Course::class),
-            'rtk'          => $this->safeModelCount(RencanaTenagaKerja::class),
-            'participants' => $realParticipantCount >= 1000 ? $realParticipantCount : 1200,
-        ];
+            $stats = [
+                'provinces'    => $this->safeModelCount(Province::class),
+                'regencies'    => $this->safeModelCount(Regency::class),
+                'courses'      => $this->safeModelCount(Course::class),
+                'rtk'          => $this->safeModelCount(RencanaTenagaKerja::class),
+                'participants' => $realParticipantCount >= 1000 ? $realParticipantCount : 1200,
+            ];
 
-        $courses = $this->safeLatestCourses();
-        $events = $this->safeActiveEvents();
+            $courses = $this->safeLatestCourses();
+            $events = $this->safeActiveEvents();
 
-        $lmsStats = [
-            'courseCount'      => $courses->count(),
-            'moduleCount'      => (int) $courses->sum(
-                fn($course) => $course->sections_count ?? (isset($course->sections) ? count($course->sections) : 0)
-            ),
-            'eventCount'       => $this->safeModelCount(BimtekEvent::class),
-            'participantCount' => $stats['participants'],
-        ];
+            $lmsStats = [
+                'courseCount'      => $courses->count(),
+                'moduleCount'      => (int) $courses->sum(
+                    fn($course) => $course->sections_count ?? 0
+                ),
+                'eventCount'       => $this->safeModelCount(BimtekEvent::class),
+                'participantCount' => $stats['participants'],
+            ];
 
-        $newsData = $this->getNewsAndAnnouncementsData();
-        $galleryData = $this->getVideoAndGalleryData();
+            $newsData = $this->getNewsAndAnnouncementsData();
+            $galleryData = $this->getVideoAndGalleryData();
 
-        return [
-            'stats'         => $stats,
-            'courses'       => $courses,
-            'events'        => $events,
-            'lmsStats'      => $lmsStats,
-            'news'          => $newsData['news'],
-            'announcements' => $newsData['announcements'],
-            'videoProfile'  => $galleryData['videoProfile'],
-            'galleries'     => $galleryData['galleries'],
-        ];
+            return [
+                'stats'         => $stats,
+                'courses'       => $courses,
+                'events'        => $events,
+                'lmsStats'      => $lmsStats,
+                'news'          => $newsData['news'],
+                'announcements' => $newsData['announcements'],
+                'videoProfile'  => $galleryData['videoProfile'],
+                'galleries'     => $galleryData['galleries'],
+            ];
+        });
     }
 
     /**
@@ -797,7 +800,7 @@ class LandingPageService
                 return collect();
             }
 
-            return Course::with(['sections.contents'])
+            return Course::withCount('sections')
                 ->latest()
                 ->get();
         } catch (\Throwable) {

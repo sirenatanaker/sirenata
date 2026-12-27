@@ -233,7 +233,7 @@
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Kategori Foto <span class="text-red-500">*</span></label>
                     <input type="text" name="category" list="gallery-category-options" required
-                        value="{{ old('category', $categories[0] ?? 'Perencanaan RTK') }}"
+                        value="{{ old('category', $categories[0] ?? 'Rencana Tenaga Kerja') }}"
                         placeholder="Pilih atau ketik kategori baru..."
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#13416B]/25 focus:border-[#13416B]">
                     <datalist id="gallery-category-options">

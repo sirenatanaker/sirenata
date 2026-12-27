@@ -1,4 +1,90 @@
-<x-landingpage::layouts.master title="SIRENATA - Sistem Informasi Perencanaan Ketenagakerjaan">
+@php
+    $siteUrl = rtrim(url('/'), '/');
+    $landingSchema = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'GovernmentOrganization',
+                '@id' => $siteUrl . '/#organization',
+                'name' => 'SIRENATA - Kementerian Ketenagakerjaan Republik Indonesia',
+                'alternateName' => 'Pusat Perencanaan Ketenagakerjaan (Pusrenaker) Kemnaker RI',
+                'url' => $siteUrl,
+                'logo' => [
+                    '@type' => 'ImageObject',
+                    'url' => asset('images/logo.png'),
+                ],
+                'email' => 'support@sirenata.go.id',
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'addressLocality' => 'Jakarta',
+                    'addressCountry' => 'ID',
+                ],
+                'sameAs' => [
+                    'https://www.instagram.com/kemnaker',
+                    'https://www.youtube.com/@KementerianKetenagakerjaanRI',
+                    'https://x.com/KemnakerRI',
+                ],
+            ],
+            [
+                '@type' => 'WebSite',
+                '@id' => $siteUrl . '/#website',
+                'url' => $siteUrl,
+                'name' => 'SIRENATA',
+                'description' => 'Sistem Informasi Perencanaan Tenaga Kerja Nasional Kemnaker RI untuk penyusunan RTK Makro, RTK Mikro, penilaian IPK, dan pelatihan daring aparatur daerah.',
+                'inLanguage' => 'id-ID',
+                'publisher' => [
+                    '@id' => $siteUrl . '/#organization',
+                ],
+            ],
+            [
+                '@type' => 'FAQPage',
+                '@id' => $siteUrl . '/#faq',
+                'mainEntity' => [
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Siapa saja yang dapat menggunakan aplikasi SIRENATA?',
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => 'Aplikasi ini ditujukan bagi pemangku kepentingan ketenagakerjaan, termasuk Super Admin, Admin Pusat, Admin Instansi Provinsi, Admin Instansi Kabupaten/Kota, serta ASN perencana ketenagakerjaan di daerah.',
+                        ],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Bagaimana cara mendaftar atau masuk ke dalam aplikasi?',
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => 'Peserta pembelajaran dapat langsung masuk menggunakan akun SIAPkerja yang sudah terdaftar. Untuk akun pengelola atau admin instansi daerah, pendaftaran dan pengaturan hak akses dilakukan melalui Super Admin SIRENATA.',
+                        ],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Apa perbedaan RTK Makro, RTK Mikro, dan IPK?',
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => 'RTK Makro adalah proyeksi tenaga kerja di tingkat wilayah (Nasional, Provinsi, Kabupaten/Kota) berdasarkan indikator ekonomi makro. RTK Mikro adalah analisis kebutuhan tenaga kerja di internal instansi atau perusahaan. IPK adalah Indeks Pembangunan Ketenagakerjaan untuk mengukur capaian kinerja ketenagakerjaan daerah.',
+                        ],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Apa fungsi fitur LMS Terintegrasi?',
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => 'Fitur LMS menjadi sarana peningkatan kapasitas dari pusat ke daerah. Peserta dapat mengikuti pembelajaran terjadwal, mengakses materi mandiri, mengikuti sesi Zoom, serta memperoleh sertifikat setelah menyelesaikan evaluasi.',
+                        ],
+                    ],
+                ],
+            ],
+        ],
+    ];
+@endphp
+
+<x-landingpage::layouts.master
+    title="SIRENATA - Perencanaan Tenaga Kerja Nasional Kemnaker"
+    metaDescription="Portal ketenagakerjaan Kemnaker RI untuk penyusunan RTK makro daerah, penilaian IPK, dan pelatihan daring aparatur melalui SIRENATA.">
+
+    @push('schema')
+        <script type="application/ld+json">{!! json_encode($landingSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @endpush
 
     {{-- CSS Kustom untuk Motion Editorial Ringan & Custom Scrollbar --}}
     @push('styles')

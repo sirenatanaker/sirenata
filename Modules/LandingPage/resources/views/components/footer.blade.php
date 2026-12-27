@@ -30,11 +30,13 @@
                         aria-label="Instagram resmi Kementerian Ketenagakerjaan RI"
                         class="w-10 h-10 rounded-lg bg-white/5 border border-white/15 inline-flex items-center justify-center text-slate-300 hover:bg-white/15 hover:text-white hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 transition-colors">
                         <i class="fab fa-instagram text-base" aria-hidden="true"></i>
+                        <span class="sr-only">Instagram Kemnaker RI</span>
                     </a>
                     <a href="https://www.youtube.com/@KementerianKetenagakerjaanRI" target="_blank" rel="noopener noreferrer"
                         aria-label="YouTube resmi Kementerian Ketenagakerjaan RI"
                         class="w-10 h-10 rounded-lg bg-white/5 border border-white/15 inline-flex items-center justify-center text-slate-300 hover:bg-white/15 hover:text-white hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 transition-colors">
                         <i class="fab fa-youtube text-base" aria-hidden="true"></i>
+                        <span class="sr-only">YouTube Kemnaker RI</span>
                     </a>
                     <a href="https://x.com/KemnakerRI" target="_blank" rel="noopener noreferrer"
                         aria-label="X resmi Kementerian Ketenagakerjaan RI"
@@ -42,6 +44,7 @@
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                         </svg>
+                        <span class="sr-only">X Kemnaker RI</span>
                     </a>
                 </div>
             </div>

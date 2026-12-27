@@ -142,18 +142,18 @@ class LandingPageDatabaseSeeder extends Seeder
 
         if (LandingGalleryItem::count() === 0) {
             $seedPhotos = [
-                ['category' => 'Perencanaan RTK', 'image_path' => 'storage/course-images/ilustrasi-perencana-tenaga-kerja.jpg', 'days_ago' => 2,  'likes' => 84,  'aspect' => 'aspect-[4/3]'],
-                ['category' => 'Tenaga Kerja',    'image_path' => 'storage/course-images/ilustrasi-pekerja-industri.jpg',        'days_ago' => 4,  'likes' => 112, 'aspect' => 'aspect-[4/5]'],
-                ['category' => 'Bimtek & Vokasi', 'image_path' => 'storage/course-images/ilustrasi-tenaga-kerja-terampil.jpg',   'days_ago' => 6,  'likes' => 96,  'aspect' => 'aspect-square'],
-                ['category' => 'Perencanaan RTK', 'image_path' => 'images/onboarding_instansi_bg.jpg',                           'days_ago' => 9,  'likes' => 73,  'aspect' => 'aspect-[4/5]'],
-                ['category' => 'Tenaga Kerja',    'image_path' => 'images/onboarding_swasta_bg.jpg',                             'days_ago' => 12, 'likes' => 65,  'aspect' => 'aspect-[4/3]'],
-                ['category' => 'Bimtek & Vokasi', 'image_path' => 'images/login.jpg',                                            'days_ago' => 15, 'likes' => 128, 'aspect' => 'aspect-[4/5]'],
-                ['category' => 'Perencanaan RTK', 'image_path' => 'images/gedung_kemnaker_bg.webp',                              'days_ago' => 18, 'likes' => 145, 'aspect' => 'aspect-[16/10]'],
-                ['category' => 'Bimtek & Vokasi', 'image_path' => 'storage/zoom-proofs/demo_zoom_bimtek_screenshot.jpg',         'days_ago' => 21, 'likes' => 91,  'aspect' => 'aspect-[4/3]'],
-                ['category' => 'Tenaga Kerja',    'image_path' => 'images/cta_pekerja_bg.webp',                                  'days_ago' => 25, 'likes' => 78,  'aspect' => 'aspect-square'],
-                ['category' => 'Perencanaan RTK', 'image_path' => 'storage/course-images/ilustrasi-perencana-tenaga-kerja.jpg',  'days_ago' => 29, 'likes' => 59,  'aspect' => 'aspect-[4/5]'],
-                ['category' => 'Tenaga Kerja',    'image_path' => 'storage/course-images/ilustrasi-tenaga-kerja-terampil.jpg',   'days_ago' => 33, 'likes' => 67,  'aspect' => 'aspect-[4/3]'],
-                ['category' => 'Bimtek & Vokasi', 'image_path' => 'images/onboarding_instansi_bg.jpg',                           'days_ago' => 38, 'likes' => 82,  'aspect' => 'aspect-square'],
+                ['category' => 'Rencana Tenaga Kerja', 'image_path' => 'storage/course-images/ilustrasi-perencana-tenaga-kerja.jpg', 'days_ago' => 2,  'likes' => 84,  'aspect' => 'aspect-[4/3]'],
+                ['category' => 'Seminar & Forum',      'image_path' => 'storage/course-images/ilustrasi-pekerja-industri.jpg',        'days_ago' => 4,  'likes' => 112, 'aspect' => 'aspect-[4/5]'],
+                ['category' => 'Bimbingan Teknis',     'image_path' => 'storage/course-images/ilustrasi-tenaga-kerja-terampil.jpg',   'days_ago' => 6,  'likes' => 96,  'aspect' => 'aspect-square'],
+                ['category' => 'Rencana Tenaga Kerja', 'image_path' => 'images/onboarding_instansi_bg.jpg',                           'days_ago' => 9,  'likes' => 73,  'aspect' => 'aspect-[4/5]'],
+                ['category' => 'Seminar & Forum',      'image_path' => 'images/onboarding_swasta_bg.jpg',                             'days_ago' => 12, 'likes' => 65,  'aspect' => 'aspect-[4/3]'],
+                ['category' => 'Bimbingan Teknis',     'image_path' => 'images/login.jpg',                                            'days_ago' => 15, 'likes' => 128, 'aspect' => 'aspect-[4/5]'],
+                ['category' => 'Rencana Tenaga Kerja', 'image_path' => 'images/gedung_kemnaker_bg.webp',                              'days_ago' => 18, 'likes' => 145, 'aspect' => 'aspect-[16/10]'],
+                ['category' => 'Bimbingan Teknis',     'image_path' => 'storage/zoom-proofs/demo_zoom_bimtek_screenshot.jpg',         'days_ago' => 21, 'likes' => 91,  'aspect' => 'aspect-[4/3]'],
+                ['category' => 'Seminar & Forum',      'image_path' => 'images/cta_pekerja_bg.webp',                                  'days_ago' => 25, 'likes' => 78,  'aspect' => 'aspect-square'],
+                ['category' => 'Rencana Tenaga Kerja', 'image_path' => 'storage/course-images/ilustrasi-perencana-tenaga-kerja.jpg',  'days_ago' => 29, 'likes' => 59,  'aspect' => 'aspect-[4/5]'],
+                ['category' => 'Seminar & Forum',      'image_path' => 'storage/course-images/ilustrasi-tenaga-kerja-terampil.jpg',   'days_ago' => 33, 'likes' => 67,  'aspect' => 'aspect-[4/3]'],
+                ['category' => 'Bimbingan Teknis',     'image_path' => 'images/onboarding_instansi_bg.jpg',                           'days_ago' => 38, 'likes' => 82,  'aspect' => 'aspect-square'],
             ];
 
             foreach ($seedPhotos as $p) {

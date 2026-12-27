@@ -127,11 +127,7 @@
 
                     <button id="admin-login-submit" type="submit"
                         class="w-full min-h-[46px] sm:min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#0B5CFF] text-white text-sm font-semibold hover:bg-[#094EE0] active:bg-[#0844C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/40 focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer">
-                        @if ($fromSso && $targetApp)
-                            Masuk &amp; Lanjutkan ke {{ $targetApp }}
-                        @else
-                            Masuk
-                        @endif
+                        Masuk
                     </button>
                 </form>
             </div>

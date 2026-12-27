@@ -1,11 +1,47 @@
+@props([
+    'title' => 'SIRENATA - Perencanaan Tenaga Kerja Nasional Kemnaker',
+    'metaDescription' => 'Portal ketenagakerjaan Kemnaker RI untuk penyusunan RTK makro daerah, penilaian IPK, dan pelatihan daring aparatur melalui SIRENATA.',
+    'ogImage' => null,
+    'ogType' => 'website',
+    'canonical' => null,
+])
+
+@php
+    $seoTitle = stripos($title, 'SIRENATA') !== false ? $title : "{$title} - SIRENATA";
+    $seoCanonical = $canonical ?: url()->current();
+    $seoOgImage = $ogImage ?: asset('images/gedung_kemnaker_bg.webp');
+@endphp
+
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="light light-only">
+<html lang="id" class="light light-only">
 
 <head>
-    @include('partials.head', ['disableDarkMode' => true])
+    @push('seo')
+        <meta name="description" content="{{ $metaDescription }}">
+        <meta name="robots" content="index, follow">
+        <link rel="canonical" href="{{ $seoCanonical }}">
 
-    {{-- Vite CSS --}}
-    {{-- {{ module_vite('build-landingpage', 'resources/assets/sass/app.scss') }} --}}
+        {{-- Open Graph --}}
+        <meta property="og:locale" content="id_ID">
+        <meta property="og:type" content="{{ $ogType }}">
+        <meta property="og:site_name" content="SIRENATA - Kementerian Ketenagakerjaan RI">
+        <meta property="og:title" content="{{ $seoTitle }}">
+        <meta property="og:description" content="{{ $metaDescription }}">
+        <meta property="og:url" content="{{ $seoCanonical }}">
+        <meta property="og:image" content="{{ $seoOgImage }}">
+        <meta property="og:image:alt" content="{{ $seoTitle }}">
+
+        {{-- Twitter Card --}}
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:site" content="@KemnakerRI">
+        <meta name="twitter:title" content="{{ $seoTitle }}">
+        <meta name="twitter:description" content="{{ $metaDescription }}">
+        <meta name="twitter:image" content="{{ $seoOgImage }}">
+
+        @stack('schema')
+    @endpush
+
+    @include('partials.head', ['disableDarkMode' => true, 'title' => $seoTitle])
 </head>
 
 <body class="bg-gray-50">
@@ -29,8 +65,6 @@
     @livewireScripts
     {!! ToastMagic::scripts() !!}
     @stack('scripts')
-    {{-- Vite JS --}}
-    {{-- {{ module_vite('build-landingpage', 'resources/assets/js/app.js') }} --}}
 </body>
 
 </html>

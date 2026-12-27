@@ -1,40 +1,40 @@
-<section class="pt-36 pb-24 min-h-[540px] sm:min-h-0 sm:pt-28 sm:pb-12 md:pt-28 md:pb-12 lg:pt-32 lg:pb-16 lg:min-h-screen flex items-center relative overflow-hidden bg-slate-50/50" id="home">
+<section class="pt-36 pb-24 min-h-[580px] sm:min-h-0 sm:pt-28 sm:pb-12 md:pt-28 md:pb-12 lg:pt-32 lg:pb-16 lg:min-h-screen flex items-center relative overflow-hidden bg-slate-50/50" id="home">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full grid grid-cols-1 sm:grid-cols-[1fr_1fr] md:grid-cols-2 lg:grid-cols-2 gap-8 sm:gap-4 md:gap-6 lg:gap-16 items-center relative z-10">
 
         <!-- Kiri: Teks & CTA -->
-        <div class="reveal-left min-w-0">
+        <div class="min-w-0">
             <!-- Title dengan Oswald -->
-            <h1 class="text-3xl sm:text-4xl lg:text-6xl font-extrabold text-slate-900 leading-[1.15] mb-4 lg:mb-6"
+            <h1 class="text-3xl sm:text-[32px] md:text-[38px] lg:text-6xl font-extrabold text-slate-900 leading-[1.15] mb-3.5 md:mb-4 lg:mb-6"
                 style="font-family: 'Oswald', sans-serif;">
                 Rencanakan Lebih Tepat, <span class="text-[#13416B]">Kembangkan Lebih Hebat</span>.
             </h1>
-            <p class="text-base lg:text-[18px] text-slate-600 mb-6 lg:mb-8 leading-relaxed max-w-lg">
+            <p class="text-sm sm:text-[15px] lg:text-[18px] text-slate-600 mb-5 md:mb-6 lg:mb-8 leading-relaxed max-w-lg">
                 Platform terpadu untuk manajemen Rencana Tenaga Kerja, dilengkapi
                 fasilitas pelatihan yang berkelanjutan dari pusat ke daerah.
             </p>
 
-            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 lg:gap-3">
                 <a href="{{ auth()->check() ? route(auth()->user()->getRedirectRoute()) : route('login') }}"
-                    class="inline-flex justify-center items-center gap-2.5 min-h-[48px] px-7 py-3 rounded-full bg-white text-slate-800 text-[15px] font-medium border border-slate-300 hover:border-slate-400 hover:bg-slate-50 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/35 focus-visible:ring-offset-2 transition-colors">
-                    <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" aria-hidden="true" width="22" height="22" class="w-[22px] h-[22px] object-contain shrink-0">
+                    class="inline-flex justify-center items-center gap-2 lg:gap-2.5 min-h-[44px] lg:min-h-[48px] px-5 lg:px-7 py-2.5 lg:py-3 rounded-full bg-white text-slate-800 text-sm lg:text-[15px] font-medium border border-slate-300 hover:border-slate-400 hover:bg-slate-50 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/35 focus-visible:ring-offset-2 transition-colors whitespace-nowrap">
+                    <img src="{{ asset('images/siapkerja.webp') }}?v=2" alt="" aria-hidden="true" width="22" height="22" class="w-5 h-5 lg:w-[22px] lg:h-[22px] object-contain shrink-0">
                     <span>Masuk dengan <strong class="font-bold text-slate-900">SIAP</strong><span class="font-normal text-slate-800">kerja</span></span>
                 </a>
                 <a href="#features"
-                    class="inline-flex justify-center items-center min-h-[48px] px-7 py-3 rounded-full border border-slate-200 bg-white/60 text-slate-600 text-[15px] font-medium hover:bg-white hover:border-slate-300 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/35 transition-colors">
+                    class="inline-flex justify-center items-center min-h-[44px] lg:min-h-[48px] px-5 lg:px-7 py-2.5 lg:py-3 rounded-full border border-slate-200 bg-white/60 text-slate-600 text-sm lg:text-[15px] font-medium hover:bg-white hover:border-slate-300 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CFF]/35 transition-colors whitespace-nowrap">
                     Lihat Layanan
                 </a>
             </div>
         </div>
 
-        <!-- Kanan: Floating Cards & Orang (Dinaikkan sedikit lg:translate-y-3) -->
-        <div class="relative hidden h-[360px] sm:block sm:h-[420px] md:h-[480px] lg:h-[560px] translate-y-0 sm:translate-y-0 lg:translate-y-3 reveal-right" style="transition-delay: 0.2s;">
+        <!-- Kanan: Floating Cards & Orang (Diperkecil proporsional di tablet) -->
+        <div class="relative hidden h-[320px] sm:block sm:h-[340px] md:h-[390px] lg:h-[560px] translate-y-0 lg:translate-y-3">
             <!-- Lingkaran Garis Putar Dasar -->
             <div
-                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[240px] h-[240px] sm:w-[280px] sm:h-[280px] md:w-[330px] md:h-[330px] lg:w-[405px] lg:h-[405px] rounded-full border border-slate-200/60 animate-[spin_60s_linear_infinite] z-0">
+                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[210px] h-[210px] sm:w-[230px] sm:h-[230px] md:w-[270px] md:h-[270px] lg:w-[405px] lg:h-[405px] rounded-full border border-slate-200/60 animate-[spin_60s_linear_infinite] z-0">
             </div>
 
             <!-- BERCAK CAT KUNING BESAR + SILUET PERKOTAAN BLEND (z-0) -->
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[47%] w-[320px] h-[280px] sm:w-[370px] sm:h-[325px] md:w-[440px] md:h-[385px] lg:w-[560px] lg:h-[480px] pointer-events-none select-none z-0"
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[47%] w-[260px] h-[230px] sm:w-[290px] sm:h-[255px] md:w-[340px] md:h-[300px] lg:w-[560px] lg:h-[480px] pointer-events-none select-none z-0"
                 aria-hidden="true">
                 <svg viewBox="0 0 640 540" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full overflow-visible">
                     <defs>
@@ -189,7 +189,7 @@
 
             <!-- ILUSTRASI ORANG DI TENGAH (z-20) -->
             <div
-                class="absolute bottom-0 left-1/2 transform -translate-x-1/2 z-20 w-full max-w-[270px] pointer-events-none drop-shadow-2xl sm:max-w-[300px] md:max-w-[350px] lg:max-w-[430px]">
+                class="absolute bottom-0 left-1/2 transform -translate-x-1/2 z-20 w-full max-w-[220px] pointer-events-none drop-shadow-2xl sm:max-w-[235px] md:max-w-[280px] lg:max-w-[430px]">
                 <div class="relative">
                     <img src="{{ asset('images/Header.webp') }}?v=2" alt="Ilustrasi Perencana"
                         class="relative z-10 w-full h-auto object-contain"
