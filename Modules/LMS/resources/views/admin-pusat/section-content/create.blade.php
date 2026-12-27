@@ -1,81 +1,92 @@
 <x-dashboard::layouts.dashboard title="Tambah Materi: {{ $section->name }}">
-    <div class="p-2 sm:p-6 max-w-full mx-auto">
-        
-        <!-- Breadcrumb Navigation -->
-        <nav class="flex mb-4 sm:mb-6" aria-label="Breadcrumb">
-            <ol class="inline-flex items-center space-x-1 sm:space-x-3 flex-wrap">
-                <li>
-                    <div class="flex items-center">
+    <div class="px-0 py-2 sm:px-8 sm:py-6 lg:px-10 xl:px-12 max-w-full mx-auto">
+
+        {{-- Breadcrumb --}}
+        <nav class="flex mb-3 sm:mb-4 mt-0 sm:mt-2 px-4 sm:px-0" aria-label="Breadcrumb">
+            <ol class="flex items-center flex-wrap gap-y-1 gap-x-1.5 sm:gap-x-2 min-w-0 max-w-full text-xs sm:text-sm">
+                <li class="shrink-0">
+                    <a href="{{ route('admin-pusat.management-course.courses.index') }}"
+                        class="inline-flex items-center min-h-[40px] py-1.5 font-medium text-slate-500 hover:text-[#13416B] transition-colors whitespace-nowrap">
+                        Master Kursus
+                    </a>
+                </li>
+                <li class="min-w-0">
+                    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                        <i class="fas fa-chevron-right text-slate-400 text-[9px] shrink-0" aria-hidden="true"></i>
                         <a href="{{ route('admin-pusat.management-course.courses.show', $course->slug) }}"
-                            class="text-sm font-medium text-slate-500 hover:text-[#13416B] transition-colors">
-                            {{ Str::limit($course->name, 40) }}
+                            class="inline-flex items-center min-h-[40px] py-1.5 font-medium text-slate-600 hover:text-[#13416B] transition-colors min-w-0">
+                            <span class="block truncate max-w-[160px] sm:max-w-[260px]">{{ $course->name }}</span>
                         </a>
                     </div>
                 </li>
-                <li>
-                    <div class="flex items-center">
-                        <i class="fas fa-chevron-right text-slate-300 text-xs mx-1"></i>
-                        <span class="ml-1 text-sm font-bold text-slate-700 md:ml-2">{{ $section->name }}</span>
+                <li class="min-w-0">
+                    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                        <i class="fas fa-chevron-right text-slate-400 text-[9px] shrink-0" aria-hidden="true"></i>
+                        <span class="block font-semibold text-slate-900 truncate max-w-[180px] sm:max-w-[300px]" aria-current="page">
+                            Tambah Materi
+                        </span>
                     </div>
                 </li>
             </ol>
         </nav>
 
-        <!-- Form Card Container -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="px-6 py-5 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+        {{-- Form Card Container --}}
+        <div class="bg-white rounded-none sm:rounded-xl border-y border-x-0 sm:border border-slate-200 overflow-hidden">
+            <div class="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-lg font-extrabold text-slate-800">Tambah Materi Baru</h2>
+                    <h1 class="text-lg sm:text-xl font-medium text-slate-900 tracking-wide" style="font-family: 'Oswald', sans-serif;">
+                        Tambah Materi Baru
+                    </h1>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ $section->name }}</p>
                 </div>
                 <button type="button" onclick="openEditorInfoModal('guidelines')"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-[#13416B] bg-white border border-slate-200 hover:border-[#13416B]/40 hover:bg-[#13416B]/5 transition-colors shadow-2xs cursor-pointer">
-                    <i class="fas fa-book-open text-xs"></i>
+                    class="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:border-[#13416B] hover:text-[#13416B] transition-colors cursor-pointer">
+                    <i class="far fa-book-open text-xs" aria-hidden="true"></i>
                     <span>Panduan Materi</span>
                 </button>
             </div>
 
-            <x-validation-errors class="p-6 pb-0" />
+            <x-validation-errors class="p-5 sm:p-6 pb-0" />
 
             <form action="{{ route('admin-pusat.management-course.course-sections-contents.store') }}" method="POST"
-                enctype="multipart/form-data" class="p-6 space-y-6">
+                enctype="multipart/form-data" class="p-5 sm:p-6 space-y-6">
                 @csrf
                 <input type="hidden" name="course_slug" value="{{ $course->slug }}" />
                 <input type="hidden" name="course_section_id" value="{{ $section->id }}" />
 
-                <!-- Nama / Judul Materi -->
+                {{-- Judul Materi --}}
                 <div>
-                    <label for="name" class="block text-sm font-bold text-slate-700 mb-2">
+                    <label for="name" class="block text-sm font-semibold text-slate-800 mb-2">
                         Judul Materi <span class="text-red-500">*</span>
                     </label>
                     <input type="text" id="name" name="name" required value="{{ old('name') }}"
                         placeholder="Contoh: Pengantar dan Regulasi Acuan"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-[#13416B] focus:ring-1 focus:ring-[#13416B] transition-all" />
-                    <p class="text-[11px] text-slate-500 mt-1.5">
+                        class="w-full min-h-[44px] rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#13416B] focus:ring-1 focus:ring-[#13416B] transition-colors" />
+                    <p class="text-xs text-slate-500 mt-1.5">
                         Gunakan 4–8 kata yang spesifik tanpa awalan nomor (mis. <em>Topik 1:</em> / <em>Modul 1:</em>) karena penomoran otomatis dari sistem.
                     </p>
                 </div>
 
-                <!-- Rich Text Editor (Full Width) -->
+                {{-- Rich Text Editor --}}
                 <div>
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <div class="flex items-center gap-2">
-                            <label class="block text-sm font-bold text-slate-700">
+                            <label class="block text-sm font-semibold text-slate-800">
                                 Isi Materi Pembelajaran
                             </label>
-                            <button type="button" onclick="openEditorInfoModal('editor')" class="text-[#13416B] hover:text-[#0f3354] transition-colors cursor-pointer" title="Panduan Alat Teks Editor">
-                                <i class="fas fa-info-circle text-base"></i>
+                            <button type="button" onclick="openEditorInfoModal('editor')" class="text-slate-500 hover:text-[#13416B] transition-colors cursor-pointer" title="Panduan Alat Teks Editor" aria-label="Panduan alat teks editor">
+                                <i class="fas fa-circle-info text-sm" aria-hidden="true"></i>
                             </button>
                         </div>
                         <button type="button" onclick="insertMaterialTemplate()"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-[#13416B] bg-[#13416B]/5 hover:bg-[#13416B]/10 border border-[#13416B]/15 transition-colors cursor-pointer"
+                            class="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-white hover:border-[#13416B] hover:text-[#13416B] border border-slate-300 transition-colors cursor-pointer"
                             title="Masukkan kerangka struktur baku materi SIRENATA ke dalam editor">
-                            <i class="fas fa-file-lines text-[11px]"></i>
+                            <i class="far fa-file-lines text-xs" aria-hidden="true"></i>
                             <span>Sisipkan Kerangka Materi</span>
                         </button>
                     </div>
                     <div class="prose max-w-none bg-white relative">
                         <input type="hidden" name="content_text" id="content_text" value="{{ old('content_text') }}">
-                        <!-- Container Editor -->
                         <div id="editor-container">{!! old('content_text') !!}</div>
                     </div>
                 </div>
@@ -108,14 +119,12 @@
 
                                 <!-- Dropzone Area -->
                                 <div id="document-dropzone"
-                                    class="border-2 border-dashed border-slate-300 hover:border-[#13416B] rounded-xl p-5 text-center cursor-pointer transition-all bg-slate-50/50 hover:bg-slate-50 flex flex-col items-center justify-center min-h-[120px]">
-                                    <div class="w-10 h-10 rounded-full bg-[#13416B]/10 text-[#13416B] flex items-center justify-center mb-2">
-                                        <i class="fas fa-cloud-arrow-up text-lg"></i>
-                                    </div>
-                                    <p class="text-xs font-bold text-slate-700">
-                                        Tarik & letakkan beberapa berkas di sini atau <span class="text-[#13416B] underline">Pilih Berkas</span>
+                                    class="border border-dashed border-slate-300 hover:border-[#13416B] rounded-lg p-5 text-center cursor-pointer transition-colors bg-slate-50/50 hover:bg-slate-50 flex flex-col items-center justify-center min-h-[120px]">
+                                    <i class="fas fa-cloud-arrow-up text-xl text-slate-400 mb-2" aria-hidden="true"></i>
+                                    <p class="text-xs font-semibold text-slate-700">
+                                        Tarik &amp; letakkan berkas di sini atau <span class="text-[#13416B] underline">Pilih Berkas</span>
                                     </p>
-                                    <p class="text-[10px] text-slate-400 mt-1">
+                                    <p class="text-xs text-slate-500 mt-1">
                                         PDF, DOCX, XLSX, PPTX, ZIP, CSV (Maks. 20 MB/file)
                                     </p>
                                 </div>
@@ -190,14 +199,15 @@
                 </div>
 
                 <!-- Action Buttons -->
-                <div class="flex justify-end items-center gap-3 pt-6 border-t border-slate-100">
+                <div class="flex justify-end items-center gap-3 pt-6 border-t border-slate-200">
                     <a href="{{ route('admin-pusat.management-course.courses.show', $course->slug) }}"
-                        class="px-5 py-2.5 text-sm font-bold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors">
+                        class="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">
                         Batal
                     </a>
                     <button type="submit"
-                        class="px-6 py-2.5 text-sm font-bold text-white bg-[#13416B] rounded-xl hover:bg-[#0f3354] transition-colors shadow-sm flex items-center gap-2">
-                        <i class="fas fa-save"></i> Simpan Materi
+                        class="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#13416B] rounded-lg hover:bg-[#0F3558] transition-colors cursor-pointer">
+                        <i class="far fa-floppy-disk text-xs" aria-hidden="true"></i>
+                        <span>Simpan Materi</span>
                     </button>
                 </div>
             </form>
