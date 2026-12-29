@@ -1,9 +1,13 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Passport\ClientRepository;
+use Laravel\Passport\Passport;
 use Modules\Roles\Models\Role;
+use phpseclib3\Crypt\RSA as LegacyRsa;
 
 test('logout clears the authenticated session and returns to the landing page', function () {
     $user = User::factory()->create([
@@ -88,31 +92,48 @@ test('local users can sign in with the built-in email and password form', functi
 test('local users can create an account with the built-in registration form', function () {
     config(['app.env' => 'local']);
 
-    // User memakai Laravel Passport; createToken() membutuhkan personal access client.
-    app(ClientRepository::class)->createPersonalAccessGrantClient('Test Personal Access Client', 'users');
+    // Kunci Passport tidak di-commit (storage/*.key di-ignore), jadi buat
+    // kunci sementara agar test tidak bergantung pada state mesin lokal/CI.
+    $previousKeyPath = Passport::$keyPath;
+    $previousEngine = LegacyRsa::getForcedEngine();
+    $keysDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'sirenata-passport-keys-' . uniqid();
+    File::ensureDirectoryExists($keysDirectory);
+    Passport::loadKeysFrom($keysDirectory);
+    LegacyRsa::forceEngine('PHP');
 
-    Role::create([
-        'name' => 'user',
-        'guard_name' => 'web',
-    ]);
+    try {
+        Artisan::call('passport:keys', ['--force' => true, '--length' => 2048]);
 
-    $this->get(route('register'))
-        ->assertOk()
-        ->assertSee('Daftar Akun Baru');
+        // User memakai Laravel Passport; createToken() membutuhkan personal access client.
+        app(ClientRepository::class)->createPersonalAccessGrantClient('Test Personal Access Client', 'users');
 
-    $this->post(route('register.store'), [
-        'name' => 'Local Test User',
-        'email' => 'local-test@example.test',
-        'password' => 'local-password',
-        'password_confirmation' => 'local-password',
-    ])
-        ->assertRedirect(route('user.dashboard'));
+        Role::create([
+            'name' => 'user',
+            'guard_name' => 'web',
+        ]);
 
-    $this->assertAuthenticated();
-    $this->assertDatabaseHas('users', [
-        'email' => 'local-test@example.test',
-        'name' => 'Local Test User',
-    ]);
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertSee('Daftar Akun Baru');
+
+        $this->post(route('register.store'), [
+            'name' => 'Local Test User',
+            'email' => 'local-test@example.test',
+            'password' => 'local-password',
+            'password_confirmation' => 'local-password',
+        ])
+            ->assertRedirect(route('user.dashboard'));
+
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', [
+            'email' => 'local-test@example.test',
+            'name' => 'Local Test User',
+        ]);
+    } finally {
+        LegacyRsa::forceEngine($previousEngine);
+        Passport::$keyPath = $previousKeyPath;
+        File::deleteDirectory($keysDirectory);
+    }
 });
 
 test('non-local login and registration continue to use SIAPKerja', function () {
