@@ -1,8 +1,6 @@
-/* ═══ js/langkah-3-lembar-kerja/indikator/06-penganggur.js — 11 berkas isi indikator (pindah utuh)
-   Dipindah 16 Des 2026 (pemindahan per langkah, isi kode tidak diubah) dari: app/indikator/06-penganggur.js ═══ */
+/* ═══ js/langkah-3-lembar-kerja/indikator/06-penganggur.js ═══ */
 'use strict';
 
-/* Indikator 6 — isi dipindah dari app/01-umum-dasar.js (daftar INDIKATOR) tanpa diubah. */
 const IND_PENGANGGUR =
   { no: 6, id: 'tpt', label: 'Penganggur', judul: 'Penganggur Terbuka', warna: '#B23A2E', turunan: true,
     kar: [

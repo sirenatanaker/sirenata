@@ -1,5 +1,4 @@
-/* ═══ js/kerangka-aplikasi/02-alat-dasar.js — Alat kecil dipakai semua langkah: $, el, esc, format angka, ikon SVG
-   Dipindah 16 Des 2026 (pemindahan per langkah, isi kode tidak diubah) dari: app/01-umum-dasar.js, app/04-umum-bar-langkah-halaman.js, app/05-lembar-kerja-tampilan-excel.js ═══ */
+/* ═══ js/kerangka-aplikasi/02-fungsi-bantu.js — Fungsi bantu kecil dipakai semua langkah: $, el, esc, format angka, ikon SVG ═══ */
 'use strict';
 
 const $ = s => document.querySelector(s);
@@ -12,7 +11,7 @@ const el = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.cl
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
   c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-/* ── Perbesaran halaman (Aksesibilitas · Teks Besar, 8 Des; dipasang kembali 15 Des) ──────────
+/* ── Perbesaran halaman (Aksesibilitas · Teks Besar) ──────────
    Teks Besar memakai CSS zoom di <html>. getBoundingClientRect() & innerWidth/innerHeight memberi ukuran
    SESUDAH diperbesar, sedangkan style.left/top & offsetWidth memakai ukuran SEBELUM diperbesar. Popup
    position:fixed karena itu memakai kotakCss()/lebarLayarCss()/tinggiLayarCss() supaya tetap menempel pada

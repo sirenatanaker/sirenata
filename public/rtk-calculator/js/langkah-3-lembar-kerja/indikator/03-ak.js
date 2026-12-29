@@ -1,8 +1,6 @@
-/* ═══ js/langkah-3-lembar-kerja/indikator/03-ak.js — 11 berkas isi indikator (pindah utuh)
-   Dipindah 16 Des 2026 (pemindahan per langkah, isi kode tidak diubah) dari: app/indikator/03-ak.js ═══ */
+/* ═══ js/langkah-3-lembar-kerja/indikator/03-ak.js ═══ */
 'use strict';
 
-/* Indikator 3 — isi dipindah dari app/01-umum-dasar.js (daftar INDIKATOR) tanpa diubah. */
 const IND_AK =
   { no: 3, id: 'ak', label: 'AK', judul: 'Angkatan Kerja', warna: '#0E7C8C', turunan: true,
     kar: [

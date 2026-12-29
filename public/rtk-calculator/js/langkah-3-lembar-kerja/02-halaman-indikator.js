@@ -1,5 +1,4 @@
-/* ═══ js/langkah-3-lembar-kerja/02-halaman-indikator.js — Halaman indikator: tabel lebar, sel isian ▲▼, Kunci, Catatan, Copy/Paste, Reset
-   Dipindah 16 Des 2026 (pemindahan per langkah, isi kode tidak diubah) dari: app/01-umum-dasar.js, app/09-lembar-kerja-halaman-indikator.js ═══ */
+/* ═══ js/langkah-3-lembar-kerja/02-halaman-indikator.js — Halaman indikator: tabel lebar, sel isian ▲▼, Kunci, Catatan, Copy/Paste, Reset ═══ */
 'use strict';
 
 /**
@@ -380,7 +379,7 @@ function selIsian(bucket, lab, i, nKolom, id, idBawah, des, pref) {
   };
   inp.onblur = () => {
     const v = angkaIsian(inp.value);
-    if (v === null || v === lama) inp.value = fmtLaju(lama, des);
+    if (v === null || Math.abs(v - lama) < 1e-12) inp.value = fmtLaju(lama, des);
   };
   /** Pasang nilai baru, buang tanda usulan, hitung ulang & gambar ulang dengan fokus + kursor tetap di sel ini. */
   const pasangLangsung = (v, pos) => {
@@ -407,7 +406,7 @@ function selIsian(bucket, lab, i, nKolom, id, idBawah, des, pref) {
       notify('warn', 'Isian tidak dipakai', '<code>' + ketikan + '</code> bukan angka — nilai lama dipertahankan.');
       return;
     }
-    if (v === lama) {
+    if (Math.abs(v - lama) < 1e-12) {
       EDIT_AWAL = null;
       if (pindah && idBawah) { fokusBerikut = idBawah; selesai = true; render(); }
       return;
@@ -706,44 +705,20 @@ function salinIsian(ind, kar) {
   else manual();
 }
 
-/** Tombol Paste selalu membuka jendela Paste (clipboard tidak dibaca diam-diam). */
+/** Tombol Paste selalu membuka jendela Paste (clipboard tidak dibaca diam-diam); sel pertama langsung terpilih. */
 function tempelIsian(ind, kar) {
-  MODAL = { jenis: 'tempel', teks: '', ind: ind.id, kar: kar.id };
-  fokusBerikut = 'modalTa';
+  MODAL = { jenis: 'tempel', ind: ind.id, kar: kar.id, sel: { r: 0, c: 0 } };
+  fokusBerikut = 'tempel_0_0';
   render();
 }
 
 /**
- * Ringkasan tempelan terhadap ukuran yang dibutuhkan (nBaris × nKolom).
- * @returns {{grid, nBaris, nKolom, nAngka, jenis:'kosong'|'ok'|'warn'|'bad', pesan}}
+ * Baris judul tahun dari Excel ("Golongan Umur | 2025 … 2029 | Rata Tambahan / Tahun"): angkanya tahun semua.
+ * 23 Des (perbaikan): dulu baris yang ditutup teks judul ikut terbaca sebagai angka, sehingga 2025… masuk ke baris pertama.
  */
-function ringkasTempel(teks, nBaris, nKolom) {
-  const grid = bacaTempel(teks);
-  const r = grid.length;
-  const k = grid.reduce((m, row) => Math.max(m, row.length), 0);
-  let nAngka = 0, adaKosong = false;
-  grid.forEach((row, i) => {
-    if (i >= nBaris) return;
-    for (let j = 0; j < Math.min(nKolom, row.length); j++) {
-      if (row[j] !== null) nAngka++; else adaKosong = true;
-    }
-    if (row.length < nKolom) adaKosong = true;
-  });
-  const hasil = { grid, nBaris: r, nKolom: k, nAngka };
-  if (!String(teks || '').trim()) return Object.assign(hasil, { jenis: 'kosong',
-    pesan: 'Belum ada data — klik kotak di atas lalu tekan <b>Ctrl+V</b>.' });
-  if (!nAngka) return Object.assign(hasil, { jenis: 'bad',
-    pesan: 'Tidak ada angka yang terbaca. Salin sel angkanya saja dari Excel.' });
-  if (r === nBaris && k === nKolom && !adaKosong) return Object.assign(hasil, { jenis: 'ok',
-    pesan: '<b>' + r + ' baris × ' + k + ' kolom</b> terbaca — pas, siap diterapkan.' });
-  const catatan = [];
-  if (r < nBaris) catatan.push('baris ke-' + (r + 1) + ' dan seterusnya tidak berubah');
-  if (r > nBaris) catatan.push((r - nBaris) + ' baris terakhir diabaikan');
-  if (k > nKolom) catatan.push('kolom ke-' + (nKolom + 1) + ' dan seterusnya diabaikan');
-  if (adaKosong) catatan.push('sel yang kosong tidak mengubah nilai lama');
-  return Object.assign(hasil, { jenis: 'warn',
-    pesan: 'Terbaca <b>' + r + ' baris × ' + k + ' kolom</b> (dibutuhkan ' + nBaris + ' × ' + nKolom + ') — ' +
-      catatan.join('; ') + '.' });
+function barisJudulTahun(angka) {
+  const ada = angka.filter(v => v !== null);
+  return ada.length > 0 && ada.every(v => Number.isInteger(v) && v >= 1990 && v <= 2100);
 }
 
 /** Teks tempelan Excel (Tab/Enter, atau titik koma) → grid angka; kolom label & baris tahun dilewati. */
@@ -756,7 +731,24 @@ function bacaTempel(teks) {
       if (sel.length && String(sel[0]).trim() !== '' && angkaIsian(sel[0]) === null) sel = sel.slice(1);
       return sel.map(angkaIsian);
     })
-    .filter(r => !(r.length && r.every(v => v !== null && Number.isInteger(v) && v >= 1990 && v <= 2100)));
+    .filter(r => !barisJudulTahun(r));
+}
+
+/**
+ * Tempelan Excel untuk Ctrl+V di sel jendela Paste → kisi teks per sel, posisi apa adanya (seperti tabel Target):
+ * baris kosong dan sel kosong dipertahankan (sel kosong = angka lama tetap); kolom label di depan dan baris judul tahun dilewati.
+ */
+function kisiTempelIsian(teks) {
+  const s = String(teks == null ? '' : teks).replace(/\r/g, '').replace(/\n+$/, '');
+  if (s === '') return [];
+  return s.split('\n')
+    .map(b => {
+      let sel = b.split('\t');
+      if (sel.length === 1 && b.indexOf(';') >= 0) sel = b.split(';');
+      if (sel.length > 1 && String(sel[0]).trim() !== '' && angkaIsian(sel[0]) === null) sel = sel.slice(1);
+      return sel;
+    })
+    .filter(sel => !barisJudulTahun(sel.map(angkaIsian)));
 }
 
 /**
@@ -797,7 +789,7 @@ function resetIsian(ind, kar) {
   if (ind.pdrbMode) { P.trenSektor = {}; if (P.trenUmum) P.trenUmum.aktif = false; }
   hitungUlang();
   render();
-  notify('ok', 'Isian dikembalikan', kar.label + ' kembali ke nilai awal.');
+  notify('ok', 'Isian dikembalikan', kar.label + ' kembali ke nilai awal saat Hitung, lalu dihitung ulang.');
 }
 
 /* — Jendela Paste (dan salin manual) — */

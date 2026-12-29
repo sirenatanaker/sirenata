@@ -1,4 +1,4 @@
-/* ═══ css/langkah-3-lembar-kerja/01-bar-indikator.css — dipindah 16 Des 2026 (pemindahan per langkah, aturan tidak diubah) dari: css/03-unduh-data-unggah.css, css/06-halaman-indikator.css ═══ */
+/* ═══ css/langkah-3-lembar-kerja/01-bar-indikator.css ═══ */
 /* Tab hasil selama mesin belum menghitung */
 .tab.is-locked{color:var(--muted)}
 .tab.is-locked[aria-selected="true"]{color:#FFFFFF}
@@ -26,6 +26,14 @@ code{
   overflow-x:auto; overflow-y:hidden; scrollbar-width:thin;
 }
 .indbar.is-sembunyi{display:none}
+/* Tepi kanan memudar selama masih ada tombol indikator di luar layar: tanda bar bisa digeser.
+   Kelas is-lebih-kanan dipasang tandaiTepiBarIndikator() saat render dan saat bar digeser. */
+.indbar::after{
+  content:""; position:sticky; right:-5px; flex:0 0 40px; margin:-5px -5px -5px -40px;
+  background:linear-gradient(to right, transparent, var(--surface-2) 80%);
+  pointer-events:none; opacity:0; transition:opacity var(--t) var(--ease);
+}
+.indbar.is-lebih-kanan::after{opacity:1}
 .ib{
   appearance:none; cursor:pointer; flex:0 0 auto;
   display:inline-flex; align-items:center; gap:8px;
@@ -82,7 +90,7 @@ code{
 }
 .ind-menu-b:focus-visible{box-shadow:0 0 0 2px var(--brand-soft), var(--sh-2)}
 .ind-menu-b.is-on{color:var(--brand); border-color:var(--brand); background:var(--brand-soft)}
-.ind-menu-b.is-on .ind-menu-n::before{content:"\2713"; margin-right:6px}
+.ind-menu-b.is-on .ind-menu-n::before{content:"✓"; margin-right:6px}
 .ind-menu-l{display:flex; flex-direction:column; gap:1px}
 .ind-menu-k{font-size:12px; font-weight:500; color:var(--muted)}
 /* Status karakteristik kosong di kepala halaman indikator */

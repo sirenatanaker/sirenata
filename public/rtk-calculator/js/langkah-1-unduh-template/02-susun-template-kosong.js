@@ -214,7 +214,7 @@ async function susunTemplateKosong(provinsi, kabkota, tahun) {
   hapusBarisDaftarIsi(di, ss, bintang.map(b => b.baris).sort((a, b) => a - b));
   // Baris No 1 Daftar Isi = sheet Setting (17 Des, permintaan Gilang): keterangan saja, tanpa "Lihat ▶"
   // karena sheet Setting disembunyikan (lihat sembunyikanLembarXlsx di bawah).
-  sisipSettingDaftarIsi(di, ss);
+  //sisipSettingDaftarIsi(di, ss);
   setNilai(selDi(di, 1, 1), 'Data Input RTK Makro');
   // Penanda WAJIB (data existing minimal) di Daftar Isi dan di judul sheet-nya.
   const lembarWajib = {};

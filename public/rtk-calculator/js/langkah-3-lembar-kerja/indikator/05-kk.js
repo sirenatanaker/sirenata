@@ -1,8 +1,6 @@
-/* ═══ js/langkah-3-lembar-kerja/indikator/05-kk.js — 11 berkas isi indikator (pindah utuh)
-   Dipindah 16 Des 2026 (pemindahan per langkah, isi kode tidak diubah) dari: app/indikator/05-kk.js ═══ */
+/* ═══ js/langkah-3-lembar-kerja/indikator/05-kk.js ═══ */
 'use strict';
 
-/* Indikator 5 — isi dipindah dari app/01-umum-dasar.js (daftar INDIKATOR) tanpa diubah. */
 const IND_KK =
   { no: 5, id: 'kk', label: 'KK', judul: 'Kesempatan Kerja', warna: '#0F7A5A',
     kar: [

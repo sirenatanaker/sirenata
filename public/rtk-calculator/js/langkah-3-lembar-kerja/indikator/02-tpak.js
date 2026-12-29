@@ -1,8 +1,6 @@
-/* ═══ js/langkah-3-lembar-kerja/indikator/02-tpak.js — 11 berkas isi indikator (pindah utuh)
-   Dipindah 16 Des 2026 (pemindahan per langkah, isi kode tidak diubah) dari: app/indikator/02-tpak.js ═══ */
+/* ═══ js/langkah-3-lembar-kerja/indikator/02-tpak.js ═══ */
 'use strict';
 
-/* Indikator 2 — isi dipindah dari app/01-umum-dasar.js (daftar INDIKATOR) tanpa diubah. */
 const IND_TPAK =
   { no: 2, id: 'tpak', label: 'TPAK', judul: 'Tingkat Partisipasi Angkatan Kerja', warna: '#6B4FA8', persen: true,
     kar: [

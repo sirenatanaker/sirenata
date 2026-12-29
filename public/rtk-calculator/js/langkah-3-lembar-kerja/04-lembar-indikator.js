@@ -1,5 +1,4 @@
-/* ═══ js/langkah-3-lembar-kerja/04-lembar-indikator.js — Lembar standar, Tabel Bantu PUK, rentang tren PDRB, elastisitas
-   Dipindah 16 Des 2026 (pemindahan per langkah, isi kode tidak diubah) dari: app/13-lembar-kerja-lembar-indikator.js ═══ */
+/* ═══ js/langkah-3-lembar-kerja/04-lembar-indikator.js — Lembar standar, Tabel Bantu PUK, rentang tren PDRB, elastisitas ═══ */
 'use strict';
 
 /* — Lembar standar: PUK · TPAK · AK · PDRB · KK · Penganggur · Produktivitas — */
@@ -13,8 +12,7 @@ function lembarStandar(ind, kar) {
   const kunciR = ind.id + '|' + kar.id + '|' +
     (kar.elas ? 'kk' : ind.pdrbMode ? 'pdrb' : ind.id === 'ak' ? 'ak' : ind.id === 'prod' ? 'prod' :
      ind.id === 'tpt' ? 'pt' : 'laju');
-  // Tugas 1 review mentor: asal nilai awal laju PDRB (berkas / hitung balik / baseline historis).
-  if (ind.pdrbMode && isian) { const as = catatanAsalIsian('gpdrb', labelIsian(ind, kar)); if (as) w.appendChild(as); }
+  // 22 Des (Gilang): kotak "Asal nilai awal laju PDRB" tidak ditampilkan lagi di halaman PDRB.
   if (ind.pdrbMode) { const tr = seksiTrenPdrb(ind, kar); if (tr) w.appendChild(tr); }
   // PDRB: Input Data memakai tabel bernilai rupiah — lihat kodeNilaiPdrb().
   // Subbab Produktivitas: kar.tampil memilih blok historis saja atau proyeksi saja;
@@ -57,6 +55,41 @@ function lembarStandar(ind, kar) {
 
 // Tabel Bantu 2 TERSEMBUNYI secara bawaan; tombol "+ Tabel Bantu 2" memunculkannya.
 const BANTU2_BUKA = {};    // { kodeProyeksi: true } bila Tabel Bantu 2 sedang ditampilkan
+
+/**
+ * Sesudah "+ Tabel Bantu 2" diklik, tampilan digeser otomatis (halus) ke kepala Tabel Bantu 2,
+ * supaya tabel yang baru dibuka langsung terlihat. Tanpa animasi bila pengguna memilih "kurangi gerakan".
+ * Hanya tampilan; tidak menyentuh angka atau rumus.
+ */
+const bolehGerak = () => !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+function geserKeBantu2() {
+  const k = $('#kepalaBantu2');
+  if (!k || typeof k.scrollIntoView !== 'function') return;
+  const sel = (k.closest && k.closest('th')) || k;
+  sel.scrollIntoView({ behavior: bolehGerak() ? 'smooth' : 'auto', block: 'nearest', inline: 'end' });
+}
+
+/**
+ * Menutup Tabel Bantu 2 juga halus — tampilan digeser dulu (halus) ke Tabel Bantu 1, baru
+ * Tabel Bantu 2 dihilangkan, supaya tidak melompat. Bila tidak akan melompat, kurangi gerakan aktif,
+ * atau peramban tidak mendukung gulir, langsung ditutup.
+ */
+function tutupBantu2Halus(tutup) {
+  const k = $('#kepalaBantu1');
+  const th = k && ((k.closest && k.closest('th')) || k);
+  const gulir = th && th.closest ? th.closest('.lembar-scroll') : null;
+  if (!th || !gulir || typeof th.scrollIntoView !== 'function' || !bolehGerak()) { tutup(); return; }
+  const rT = th.getBoundingClientRect(), rG = gulir.getBoundingClientRect();
+  // Lompatan terjadi bila sesudah ditutup posisi gulir melewati batas baru, yaitu bila ujung kanan Tabel Bantu 1
+  // ada di sebelah kiri tepi kanan area gulir. Bila tidak, tutup langsung.
+  if (rT.right >= rG.right - 2) { tutup(); return; }
+  let selesai = false;
+  const lanjut = () => { if (selesai) return; selesai = true; gulir.removeEventListener('scrollend', lanjut); tutup(); };
+  gulir.addEventListener('scrollend', lanjut);
+  setTimeout(lanjut, 600);                                     // cadangan bila 'scrollend' tidak didukung
+  th.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'end' });
+}
 
 /**
  * Deret Tabel Bantu satu baris. TB1 = V(t) − V(t−1); tahun proyeksi pertama dikurangi nilai tahun dasar.
@@ -139,12 +172,17 @@ function blokBantuPuk(ind, kar) {
     if (no === 1) {
       const t2 = tombolAlat(tutup2 ? '+ Tabel Bantu 2' : '− Tabel Bantu 2',
         tutup2 ? 'Tampilkan Tabel Bantu Analisa Proyeksi 2' : 'Sembunyikan Tabel Bantu Analisa Proyeksi 2',
-        () => { BANTU2_BUKA[kar.proj] = tutup2; render(); }, 'is-bantu2');
+        () => {
+          if (tutup2) { BANTU2_BUKA[kar.proj] = true; render(); geserKeBantu2(); }
+          else tutupBantu2Halus(() => { BANTU2_BUKA[kar.proj] = false; render(); });
+        }, 'is-bantu2');
       t2.setAttribute('aria-expanded', tutup2 ? 'false' : 'true');
       bar.appendChild(t2);
     }
+    const kepala = kepalaBlok(judul, null, bar);
+    kepala.id = 'kepalaBantu' + no;             // sasaran geserKeBantu2() / tutupBantu2Halus()
     return {
-      kelas: 'blk-bantu', kepala: kepalaBlok(judul, null, bar),
+      kelas: 'blk-bantu', kepala,
       kolom: tahun.map(y => ({ grup: 'Tahun Proyeksi', label: String(y) }))
         .concat([{ label: 'Rata Tambahan / Tahun', kelas: 'k-rt' }]),
       sel: row => {
@@ -250,9 +288,7 @@ function seksiTrenPdrb(ind, kar) {
     ' <span class="tren-sep">|</span> <b>Historis:</b> ' + P.hA + '–' + P.hZ +
     ' <span class="tren-sep">|</span> <b>Proyeksi:</b> ' + P.pA + '–' + P.pZ;
   w.appendChild(info);
-  w.appendChild(el('p', 'geser-hint',
-    '↔ Tabel PDRB bisa digeser ke samping dengan touchpad, Shift + roda mouse, atau scrollbar di bawah tabel. ' +
-    'Paling kanan: Rentang Tren Historis — pilih rentang tahun untuk menarik garis tren laju PDRB.'));
+  // 22 Des (Gilang): kalimat petunjuk geser tabel PDRB tidak ditampilkan lagi.
   return w;
 }
 
@@ -296,7 +332,7 @@ function blokTrenPdrb(ind, kar) {
       u.aktif = true;
       terapkanTren(labs.filter(l => !P.trenSektor[l]));
       render();
-      notify('ok', 'Laju PDRB mengikuti tren', 'Tren ' + u.dari + '-' + u.sampai + ' diterapkan dan dihitung ulang.');
+      notify('ok', 'Laju PDRB mengikuti tren', 'Rentang ' + u.dari + '–' + u.sampai + ' dipakai untuk sektor yang mengikuti setelan umum, lalu dihitung ulang.');
     }, 'btn-tren' + (u.aktif ? ' is-aktif' : ''));
   bT.id = 'btnTrenSemua';
   alat.appendChild(bT);
@@ -304,7 +340,7 @@ function blokTrenPdrb(ind, kar) {
     u.aktif = false; P.trenSektor = {};
     terapkanTren(labs);
     render();
-    notify('ok', 'Laju PDRB dikembalikan', 'Semua sektor kembali memakai laju awal dari berkas.');
+    notify('ok', 'Laju PDRB kembali ke berkas', 'Semua sektor memakai laju dari berkas lagi, lalu dihitung ulang.');
   }, 'is-reset');
   bB.id = 'btnTrenBalik';
   alat.appendChild(bB);
@@ -460,7 +496,7 @@ function jendelaTren() {
     terapkanTren([lab]);
     MODAL = null;
     render();
-    notify('ok', 'Laju PDRB ' + lab + ' diperbarui', 'Tren ' + rg.dari + '-' + rg.sampai + ' diterapkan.');
+    notify('ok', 'Laju PDRB ' + lab + ' mengikuti tren', 'Rentang ' + rg.dari + '–' + rg.sampai + ', lalu dihitung ulang.');
   };
   bar.appendChild(bU);
   bar.appendChild(bS);

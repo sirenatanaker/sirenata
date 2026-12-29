@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Laravel\Passport\ClientRepository;
 use Modules\Roles\Models\Role;
 
 test('logout clears the authenticated session and returns to the landing page', function () {
@@ -29,14 +30,12 @@ test('logout clears the authenticated session and returns to the landing page', 
 
     $this->get(route('landingpage.index'))
         ->assertOk()
-        ->assertSee('Masuk')
-        ->assertDontSee('Daftar di sini')
-        ->assertDontSee('Belum punya akun?');
+        ->assertSee('Masuk dengan')
+        ->assertDontSee('href="https://account.kemnaker.go.id/register"', false);
 
     $this->get(route('landingpage.index'))
         ->assertOk()
-        ->assertSee('Daftar di sini')
-        ->assertSee('Belum punya akun?');
+        ->assertSee('href="https://account.kemnaker.go.id/register"', false);
 });
 
 test('the legacy SIAPKerja logout route also clears the authenticated session', function () {
@@ -88,6 +87,9 @@ test('local users can sign in with the built-in email and password form', functi
 
 test('local users can create an account with the built-in registration form', function () {
     config(['app.env' => 'local']);
+
+    // User memakai Laravel Passport; createToken() membutuhkan personal access client.
+    app(ClientRepository::class)->createPersonalAccessGrantClient('Test Personal Access Client', 'users');
 
     Role::create([
         'name' => 'user',

@@ -1,5 +1,4 @@
-/* ═══ js/langkah-3-lembar-kerja/01-navigasi-indikator.js — Bar 11 indikator, dropdown karakteristik, tuju tabel isian
-   Dipindah 16 Des 2026 (pemindahan per langkah, isi kode tidak diubah) dari: app/01-umum-dasar.js, app/03-umum-kerangka.js ═══ */
+/* ═══ js/langkah-3-lembar-kerja/01-navigasi-indikator.js — Bar 11 indikator, dropdown karakteristik, tuju tabel isian ═══ */
 'use strict';
 
 function kotakCss(e) {
@@ -52,15 +51,16 @@ function sorotTabelAdj() {
     try { sel.focus({ preventScroll: true }); } catch (e) { sel.focus(); }
     if (typeof sel.select === 'function') sel.select();
   }
-  geserKeKolomIsian(sel);
+  geserKeKolomIsian(sel, blok);
 }
 
 /**
  * Gulir mendatar wadah tabel supaya kolom sel isian pertama tampil utuh tepat di kanan kolom label yang
  * menempel (sticky). Tanpa ini browser hanya menggulir sampai sel "terlihat", sehingga sel itu tertutup
- * kolom label (arahan pengguna 14 Des).
+ * kolom label. Bila judul blok (kepala) ikut muat bersama sel isian, gulir berhenti di awal judul blok
+ * supaya judul tidak terpotong di balik kolom label.
  */
-function geserKeKolomIsian(sel) {
+function geserKeKolomIsian(sel, kepala) {
   if (typeof getComputedStyle !== 'function' || typeof sel.closest !== 'function') return;
   const td = sel.closest('td') || sel;
   let wadah = td.parentElement;
@@ -72,7 +72,15 @@ function geserKeKolomIsian(sel) {
   const label = baris && baris.firstElementChild;
   const lebarLabel = label && label !== td && getComputedStyle(label).position === 'sticky'
     ? label.getBoundingClientRect().width : 0;
-  const geser = td.getBoundingClientRect().left - wadah.getBoundingClientRect().left - lebarLabel - 6;
+  const kotakTd = td.getBoundingClientRect();
+  let kiri = kotakTd.left;
+  const th = kepala && typeof kepala.closest === 'function' ? kepala.closest('th') : null;
+  if (th && typeof th.getBoundingClientRect === 'function') {
+    const kiriTh = th.getBoundingClientRect().left;
+    const ruang = wadah.clientWidth - lebarLabel - 12;
+    if (kiriTh < kiri && kotakTd.right - kiriTh <= ruang) kiri = kiriTh;
+  }
+  const geser = kiri - wadah.getBoundingClientRect().left - lebarLabel - 6;
   wadah.scrollLeft = Math.max(0, wadah.scrollLeft + geser);
 }
 
@@ -345,5 +353,17 @@ function renderBarIndikator(masuk) {
     }
     bar.appendChild(b);
   });
-  bar.onscroll = () => posisikanMenuInd();
+  bar.onscroll = () => { posisikanMenuInd(); tandaiTepiBarIndikator(); };
+  tandaiTepiBarIndikator();
+  if (!tandaiTepiBarIndikator.dipasang && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('resize', tandaiTepiBarIndikator);
+    tandaiTepiBarIndikator.dipasang = true;
+  }
+}
+
+/** Kelas is-lebih-kanan selama masih ada tombol indikator tersembunyi di kanan (CSS menampilkan tepi pudar). */
+function tandaiTepiBarIndikator() {
+  const bar = $('#indBar');
+  if (!bar || typeof bar.scrollWidth !== 'number') return;
+  aturKelas(bar, 'is-lebih-kanan', bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 2);
 }

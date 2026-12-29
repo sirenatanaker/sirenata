@@ -1,8 +1,6 @@
-/* ═══ js/langkah-3-lembar-kerja/indikator/04-pdrb.js — 11 berkas isi indikator (pindah utuh)
-   Dipindah 16 Des 2026 (pemindahan per langkah, isi kode tidak diubah) dari: app/indikator/04-pdrb.js ═══ */
+/* ═══ js/langkah-3-lembar-kerja/indikator/04-pdrb.js ═══ */
 'use strict';
 
-/* Indikator 4 — isi dipindah dari app/01-umum-dasar.js (daftar INDIKATOR) tanpa diubah. */
 const IND_PDRB =
   { no: 4, id: 'pdrb', label: 'PDRB', judul: 'Produk Domestik Regional Bruto', warna: '#B07A16', pdrbMode: true,
     // PDRB dibagi 2 subbab seperti indikator lain.

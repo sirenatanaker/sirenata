@@ -1,8 +1,6 @@
-/* ═══ js/langkah-3-lembar-kerja/indikator/11-data-dukung.js — 11 berkas isi indikator (pindah utuh)
-   Dipindah 16 Des 2026 (pemindahan per langkah, isi kode tidak diubah) dari: app/indikator/11-data-dukung.js ═══ */
+/* ═══ js/langkah-3-lembar-kerja/indikator/11-data-dukung.js ═══ */
 'use strict';
 
-/* Indikator 11 — isi dipindah dari app/01-umum-dasar.js (daftar INDIKATOR) tanpa diubah. */
 const IND_DUKUNG =
   { no: 11, id: 'dukung', label: 'Data Dukung', judul: 'Data Dukung', warna: '#5A6B72', dukungMode: true,
     kar: [

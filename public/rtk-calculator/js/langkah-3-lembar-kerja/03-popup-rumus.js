@@ -1,5 +1,4 @@
-/* ═══ js/langkah-3-lembar-kerja/03-popup-rumus.js — Popup rumus
-   Dipindah 16 Des 2026 (pemindahan per langkah, isi kode tidak diubah) dari: app/12-lembar-kerja-popup-rumus.js ═══ */
+/* ═══ js/langkah-3-lembar-kerja/03-popup-rumus.js — Popup rumus ═══ */
 'use strict';
 
 /* — Popup rumus — */

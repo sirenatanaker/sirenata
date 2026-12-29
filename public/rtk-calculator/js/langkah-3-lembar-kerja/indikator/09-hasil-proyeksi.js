@@ -1,8 +1,6 @@
-/* ═══ js/langkah-3-lembar-kerja/indikator/09-hasil-proyeksi.js — 11 berkas isi indikator (pindah utuh)
-   Dipindah 16 Des 2026 (pemindahan per langkah, isi kode tidak diubah) dari: app/indikator/09-hasil-proyeksi.js ═══ */
+/* ═══ js/langkah-3-lembar-kerja/indikator/09-hasil-proyeksi.js ═══ */
 'use strict';
 
-/* Indikator 9 — isi dipindah dari app/01-umum-dasar.js (daftar INDIKATOR) tanpa diubah. */
 const IND_HASIL =
   { no: 9, id: 'hasil', label: 'Hasil Proyeksi', judul: 'Hasil Proyeksi', warna: '#34506B', hasilMode: true,
     kar: [

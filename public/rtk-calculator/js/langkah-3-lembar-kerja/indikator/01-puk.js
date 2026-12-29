@@ -1,8 +1,6 @@
-/* ═══ js/langkah-3-lembar-kerja/indikator/01-puk.js — 11 berkas isi indikator (pindah utuh)
-   Dipindah 16 Des 2026 (pemindahan per langkah, isi kode tidak diubah) dari: app/indikator/01-puk.js ═══ */
+/* ═══ js/langkah-3-lembar-kerja/indikator/01-puk.js ═══ */
 'use strict';
 
-/* Indikator 1 — isi dipindah dari app/01-umum-dasar.js (daftar INDIKATOR) tanpa diubah. */
 const IND_PUK =
   { no: 1, id: 'puk', label: 'PUK', judul: 'Penduduk Usia Kerja', warna: '#2F6FB3',
     kar: [

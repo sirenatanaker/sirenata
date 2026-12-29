@@ -59,6 +59,11 @@ class UserManagementCreate extends Component
 
         $preset = strtolower(trim((string) request()->query('role', '')));
         if ($preset !== '' && $preset !== 'user') {
+            $presetRole = Role::where('name', $preset)->first();
+            if (! $presetRole) {
+                return;
+            }
+
             $level = match ($preset) {
                 'admin-kab-kota' => 'kabkota',
                 'admin-province' => 'provinsi',
@@ -66,7 +71,8 @@ class UserManagementCreate extends Component
             };
 
             $this->scopeLevelSelected = $level;
-            $this->applyDefaultRoleForLevel($level, $preset);
+            $this->selectedSirenataRole = (string) $presetRole->uuid;
+            $this->initializeSsoClientRoles();
             $this->currentStep = 2;
         }
     }

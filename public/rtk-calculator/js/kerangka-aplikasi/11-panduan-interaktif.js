@@ -206,20 +206,14 @@ const LANGKAH_TUR = {
   ],
   tempel: () => [
     langkahTur('.modal-p', 'Paste dari Excel',
-      'Jendela ini memasang banyak angka sekaligus. Perhatikan ukurannya: jumlah <b>baris</b> ' +
-      '(mis. golongan umur) × jumlah <b>kolom tahun</b> yang dibutuhkan.', 'bottom'),
-    langkahTur('#modalTa', 'Tempel di sini',
-      'Di Excel, blok <b>sel angkanya saja</b> (tanpa judul & tanpa tanda %), salin dengan <b>Ctrl+C</b>, ' +
-      'lalu klik kotak ini dan tekan <b>Ctrl+V</b>.', 'bottom'),
-    langkahTur('.modal-status', 'Cek hasil bacaan',
-      'Status ini langsung memberi tahu: <b>hijau</b> ukurannya pas, <b>kuning</b> ada baris/kolom yang ' +
-      'kurang atau lebih, <b>merah</b> tidak ada angka yang terbaca.', 'bottom'),
-    langkahTur('.modal-pratinjau', 'Tabel berlabel baris & tahun',
-      'Angka yang ditempel tersusun di sini menurut baris dan tahunnya, jadi mudah diperiksa. ' +
-      'Sel yang masih kosong menampilkan nilai sekarang (samar) dan <b>tidak berubah</b>.', 'top'),
-    langkahTur('#tempel_0_0', 'Ubah satu angka langsung',
-      'Klik sel mana pun untuk mengubah angkanya — tidak perlu mencari di teks tempelan. ' +
-      '<b>Enter</b> pindah ke baris di bawahnya; sel yang bukan angka ditandai merah.', 'bottom'),
+      'Jendela ini memasang banyak angka sekaligus ke tabel: <b>baris</b> (mis. golongan umur) × <b>kolom tahun</b>.', 'bottom'),
+    langkahTur('#tempel_0_0', 'Paste langsung di sel',
+      'Di Excel, blok sel angkanya lalu salin dengan <b>Ctrl+C</b>. Klik sel tempat angka pertama di sini, lalu tekan ' +
+      '<b>Ctrl+V</b>: angka disebar mulai dari sel itu ke kanan dan ke bawah. Kolom label dan baris judul tahun dilewati.', 'bottom'),
+    langkahTur('.modal-pratinjau', 'Ubah angka seperti tabel Target',
+      'Sel berisi nilai sekarang. Ketik angka baru, atau tekan <b>↑</b>/<b>↓</b> untuk menaikkan/menurunkan digit di letak kursor. ' +
+      '<b>Enter</b> turun ke baris bawah, <b>Esc</b> membatalkan sel itu. Sel yang diubah bertanda biru, sel hasil Paste bergaris hijau, ' +
+      'sel yang bukan angka ditandai merah.', 'top'),
     langkahTur('.btn-ok', 'Terapkan',
       'Pasang angka di tabel ke isian lalu hitung ulang. Bisa juga dengan <b>Ctrl+Enter</b>. ' +
       '<b>Batal</b> menutup jendela tanpa mengubah apa pun.', 'top'),

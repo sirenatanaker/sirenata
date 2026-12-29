@@ -1,5 +1,4 @@
-/* ═══ js/langkah-3-lembar-kerja/07-asal-nilai-awal.js — Keterangan asal nilai awal laju PDRB / elastisitas
-   Dipindah 16 Des 2026 (pemindahan per langkah, isi kode tidak diubah) dari: app/08-konfigurasi-awal-baca-validasi.js ═══ */
+/* ═══ js/langkah-3-lembar-kerja/07-asal-nilai-awal.js — Keterangan asal nilai awal laju PDRB / elastisitas ═══ */
 'use strict';
 
 /** Kalimat asal nilai awal untuk satu jenis isian ('gpdrb' | 'elas') pada sektor-sektor halaman ini. */

@@ -19,20 +19,19 @@ beforeEach(function () {
 test('super-admin user creation form renders', function () {
     Livewire::test(UserManagementCreate::class)
         ->assertOk()
-        ->assertSee('Role dan Izin Akses', false)
-        ->assertDontSee('Simpan User', false);
+        ->assertSee('Pilih Tingkatan Akun', false)
+        ->assertSee('Lanjutkan', false)
+        ->assertDontSee('Simpan Akun Admin', false);
 });
 
-test('super-admin user creation form renders in SSO mode', function () {
-    $userRole = Role::where('name', 'user')->first();
-
+test('super-admin user creation form advances to account step after choosing a level', function () {
     Livewire::test(UserManagementCreate::class)
-        ->set('isSsoMode', true)
-        ->set('roleId', $userRole->uuid)
+        ->set('scopeLevelSelected', 'pusat')
         ->call('goToStep2')
         ->assertOk()
-        ->assertSee('Informasi Pribadi', false)
-        ->assertDontSee('Nomor Telepon', false);
+        ->assertSee('Informasi Akun Resmi', false)
+        ->assertSee('Akun &amp; Wilayah', false)
+        ->assertDontSee('Pilih Tingkatan Akun', false);
 });
 
 test('super-admin user edit form renders', function () {
@@ -51,7 +50,8 @@ test('create form reveals region fields step by step for kabkota role', function
     $kab = Role::create(['name' => 'admin-kab-kota', 'guard_name' => 'web']);
 
     Livewire::test(UserManagementCreate::class)
-        ->set('roleId', $kab->uuid)
+        ->set('scopeLevelSelected', 'kabkota')
+        ->set('selectedSirenataRole', $kab->uuid)
         ->call('goToStep2')
         ->assertSee('Provinsi', false)
         ->assertSee('Pilih provinsi terlebih dahulu', false)
@@ -67,29 +67,30 @@ test('create form can start at step two with a preset role', function () {
     Livewire::withQueryParams(['role' => 'admin-pusat'])
         ->test(UserManagementCreate::class)
         ->assertOk()
-        ->assertSee('Informasi Pribadi', false)
-        ->assertSee('Simpan User', false)
-        ->assertDontSee('Role dan Izin Akses', false);
+        ->assertSee('Informasi Akun Resmi', false)
+        ->assertSee('Lanjutkan ke Role', false)
+        ->assertDontSee('Pilih Tingkatan Akun', false);
 });
 
 test('create form ignores an invalid preset role', function () {
     Livewire::withQueryParams(['role' => 'tidak-ada'])
         ->test(UserManagementCreate::class)
         ->assertOk()
-        ->assertSee('Role dan Izin Akses', false)
-        ->assertDontSee('Simpan User', false);
+        ->assertSee('Pilih Tingkatan Akun', false)
+        ->assertDontSee('Simpan Akun Admin', false);
 });
 
 test('creation wizard blocks moving to step two without a role', function () {
     Livewire::test(UserManagementCreate::class)
         ->call('goToStep2')
-        ->assertHasErrors(['roleId'])
-        ->assertSee('Role dan Izin Akses', false);
+        ->assertHasErrors(['scopeLevelSelected'])
+        ->assertSee('Pilih Tingkatan Akun', false);
 });
 
 test('user role is not offered on the creation form', function () {
     $names = Livewire::test(UserManagementCreate::class)
-        ->viewData('roles')
+        ->instance()
+        ->availableSirenataRoles
         ->pluck('name')
         ->all();
 
@@ -100,7 +101,7 @@ test('user role is not offered on the creation form', function () {
 test('user table shows a role picker before any role is chosen', function () {
     Livewire::test(UserManagementTable::class)
         ->assertOk()
-        ->assertSee('Pilih Role', false)
+        ->assertSee('Pilih Tingkatan', false)
         ->assertSee('Super Admin', false)
         ->assertDontSee('Daftar Super Admin', false);
 });
@@ -119,7 +120,6 @@ test('user table lists only users of the chosen role', function () {
         ->call('selectRole', 'admin-pusat')
         ->assertOk()
         ->assertSee('pusat.x@kemnaker.go.id', false)
-        ->assertSee('surat-tugas/contoh.pdf', false)
         ->assertSee('Direktorat Bina Perencanaan', false)
         ->assertDontSee('biasa@kemnaker.go.id', false);
 });
@@ -190,11 +190,11 @@ test('super-admin can create a pusat user without picking lembaga', function () 
     $roleUuid = Role::where('name', 'admin-pusat')->first()->uuid;
 
     Livewire::test(UserManagementCreate::class)
+        ->set('scopeLevelSelected', 'pusat')
+        ->set('selectedSirenataRole', $roleUuid)
         ->set('name', 'Pusat Baru')
-        ->set('full_name', 'Pusat Baru Lengkap')
         ->set('email', 'pusat.baru@kemnaker.go.id')
         ->set('phone', '081234567890')
-        ->set('roleId', $roleUuid)
         ->call('goToStep2')
         ->assertSee('Kementerian Ketenagakerjaan', false)
         ->set('unitKerja', 'Direktorat Bina Perencanaan')
@@ -221,11 +221,11 @@ test('super-admin can create a user with a manually added institution', function
     $roleUuid = Role::where('name', 'admin-province')->first()->uuid;
 
     Livewire::test(UserManagementCreate::class)
+        ->set('scopeLevelSelected', 'provinsi')
+        ->set('selectedSirenataRole', $roleUuid)
         ->set('name', 'Prov Baru')
-        ->set('full_name', 'Prov Baru Lengkap')
         ->set('email', 'prov.baru@kemnaker.go.id')
         ->set('phone', '081234567891')
-        ->set('roleId', $roleUuid)
         ->set('province', '11')
         ->set('instansiOption', '__custom')
         ->set('instansiCustom', 'Dinas Baru')

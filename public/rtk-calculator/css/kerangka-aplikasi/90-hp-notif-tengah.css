@@ -20,6 +20,8 @@
   .ltab .lt-lab{width:150px; min-width:150px; max-width:150px; white-space:normal; overflow:hidden}
   .ltab td.c-lab .lu{grid-template-columns:auto minmax(0,1fr); gap:7px; min-width:0; max-width:130px}
   .ltab .lt-lab,.ltab .lt-lab .lu-nama{overflow-wrap:anywhere}
+  /* Judul blok menempel tepat di kanan kolom label (150px) saat tabel digeser, supaya tidak tertutup */
+  .ltab thead .lt-blk .blk-t{position:sticky; left:158px}
   /* Judul kolom kategori yang panjang boleh turun baris */
   .ltab .lt-th.k-kat{white-space:normal; min-width:92px}
 }

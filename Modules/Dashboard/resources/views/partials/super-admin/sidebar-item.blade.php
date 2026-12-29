@@ -31,7 +31,7 @@
     </li>
 
     <!-- Manajemen User (Dropdown) -->
-    @php $isUserMgmt = request()->routeIs('super-admin.user-management*', 'super-admin.roles.*', 'super-admin.permissions.*'); @endphp
+    @php $isUserMgmt = request()->routeIs('super-admin.user-management*', 'super-admin.roles.*'); @endphp
     <li x-data="{ open: {{ $isUserMgmt ? 'true' : 'false' }}, flyout: false }" @mouseleave="flyout = false" class="relative">
         <button @click="sidebarOpen ? open = !open : flyout = !flyout"
             type="button"
@@ -80,15 +80,6 @@
                     Roles
                 </a>
             </li>
-            <li>
-                <a href="{{ route('super-admin.permissions.index') }}"
-                    class="flex items-center px-3.5 py-2.5 rounded-lg transition-colors text-sm leading-snug break-words font-semibold
-                    {{ request()->routeIs('super-admin.permissions.*')
-                        ? 'text-[#13416B] bg-[#13416B]/10 font-bold'
-                        : 'text-slate-500 hover:bg-slate-100 hover:text-[#13416B]' }}">
-                    Permission
-                </a>
-            </li>
         </ul>
 
         <!-- Submenu Flyout (Collapsed Mini Mode) -->
@@ -111,13 +102,6 @@
                         class="block px-3.5 py-2.5 rounded-lg text-sm leading-snug break-words font-semibold transition-colors
                         {{ request()->routeIs('super-admin.roles.*') ? 'text-[#13416B] bg-[#13416B]/10 font-bold' : 'text-slate-600 hover:bg-slate-100 hover:text-[#13416B]' }}">
                         Roles
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('super-admin.permissions.index') }}"
-                        class="block px-3.5 py-2.5 rounded-lg text-sm leading-snug break-words font-semibold transition-colors
-                        {{ request()->routeIs('super-admin.permissions.*') ? 'text-[#13416B] bg-[#13416B]/10 font-bold' : 'text-slate-600 hover:bg-slate-100 hover:text-[#13416B]' }}">
-                        Permission
                     </a>
                 </li>
             </ul>

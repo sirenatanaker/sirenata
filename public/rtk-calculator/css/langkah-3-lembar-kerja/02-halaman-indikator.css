@@ -1,4 +1,4 @@
-/* ═══ css/langkah-3-lembar-kerja/02-halaman-indikator.css — dipindah 16 Des 2026 (pemindahan per langkah, aturan tidak diubah) dari: css/04-tabel-isian-tombol-notifikasi.css, css/06-halaman-indikator.css ═══ */
+/* ═══ css/langkah-3-lembar-kerja/02-halaman-indikator.css ═══ */
 /* ── Tata letak Tabel Terpadu ───────────────────────────── */
 
 .side{
@@ -386,6 +386,8 @@ h3.hasil-grup-j::after{display:none}
 .alat.is-hapus-catatan{background:var(--stamp-bg); color:var(--stamp); border-color:color-mix(in srgb, var(--stamp) 40%, transparent)}
 .alat.is-hapus-catatan:hover{border-color:var(--stamp); color:var(--stamp)}
 .alat.is-off,.alat:disabled{opacity:.42; cursor:not-allowed; transform:none; box-shadow:none}
+/* Layar sempit (HP): tombol alat minimal 40px supaya mudah disentuh */
+@media (max-width:600px){ .alat{min-height:40px; padding:6px 12px} }
 
 /* Kartu tabel (Data Dukung, Tambahan KK) */
 .lembar-kartu{display:flex; gap:16px; padding:14px; align-items:flex-start}

@@ -1,5 +1,4 @@
-/* ═══ js/langkah-3-lembar-kerja/06-pelatihan-auto-adj.js — Tabel Pelatihan & Penempatan, Auto Adj (goal seek)
-   Dipindah 16 Des 2026 (pemindahan per langkah, isi kode tidak diubah) dari: app/15-lembar-kerja-penempatan-autoadj-audit.js ═══ */
+/* ═══ js/langkah-3-lembar-kerja/06-pelatihan-auto-adj.js — Tabel Pelatihan & Penempatan, Auto Adj (goal seek) ═══ */
 'use strict';
 
 /** Posisi judul "Tabel NN" pada grid. */
@@ -90,8 +89,8 @@ function blokPelatihan(g, legenda) {
 }
 
 /* ── Auto Adj (goal seek) ───────────────────────────────────────────
- * Cara mesin mentor (rtk-makro-upload/js/goal-seek.js, autoAdjustOneYear), atas persetujuan
- * pengguna 14 Des 2026. Untuk tiap tahun bertarget (n = tahun − tahun dasar):
+ * Cara mesin mentor (rtk-makro-upload/js/goal-seek.js, autoAdjustOneYear).
+ * Untuk tiap tahun bertarget (n = tahun − tahun dasar):
  *   proyeksi_i = proyeksi baris bebas dengan isian AWAL (sesudah Hitung: pola historis/berkas)
  *   sisa       = target − Σ proyeksi baris terkunci (dengan isiannya sekarang)
  *   faktor     = sisa ÷ Σ proyeksi_i baris bebas
@@ -241,8 +240,9 @@ function goalSeek(ind, kar) {
   } else if (tercapai.length) {
     const nKunci = src.rows.filter(r => !RTK.isSkip(r.label) && terkunci(r.label)).length;
     notify(luarWajar.length ? 'warn' : 'ok', 'Auto Adj selesai',
-      sebutan + ' ' + kar.label + ' disesuaikan ke Target (' + tercapai.join(', ') + ').' +
-      (nKunci ? ' ' + nKunci + ' baris terkunci tetap.' : '') +
+      sebutan + ' ' + kar.label + ' dihitung dengan faktor pengali (cara mesin mentor) sampai Selisih terhadap Target = 0 (' +
+      tercapai.join(', ') + '), lalu dihitung ulang.' +
+      (nKunci ? ' ' + nKunci + ' baris terkunci tidak digeser.' : '') +
       ' Angka usulan ditandai <b>jingga</b> — periksa sebelum dipakai.' +
       (sudahPas.length ? ' Tahun ' + sudahPas.join(', ') + ' sudah tepat target, tidak digeser.' : '') + catWajar);
   } else if (sudahPas.length) {

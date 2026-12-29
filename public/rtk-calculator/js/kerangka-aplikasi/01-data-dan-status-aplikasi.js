@@ -1,5 +1,4 @@
-/* ═══ js/kerangka-aplikasi/01-keadaan-global.js — Semua variabel keadaan mesin (RAW, P, BERKAS, halaman, MODAL, KUNCI, CATATAN, …) di satu tempat
-   Dipindah 16 Des 2026 (pemindahan per langkah, isi kode tidak diubah) dari: app/01-umum-dasar.js ═══ */
+/* ═══ js/kerangka-aplikasi/01-data-dan-status-aplikasi.js — Semua data & status aplikasi (RAW, P, BERKAS, halaman, MODAL, KUNCI, CATATAN, …) di satu tempat ═══ */
 'use strict';
 
 /* ── Peta indikator ───────────────────────────────────────────────── */

@@ -102,7 +102,7 @@ test('ketua tim can edit and delete projection while anggota is strictly read-on
 
     // 1. Ketua Tim bisa membuka lembar kerja dengan mode edit (canEdit = true)
     $this->actingAs($leader)
-        ->get(route('user.kalkulator.project', $project->id))
+        ->get(route('user.rtk-calculator.project', $project->id))
         ->assertOk()
         ->assertViewHas('canEdit', true)
         ->assertViewHas('isReadOnly', false)
@@ -133,7 +133,7 @@ test('ketua tim can edit and delete projection while anggota is strictly read-on
 
     // 3. Anggota bisa membuka lembar kerja (read-only) & memuat data proyeksi
     $this->actingAs($member)
-        ->get(route('user.kalkulator.project', $project->id))
+        ->get(route('user.rtk-calculator.project', $project->id))
         ->assertOk()
         ->assertViewHas('canEdit', false)
         ->assertViewHas('isReadOnly', true)
@@ -167,7 +167,7 @@ test('ketua tim can edit and delete projection while anggota is strictly read-on
 
     // 5. User di luar proyek DITOLAK (403) pada semua aksi
     $this->actingAs($outsider)
-        ->get(route('user.kalkulator.project', $project->id))
+        ->get(route('user.rtk-calculator.project', $project->id))
         ->assertStatus(403);
 
     $this->actingAs($outsider)
@@ -198,7 +198,7 @@ test('completed projects become read-only for ketua tim and draft projects canno
     ]);
 
     $this->actingAs($leader)
-        ->get(route('user.kalkulator.project', $completedProject->id))
+        ->get(route('user.rtk-calculator.project', $completedProject->id))
         ->assertOk()
         ->assertViewHas('canEdit', false)
         ->assertViewHas('isReadOnly', true);
@@ -222,7 +222,7 @@ test('completed projects become read-only for ketua tim and draft projects canno
     ]);
 
     $this->actingAs($leader)
-        ->get(route('user.kalkulator.project', $draftProject->id))
+        ->get(route('user.rtk-calculator.project', $draftProject->id))
         ->assertStatus(403);
 });
 

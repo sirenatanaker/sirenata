@@ -25,14 +25,14 @@
     <link rel="stylesheet" href="css/langkah-2-unggah-data/01-halaman-unggah.css?v=2">
     <link rel="stylesheet" href="css/langkah-2-unggah-data/02-target.css?v=2">
     <link rel="stylesheet" href="css/langkah-2-unggah-data/03-isian-formulir-tahun.css?v=1">
-    <link rel="stylesheet" href="css/langkah-3-lembar-kerja/01-bar-indikator.css?v=2">
-    <link rel="stylesheet" href="css/langkah-3-lembar-kerja/02-halaman-indikator.css?v=1">
-    <link rel="stylesheet" href="css/langkah-3-lembar-kerja/03-popup-rumus-tren-paste.css?v=1">
+    <link rel="stylesheet" href="css/langkah-3-lembar-kerja/01-bar-indikator.css?v=3">
+    <link rel="stylesheet" href="css/langkah-3-lembar-kerja/02-halaman-indikator.css?v=2">
+    <link rel="stylesheet" href="css/langkah-3-lembar-kerja/03-popup-rumus-tren-paste.css?v=3">
     <link rel="stylesheet" href="css/langkah-4-unduh-hasil/01-halaman-unduh-hasil.css?v=1">
     <link rel="stylesheet" href="css/kerangka-aplikasi/87-lapisan-warna.css?v=1">
     <link rel="stylesheet" href="css/kerangka-aplikasi/88-animasi-layar-kecil-panduan.css?v=1">
     <link rel="stylesheet" href="css/kerangka-aplikasi/89-tampilan-lembar-opsi-c.css?v=1">
-    <link rel="stylesheet" href="css/kerangka-aplikasi/90-hp-notif-tengah.css?v=1">
+    <link rel="stylesheet" href="css/kerangka-aplikasi/90-hp-notif-tengah.css?v=2">
     <link rel="stylesheet" href="css/kerangka-aplikasi/91-buta-warna-navbar-aksesibilitas.css?v=2">
     <link rel="stylesheet" href="css/sirenata-collab.css?v=18">
 
@@ -163,17 +163,17 @@
 <script src="js/langkah-3-lembar-kerja/indikator/09-hasil-proyeksi.js?v=1"></script>
 <script src="js/langkah-3-lembar-kerja/indikator/10-crosstab.js?v=1"></script>
 <script src="js/langkah-3-lembar-kerja/indikator/11-data-dukung.js?v=1"></script>
-<script src="js/kerangka-aplikasi/01-keadaan-global.js?v=1"></script>
-<script src="js/kerangka-aplikasi/02-alat-dasar.js?v=1"></script>
+<script src="js/kerangka-aplikasi/01-data-dan-status-aplikasi.js?v=1"></script>
+<script src="js/kerangka-aplikasi/02-fungsi-bantu.js?v=2"></script>
 <script src="js/kerangka-aplikasi/03-notifikasi-konfirmasi.js?v=2"></script>
 <script src="js/kerangka-aplikasi/04-simpan-otomatis.js?v=4"></script>
 <script src="js/kerangka-aplikasi/05-kerangka-halaman.js?v=1"></script>
 <script src="js/kerangka-aplikasi/06-bar-langkah.js?v=1"></script>
 <script src="js/kerangka-aplikasi/07-navbar-lencana-status.js?v=1"></script>
-<script src="js/kerangka-aplikasi/08-jendela-modal.js?v=2"></script>
+<script src="js/kerangka-aplikasi/08-pengatur-jendela-popup.js?v=6"></script>
 <script src="js/kerangka-aplikasi/09-tampilan-lembar-opsi-c.js?v=1"></script>
 <script src="js/kerangka-aplikasi/10-panel-uji.js?v=1"></script>
-<script src="js/kerangka-aplikasi/11-panduan-interaktif.js?v=5"></script>
+<script src="js/kerangka-aplikasi/11-panduan-interaktif.js?v=6"></script>
 <script src="js/langkah-1-unduh-template/01-kartu-unduh-template.js?v=12"></script>
 <script src="js/langkah-1-unduh-template/03-panduan-ambil-data-bps.js?v=5"></script>
 <script src="js/langkah-2-unggah-data/01-halaman-unggah.js?v=13"></script>
@@ -185,12 +185,12 @@
 <script src="js/langkah-2-unggah-data/07-wilayah.js?v=1"></script>
 <script src="js/langkah-2-unggah-data/08-hitung.js?v=2"></script>
 <script src="js/langkah-2-unggah-data/09-data-contoh.js?v=1"></script>
-<script src="js/langkah-3-lembar-kerja/01-navigasi-indikator.js?v=3"></script>
-<script src="js/langkah-3-lembar-kerja/02-halaman-indikator.js?v=3"></script>
+<script src="js/langkah-3-lembar-kerja/01-navigasi-indikator.js?v=4"></script>
+<script src="js/langkah-3-lembar-kerja/02-halaman-indikator.js?v=4"></script>
 <script src="js/langkah-3-lembar-kerja/03-popup-rumus.js?v=1"></script>
-<script src="js/langkah-3-lembar-kerja/04-lembar-indikator.js?v=2"></script>
+<script src="js/langkah-3-lembar-kerja/04-lembar-indikator.js?v=5"></script>
 <script src="js/langkah-3-lembar-kerja/05-hasil-proyeksi-crosstab.js?v=1"></script>
-<script src="js/langkah-3-lembar-kerja/06-pelatihan-auto-adj.js?v=2"></script>
+<script src="js/langkah-3-lembar-kerja/06-pelatihan-auto-adj.js?v=3"></script>
 <script src="js/langkah-3-lembar-kerja/07-asal-nilai-awal.js?v=1"></script>
 <script src="js/langkah-4-unduh-hasil/01-halaman-unduh-hasil.js?v=2"></script>
 <script src="js/kerangka-aplikasi/99-mulai.js?v=1"></script>

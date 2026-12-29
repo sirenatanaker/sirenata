@@ -1,5 +1,4 @@
-/* ═══ js/langkah-3-lembar-kerja/05-hasil-proyeksi-crosstab.js — Hasil Proyeksi, Data Dukung, Pelatihan, Tambahan KK, Crosstab
-   Dipindah 16 Des 2026 (pemindahan per langkah, isi kode tidak diubah) dari: app/14-lembar-kerja-hasil-proyeksi.js ═══ */
+/* ═══ js/langkah-3-lembar-kerja/05-hasil-proyeksi-crosstab.js — Hasil Proyeksi, Data Dukung, Pelatihan, Tambahan KK, Crosstab ═══ */
 'use strict';
 
 /* — Hasil Proyeksi: seluruh tabel, disusun seperti sheet 'Hasil Proyeksi' — */
