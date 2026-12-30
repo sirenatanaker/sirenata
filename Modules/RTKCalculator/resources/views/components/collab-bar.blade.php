@@ -1,7 +1,7 @@
 @props([
     'project' => null,
     'canEdit' => false,
-    'savedClock' => null,
+    'savedAtDisplay' => null,
 ])
 
 <div
@@ -33,10 +33,10 @@
                 id="sirenataSyncStatus"
                 class="inline-flex items-center gap-1.5 text-[13px] text-white/85 font-normal tabular-nums"
                 aria-live="polite"
-                title="{{ $savedClock ? 'Tersimpan otomatis pukul ' . $savedClock : 'Belum ada data proyeksi tersimpan' }}"
+                title="{{ $savedAtDisplay ? 'Tersimpan otomatis pada ' . $savedAtDisplay : 'Belum ada data proyeksi tersimpan' }}"
             >
-                <i class="fas {{ $savedClock ? 'fa-cloud' : 'fa-circle-info' }} text-[13px] text-blue-300" aria-hidden="true"></i>
-                <span id="sirenataSyncText">@if ($savedClock)Tersimpan otomatis<span class="sirenata-sync-sep" aria-hidden="true">|</span>{{ $savedClock }}@else Belum ada data tersimpan @endif</span>
+                <i class="fas {{ $savedAtDisplay ? 'fa-cloud' : 'fa-circle-info' }} text-[13px] text-blue-300" aria-hidden="true"></i>
+                <span id="sirenataSyncText">@if ($savedAtDisplay)Tersimpan otomatis<span class="sirenata-sync-sep" aria-hidden="true">|</span>{{ $savedAtDisplay }}@else Belum ada data tersimpan @endif</span>
             </span>
 
             <div class="relative inline-flex items-center">

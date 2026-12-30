@@ -14,7 +14,7 @@
     const canEdit = Boolean(cfg.canEdit);
 
     let currentRevision = Number(cfg.revision || 0);
-    let lastSavedClock = formatClockTime(cfg.lastEditedAt) || null;
+    let lastSavedAtText = formatSavedDateTime(cfg.lastEditedAt) || null;
     let lastSavedDataStr = null;
     let saveTimer = null;
     let saving = false;
@@ -148,6 +148,14 @@
         const hh = String(d.getHours()).padStart(2, '0');
         const mm = String(d.getMinutes()).padStart(2, '0');
         return `${hh}.${mm}`;
+    }
+
+    function formatSavedDateTime(isoString) {
+        const d = isoString ? new Date(isoString) : new Date();
+        if (Number.isNaN(d.getTime())) return '';
+        const day = String(d.getDate()).padStart(2, '0');
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        return `${day}/${month}/${d.getFullYear()} ${formatClockTime(isoString)}`;
     }
 
     function showCollabToast(msg, kind = 'info') {
@@ -408,17 +416,18 @@
                 throw new Error(json.error || 'Gagal menyimpan');
             }
             currentRevision = Number(json.revision || currentRevision);
-            lastSavedClock = formatClockTime(json.last_edited_at);
+            lastSavedAtText = formatSavedDateTime(json.last_edited_at);
             lastSavedDataStr = payload.data;
             clearOfflineDraft();
             setSyncBadge(
-                lastSavedClock ? `Tersimpan otomatis | ${lastSavedClock}` : 'Tersimpan otomatis',
+                lastSavedAtText ? `Tersimpan otomatis | ${lastSavedAtText}` : 'Tersimpan otomatis',
                 'saved',
-                lastSavedClock ? `Tersimpan otomatis pukul ${lastSavedClock}` : 'Tersimpan otomatis'
+                lastSavedAtText ? `Tersimpan otomatis pada ${lastSavedAtText}` : 'Tersimpan otomatis'
             );
             if (manual) {
-                showCollabToast(lastSavedClock
-                    ? `Semua perubahan disimpan ke proyek (pukul ${lastSavedClock}).`
+                const savedClock = formatClockTime(json.last_edited_at);
+                showCollabToast(savedClock
+                    ? `Semua perubahan disimpan ke proyek (pukul ${savedClock}).`
                     : 'Semua perubahan disimpan ke proyek.');
             }
         } catch (err) {
@@ -571,24 +580,25 @@
             if (json.changed && json.data && !saving && !saveTimer && !(canEdit && isReplacingOrUncalculated())) {
                 const prevRev = currentRevision;
                 currentRevision = Number(json.revision || currentRevision);
-                lastSavedClock = formatClockTime(json.last_edited_at);
+                lastSavedAtText = formatSavedDateTime(json.last_edited_at);
                 hydrateFromPayload(json.data, { keepPage: true });
                 setSyncBadge(
-                    lastSavedClock ? `Diperbarui | ${lastSavedClock}` : 'Sudah terbaru',
+                    lastSavedAtText ? `Diperbarui | ${lastSavedAtText}` : 'Sudah terbaru',
                     'saved',
-                    lastSavedClock ? `Diperbarui pukul ${lastSavedClock}` : 'Data sudah terbaru'
+                    lastSavedAtText ? `Diperbarui pada ${lastSavedAtText}` : 'Data sudah terbaru'
                 );
                 if (prevRev > 0) {
-                    const jam = lastSavedClock ? ` pukul ${lastSavedClock}` : '';
+                    const savedClock = formatClockTime(json.last_edited_at);
+                    const jam = savedClock ? ` pukul ${savedClock}` : '';
                     showCollabToast(`Diperbarui oleh ${json.updated_by_name || 'Ketua Tim'}${jam}.`);
                 }
             } else if (currentRevision > 0 && !saving && !saveTimer && !(canEdit && isReplacingOrUncalculated())) {
-                const clock = formatClockTime(json.last_edited_at) || lastSavedClock;
-                if (clock) lastSavedClock = clock;
+                const savedAtText = formatSavedDateTime(json.last_edited_at) || lastSavedAtText;
+                if (savedAtText) lastSavedAtText = savedAtText;
                 setSyncBadge(
-                    clock ? `Tersimpan otomatis | ${clock}` : 'Tersimpan otomatis',
+                    savedAtText ? `Tersimpan otomatis | ${savedAtText}` : 'Tersimpan otomatis',
                     'saved',
-                    clock ? `Tersimpan otomatis pukul ${clock}` : 'Tersimpan otomatis'
+                    savedAtText ? `Tersimpan otomatis pada ${savedAtText}` : 'Tersimpan otomatis'
                 );
             }
         } catch (e) {

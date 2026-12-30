@@ -26,7 +26,7 @@ class RtkWorkspaceService
             'canEdit' => true,
             'isReadOnly' => false,
             'rtkRecord' => null,
-            'savedClock' => null,
+            'savedAtDisplay' => null,
             'scopeRegion' => $this->resolveScopeRegion(null, $user),
             'syncIntervalMs' => (int) config('rtkcalculator.sync_interval_ms', 4000),
         ];
@@ -58,7 +58,7 @@ class RtkWorkspaceService
             ->first();
 
         $savedAt = $rtkRecord?->last_edited_at ?? $rtkRecord?->updated_at;
-        $savedClock = $savedAt?->timezone(config('app.timezone'))->format('H.i');
+        $savedAtDisplay = $savedAt?->timezone(config('app.timezone'))->format('d/m/Y H.i');
 
         return [
             'mode' => 'project',
@@ -69,7 +69,7 @@ class RtkWorkspaceService
             'canEdit' => $canEdit,
             'isReadOnly' => ! $canEdit,
             'rtkRecord' => $rtkRecord,
-            'savedClock' => $savedClock,
+            'savedAtDisplay' => $savedAtDisplay,
             'scopeRegion' => $this->resolveScopeRegion($project, $user),
             'syncIntervalMs' => (int) config('rtkcalculator.sync_interval_ms', 4000),
         ];

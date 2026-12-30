@@ -84,7 +84,7 @@
 </script>
 
 <div class="shell">
-    <x-rtkcalculator::collab-bar :project="$project" :can-edit="$canEdit" :saved-clock="$savedClock ?? null" />
+    <x-rtkcalculator::collab-bar :project="$project" :can-edit="$canEdit" :saved-at-display="$savedAtDisplay ?? null" />
 
     <div id="toastWrap" class="toast-wrap" aria-live="polite" aria-atomic="true"></div>
     <div id="toastSamping" class="toast-wrap toast-samping" aria-live="polite" aria-atomic="true"></div>
@@ -194,7 +194,7 @@
 <script src="js/langkah-3-lembar-kerja/07-asal-nilai-awal.js?v=1"></script>
 <script src="js/langkah-4-unduh-hasil/01-halaman-unduh-hasil.js?v=2"></script>
 <script src="js/kerangka-aplikasi/99-mulai.js?v=1"></script>
-<script src="collab-bridge.js?v=21"></script>
+<script src="collab-bridge.js?v=22"></script>
 
 <script>
 (function(){
